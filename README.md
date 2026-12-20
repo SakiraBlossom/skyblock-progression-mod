@@ -13,7 +13,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 ## What it never does
 
 - No clicking, moving, sending chat or commands, or playing for you.
-- Never asks for or sees your Minecraft or website password. You sign in by clicking **Allow** on the website in your own browser.
+- Never touches your Minecraft login: your name and ID are read from your player in the world. Never asks for or sees any password; you sign in by clicking **Allow** on the website in your own browser.
 - Never sends your chat, inventory or anything else to the website.
 
 ## Install (Modrinth App)

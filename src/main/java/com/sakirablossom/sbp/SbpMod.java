@@ -21,7 +21,6 @@ import org.slf4j.LoggerFactory;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -116,7 +115,7 @@ public final class SbpMod implements ClientModInitializer {
 				}
 				if (!nudged && store.token.isEmpty() && current() != null && current().ironman) {
 					nudged = true;
-					say(text("Want your progress ticked on your chart automatically? ", ChatFormatting.WHITE).append(button("[Sign in]", "/sbp login", "Opens skyblockprogression.com in your browser")));
+					say(text("Want your progress ticked on your chart automatically? ", ChatFormatting.WHITE).append(button("[Sign in]", "/sbp login", "Gives you a link to skyblockprogression.com")));
 				}
 			}
 		}
@@ -270,8 +269,7 @@ public final class SbpMod implements ClientModInitializer {
 		Minecraft mc = Minecraft.getInstance();
 		if (loginPolling) { say(text("Sign-in is already waiting for you in the browser.", ChatFormatting.YELLOW)); return; }
 		String[] who = me(mc);
-		if (who[0].isEmpty()) { say(text("Couldn't read your Minecraft account.", ChatFormatting.RED)); return; }
-		say(text("Opening the website...", ChatFormatting.GRAY));
+		if (who[0].isEmpty()) { say(text("Join a world or server first.", ChatFormatting.YELLOW)); return; }
 		Api.start(who[0], who[1]).thenAccept(r -> mc.execute(() -> {
 			if (!r.ok()) { say(text(r.status() == 0 ? "Couldn't reach skyblockprogression.com. Check your internet and try again." : "The website said no: " + r.str("message"), ChatFormatting.RED)); return; }
 			loginRequest = r.str("request"); loginSecret = r.str("secret");
@@ -279,9 +277,8 @@ public final class SbpMod implements ClientModInitializer {
 			loginNextPoll = System.currentTimeMillis() + 3000;
 			loginPolling = true;
 			String url = r.str("url");
-			openInBrowser(url);
-			say(text("Your browser should open now. Click ", ChatFormatting.WHITE).append(text("Allow", ChatFormatting.GREEN)).append(text(" there. ", ChatFormatting.WHITE))
-				.append(link("[Open the page]", url)).append(text(" if nothing opened.", ChatFormatting.GRAY)));
+			say(text("Click ", ChatFormatting.WHITE).append(link("[Open skyblockprogression.com]", url))
+				.append(text(", then click ", ChatFormatting.WHITE)).append(text("Allow", ChatFormatting.GREEN)).append(text(" in your browser. The link works for 10 minutes.", ChatFormatting.WHITE)));
 		}));
 	}
 
@@ -317,13 +314,13 @@ public final class SbpMod implements ClientModInitializer {
 
 	private static void signedOut() {
 		store.token = ""; store.markDirty();
-		say(text("This PC was unlinked on the website. ", ChatFormatting.YELLOW).append(button("[Sign in again]", "/sbp login", "Opens skyblockprogression.com in your browser")));
+		say(text("This PC was unlinked on the website. ", ChatFormatting.YELLOW).append(button("[Sign in again]", "/sbp login", "Gives you a link to skyblockprogression.com")));
 	}
 
 	private static void status() {
 		Store.Profile p = current();
 		say(text("Skyblock Progression mod " + VERSION, ChatFormatting.AQUA));
-		say(store.token.isEmpty() ? text(" Not signed in. ", ChatFormatting.YELLOW).append(button("[Sign in]", "/sbp login", "Opens skyblockprogression.com in your browser"))
+		say(store.token.isEmpty() ? text(" Not signed in. ", ChatFormatting.YELLOW).append(button("[Sign in]", "/sbp login", "Gives you a link to skyblockprogression.com"))
 			: text(" Signed in" + (store.signedInAs.isEmpty() ? "" : " (Minecraft account " + store.signedInAs + ")") + ". ", ChatFormatting.GREEN).append(button("[Sign out]", "/sbp logout", "Stop ticking from this PC")));
 		if (!onSkyblock) { say(text(" Not on Hypixel SkyBlock right now.", ChatFormatting.GRAY)); return; }
 		if (p == null) { say(text(" Profile not recognized yet. Type /profileid once so the mod learns it.", ChatFormatting.YELLOW)); return; }
@@ -333,25 +330,12 @@ public final class SbpMod implements ClientModInitializer {
 	}
 
 	// ---------------------------------------------------------------- helpers
+	/** Your Minecraft name and ID, read from your player in the world (never from the login session). */
 	private static String[] me(Minecraft mc) {
 		try {
-			var u = mc.getUser();
-			return new String[]{u.getProfileId().toString().replace("-", "").toLowerCase(Locale.ROOT), u.getName()};
-		} catch (Throwable t) { once("user", t); return new String[]{"", ""}; }
-	}
-
-	/** Opens a link in the browser. Tries the game's own helper (its name differs between versions), else the clickable chat link is the fallback. */
-	private static void openInBrowser(String url) {
-		URI uri = URI.create(url);
-		for (String[] way : new String[][]{{"com.mojang.blaze3d.Blaze3D", "openUri"}, {"net.minecraft.util.Util", "getPlatform"}, {"net.minecraft.Util", "getPlatform"}}) {
-			try {
-				Class<?> c = Class.forName(way[0]);
-				if (way[1].equals("openUri")) { c.getMethod("openUri", URI.class).invoke(null, uri); return; }
-				Object os = c.getMethod("getPlatform").invoke(null);
-				os.getClass().getMethod("openUri", URI.class).invoke(os, uri);
-				return;
-			} catch (Throwable ignored) { }
-		}
+			if (mc.player == null) return new String[]{"", ""};
+			return new String[]{mc.player.getUUID().toString().replace("-", "").toLowerCase(Locale.ROOT), mc.player.getName().getString()};
+		} catch (Throwable t) { once("player", t); return new String[]{"", ""}; }
 	}
 
 	private static final Set<String> told = new HashSet<>();
