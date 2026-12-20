@@ -130,22 +130,22 @@ public final class SbpMod implements ClientModInitializer {
 	private static void onChat(String raw) {
 		Minecraft mc = Minecraft.getInstance();
 		for (String line : Game.strip(raw).split("\n")) {
-			Matcher m = Game.PROFILE_MSG.matcher(line.trim());
+			Matcher m = Parse.PROFILE_MSG.matcher(line.trim());
 			if (m.matches()) {
 				cute = m.group(1);
 				ironmanSeen = m.group(2).toLowerCase(Locale.ROOT).contains("ironman") || m.group(2).contains(Game.IRONMAN);
 				continue;
 			}
-			m = Game.PROFILE_ID.matcher(line.trim());
+			m = Parse.PROFILE_ID.matcher(line.trim());
 			if (m.matches()) {
 				switchProfile(m.group(1).replace("-", "").toLowerCase(Locale.ROOT));
 				markProfile(mc);
 				continue;
 			}
 			if (profileId.isEmpty()) continue;
-			Object[] s = Game.skillLevelUp(line);
+			Object[] s = Parse.skillLevelUp(line);
 			if (s != null) { setSkill((String) s[0], (Integer) s[1], "chat"); continue; }
-			Object[] c = Game.collectionLevelUp(line);
+			Object[] c = Parse.collectionLevelUp(line);
 			if (c != null) setColl((String) c[0], (Integer) c[1], "chat");
 		}
 	}
@@ -179,8 +179,8 @@ public final class SbpMod implements ClientModInitializer {
 		Game.Menu menu = Game.openMenu(mc);
 		if (menu == null) return;
 		String t = menu.title();
-		if (t.contains("Skill")) for (String n : menu.names()) { Object[] s = Game.skillItem(n); if (s != null) setSkill((String) s[0], (Integer) s[1], "Skills menu"); }
-		if (t.endsWith("Collections")) for (String n : menu.names()) { Object[] c = Game.collectionItem(n); if (c != null) setColl((String) c[0], (Integer) c[1], "Collections menu"); }
+		if (t.contains("Skill")) for (String n : menu.names()) { Object[] s = Parse.skillItem(n); if (s != null) setSkill((String) s[0], (Integer) s[1], "Skills menu"); }
+		if (t.endsWith("Collections")) for (String n : menu.names()) { Object[] c = Parse.collectionItem(n); if (c != null) setColl((String) c[0], (Integer) c[1], "Collections menu"); }
 		if (Game.isStorage(t)) readItems(menu.names(), t);
 	}
 

@@ -36,7 +36,6 @@ public final class Rules {
 	private transient Map<String, String> collByName;
 
 	public static final List<String> AVG_SKILLS = List.of("farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy", "taming", "carpentry");
-	public static final Set<String> ALL_SKILLS = Set.of("farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy", "taming", "carpentry", "runecrafting", "social", "hunting");
 
 	public static Rules load() {
 		try (InputStream in = Rules.class.getResourceAsStream("/sbp-rules.json")) {
