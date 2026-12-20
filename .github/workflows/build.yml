@@ -4,9 +4,10 @@ name: build
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 jobs:
   build:
@@ -48,9 +49,9 @@ jobs:
           path: out/*.jar
           if-no-files-found: error
 
-  # A tag like v0.1.0 also publishes every .jar on the Releases page (easy one-click download).
+  # Publishing a release on GitHub adds every .jar to it (easy one-click download from the Releases page).
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -60,9 +61,9 @@ jobs:
         with:
           path: jars
           merge-multiple: true
-      - name: publish release
+      - name: attach the .jars to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls jars
-          gh release create "${{ github.ref_name }}" jars/*.jar --repo "${{ github.repository }}" --title "Skyblock Progression mod ${{ github.ref_name }}" --notes "Pick the .jar that matches your Minecraft version (for example +mc26.2.jar for Minecraft 26.2). Install it together with Fabric API. Fan-made, not affiliated with Hypixel or Mojang."
+          gh release upload "${{ github.event.release.tag_name }}" jars/*.jar --clobber --repo "${{ github.repository }}"
