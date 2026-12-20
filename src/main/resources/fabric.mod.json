@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression",
+	"version": "${version}",
+	"name": "Skyblock Progression",
+	"description": "Ticks steps on your skyblockprogression.com chart while you play Hypixel SkyBlock Ironman. Only reads what the game shows you; never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
+	"authors": ["SakiraBlossom"],
+	"contact": {
+		"homepage": "https://skyblockprogression.com",
+		"sources": "https://github.com/SakiraBlossom/skyblock-progression-mod"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.sakirablossom.sbp.SbpMod"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": ">=26.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

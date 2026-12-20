@@ -1,1 +1,44 @@
-# skyblock-progression-mod
+# Skyblock Progression mod
+
+A small Fabric mod for **Minecraft 26.1 and newer** that ticks steps on your [skyblockprogression.com](https://skyblockprogression.com) chart while you play **Hypixel SkyBlock Ironman**.
+
+Fan-made. Not affiliated with Hypixel or Mojang.
+
+## What it does
+
+- Reads what the game already shows you: chat lines like `SKILL LEVEL UP` and `COLLECTION LEVEL UP`, the sidebar, the tab list, and menus **you** open (Skills, Collections, Accessory Bag, Ender Chest, Backpacks).
+- Turns that into step IDs and sends **only those step IDs** (plus your Minecraft name/ID and the SkyBlock profile ID) to skyblockprogression.com.
+- Only works on Ironman profiles, and only ever **adds** ticks.
+
+## What it never does
+
+- No clicking, moving, sending chat or commands, or playing for you.
+- Never asks for or sees your Minecraft or website password. You sign in by clicking **Allow** on the website in your own browser.
+- Never sends your chat, inventory or anything else to the website.
+
+## Install (Modrinth App)
+
+1. Make a **Fabric** instance for your Minecraft version (26.1 or newer).
+2. Add **Fabric API** from the Modrinth content browser.
+3. Add this mod's `.jar` (from the Releases/Actions page) with *Add content → From file*.
+4. Join Hypixel SkyBlock, then type `/sbp login` (or click **[Sign in]** in chat) and click **Allow** on the website.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/sbp` | Status: signed in?, profile, steps waiting |
+| `/sbp login` | Sign in with your browser |
+| `/sbp logout` | Sign out on this PC |
+| `/sbp debug` | Tell me everything you recognize |
+| `/sbp resend` | Send all known steps again |
+
+## Building
+
+`./gradlew build` (Java 25). GitHub Actions builds the release `.jar` against Minecraft 26.1 and checks that the code compiles on 26.2, 26.3 and 26.4.1.
+
+The step rules (`src/main/resources/sbp-rules.json`) are made from the website's `tree-data.js` with `node tools/make-rules.js path/to/tree-data.js`.
+
+## License
+
+MIT

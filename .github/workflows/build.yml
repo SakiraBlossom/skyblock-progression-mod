@@ -1,0 +1,39 @@
+# Builds the mod on every push. The .jar to install is built against Minecraft 26.1
+# (works on 26.1 and newer); the other jobs only check that the code still compiles on newer versions.
+name: build
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: "26.1"
+            api: "0.145.1+26.1"
+            release: true
+          - mc: "26.2"
+            api: "0.161.2+26.2"
+          - mc: "26.3"
+            api: "0.170.0+26.3"
+          - mc: "26.4.1"
+            api: "0.170.0+26.4.1"
+    name: Minecraft ${{ matrix.mc }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --stacktrace
+      - name: upload the mod (.jar)
+        if: ${{ matrix.release }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: skyblock-progression-mod
+          path: build/libs/skyblock-progression-*.jar
+          if-no-files-found: error

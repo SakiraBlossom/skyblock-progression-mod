@@ -1,0 +1,375 @@
+package com.sakirablossom.sbp;
+
+import com.mojang.brigadier.Command;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+
+/**
+ * Skyblock Progression mod: ticks steps on skyblockprogression.com while you play Hypixel SkyBlock Ironman.
+ *
+ * It only reads what the game shows you (chat lines, the sidebar, the tab list, menus you open yourself).
+ * It never clicks, moves, sends chat or commands, or plays for you. It only sends step IDs to the website.
+ */
+public final class SbpMod implements ClientModInitializer {
+	public static final Logger LOG = LoggerFactory.getLogger("skyblock-progression");
+	public static final String VERSION = FabricLoader.getInstance().getModContainer("skyblock-progression")
+		.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+
+	private static Store store;
+	private static Rules rules;
+
+	// What we know right now (not saved)
+	private static boolean onHypixel, onSkyblock, ironmanSeen;
+	private static String profileId = "", cute = "";
+	private static int tick = 0;
+	private static boolean nudged = false, inFlight = false, idHint = false;
+	private static int skyblockSeconds = 0;
+	private static long nextSendAt = 0;
+	private static final Set<String> unlinkedTold = new HashSet<>();
+	private static final Set<String> failed = new HashSet<>();
+
+	// Sign-in in progress
+	private static String loginRequest = "", loginSecret = "";
+	private static long loginUntil = 0, loginNextPoll = 0;
+	private static boolean loginPolling = false;
+
+	@Override
+	public void onInitializeClient() {
+		store = Store.load();
+		rules = Rules.load();
+
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			if (overlay) return;
+			try { onChat(message.getString()); } catch (Throwable t) { once("chat", t); }
+		});
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			try { onTick(mc); } catch (Throwable t) { once("tick", t); }
+		});
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> { profileId = ""; cute = ""; ironmanSeen = false; skyblockSeconds = 0; });
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onSkyblock = false; profileId = ""; cute = ""; store.saveIfDirty(); });
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> store.saveIfDirty());
+
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
+			ClientCommands.literal("sbp")
+				.executes(c -> { status(); return Command.SINGLE_SUCCESS; })
+				.then(ClientCommands.literal("login").executes(c -> { login(); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("logout").executes(c -> { logout(); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("debug").executes(c -> {
+					store.debug = !store.debug; store.markDirty();
+					say(text("Debug messages " + (store.debug ? "on: the mod tells you everything it recognizes." : "off."), ChatFormatting.GRAY));
+					return Command.SINGLE_SUCCESS;
+				}))
+				.then(ClientCommands.literal("resend").executes(c -> { resend(); return Command.SINGLE_SUCCESS; }))
+		));
+		LOG.info("[Skyblock Progression] mod {} ready", VERSION);
+	}
+
+	// ---------------------------------------------------------------- game reading
+	private static void onTick(Minecraft mc) {
+		tick++;
+		if (loginPolling) pollLogin();
+		if (mc.player == null || mc.level == null) return;
+
+		if (tick % 20 == 0) {                                   // once a second: where are we?
+			onHypixel = Game.onHypixel(mc);
+			List<String> side = onHypixel ? Game.sidebar(mc) : List.of();
+			onSkyblock = !side.isEmpty() && side.get(0).toUpperCase(Locale.ROOT).contains("SKYBLOCK");
+			if (onSkyblock) {
+				String tab = Game.tabProfileLine(mc);
+				if (side.stream().anyMatch(s -> s.contains(Game.IRONMAN)) || tab.contains(Game.IRONMAN)) ironmanSeen = true;
+				if (!tab.isEmpty()) {
+					String name = tab.substring(9).replace(Game.IRONMAN, "").replaceAll("[^A-Za-z0-9 ]", "").trim();
+					if (!name.isEmpty() && !name.equalsIgnoreCase(cute)) {
+						cute = name;
+						String known = store.cuteToId.get(me(mc)[0] + "|" + cute.toLowerCase(Locale.ROOT));
+						if (known != null && !known.equals(profileId)) switchProfile(known);
+					}
+				}
+				if (!profileId.isEmpty()) markProfile(mc);
+				else if (++skyblockSeconds == 20 && !idHint) {
+					idHint = true;
+					say(text("Type ", ChatFormatting.WHITE).append(text("/profileid", ChatFormatting.AQUA)).append(text(" once so the mod learns which SkyBlock profile this is.", ChatFormatting.WHITE)));
+				}
+				if (!nudged && store.token.isEmpty() && current() != null && current().ironman) {
+					nudged = true;
+					say(text("Want your progress ticked on your chart automatically? ", ChatFormatting.WHITE).append(button("[Sign in]", "/sbp login", "Opens skyblockprogression.com in your browser")));
+				}
+			}
+		}
+		if (!onSkyblock || profileId.isEmpty()) return;
+
+		if (tick % 10 == 5) readMenu(mc);                        // menus you have open
+		if (tick % 100 == 50) readItems(Game.inventoryNames(mc), "inventory");
+		if (tick % 100 == 0) { store.saveIfDirty(); maybeSend(); }
+	}
+
+	private static void onChat(String raw) {
+		Minecraft mc = Minecraft.getInstance();
+		for (String line : Game.strip(raw).split("\n")) {
+			Matcher m = Game.PROFILE_MSG.matcher(line.trim());
+			if (m.matches()) {
+				cute = m.group(1);
+				ironmanSeen = m.group(2).toLowerCase(Locale.ROOT).contains("ironman") || m.group(2).contains(Game.IRONMAN);
+				continue;
+			}
+			m = Game.PROFILE_ID.matcher(line.trim());
+			if (m.matches()) {
+				switchProfile(m.group(1).replace("-", "").toLowerCase(Locale.ROOT));
+				markProfile(mc);
+				continue;
+			}
+			if (profileId.isEmpty()) continue;
+			Object[] s = Game.skillLevelUp(line);
+			if (s != null) { setSkill((String) s[0], (Integer) s[1], "chat"); continue; }
+			Object[] c = Game.collectionLevelUp(line);
+			if (c != null) setColl((String) c[0], (Integer) c[1], "chat");
+		}
+	}
+
+	private static void switchProfile(String id) {
+		if (id.equals(profileId)) return;
+		profileId = id;
+		Store.Profile p = store.profile(id);
+		if (!p.cute.isEmpty() && cute.isEmpty()) cute = p.cute;
+		if (store.debug) say(text("Profile " + (cute.isEmpty() ? id : cute) + (p.ironman ? " (Ironman)" : ""), ChatFormatting.GRAY));
+	}
+
+	/** Remembers name, owner and Ironman status of the current profile. */
+	private static void markProfile(Minecraft mc) {
+		Store.Profile p = store.profile(profileId);
+		String[] who = me(mc);
+		boolean change = false;
+		if (!cute.isEmpty() && !cute.equals(p.cute)) { p.cute = cute; change = true; }
+		if (!who[0].equals(p.mcUuid) || !who[1].equals(p.mcName)) { p.mcUuid = who[0]; p.mcName = who[1]; change = true; }
+		if (ironmanSeen && !p.ironman) { p.ironman = true; change = true; recheck(p, "ironman"); }
+		if (!cute.isEmpty()) {
+			String key = who[0] + "|" + cute.toLowerCase(Locale.ROOT);
+			if (!profileId.equals(store.cuteToId.get(key))) { store.cuteToId.put(key, profileId); change = true; }
+		}
+		if (change) store.markDirty();
+	}
+
+	private static Store.Profile current() { return profileId.isEmpty() ? null : store.profiles.get(profileId); }
+
+	private static void readMenu(Minecraft mc) {
+		Game.Menu menu = Game.openMenu(mc);
+		if (menu == null) return;
+		String t = menu.title();
+		if (t.contains("Skill")) for (String n : menu.names()) { Object[] s = Game.skillItem(n); if (s != null) setSkill((String) s[0], (Integer) s[1], "Skills menu"); }
+		if (t.endsWith("Collections")) for (String n : menu.names()) { Object[] c = Game.collectionItem(n); if (c != null) setColl((String) c[0], (Integer) c[1], "Collections menu"); }
+		if (Game.isStorage(t)) readItems(menu.names(), t);
+	}
+
+	private static void setSkill(String skill, int lvl, String where) {
+		Store.Profile p = current();
+		if (p == null || p.skills.getOrDefault(skill, -1) >= lvl) return;
+		p.skills.put(skill, lvl);
+		store.markDirty();
+		recheck(p, where + ": " + skill + " " + lvl);
+	}
+
+	private static void setColl(String gameName, int tier, String where) {
+		Store.Profile p = current();
+		String key = rules.collectionKey(gameName);
+		if (p == null || key == null || p.colls.getOrDefault(key, -1) >= tier) return;
+		p.colls.put(key, tier);
+		store.markDirty();
+		recheck(p, where + ": " + gameName + " " + tier);
+	}
+
+	private static void readItems(List<String> names, String where) {
+		Store.Profile p = current();
+		if (p == null) return;
+		List<String> ids = new ArrayList<>();
+		for (String n : names) ids.addAll(rules.itemSteps(n));
+		if (!ids.isEmpty()) queue(p, ids, where);
+	}
+
+	/** Re-evaluate skill/collection rules after a new fact. */
+	private static void recheck(Store.Profile p, String why) { queue(p, rules.fromFacts(p), why); }
+
+	private static void queue(Store.Profile p, Iterable<String> ids, String why) {
+		List<String> added = new ArrayList<>();
+		for (String id : ids) if (!p.sent.contains(id) && p.queue.add(id)) added.add(id);
+		if (added.isEmpty()) return;
+		store.markDirty();
+		if (store.debug) say(text("Recognized (" + why + "): " + String.join(", ", added), ChatFormatting.GRAY));
+		if (nextSendAt == 0 || nextSendAt > System.currentTimeMillis() + 5000) nextSendAt = System.currentTimeMillis() + 3000;
+	}
+
+	// ---------------------------------------------------------------- sending ticks
+	private static void maybeSend() {
+		Store.Profile p = current();
+		if (p == null || !p.ironman || p.queue.isEmpty() || store.token.isEmpty() || inFlight) return;
+		if (System.currentTimeMillis() < nextSendAt || p.mcUuid.isEmpty()) return;
+		final String id = profileId;
+		List<String> batch = new ArrayList<>(p.queue).subList(0, Math.min(250, p.queue.size()));
+		inFlight = true;
+		Api.ticks(store.token, p.mcUuid, p.mcName, id, p.cute, batch).thenAccept(r -> Minecraft.getInstance().execute(() -> {
+			inFlight = false;
+			Store.Profile q = store.profiles.get(id);
+			if (q == null) return;
+			if (r.status() == 401) { signedOut(); return; }
+			if (!r.ok()) { nextSendAt = System.currentTimeMillis() + (r.status() == 429 ? 60000 : 30000); return; }
+			switch (r.str("status")) {
+				case "saved" -> {
+					batch.forEach(q.queue::remove);
+					q.sent.addAll(batch);
+					store.markDirty();
+					int n = r.num("added");
+					if (n > 0) say(text("Ticked " + n + " step" + (n == 1 ? "" : "s") + " on your chart.", ChatFormatting.GREEN));
+					nextSendAt = q.queue.isEmpty() ? 0 : System.currentTimeMillis() + 2000;
+				}
+				case "unlinked" -> {
+					nextSendAt = System.currentTimeMillis() + 60000;
+					if (unlinkedTold.add(id)) say(text("New profile " + (q.cute.isEmpty() ? "" : q.cute + " ") + "found! Pick a chart for it in your ", ChatFormatting.WHITE)
+						.append(link("Inbox on the website", Api.SITE)).append(text(". Your ticks wait until then.", ChatFormatting.WHITE)));
+				}
+				default -> nextSendAt = System.currentTimeMillis() + 30000;
+			}
+		}));
+	}
+
+	/** Sends everything again (e.g. after the player cleared a chart on the website). */
+	private static void resend() {
+		Store.Profile p = current();
+		if (p == null) { say(text("Join SkyBlock first, so the mod knows your profile.", ChatFormatting.YELLOW)); return; }
+		p.queue.addAll(p.sent);
+		p.sent.clear();
+		store.markDirty();
+		nextSendAt = System.currentTimeMillis();
+		say(text("Sending all " + p.queue.size() + " known steps again.", ChatFormatting.GRAY));
+	}
+
+	// ---------------------------------------------------------------- sign in with browser
+	private static void login() {
+		Minecraft mc = Minecraft.getInstance();
+		if (loginPolling) { say(text("Sign-in is already waiting for you in the browser.", ChatFormatting.YELLOW)); return; }
+		String[] who = me(mc);
+		if (who[0].isEmpty()) { say(text("Couldn't read your Minecraft account.", ChatFormatting.RED)); return; }
+		say(text("Opening the website...", ChatFormatting.GRAY));
+		Api.start(who[0], who[1]).thenAccept(r -> mc.execute(() -> {
+			if (!r.ok()) { say(text(r.status() == 0 ? "Couldn't reach skyblockprogression.com. Check your internet and try again." : "The website said no: " + r.str("message"), ChatFormatting.RED)); return; }
+			loginRequest = r.str("request"); loginSecret = r.str("secret");
+			loginUntil = System.currentTimeMillis() + Math.max(60, r.num("expires_in")) * 1000L;
+			loginNextPoll = System.currentTimeMillis() + 3000;
+			loginPolling = true;
+			String url = r.str("url");
+			openInBrowser(url);
+			say(text("Your browser should open now. Click ", ChatFormatting.WHITE).append(text("Allow", ChatFormatting.GREEN)).append(text(" there. ", ChatFormatting.WHITE))
+				.append(link("[Open the page]", url)).append(text(" if nothing opened.", ChatFormatting.GRAY)));
+		}));
+	}
+
+	private static void pollLogin() {
+		long now = System.currentTimeMillis();
+		if (now < loginNextPoll) return;
+		if (now > loginUntil) { loginPolling = false; say(text("Sign-in timed out. Type /sbp login to try again.", ChatFormatting.YELLOW)); return; }
+		loginNextPoll = Long.MAX_VALUE;   // one request at a time
+		Api.finish(loginRequest, loginSecret).thenAccept(r -> Minecraft.getInstance().execute(() -> {
+			if (!loginPolling) return;
+			String st = r.ok() ? r.str("status") : "";
+			if ("done".equals(st) && r.str("token").startsWith("sbp_")) {
+				loginPolling = false;
+				store.token = r.str("token"); store.signedInAs = r.str("mc_name"); store.markDirty(); store.saveIfDirty();
+				unlinkedTold.clear();
+				say(text("Signed in! The mod now ticks steps on your chart while you play.", ChatFormatting.GREEN));
+				nextSendAt = System.currentTimeMillis();
+			} else if ("gone".equals(st)) {
+				loginPolling = false;
+				say(text("That sign-in ran out. Type /sbp login to try again.", ChatFormatting.YELLOW));
+			} else {
+				loginNextPoll = System.currentTimeMillis() + (r.status() == 429 ? 15000 : 3000);
+			}
+		}));
+	}
+
+	private static void logout() {
+		if (store.token.isEmpty()) { say(text("You're not signed in.", ChatFormatting.GRAY)); return; }
+		Api.signout(store.token);
+		store.token = ""; store.signedInAs = ""; store.markDirty(); store.saveIfDirty();
+		say(text("Signed out on this PC. Your ticks on the website stay.", ChatFormatting.GRAY));
+	}
+
+	private static void signedOut() {
+		store.token = ""; store.markDirty();
+		say(text("This PC was unlinked on the website. ", ChatFormatting.YELLOW).append(button("[Sign in again]", "/sbp login", "Opens skyblockprogression.com in your browser")));
+	}
+
+	private static void status() {
+		Store.Profile p = current();
+		say(text("Skyblock Progression mod " + VERSION, ChatFormatting.AQUA));
+		say(store.token.isEmpty() ? text(" Not signed in. ", ChatFormatting.YELLOW).append(button("[Sign in]", "/sbp login", "Opens skyblockprogression.com in your browser"))
+			: text(" Signed in" + (store.signedInAs.isEmpty() ? "" : " (Minecraft account " + store.signedInAs + ")") + ". ", ChatFormatting.GREEN).append(button("[Sign out]", "/sbp logout", "Stop ticking from this PC")));
+		if (!onSkyblock) { say(text(" Not on Hypixel SkyBlock right now.", ChatFormatting.GRAY)); return; }
+		if (p == null) { say(text(" Profile not recognized yet. Type /profileid once so the mod learns it.", ChatFormatting.YELLOW)); return; }
+		say(text(" Profile: " + (p.cute.isEmpty() ? "?" : p.cute) + (p.ironman ? " (Ironman)" : " (not Ironman: nothing is sent)"), p.ironman ? ChatFormatting.WHITE : ChatFormatting.YELLOW));
+		say(text(" Waiting to send: " + p.queue.size() + " · Sent: " + p.sent.size() + " · Skills known: " + p.skills.size() + " · Collections known: " + p.colls.size(), ChatFormatting.GRAY));
+		say(text(" Tip: open your Skills menu, your Collections menus and your Accessory Bag once, so the mod can read them.", ChatFormatting.GRAY));
+	}
+
+	// ---------------------------------------------------------------- helpers
+	private static String[] me(Minecraft mc) {
+		try {
+			var u = mc.getUser();
+			return new String[]{u.getProfileId().toString().replace("-", "").toLowerCase(Locale.ROOT), u.getName()};
+		} catch (Throwable t) { once("user", t); return new String[]{"", ""}; }
+	}
+
+	/** Opens a link in the browser. Tries the game's own helper (its name differs between versions), else the clickable chat link is the fallback. */
+	private static void openInBrowser(String url) {
+		URI uri = URI.create(url);
+		for (String[] way : new String[][]{{"com.mojang.blaze3d.Blaze3D", "openUri"}, {"net.minecraft.util.Util", "getPlatform"}, {"net.minecraft.Util", "getPlatform"}}) {
+			try {
+				Class<?> c = Class.forName(way[0]);
+				if (way[1].equals("openUri")) { c.getMethod("openUri", URI.class).invoke(null, uri); return; }
+				Object os = c.getMethod("getPlatform").invoke(null);
+				os.getClass().getMethod("openUri", URI.class).invoke(os, uri);
+				return;
+			} catch (Throwable ignored) { }
+		}
+	}
+
+	private static final Set<String> told = new HashSet<>();
+	/** Logs a problem once per part, so a game update that breaks one part doesn't spam the log. */
+	public static void once(String part, Throwable t) { if (told.add(part)) LOG.warn("[Skyblock Progression] '{}' doesn't work on this game version", part, t); }
+
+	private static MutableComponent text(String s, ChatFormatting color) { return Component.literal(s).withStyle(color); }
+	private static MutableComponent button(String label, String command, String hover) {
+		return Component.literal(label).withStyle(s -> s.withColor(ChatFormatting.AQUA).withUnderlined(true)
+			.withClickEvent(new ClickEvent.RunCommand(command)).withHoverEvent(new HoverEvent.ShowText(Component.literal(hover))));
+	}
+	private static MutableComponent link(String label, String url) {
+		return Component.literal(label).withStyle(s -> s.withColor(ChatFormatting.AQUA).withUnderlined(true)
+			.withClickEvent(new ClickEvent.OpenUrl(URI.create(url))).withHoverEvent(new HoverEvent.ShowText(Component.literal(url))));
+	}
+	private static void say(Component msg) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		try { mc.player.sendSystemMessage(Component.literal("[SBP] ").withStyle(ChatFormatting.DARK_AQUA).append(msg)); }
+		catch (Throwable t) { once("chat output", t); }
+	}
+}
