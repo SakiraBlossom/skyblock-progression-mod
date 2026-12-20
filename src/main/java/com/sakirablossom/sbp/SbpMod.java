@@ -60,6 +60,7 @@ public final class SbpMod implements ClientModInitializer {
 	public void onInitializeClient() {
 		store = Store.load();
 		rules = Rules.load();
+		Game.trackScreens();
 
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (overlay) return;

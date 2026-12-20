@@ -1,7 +1,9 @@
 package com.sakirablossom.sbp;
 
 import net.minecraft.ChatFormatting;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.player.Inventory;
@@ -138,9 +140,18 @@ public final class Game {
 	/** An open chest-like menu: its title and the names of the items in the menu's own slots (not the player's inventory). */
 	public record Menu(String title, List<String> names) {}
 
+	/** The open screen, tracked through Fabric's screen events (works on every game version). */
+	private static Screen openScreen = null;
+	public static void trackScreens() {
+		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+			openScreen = screen;
+			ScreenEvents.remove(screen).register(gone -> { if (openScreen == gone) openScreen = null; });
+		});
+	}
+
 	public static Menu openMenu(Minecraft mc) {
 		try {
-			if (!(mc.screen instanceof AbstractContainerScreen<?> s)) return null;
+			if (!(openScreen instanceof AbstractContainerScreen<?> s)) return null;
 			List<String> names = new ArrayList<>();
 			for (Slot slot : s.getMenu().slots) {
 				if (slot.container instanceof Inventory) continue;

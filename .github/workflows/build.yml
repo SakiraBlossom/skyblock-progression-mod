@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - mc: "26.1"
@@ -27,6 +28,7 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --stacktrace
