@@ -110,7 +110,7 @@ public final class HudShots implements FabricClientGameTest {
 			for (int i = 0; i < max.length; i++) {
 				final int n = i;
 				bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b" + max[i] + "/" + max[i] + "\u270E Mana");
-				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; Skin.use(Skin.values())[n % 4]; GuiMod.config().style = Bars.Style.FRAMED; });
+				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; Skin.use(Skin.values()[n % 4]); GuiMod.config().style = Bars.Style.FRAMED; });
 				context.waitTicks(5);
 				context.takeScreenshot("9-mana-" + i);
 			}
