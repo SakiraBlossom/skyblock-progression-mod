@@ -1,14 +1,17 @@
 package com.sakirablossom.sbpgui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.Event;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -59,7 +62,10 @@ public final class GuiMod implements ClientModInitializer {
 			return rest.equals(s.trim()) ? message : Component.literal(rest);
 		});
 
+		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-gui", "main"));
+		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.settings", InputConstants.Type.KEYSYM, InputConstants.KEY_O, keys));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
 		});

@@ -1,5 +1,6 @@
 package com.sakirablossom.sbpgui.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sakirablossom.sbpgui.Bars;
 import com.sakirablossom.sbpgui.GuiMod;
 import com.sakirablossom.sbpgui.SettingsScreen;
@@ -84,7 +85,8 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.options.guiScale().set(4); mc.resizeGui(); });
 			context.waitTicks(5);
 			context.takeScreenshot("5-scale-4");
-			context.setScreen(SettingsScreen::new);
+			context.getInput().pressKey(InputConstants.KEY_O);
+			context.waitForScreen(SettingsScreen.class);
 			context.waitTicks(5);
 			context.takeScreenshot("6-settings");
 			context.setScreen(() -> null);
