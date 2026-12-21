@@ -9,8 +9,10 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,10 +38,22 @@ public final class ChartMod implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (key.consumeClick()) openSoon = true;
 			if (openSoon) { openSoon = false; open(); }
-			if (++tick % 100 == 0 && mc.level != null) progress().refresh();
+			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
+			if (mc.level != null) Guide.tick(mc, data().byId.get(progress().tracked()));
 		});
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })));
+	}
+
+	/** The tracker may have found new steps while you play. A new rank gets a sound and a line in your own chat. */
+	private static void lookForNews(Minecraft mc) {
+		int before = progress().rank();
+		String profile = progress().profile();
+		progress().refresh();
+		int r = progress().rank();
+		if (r <= before || !profile.equals(progress().profile()) || mc.player == null) return;
+		Sounds.rankUp();
+		mc.player.sendSystemMessage(Component.literal("Rank up! You are now " + data().rankName(r) + " on the chart. A new theme is waiting in the GUI settings.").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Uses the theme picked in the GUI mod, if that is installed. */
@@ -52,7 +66,9 @@ public final class ChartMod implements ClientModInitializer {
 
 	// ---------- what other Skyblock Progression mods can ask for ----------
 
-	public static void open() { theme(); progress().refresh(); Minecraft.getInstance().gui.setScreen(new ChartScreen()); }
+	public static void open() { theme(); progress().refresh(); Minecraft.getInstance().gui.setScreen(new ChartScreen()); Sounds.open(); }
+	/** For the automatic screenshots: track a step and act as if we were on that island. */
+	public static void testGuide(String step, String area) { if (!progress().tracked().equals(step)) progress().track(step); Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */
 	public static Object rank() { return progress().rank(); }
 	/** The tracked step, or the first one that is open. */

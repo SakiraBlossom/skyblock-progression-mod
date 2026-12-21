@@ -161,7 +161,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		panel(g, box);
 		switch (layout) {
 			case GRID -> {
-				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY && (s.hasItem() || !hasFiller())) k.bigSlot(g, s.x - 3, s.y - 3, false); }
+				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY) k.bigSlot(g, s.x - 3, s.y - 3, false); }
 			}
 			case CARDS -> {
 				for (Card c : cards) card(g, c, c.box().has(mx, my));
@@ -178,8 +178,6 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		}
 		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : name);
 	}
-
-	private boolean hasFiller() { for (int i = 0; i < size; i++) if (Items.filler(menu.getSlot(i).getItem())) return true; return false; }
 
 	/** Icon, name and a progress bar with its percentage. */
 	private void card(GuiGraphicsExtractor g, Card c, boolean hot) {

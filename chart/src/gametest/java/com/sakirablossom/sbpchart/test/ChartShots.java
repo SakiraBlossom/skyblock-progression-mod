@@ -31,7 +31,7 @@ public final class ChartShots implements FabricClientGameTest {
 				var all = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in)).getAsJsonObject().getAsJsonArray("stages");
 				StringBuilder ids = new StringBuilder();
 				int n = 0;
-				for (var s : all) for (var st : s.getAsJsonObject().getAsJsonArray("steps")) { String id = st.getAsJsonObject().get("id").getAsString(); if (id.startsWith("start:") || id.startsWith("hub:") && ++n < 50 || id.matches("(f1|m1|s1|d1|w1):.*") && ++n % 3 != 0) ids.append(ids.isEmpty() ? "" : ",").append('"').append(id).append('"'); }
+				for (var s : all) for (var st : s.getAsJsonObject().getAsJsonArray("steps")) { String id = st.getAsJsonObject().get("id").getAsString(); if (id.startsWith("start:") && !id.contains("rookie-pickaxe") || id.startsWith("hub:") && ++n < 50 || id.matches("(f1|m1|s1|d1|w1):.*") && ++n % 3 != 0) ids.append(ids.isEmpty() ? "" : ",").append('"').append(id).append('"'); }
 				Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression.json"), "{\"token\":\"\",\"profiles\":{\"a\":{\"cute\":\"Grapes\",\"sent\":[" + ids + "],\"queue\":[]},\"b\":{\"cute\":\"Lemon\",\"sent\":[],\"queue\":[]}}}");
 			} catch (java.io.IOException e) { throw new AssertionError(e); }
 			open(context, null, null);
@@ -48,6 +48,17 @@ public final class ChartShots implements FabricClientGameTest {
 			context.waitTicks(4);
 			context.takeScreenshot("6-scale4");
 			context.setScreen(() -> null);
+			// the petal trail around a wall
+			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
+			world.getServer().runCommand("/tp @a 14 -60 -80 180 25");
+			world.getServer().runCommand("/fill 6 -60 -88 18 -57 -88 minecraft:stone_bricks");
+			world.getServer().runCommand("/fill 12 -60 -104 26 -57 -104 minecraft:oak_planks");
+			context.runOnClient(mc -> ChartMod.testGuide("w2:none", ""));
+			context.runOnClient(mc -> ChartMod.testGuide("start:rogue-sword", ""));
+			world.getServer().runCommand("/setblock 14 -60 -114 minecraft:cherry_log");
+			context.runOnClient(mc -> ChartMod.testGuide("start:buy-a-rookie-pickaxe", "Hub"));
+			context.waitTicks(110);
+			context.takeScreenshot("7-trail");
 		}
 	}
 }

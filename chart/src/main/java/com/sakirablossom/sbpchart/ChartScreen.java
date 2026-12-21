@@ -21,7 +21,7 @@ import java.util.Map;
 
 /** The quest book: your next steps or the NPC quests on the left, the whole tree on the right. */
 public final class ChartScreen extends Screen {
-	private static final int COL = 84, LANE = 58, ROW = 23, TRUNK = 26;
+	private static final int COL = 112, LANE = 58, ROW = 23, TRUNK = 26;
 	private static final String[] TIERS = {"Meadow", "Ocean", "Frost", "Amethyst", "Honey", "Ember", "Blossom Night", "Dragon", "Starlight"};
 	/** A fitting item for every stage. */
 	private static final Map<String, String> ICONS = new HashMap<>();
@@ -65,7 +65,7 @@ public final class ChartScreen extends Screen {
 		int half = (leftW - 22) / 2;
 		addRenderableWidget(new SkinButton(15, top + 47, half - 1, 19, () -> (quests ? "" : "> ") + "Next steps", () -> { quests = false; listScroll = 0; }));
 		addRenderableWidget(new SkinButton(15 + half + 1, top + 47, half - 1, 19, () -> (quests ? "> " : "") + "NPC quests", () -> { quests = true; listScroll = 0; }));
-		if (!placed) { placed = true; zoom = width < 560 ? .75f : .9f; panX = 14; panY = 24; }
+		if (!placed) { placed = true; zoom = width < 560 ? .7f : .8f; panX = 14; panY = 24; }
 	}
 
 	/** For the automatic screenshots. */
@@ -215,23 +215,24 @@ public final class ChartScreen extends Screen {
 		g.pose().pushMatrix();
 		g.pose().translate(rightX + panX, top + panY);
 		g.pose().scale(zoom, zoom);
-		int trunk = 11 + COL + 40;
 		boolean hub = pro.part(data.lanes.getFirst().getLast()) >= 1;
 		int dim = 0xFF000000 | Skin.mix(k.soft & 0xFFFFFF, k.dark ? 0x201828 : 0xD9BD8E, .55f), lit = k.accent;
 		// from "Hub" down to every branch
 		int lastLane = data.lanes.size() - 1;
-		wire(g, trunk - 18, 26, trunk + 10, 26, hub ? lit : dim);
-		wire(g, trunk + 8, 26, trunk + 8, lastLane * LANE - 12, hub ? lit : dim);
+		int first = 11 + COL + 11;
+		wire(g, first, 38, first, LANE - 14, hub ? lit : dim);
+		wire(g, 0, LANE - 14, first, LANE - 14, hub ? lit : dim);
+		wire(g, 0, LANE - 14, 0, lastLane * LANE + 23, hub ? lit : dim);
 		for (int l = 0; l < data.lanes.size(); l++) {
 			List<Data.Stage> lane = data.lanes.get(l);
 			Data.Branch b = data.branch.get(lane.getFirst().branch);
 			int y = l * LANE;
-			if (l > 0) { wire(g, 0, y - 12, trunk + 10, y - 12, hub ? lit : dim); wire(g, 0, y - 12, 0, y + 26, hub ? lit : dim); wire(g, 0, y + 26, 10, y + 26, hub ? lit : dim); }
+			if (l > 0) wire(g, 0, y + 23, 9, y + 23, hub ? lit : dim);
 			g.text(font, b.name, 13, y - 1, k.dark ? 0xFF000000 | b.rgb() : 0xFF000000 | Skin.mix(b.rgb(), 0x301820, .55f), k.dark);
 			for (Data.Stage s : lane) {
 				int x = 11 + s.column * COL;
 				float p = pro.part(s);
-				if (s.column > 0) wire(g, x - COL + 28, y + 26, x, y + 26, pro.part(lane.get(s.column - 1)) >= 1 ? 0xFF000000 | b.rgb() : dim);
+				if (s.column > 0) wire(g, x - 7, y + 23, x - 2, y + 23, pro.part(lane.get(s.column - 1)) >= 1 ? 0xFF000000 | b.rgb() : dim);
 			}
 			for (Data.Stage s : lane) {
 				int x = 11 + s.column * COL;
@@ -241,15 +242,15 @@ public final class ChartScreen extends Screen {
 				k.bigSlot(g, x, y + 12, s == stage || step != null && step.stage == s || hot);
 				g.item(item(s), x + 3, y + 15);
 				if (p >= 1) icon(g, Skin.Icon.CHECK, x + 12, y + 23, 12);
-				g.text(font, cut(s.title, COL - 30), x + 26, y + 14, k.text, k.dark);
+				g.text(font, cut(s.title, COL - 34), x + 26, y + 14, k.text, k.dark);
 				small(g, Math.round(p * s.steps.size()) + " of " + s.steps.size(), x + 26, y + 25, k.soft);
-				bar(g, x + 26, y + 32, COL - 34, p, b.rgb());
+				bar(g, x + 26, y + 32, COL - 36, p, b.rgb());
 				if (in) hits.add(new Hit((int) hx, (int) hy, (int) ((COL - 6) * zoom), (int) (40 * zoom), () -> { stage = s; step = null; sideScroll = 0; }));
 			}
 		}
 		g.pose().popMatrix();
 		g.disableScissor();
-		ribbon(g, rightX, rightW, top - 6, "The whole tree");
+		if (step == null && stage == null) ribbon(g, rightX, rightW, top - 6, "The whole tree");
 		String help = "Drag to move, scroll to zoom";
 		if (step == null && stage == null) { int w = font.width(help) * 3 / 4 + 8; g.fill(rightX + rightW - w - 10, bottom - 20, rightX + rightW - 10, bottom - 10, 0xA0140F1A); small(g, help, rightX + rightW - w - 6, bottom - 18, 0xFFCFC6D8); }
 	}
@@ -340,7 +341,7 @@ public final class ChartScreen extends Screen {
 		String state = ok ? tracker ? "Done, found by the tracker" : "Done, ticked by you" : can ? "You can do this now" : "Locked: finish the steps below first";
 		small(g, state, x, y + 1, k.soft);
 		y += 12;
-		int buttons = bottom - 34, start = y, end = buttons - 4;
+		int buttons = bottom - 34, start = y, end = buttons - (Guide.goal(step) != null && !ok ? 12 : 4);
 		g.enableScissor(x - 4, start, x + w + 6, end);
 		int yy = y - sideScroll, begin = yy;
 		if (step.npc != null) { text(g, cut("Where: " + step.place, w), x, yy + 2, k.soft); yy += 13; for (FormattedCharSequence l : font.split(Component.literal(step.where), w)) { g.text(font, l, x, yy, k.text, k.dark); yy += 10; } yy += 4; }
@@ -353,12 +354,15 @@ public final class ChartScreen extends Screen {
 		sideMax = Math.max(0, yy - begin - (end - start));
 		sideScroll = Math.clamp(sideScroll, 0, sideMax);
 		scrollbar(g, x + w + 5, start, end, sideScroll, sideMax);
+		if (Guide.goal(step) != null && !ok) small(g, on(step) ? "Follow the petals when you are on this island." : "Track this to see a petal trail to it.", x, buttons - 9, k.soft);
 		int half = w / 2 - 2;
 		boolean on = step.id.equals(pro.tracked());
-		if (!ok) button(g, k, x, buttons, half, on ? "Stop tracking" : "Track this", mx, my, () -> pro.track(step.id));
+		if (!ok) button(g, k, x, buttons, half, on ? "Stop tracking" : "Track this", mx, my, () -> { pro.track(step.id); Sounds.track(); });
 		if (tracker) return;
-		button(g, k, ok ? x : x + half + 4, buttons, ok ? w : half, ok ? "Not done yet" : "I did this", mx, my, () -> pro.toggle(step.id));
+		button(g, k, ok ? x : x + half + 4, buttons, ok ? w : half, ok ? "Not done yet" : "I did this", mx, my, () -> { boolean was = pro.done.contains(step.id); int before = pro.rank(); pro.toggle(step.id); if (was) Sounds.undo(); else if (pro.rank() > before) Sounds.rankUp(); else Sounds.done(); });
 	}
+
+	private boolean on(Data.Step s) { return s.id.equals(pro.tracked()); }
 
 	private int links(GuiGraphicsExtractor g, Skin k, String head, List<String> ids, int x, int y, int w, int start, int end, int mx, int my) {
 		if (ids.isEmpty()) return y;
@@ -387,6 +391,7 @@ public final class ChartScreen extends Screen {
 
 	/** Shows a step and moves the tree so that its stage can be seen left of the details. */
 	private void pick(Data.Step s) {
+		Sounds.page();
 		step = s; stage = s.stage; sideScroll = 0;
 		if (s.stage == null) return;
 		int room = rightW - sideW();

@@ -57,6 +57,7 @@ public final class ThemeScreen extends Screen {
 			if (e.x() >= x(i) && e.y() >= y(i) && e.x() < x(i) + CARD_W && e.y() < y(i) + CARD_H && Ranks.unlocked(all[i])) {
 				GuiMod.config().skin = all[i];
 				Skin.use(all[i]);
+				minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 1.1f));
 				GuiMod.config().save();
 				return true;
 			}
