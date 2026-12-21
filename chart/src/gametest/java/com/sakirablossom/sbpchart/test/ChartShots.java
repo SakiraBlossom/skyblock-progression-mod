@@ -1,0 +1,53 @@
+package com.sakirablossom.sbpchart.test;
+
+import com.sakirablossom.sbpchart.ChartMod;
+import com.sakirablossom.sbpchart.ChartScreen;
+import com.sakirablossom.sbpchart.Skin;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.file.Files;
+
+/** Writes a made-up tracker file, opens the quest book in the real game and takes pictures. */
+public final class ChartShots implements FabricClientGameTest {
+	private static void open(ClientGameTestContext c, String step, String stage) {
+		c.runOnClient(mc -> { ChartMod.open(); ((ChartScreen) mc.gui.screen()).show(step, stage); });
+		c.waitTicks(4);
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.runOnClient(mc -> mc.options.guiScale().set(3));
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			context.waitTicks(40);
+			open(context, null, null);
+			context.takeScreenshot("1-fresh");
+			context.setScreen(() -> null);
+			try {
+				var in = ChartMod.class.getResourceAsStream("/chart.json");
+				var all = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in)).getAsJsonObject().getAsJsonArray("stages");
+				StringBuilder ids = new StringBuilder();
+				int n = 0;
+				for (var s : all) for (var st : s.getAsJsonObject().getAsJsonArray("steps")) { String id = st.getAsJsonObject().get("id").getAsString(); if (id.startsWith("start:") || id.startsWith("hub:") && ++n < 50 || id.matches("(f1|m1|s1|d1|w1):.*") && ++n % 3 != 0) ids.append(ids.isEmpty() ? "" : ",").append('"').append(id).append('"'); }
+				Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression.json"), "{\"token\":\"\",\"profiles\":{\"a\":{\"cute\":\"Grapes\",\"sent\":[" + ids + "],\"queue\":[]},\"b\":{\"cute\":\"Lemon\",\"sent\":[],\"queue\":[]}}}");
+			} catch (java.io.IOException e) { throw new AssertionError(e); }
+			open(context, null, null);
+			context.takeScreenshot("2-next-and-tree");
+			System.out.println("RANK " + ChartMod.rank() + " NEXT " + ChartMod.next());
+			open(context, null, "m2");
+			context.takeScreenshot("3-stage");
+			open(context, "m3:enter-the-crystal-hollows", "m3");
+			context.takeScreenshot("4-step");
+			context.runOnClient(mc -> { Skin.use(Skin.STORYBOOK); ((ChartScreen) mc.gui.screen()).show("start:library-card-librarian", null); });
+			context.getInput().setCursorPos(480, 207); context.waitTicks(1); context.getInput().pressMouse(0); context.waitTicks(4);
+			context.takeScreenshot("5-quests-storybook");
+			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.CRYSTAL); ((ChartScreen) mc.gui.screen()).show(null, null); });
+			context.waitTicks(4);
+			context.takeScreenshot("6-scale4");
+			context.setScreen(() -> null);
+		}
+	}
+}
