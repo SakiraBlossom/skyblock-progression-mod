@@ -122,6 +122,9 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/effect give @a instant_health 1 1"); context.waitTicks(15); world.getServer().runCommand("/damage @a[limit=1] 0.5"); GuiMod.config().numbers = true;
 			bar(world, "\u00A7c1,130/2,000\u2764     \u00A7b640/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-half");
 			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); for (int i = 0; i < 12; i++) { context.waitTicks(3); context.takeScreenshot("9-wave-" + i); } context.takeScreenshot("9-hearts-last");
+			for (String e : new String[]{"speed", "strength", "night_vision", "poison", "slowness"}) world.getServer().runCommand("/effect give @a[limit=1] " + e + " 600 0");
+			context.waitTicks(10); context.takeScreenshot("9-effects");
+			world.getServer().runCommand("/effect clear @a");
 			// Hypixel's dungeon compass: a long line of blanks with short names in it, sent again and again while you turn
 			for (String c : new String[]{"remove test:two", "remove test:boss", "add test:friend \"x\"", "set test:friend value 100", "set test:friend color yellow", "set test:friend players @a"}) world.getServer().runCommand("/bossbar " + c);
 			context.runOnClient(mc -> BossBars.testName("Not", "Notch"));      // known by name only, not in the player list

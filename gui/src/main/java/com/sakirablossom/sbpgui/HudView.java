@@ -20,6 +20,8 @@ public final class HudView {
 	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;
 
 	static final int HOTBAR_END = LEFT + 9 * SLOT + 8 * GAP + 4;
+	/** Under the hotbar and the name of the held item. */
+	static final int EFFECTS_Y = NAME_Y + 12;
 
 	private static String lastKey = "";
 	private static long nameSince = 0;
@@ -38,8 +40,18 @@ public final class HudView {
 		// The hotbar left the bottom, so what sat on top of it moves down.
 		shift(VanillaHudElements.AIR_BAR, 10);
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
-		// Potion effects sit where the bars are now.
-		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT);
+		// Potion effects sit just under the hotbar, starting at its left edge.
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, old -> (g, t) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (!GuiMod.active() || mc.player == null) { old.extractRenderState(g, t); return; }
+			int good = 0, bad = 0;
+			for (var e : mc.player.getActiveEffects()) if (e.showIcon()) { if (e.getEffect().value().isBeneficial()) good++; else bad++; }
+			if (good + bad == 0) return;
+			g.pose().pushMatrix();
+			g.pose().translate(LEFT - (g.guiWidth() - 25 * Math.max(good, bad)), EFFECTS_Y - 1);      // the game puts them at the right edge, one row each for good and bad
+			old.extractRenderState(g, t);
+			g.pose().popMatrix();
+		});
 	}
 
 	private static void hide(Identifier id) {
