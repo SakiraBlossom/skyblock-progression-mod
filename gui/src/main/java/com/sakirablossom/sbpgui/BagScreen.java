@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 /** The inventory on SkyBlock: bag under the hotbar, gear in the middle, quick buttons at the bottom right. */
 public final class BagScreen extends SbScreen<InventoryMenu> {
 	private static final String[] GEAR = {"Necklace", "Cloak", "Belt", "Gloves"}, ARMOR = {"Helmet", "Chestplate", "Leggings", "Boots"};
-	/** Gear in the middle of the screen: equipment, your character, armor, and a row with pet, settings and character button below. */
+	/** Gear at the right edge, halfway down: equipment, your character, armor, and a row with pet, settings and character button below. */
 	private Box gear;
 	private int left, right, row, below;               // x of the equipment and armor columns, x and y of the row below
 
@@ -21,8 +21,8 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	@Override
 	void build() {
 		boolean body = GuiMod.config().character;
-		int inside = body ? 104 : 46, w = Math.max(70, inside), bagEnd = 284, mid = Math.max(width / 2, bagEnd + w / 2);
-		int x = mid - w / 2, lowest = x + w > width - 132 ? height - 90 - 118 : height - 124, y0 = Math.max(62, Math.min(height / 2 - 59, lowest));
+		int inside = body ? 104 : 46, w = Math.max(70, inside), mid = width - 8 - w / 2;
+		int x = mid - w / 2, lowest = height - 90 - 118, y0 = Math.max(62, Math.min(height / 2 - 59, lowest));
 		gear = new Box(x, y0, w, 118);
 		boxes.add(gear);
 		left = mid - inside / 2; right = left + inside - 22; row = mid - 35; below = y0 + 96;
@@ -60,8 +60,9 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 		}
 		if (GuiMod.STATS.defense > 0) {                 // like Terraria: your defense right by your armor
 			String d = String.format(java.util.Locale.ROOT, "%,d", GuiMod.STATS.defense);
-			Skin.shield(g, right + 26, gear.y() + 3);
-			outlined(g, d, right + 44, gear.y() + 7);
+			int end = Math.min(left, row) - 6;
+			outlined(g, d, end - font.width(d), gear.y() + 7);
+			Skin.shield(g, end - font.width(d) - 18, gear.y() + 3);
 		}
 		k.bigSlot(g, row, below, true);
 		show(g, Side.pet, row, below, Skin.Icon.PETS);
