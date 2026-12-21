@@ -123,8 +123,9 @@ public final class Bars {
 	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, int beat) {
 		if (left <= .02f) return;
 		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
-		boolean big = beat >= 0 && Math.floorMod(System.currentTimeMillis() - beat * 80L, 1800L) < 200;
-		Skin.heart(g, x - 3, y - 3 + (beat >= 0 ? 0 : size - 1), look, size, big, left >= .98f ? 1 : .45f + .55f * left);
+		long t = beat < 0 ? 999 : Math.floorMod(System.currentTimeMillis() - beat * 90L, 2200L);
+		int swell = t < 70 ? 1 : t < 200 ? 2 : t < 290 ? 1 : 0;
+		Skin.heart(g, x - 3, y - 3 + (beat >= 0 ? 0 : size - 1), look, size, swell, left >= .98f ? 1 : .45f + .55f * left);
 	}
 
 	static int mix(int a, int b, float k) {

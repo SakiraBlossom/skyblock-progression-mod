@@ -204,8 +204,8 @@ public enum Skin {
 	}
 	/** The scrolls that hold the two round windows together. cx, cy = middle of the upper one. The clasp (front) lies on top of the frames, the rest behind them. */
 	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1792, 288); }
-	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 1 = whole, then smaller and smaller down to 7; every size is its own drawing. big = one pixel bigger all around, with the light in the same place. */
-	static void heart(GuiGraphicsExtractor g, int x, int y, int look, int size, boolean big, float alpha) { g.blit(RenderPipelines.GUI_TEXTURED, HEARTS, x, y, (size - 1 + (big ? 7 : 0)) * 44, look * 44, 22, 22, 44, 44, 616, 528, Math.round(alpha * 255) << 24 | 0xFFFFFF); }
+	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 1 = whole, then smaller and smaller down to 7; every size is its own drawing. beat 0 = calm, 1 = a little brighter, 2 = fills its socket up to the metal. */
+	static void heart(GuiGraphicsExtractor g, int x, int y, int look, int size, int beat, float alpha) { g.blit(RenderPipelines.GUI_TEXTURED, HEARTS, x, y, (size - 1 + beat * 7) * 44, look * 44, 22, 22, 44, 44, 924, 528, Math.round(alpha * 255) << 24 | 0xFFFFFF); }
 	/** Small versions (9 x 9) of a few icons. False if there is none. */
 	public static boolean mini(GuiGraphicsExtractor g, Icon i, int x, int y) {
 		int n = switch (i) { case CHECK -> 0; case LOCK -> 1; case MENU -> 2; case CLOSE -> 3; case QUESTS -> 4; case RECIPES -> 5; case TRAVEL -> 6; case CHARACTER -> 7; default -> -1; };
