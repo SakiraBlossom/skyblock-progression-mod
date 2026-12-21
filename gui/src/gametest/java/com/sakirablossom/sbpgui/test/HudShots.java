@@ -2,6 +2,7 @@ package com.sakirablossom.sbpgui.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.sakirablossom.sbpgui.Bars;
+import com.sakirablossom.sbpgui.BossBars;
 import com.sakirablossom.sbpgui.GuiMod;
 import com.sakirablossom.sbpgui.SettingsScreen;
 import com.sakirablossom.sbpgui.Skin;
@@ -122,7 +123,7 @@ public final class HudShots implements FabricClientGameTest {
 			bar(world, "\u00A7c1,130/2,000\u2764     \u00A7b640/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-half");
 			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); for (int i = 0; i < 12; i++) { context.waitTicks(3); context.takeScreenshot("9-wave-" + i); } context.takeScreenshot("9-hearts-last");
 			// Hypixel's dungeon compass: a long line of blanks with short names in it, sent again and again while you turn
-			for (String c : new String[]{"remove test:two", "remove test:boss", "add test:friend \"x\"", "set test:friend players @a", "set test:friend value 100", "set test:friend color yellow"}) world.getServer().runCommand("/bossbar " + c);
+			for (String c : new String[]{"remove test:two", "remove test:boss", "add test:friend \"x\"", "set test:friend value 100", "set test:friend color yellow", "set test:friend players @a"}) world.getServer().runCommand("/bossbar " + c);
 			for (int i = 0; i <= 14; i++) {
 				int turn = i * 9;                            // 150 degrees over 44 blanks
 				world.getServer().runCommand("/tp @a[limit=1] ~ ~ ~ " + turn + " 0");
@@ -133,6 +134,8 @@ public final class HudShots implements FabricClientGameTest {
 				context.waitTicks(4);
 				if (i % 4 == 2) context.takeScreenshot("9-compass-" + i / 4);
 			}
+			System.out.println("SPAN " + context.computeOnClient(mc -> BossBars.testSpan()));
+			context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeGui(); }); context.waitTicks(3); context.takeScreenshot("9-compass-wide"); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
 			// a full bar with something unknown
 			world.getServer().runCommand("/bossbar set test:friend name \"Something new                      \""); context.waitTicks(40); context.takeScreenshot("9-friend");
 			world.getServer().runCommand("/bossbar remove test:friend");

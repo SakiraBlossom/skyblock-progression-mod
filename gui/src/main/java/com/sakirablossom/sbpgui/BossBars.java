@@ -27,6 +27,8 @@ public final class BossBars {
 	private static long lastFrame = 0;
 
 	private BossBars() {}
+	/** For the automatic tests: how many degrees the compass covers. */
+	public static float testSpan() { return Compass.span(); }
 
 	/** A boss is there: its bar takes the place of the quest box. */
 	static boolean fighting = false;
@@ -47,7 +49,7 @@ public final class BossBars {
 			remember(e.getName().getString());
 			float p = Math.clamp(e.getProgress(), 0f, 1f);
 			Trail t = TRAILS.get(e.getId());
-			if (Compass.is(plain, p) && (t == null || !t.boss)) { Compass.feed(e.getName()); TRAILS.remove(e.getId()); continue; }
+			if (Compass.is(e.getName().getString().replaceAll("\u00A7.", ""), p)) { Compass.feed(e.getName()); TRAILS.remove(e.getId()); continue; }
 			if (pointless(plain, p) && (t == null || !t.boss)) { TRAILS.remove(e.getId()); continue; }
 			alive.add(e.getId());
 			if (t == null) { t = new Trail(); t.shown = t.last = p; t.since = now; TRAILS.put(e.getId(), t); }

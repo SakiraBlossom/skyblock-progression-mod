@@ -139,8 +139,8 @@ final class Compass {
 		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		frame = now;
 		Skin k = Skin.now();
-		int mid = g.guiWidth() / 2, free = Math.min(mid - HudView.HOTBAR_END - 6, g.guiWidth() - 205 - mid), w = Math.clamp(free * 2, 120, 260) / 2 * 2, y = 3;
-		if (free < 60) y = 36;                                // no room between hotbar and bars: below them
+		int mid = g.guiWidth() / 2, free = Math.min(mid - HudView.HOTBAR_END - 6, g.guiWidth() - 265 - mid), w = Math.min(free * 2, 260), y = 3;
+		if (free < 70) { y = 34; w = 220; }                   // no room between hotbar and bars: below them
 		int x = mid - w / 2, l = x + 9, r = x + w - 9;
 		// dark glass, a bit lighter in the middle, with little lines that move when you turn
 		g.fill(l, y + 6, r, y + 16, 0xF0140E1A);
