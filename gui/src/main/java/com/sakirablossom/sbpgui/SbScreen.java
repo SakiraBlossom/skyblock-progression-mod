@@ -226,23 +226,41 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		{Skin.Icon.CALENDAR, "Calendar and events", "calendar"}, {Skin.Icon.TRADES, "Trades", "trades"}, {Skin.Icon.MENU, "SkyBlock menu", "sbmenu"}};
 	protected Box quick = new Box(0, 0, 0, 0);
 
+	/** Your place, and below it the step you follow in the quest book. Without the quest book: Hypixel's own objective. */
+	private static String goal() { return QuestBook.here() || Side.goal.isEmpty() ? QuestBook.next() : Side.goal; }
+	/** One line, or two when it is long and there is room. */
+	private java.util.List<String> goalLines() {
+		int w = 122 - 26;
+		String t = goal();
+		if (font.width(t) <= w || height < 300) return java.util.List.of(cut(t, w));
+		String first = font.plainSubstrByWidth(t, w);
+		int space = first.lastIndexOf(' ');
+		if (space > 0 && t.charAt(Math.min(first.length(), t.length() - 1)) != ' ') first = first.substring(0, space);
+		return java.util.List.of(first, cut(t.substring(first.length()).trim(), w));
+	}
+	private int infoHeight = 31;
+
 	protected void buildQuick() {
-		quick = new Box(width - 128, height - 86, 122, 80);
+		infoHeight = 21 + goalLines().size() * 10;
+		int h = 49 + infoHeight;
+		quick = new Box(width - 128, height - 6 - h, 122, h);
 		boxes.add(quick);
 		for (int i = 0; i < QUICK.length; i++) {
 			Object[] q = QUICK[i];
 			String cmd = (String) q[2];
-			addRenderableWidget(new SkinButton(quick.x() + 2 + i % 5 * 24, quick.y() + 34 + i / 5 * 24, 22, (Skin.Icon) q[0], (String) q[1],
+			addRenderableWidget(new SkinButton(quick.x() + 2 + i % 5 * 24, quick.y() + i / 5 * 24, 22, (Skin.Icon) q[0], (String) q[1],
 				() -> { if (cmd.isEmpty()) QuestBook.open(); else Screens.open(cmd); }).asSlot());
 		}
 	}
 
 	protected void drawQuick(GuiGraphicsExtractor g) {
 		Skin k = Skin.now();
-		k.soft(g, quick.x(), quick.y(), quick.w(), 31);
-		String area = Side.area.isEmpty() ? "SkyBlock" : Side.area, goal = Side.goal.isEmpty() ? QuestBook.next() : Side.goal;
-		g.text(font, cut(area, quick.w() - 14), quick.x() + 7, quick.y() + 6, k.accent, k.dark);
-		g.text(font, cut(goal, quick.w() - 14), quick.x() + 7, quick.y() + 17, k.soft, k.dark);
+		int x = quick.x(), y = quick.y() + 49;
+		k.soft(g, x, y, quick.w(), infoHeight);
+		g.text(font, cut(Side.area.isEmpty() ? "SkyBlock" : Side.area, quick.w() - 14), x + 7, y + 6, k.text, k.dark);
+		Skin.flower(g, x + 7, y + 17);
+		var lines = goalLines();
+		for (int i = 0; i < lines.size(); i++) if (22 + i * 10 < infoHeight) g.text(font, lines.get(i), x + 20, y + 17 + i * 10, k.accent, k.dark);
 	}
 
 	protected String cut(String s, int w) { return font.width(s) <= w ? s : font.plainSubstrByWidth(s, w - font.width("...")) + "..."; }

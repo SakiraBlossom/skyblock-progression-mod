@@ -266,9 +266,10 @@ def tipframes():
                 o.p(i*32+x,y,c)
     return o.up()
 MINI=dict(CHECK=[".........",".......OO","......OaO",".OO..OaO.","OaaOOaO..",".OaabO...","..ObO....","...O.....","........."],LOCK=["..OOOO..",".OccccO.",".Oc..cO.","OOOOOOOO","OyyyyyxO","OyyOOyxO","OyyOOyxO","OxxxxxxO","OOOOOOOO"],MENU=["....O....","...OyO...","...OyO...","OOOOyOOOO","OyyywyyxO",".OyyyyxO.",".OyyOyxO.","OyxO.OxxO","OOO...OOO"],CLOSE=["OOO...OOO","OrrO.OrRO",".OrrOrRO.","..OrrRO..","..OrrRO..",".OrrRrRO.","OrrO.OrRO","OOO...OOO","........."],QUESTS=[".OOOOOOO.","OPppppppO","OPppyppPO","OPpywypPO","OPppyppPO","OPppppppO","OPPPPPPPO","OcccccccO",".OOOOOOO."],RECIPES=["OOOO.OOOO","OcccOcccO","OcdcOcdcO","OcccOcccO","OcdcOcdcO","OcccOcccO","OccdOdccO",".OOdddOO.","...OOO..."],TRAVEL=["..OOOOO..",".OyyyyyO.","OycccrcyO","OyccrrcyO","OycOOOcyO","OycbbccyO","OycbcccyO",".OxxxxxO.","..OOOOO.."],CHARACTER=["..OOOOO..",".OdddddO.",".OdsssdO.",".OsOsOsO.",".OsssssO.","OObbbbbOO","OsbbbbbsO","OsbbbbbsO","OOOOOOOOO"])
-MP={k:H(v) for k,v in dict(O='1e1420',a='8ee05a',b='4a9a34',c='fbeedd',y='ffd24a',x='c88a1e',w='ffffff',r='ff6a5a',R='b82a34',P='b5486f',p='e87aac',d='8a5a34',s='e8bc92').items()}; MP2=dict(MP,b=H('4a8ff0'))
+MINI['FLOWER']=['..OO.OO..','.OffOffO.','OfFfOfFfO','OfffyfffO','.OOyYyOO.','OfffyfffO','OfFfOfFfO','.OffOffO.','..OO.OO..']
+MP={k:H(v) for k,v in dict(O='1e1420',a='8ee05a',b='4a9a34',c='fbeedd',y='ffd24a',x='c88a1e',w='ffffff',f='ff8dbb',F='ffc6dc',Y='ffb02e',r='ff6a5a',R='b82a34',P='b5486f',p='e87aac',d='8a5a34',s='e8bc92').items()}; MP2=dict(MP,b=H('4a8ff0'))
 def minis():
-    o=P(80,10)
+    o=P(90,10)
     for i,(k,r) in enumerate(MINI.items()): o.art(r,MP2 if k in('TRAVEL','CHARACTER') else MP,i*10+(9-len(r[0]))//2,0)
     return o.up()
 for f_ in('frame','slot','soft','button','plate','medal','barframe','boss'): setattr(T_,f_,globals()[f_])

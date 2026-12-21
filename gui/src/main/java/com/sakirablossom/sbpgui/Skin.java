@@ -209,9 +209,11 @@ public enum Skin {
 	/** Small versions (9 x 9) of a few icons. False if there is none. */
 	public static boolean mini(GuiGraphicsExtractor g, Icon i, int x, int y) {
 		int n = switch (i) { case CHECK -> 0; case LOCK -> 1; case MENU -> 2; case CLOSE -> 3; case QUESTS -> 4; case RECIPES -> 5; case TRAVEL -> 6; case CHARACTER -> 7; default -> -1; };
-		if (n >= 0) g.blit(RenderPipelines.GUI_TEXTURED, MINIS, x, y, n * 20, 0, 10, 10, 20, 20, 160, 20);
+		if (n >= 0) g.blit(RenderPipelines.GUI_TEXTURED, MINIS, x, y, n * 20, 0, 10, 10, 20, 20, 180, 20);
 		return n >= 0;
 	}
+	/** The little flower that marks the step you follow. */
+	static void flower(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, MINIS, x, y, 160, 0, 10, 10, 20, 20, 180, 20); }
 	/** Size for small print: as close to 3/4 as possible while every letter pixel stays even. */
 	public static float fine() {
 		int s = (int) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();

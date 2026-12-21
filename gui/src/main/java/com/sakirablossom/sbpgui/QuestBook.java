@@ -17,6 +17,9 @@ final class QuestBook {
 		if (mc.player != null) mc.player.sendSystemMessage(Component.literal("The quest book comes with the Skyblock Progression Chart mod."));
 	}
 
+	/** Is the chart mod there? */
+	static boolean here() { return !FabricLoader.getInstance().getEntrypoints("skyblock-progression:next", Supplier.class).isEmpty(); }
+
 	/** Name of your next step, if the chart mod is there. */
 	@SuppressWarnings("unchecked")
 	static String next() {
