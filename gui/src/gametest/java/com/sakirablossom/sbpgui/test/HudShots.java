@@ -29,6 +29,8 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/effect give @a speed 100");
 			world.getServer().runCommand("/bossbar add test:boss \"Boss\"");
 			world.getServer().runCommand("/bossbar set test:boss players @a");
+			world.getServer().runCommand("/experience set @a 27 levels");
+			world.getServer().runCommand("/experience set @a 50 points");
 			context.waitTicks(40);
 			context.takeScreenshot("0-vanilla");
 
@@ -58,6 +60,9 @@ public final class HudShots implements FabricClientGameTest {
 			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.GOLD);
 			context.waitTicks(5);
+			world.getServer().runCommand("/experience set @a 128 levels");
+			world.getServer().runCommand("/experience set @a 10 points");
+			context.waitTicks(3);
 			context.takeScreenshot("3-gold-prismatic-low");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);

@@ -24,14 +24,12 @@ public final class HudView {
 
 	static void register() {
 		HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, old -> (g, t) -> { if (GuiMod.active()) draw(g); else old.extractRenderState(g, t); });
-		for (Identifier id : new Identifier[]{VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP})
-			HudElementRegistry.replaceElement(id, old -> (g, t) -> { if (!GuiMod.active()) old.extractRenderState(g, t); });
+		for (Identifier id : new Identifier[]{VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP,
+			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL}) hide(id);
+		try { hide(Identifier.withDefaultNamespace("info_bar_foreground")); } catch (RuntimeException e) { /* only exists since 26.3 */ }
 		// The hotbar left the bottom, so what sat on top of it moves down.
-		shift(VanillaHudElements.INFO_BAR, 22);
-		shift(VanillaHudElements.EXPERIENCE_LEVEL, 22);
-		shift(VanillaHudElements.AIR_BAR, 32);
-		shift(VanillaHudElements.OVERLAY_MESSAGE, 32);
-		try { shift(Identifier.withDefaultNamespace("info_bar_foreground"), 22); } catch (RuntimeException e) { /* only exists since 26.3 */ }
+		shift(VanillaHudElements.AIR_BAR, 10);
+		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
 		// Potion effects sit where the bars are now.
 		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT);
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, old -> (g, t) -> {
@@ -42,6 +40,10 @@ public final class HudView {
 			old.extractRenderState(g, t);
 			g.pose().popMatrix();
 		});
+	}
+
+	private static void hide(Identifier id) {
+		HudElementRegistry.replaceElement(id, old -> (g, t) -> { if (!GuiMod.active()) old.extractRenderState(g, t); });
 	}
 
 	private static void shift(Identifier id, int down) {
@@ -70,6 +72,8 @@ public final class HudView {
 		}
 		name(g, mc, inv.getItem(selected), selected);
 		bars(g, mc);
+		// Bottom left, just under the chat.
+		XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
 	}
 
 	private static void slot(GuiGraphicsExtractor g, int x, int y, boolean on) {
