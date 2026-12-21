@@ -42,14 +42,14 @@ public final class HudShots implements FabricClientGameTest {
 			String kept = context.computeOnClient(mc -> GuiMod.STATS.health + "/" + GuiMod.STATS.maxHealth + " " + GuiMod.STATS.mana + "/" + GuiMod.STATS.maxMana);
 			if (!kept.equals("310/310 126/140")) throw new AssertionError("Read from the action bar: " + kept);
 
-			world.getServer().runCommand("/damage @a 9");
+			world.getServer().runCommand("/damage @a[limit=1] 9");
 			context.waitTicks(70);
 			bar(world, "\u00A7c3,410/6,200\u2764     \u00A7b1,900/2,000\u270E Mana");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.CRYSTAL);
 			context.waitTicks(5);
 			context.takeScreenshot("2-crystal-starlight-55");
 
-			world.getServer().runCommand("/damage @a 7");
+			world.getServer().runCommand("/damage @a[limit=1] 7");
 			context.waitTicks(20);
 			float hearts = context.computeOnClient(mc -> mc.player.getHealth());
 			if (hearts != 4f) throw new AssertionError("Health after damage: " + hearts);
