@@ -64,7 +64,68 @@ public enum Skin {
 		}
 	}
 
+	/** Panel with everything its rank brings: from Apprentice on, art grows out of the frame, more of it with every rank. */
 	public void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		if (rank == 0) { plainPanel(g, x, y, w, h); return; }
+		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
+		grow(g, x, y, w, h);
+	}
+
+	private static final int[] CORNER = {-1, 1, 1, 1, 1, 1, 2, 2, 2, 2}, CROWN = {-1, -1, 0, 1, 1, 1, 1, 2, 2, 2}, FOOT = {-1, -1, -1, -1, 1, 1, 1, 1, 2, 2};
+	private static final String[] STYLE = {"flower", "gold", "gem", "book", "leaf", "sea", "ice", "rift", "farm", "flame", "night", "dragon", "wing"};
+	/** How far the art reaches out of a panel. */
+	public int reach() { return rank == 0 ? 2 : rank < 6 ? 15 : rank == 6 ? 19 : 25; }
+	/** Only the art around the edge. */
+	public void grow(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		if (rank == 0) return;
+		garnish(g, STYLE[ordinal()], x, y, w, h, CORNER[rank], CROWN[rank], FOOT[rank], rank >= 5, rank >= 8);
+		if (rank == 9) glints(g, x, y, w, h, accent);
+	}
+
+	/**
+	 * Art that grows out of a frame. Sizes: -1 = none, 0 = small, 1 = medium, 2 = large; the pictures are in deco_(style).png.
+	 */
+	static void garnish(GuiGraphicsExtractor g, String style, int x, int y, int w, int h, int corner, int crown, int foot, boolean sides, boolean buds) {
+		Identifier t = file("deco_" + style);
+		if (buds) for (int s = 0; s < 2; s++) {                          // small pieces between the corners and the middle
+			int from = s == 0 ? x + 27 : x + w / 2 + 38, room = w / 2 - 65, n = room / 27;
+			for (int i = 0; i < n; i++) { int bx = from + room * (2 * i + 1) / (2 * n) - 14; deco(g, t, bx, y - 11, 384, 80, 56, 32); deco(g, t, bx, y + h - 5, 440, 80, 56, 32); }
+		}
+		if (sides && h >= 96) {
+			int room = h - 56, n = Math.max(1, room / 42);
+			for (int i = 0; i < n; i++) { int sy = y + 28 + room * (2 * i + 1) / (2 * n) - 20; deco(g, t, x - 12, sy, 384, 0, 40, 80); deco(g, t, x + w - 8, sy, 424, 0, 40, 80); }
+		}
+		int wide = w >= 134 ? 2 : w >= 112 ? 1 : w >= 84 ? 0 : -1;
+		int a = Math.min(crown, wide), b = Math.min(foot, wide);
+		if (a >= 0) deco(g, t, x + w / 2 - 40, y - 25, a * 160, 288, 160, 72);
+		if (b >= 0) deco(g, t, x + w / 2 - 40, y + h - 7, b * 160, 360, 160, 48);
+		if (corner >= 0) for (int i = 0; i < 4; i++) deco(g, t, i % 2 == 0 ? x - 19 : x + w - 29, i < 2 ? y - 19 : y + h - 29, i * 96, corner * 96, 96, 96);
+	}
+	private static void deco(GuiGraphicsExtractor g, Identifier t, int x, int y, int u, int v, int w, int h) { g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u, v, w / 2, h / 2, w, h, 512, 512); }
+
+	/** Painted landscape of a style: the sky and hills behind a header (30 high), or the front hills along the bottom (20 high). */
+	static void land(GuiGraphicsExtractor g, String style, int x, int y, int w, boolean front, int argb) {
+		Identifier t = file("deco_" + style);
+		int u = Math.floorMod(64 - (w - 26), 256);                       // the moon ends up near the right edge
+		for (int px = 0; px < w; ) { int n = Math.min(256 - u, w - px), hh = front ? 40 : 60; g.blit(RenderPipelines.GUI_TEXTURED, t, x + px, y, u * 2, front ? 471 : 410, n, hh / 2, n * 2, hh, 512, 512, argb); px += n; u = 0; }
+	}
+
+	/** Little lights that run around the edge. */
+	static void glints(GuiGraphicsExtractor g, int x, int y, int w, int h, int rgb) {
+		long now = System.currentTimeMillis();
+		int all = 2 * (w + h);
+		for (int i = 0; i < 14; i++) {
+			double k = Math.sin((now / 1300.0 + i * 1.7) % Math.PI);
+			int p = (int) ((i * 197L + now / 1300 / 3 * 61) % all), d = 4 + i * 5 % 9;
+			int px = p < w ? x + p : p < w + h ? x + w + d - 3 : p < 2 * w + h ? x + p - w - h : x - d + 3, py = p < w ? y - d + 3 : p < w + h ? y + p - w : p < 2 * w + h ? y + h + d - 3 : y + p - 2 * w - h;
+			int c = (int) (230 * k) << 24 | 0xFFFFFF, s = (int) (150 * k) << 24 | rgb & 0xFFFFFF;
+			if (k < .1) continue;
+			g.fill(px, py, px + 1, py + 1, c); g.fill(px - 1, py, px, py + 1, s); g.fill(px + 1, py, px + 2, py + 1, s); g.fill(px, py - 1, px + 1, py, s); g.fill(px, py + 1, px + 1, py + 2, s);
+		}
+	}
+
+	/** The panel without art growing out of it. */
+	public void plainPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
 		int o = 1;
 		part(g, x - o, y - o, 0, 144, 32, 32); part(g, x + w - 16 + o, y - o, 32, 144, 32, 32);

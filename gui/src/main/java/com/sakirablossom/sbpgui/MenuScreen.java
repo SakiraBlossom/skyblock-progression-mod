@@ -29,6 +29,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private Box box = new Box(0, 0, 0, 0);
 	private static final int MENU_Y = BAG_Y + BAG_H + 9;
 	private int cardsShown = -1, step = 24;
+	/** Moves the menu down a little when the theme's art needs room above it. */
+	private int drop(int menuHeight) { return Math.clamp(height - 6 - MENU_Y - menuHeight, 0, Skin.now().reach()); }
 
 	static MenuScreen of(ContainerScreen old, Inventory inv) { return new MenuScreen(old.getMenu(), inv, old.getTitle()); }
 
@@ -57,7 +59,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			case CRAFTING -> {
 				buildBag();
 				buildQuick();
-				box = new Box(34, MENU_Y + 1, 190, 94);
+				int d = drop(94);
+				box = new Box(34 + Math.min(d, 10), MENU_Y + 1 + d, 190, 94);
 				boxes.add(box);
 				addRenderableWidget(new SkinButton(8, MENU_Y - 3, 22, Skin.Icon.CRAFTING, "Close crafting", this::onClose).asSlot());
 			}
@@ -93,7 +96,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	/** Like a chest in Terraria: right under the bag, in the same columns. Rows with only background glass shrink to a small gap. */
 	private void placeGrid() {
 		placeBag();
-		int rows = size / 9, y = MENU_Y + 15, top = y;
+		int rows = size / 9, d = drop(used() * step + 25), y = MENU_Y + 15 + d, top = y;
 		boolean gap = false, any = false;
 		for (int r = 0; r < rows; r++) {
 			boolean empty = true;
@@ -108,10 +111,13 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			y += step;
 		}
 		if (!any) y = top + 22;
-		box = new Box(1, MENU_Y, 228, y - MENU_Y + (step == 24 ? 5 : 7));
+		box = new Box(1, MENU_Y + d, 228, y - MENU_Y - d + (step == 24 ? 5 : 7));
 		if (boxes.size() > 3) boxes.removeLast();
 		boxes.add(box);
 	}
+
+	/** Rows that have more than background glass in them. */
+	private int used() { int n = 0; for (int r = 0; r < size / 9; r++) for (int c = 0; c < 9; c++) if (!Items.filler(menu.getSlot(r * 9 + c).getItem())) { n++; break; } return n; }
 
 	private void placeCards() {
 		List<Slot> shown = new ArrayList<>();
@@ -158,7 +164,10 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		Skin k = Skin.now();
 		if (showsBag()) { drawBag(g); drawQuick(g); }
 		else g.fillGradient(0, 0, width, height, 0x60100C16, 0x90100C16);
-		panel(g, box);
+		if (layout == Layout.GRID) panel(g, box); else k.plainPanel(g, box.x(), box.y(), box.w(), box.h());
+		if (showsBag()) g.enableScissor(0, MENU_Y - 5, width, height);         // never over the bag
+		k.grow(g, box.x(), box.y(), box.w(), box.h());
+		if (showsBag()) g.disableScissor();
 		switch (layout) {
 			case GRID -> {
 				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY) k.bigSlot(g, s.x - 3, s.y - 3, false); }
