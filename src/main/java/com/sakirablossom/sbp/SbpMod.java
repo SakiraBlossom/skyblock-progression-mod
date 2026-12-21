@@ -83,6 +83,7 @@ public final class SbpMod implements ClientModInitializer {
 					return Command.SINGLE_SUCCESS;
 				}))
 				.then(ClientCommands.literal("resend").executes(c -> { resend(); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("sidebar").executes(c -> { showSidebar(); return Command.SINGLE_SUCCESS; }))
 		));
 		LOG.info("[Skyblock Progression] mod {} ready", VERSION);
 	}
@@ -172,13 +173,32 @@ public final class SbpMod implements ClientModInitializer {
 		if (change) store.markDirty();
 	}
 
-	/** The sidebar shows "⏣ <area>". Anywhere other than "Your Island" means the island tutorial is done. */
+	/** Location icons Hypixel puts in front of the area line: the old "⏣" and the newer custom font icons. */
+	private static final String AREA_ICONS = "\u23E3\uE067\uE020";
+	private static String areaLine(List<String> side) {
+		for (String s : side) for (char c : AREA_ICONS.toCharArray()) if (s.indexOf(c) >= 0) return s.replaceAll("[" + AREA_ICONS + "]", "").trim();
+		return "";
+	}
+
+	/** The sidebar shows "<icon> <area>". Anywhere other than "Your Island" means the island tutorial is done. */
 	private static void checkLeftIsland(List<String> side) {
 		Store.Profile p = current();
 		if (p == null || rules.leftIsland.isEmpty() || p.sent.containsAll(rules.leftIsland)) return;
-		String area = side.stream().filter(s -> s.contains("\u23E3")).findFirst().orElse("");
+		String area = areaLine(side);
 		if (area.isEmpty() || area.contains("Your Island")) return;
-		queue(p, rules.leftIsland, "left your island: " + area.replace("\u23E3", "").trim());
+		queue(p, rules.leftIsland, "left your island: " + area);
+	}
+
+	/** /sbp sidebar: shows what the mod reads from the sidebar (for fixing detection problems). */
+	private static void showSidebar() {
+		List<String> side = Game.sidebar(Minecraft.getInstance());
+		if (side.isEmpty()) { say(text("The mod can't read a sidebar right now.", ChatFormatting.YELLOW)); return; }
+		say(text("Sidebar as the mod reads it (area: " + (areaLine(side).isEmpty() ? "not found" : areaLine(side)) + "):", ChatFormatting.GRAY));
+		for (String s : side) {
+			StringBuilder codes = new StringBuilder();
+			for (char c : s.toCharArray()) if (c > 0x2000) codes.append(String.format(" U+%04X", (int) c));
+			say(text(" " + s + (codes.length() > 0 ? "   [" + codes.toString().trim() + "]" : ""), ChatFormatting.DARK_GRAY));
+		}
 	}
 
 	private static Store.Profile current() { return profileId.isEmpty() ? null : store.profiles.get(profileId); }
