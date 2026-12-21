@@ -104,11 +104,11 @@ public final class Bars {
 		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
 	}
 
-	/** A row of ten hearts and a row of ten drops, each in its own socket. What you are losing shrinks and fades, and the last heart left beats. */
+	/** A row of ten hearts and a row of ten drops, each in a holder of its own. What you are losing shrinks and fades, and the last heart left beats. */
 	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
 		Skin.now().sockets(g, x, y, look.color, mana.color);
-		for (int i = 0; i < 10; i++) one(g, x + 4 + i * 16, y + 5, look.ordinal(), part * 10 - i, true);
-		for (int i = 0; i < 10; i++) one(g, x + 14 + i * 15, y + 22, 6 + mana.ordinal(), manaPart * 10 - i, false);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, true);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 26, 6 + mana.ordinal(), manaPart * 10 - i, false);
 	}
 	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
 	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {

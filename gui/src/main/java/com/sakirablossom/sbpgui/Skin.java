@@ -193,12 +193,12 @@ public enum Skin {
 		int w = Math.min(210, right - left);
 		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
 	}
-	/** Metal frame with a row of heart sockets and a shorter row of drop sockets, held together at the end; 184 x 46. The sockets get a dark shade of the two colors. */
+	/** Two holders, one above the other: a chain of ten heart sockets and a tray with ten drop shaped windows; 184 x 50. The sockets get a dark shade of the two colors. */
 	void sockets(GuiGraphicsExtractor g, int x, int y, int heart, int drop) {
 		Identifier t = file("hearts_" + name().toLowerCase(java.util.Locale.ROOT));
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 92, 184, 21, 368, 42, 368, 184, 0xF0000000 | mix(heart, 0x120A16, .74f));
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y + 21, 0, 134, 184, 25, 368, 50, 368, 184, 0xF0000000 | mix(drop, 0x120A16, .74f));
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 46, 368, 92, 368, 184);
+		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 100, 184, 21, 368, 42, 368, 200, 0xF0000000 | mix(heart, 0x120A16, .74f));
+		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y + 21, 0, 142, 184, 29, 368, 58, 368, 200, 0xF0000000 | mix(drop, 0x120A16, .74f));
+		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 50, 368, 100, 368, 200);
 	}
 	/** The scrolls that hold the two round windows together. cx, cy = middle of the upper one. The clasp (front) lies on top of the frames, the rest behind them. */
 	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1664, 288); }
