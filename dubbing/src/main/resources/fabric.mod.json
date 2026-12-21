@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "great-dubbing-project",
+	"version": "${version}",
+	"name": "The Great Dubbing Project",
+	"description": "Gives the characters of Hypixel SkyBlock a voice, recorded by real people. Early test version. Fan-made, not affiliated with Hypixel or Mojang.",
+	"authors": [
+		"SakiraBlossom"
+	],
+	"contact": {
+		"homepage": "https://skyblockprogression.com",
+		"sources": "https://github.com/SakiraBlossom/skyblock-progression-mod"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.sakirablossom.dubbing.DubbingMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": ">=26.2 <26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -43,6 +43,7 @@ jobs:
           for f in build/libs/skyblock-progression-*.jar; do case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
           for f in gui/build/libs/skyblock-progression-gui-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
           for f in chart/build/libs/skyblock-progression-chart-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
+          for f in dubbing/build/libs/great-dubbing-project-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
           ls out
       - name: upload the mod (.jar)
         uses: actions/upload-artifact@v7
@@ -70,6 +71,7 @@ jobs:
           set -o pipefail
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :gui:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee log.txt
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :chart:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee -a log.txt
+          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :dubbing:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee -a log.txt
       - name: save the pictures
         if: always()
         run: |
