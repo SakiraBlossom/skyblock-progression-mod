@@ -81,6 +81,10 @@ public final class ChartShots implements FabricClientGameTest {
 			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing");
 			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(10); context.takeScreenshot("a-goal-bag");
 			context.setScreen(() -> null);
+			// a quest without coordinates in its text: the map knows where the person stands
+			context.runOnClient(mc -> ChartMod.testGuide("start:fishing-tutorial-fisherwoman-enid", "Hub")); world.getServer().runCommand("/tp @a 41 -60 -45 0 20"); context.waitTicks(60); context.takeScreenshot("a-goal-npc");
+			System.out.println("PLACES " + context.computeOnClient(mc -> ChartMod.testPlaces()));
+			context.setScreen(() -> null);
 			if (!String.valueOf(now).toLowerCase().contains("crystal hollows")) throw new AssertionError("Tracking did not work: " + now);
 			com.sakirablossom.sbpgui.GuiMod.pretend = false;
 		}

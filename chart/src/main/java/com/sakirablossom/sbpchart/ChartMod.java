@@ -72,9 +72,15 @@ public final class ChartMod implements ClientModInitializer {
 	/** For the automatic screenshots: track a step and act as if we were on that island. */
 	public static void testGuide(String step, String area) { if (!progress().tracked().equals(step)) progress().track(step); Guide.pretend = area; }
 	public static void testMap(String island, String npc, double zoom) { MapScreen m = new MapScreen(null, island); Minecraft.getInstance().gui.setScreen(m); if (npc != null) m.show(npc, zoom); }
+	public static String testPlaces() { int all = 0, have = 0; StringBuilder no = new StringBuilder(); for (Data.Step s : data().quests) { all++; if (!Guide.spots(s).isEmpty()) have++; else no.append(s.id).append(" | "); } int st = 0, sh = 0; for (Data.Step s : data().byId.values()) if (s.npc == null) { st++; if (!Guide.spots(s).isEmpty()) sh++; } return have + " of " + all + " quests, " + sh + " of " + st + " steps; without: " + no; }
 	public static void testArea(String area) { Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */
 	public static Object rank() { return progress().rank(); }
+	/** Island of the tracked step when you are somewhere else, otherwise empty. */
+	public static Object where() {
+		Data.Step s = data().byId.get(progress().tracked());
+		return Guide.spots(s).isEmpty() || Guide.here(s, Guide.area(Minecraft.getInstance())) != null ? "" : Guide.spots(s).getFirst().island();
+	}
 	/** The tracked step, or the first one that is open. */
 	public static Object next() {
 		Data.Step s = data().byId.get(progress().tracked());

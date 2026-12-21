@@ -153,8 +153,9 @@ public final class MapScreen extends Screen {
 		for (Pin p : all) if (!p.quest()) pin(g, p, p == hot || p.equals(picked), q);
 		// your tracked step, if it has a place on this island
 		Data.Step t = ChartMod.data().byId.get(ChartMod.progress().tracked());
-		double[] goal = Guide.goal(t);
-		if (goal != null && Guide.on(t, isl.area) && isl.has(goal[0], goal[2])) {
+		Guide.Spot spot = Guide.here(t, isl.area);
+		double[] goal = spot == null ? null : spot.at();
+		if (goal != null && isl.has(goal[0], goal[2])) {
 			int gx = (int) px(isl.u(goal[0])), gy = (int) py(isl.v(goal[2])), up = (int) (2 * Math.sin(System.currentTimeMillis() / 250.0));
 			Skin.icon(g, Skin.Icon.MENU, gx - 8, gy - 18 + up);
 			small(g, t.title, gx, gy + 3, 0xFFFFE96B);

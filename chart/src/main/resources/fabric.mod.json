@@ -25,6 +25,9 @@
 		],
 		"skyblock-progression:next": [
 			"com.sakirablossom.sbpchart.ChartMod::next"
+		],
+		"skyblock-progression:where": [
+			"com.sakirablossom.sbpchart.ChartMod::where"
 		]
 	},
 	"depends": {

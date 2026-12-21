@@ -39,6 +39,39 @@ final class Guide {
 		return m.find() ? new double[]{Double.parseDouble(m.group(1)), Double.parseDouble(m.group(2)), Double.parseDouble(m.group(3))} : null;
 	}
 
+	/** A place the trail can lead to. */
+	record Spot(String island, String area, double[] at) {}
+	private static final Map<String, List<Spot>> SPOTS = new HashMap<>();
+
+	/** Every place of a step: the coordinates in its text, or the people from our map that the step is about. */
+	static List<Spot> spots(Data.Step s) {
+		if (s == null) return List.of();
+		return SPOTS.computeIfAbsent(s.id, k -> {
+			List<Spot> out = new ArrayList<>();
+			double[] g = goal(s);
+			if (g != null) for (MapScreen.Island i : MapScreen.all()) if (on(s, i.area) && i.has(g[0], g[2])) { out.add(new Spot(i.name, i.area, g)); break; }
+			if (g != null && out.isEmpty()) for (var e : AREAS.entrySet()) if (on(s, e.getKey())) { out.add(new Spot(e.getKey(), e.getKey(), g)); break; }
+			if (!out.isEmpty()) return out;
+			String text = (s.where == null ? "" : s.where + " ") + s.title + " " + s.note;
+			int longest = 0;
+			for (boolean named : new boolean[]{true, false}) {
+				if (!out.isEmpty()) break;
+				for (MapScreen.Island i : MapScreen.all()) for (List<Object> n : i.npcs) {
+					String name = String.valueOf(n.getFirst());
+					if (named ? !name.equals(s.npc) : name.length() < 4 || !on(s, i.area) || !Pattern.compile("\\b" + Pattern.quote(name) + "(?!\\w)").matcher(text).find()) continue;
+					if (!named && name.length() < longest) continue;
+					if (!named && name.length() > longest) { longest = name.length(); out.clear(); }
+					out.add(new Spot(i.name, i.area, new double[]{num(n.get(1)), num(n.get(2)), num(n.get(3))}));
+				}
+			}
+			// the same person can stand on several islands; the quest says which one it means
+			if (out.size() > 1 && out.stream().anyMatch(p -> on(s, p.area()))) out.removeIf(p -> !on(s, p.area()));
+			return out;
+		});
+	}
+	private static double num(Object o) { return ((Number) o).doubleValue(); }
+	static Spot here(Data.Step s, String area) { for (Spot p : spots(s)) if (p.area().equals(area)) return p; return null; }
+
 	/** Someone picked on the map page; goes before the tracked step until you arrive. */
 	private record Target(String name, String area, double[] at) {}
 	private static Target target;
@@ -63,14 +96,19 @@ final class Guide {
 		return words != null && Pattern.compile("\\b(?:" + words + ")\\b").matcher((s.place == null ? "" : s.place) + " " + s.note).find();
 	}
 
+	private static String last = "";
+
 	static void tick(Minecraft mc, Data.Step s) {
+		String id = s == null ? "" : s.id;
+		if (!id.equals(last)) { last = id; path = List.of(); tick = 0; }      // a new step: the old trail ends right away
 		if (mc.level == null || mc.player == null || mc.isPaused() || s == null && target == null) { path = List.of(); return; }
 		if (tick++ % 30 == 0) {
 			String area = area(mc);
 			boolean mapped = target != null && target.area().equals(area);
-			double[] g = mapped ? target.at() : goal(s);
+			Spot spot = here(s, area);
+			double[] g = mapped ? target.at() : spot == null ? null : spot.at();
 			if (mapped && mc.player.distanceToSqr(g[0], g[1], g[2]) < 16) { stop(); Sounds.done(); return; }
-			path = g == null || !mapped && !on(s, area) ? List.of() : find(mc.level, mc.player.blockPosition(), BlockPos.containing(g[0], g[1], g[2]));
+			path = g == null ? List.of() : find(mc.level, mc.player.blockPosition(), BlockPos.containing(g[0], g[1], g[2]));
 		}
 		if (path.size() < 4) return;
 		// a sparkle runs along the way and drops petals behind it

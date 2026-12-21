@@ -388,7 +388,7 @@ public final class ChartScreen extends Screen {
 		String state = ok ? tracker ? "Done, found by the tracker" : "Done, ticked by you" : can ? "You can do this now" : "Locked: finish the steps below first";
 		small(g, state, x + (w - Math.round(font.width(state) * Skin.fine())) / 2, y + 1, Skin.INK_SOFT);
 		y += 12;
-		int buttons = bottom - 34, start = y, end = buttons - (Guide.goal(step) != null && !ok ? 12 : 4);
+		int buttons = bottom - 34, start = y, end = buttons - (!Guide.spots(step).isEmpty() && !ok ? 12 : 4);
 		g.enableScissor(x - 4, start, x + w + 6, end);
 		int yy = y - sideScroll, begin = yy;
 		if (step.npc != null) { ink(g, cut("Where: " + step.place, w), x, yy + 2, Skin.INK_SOFT); yy += 13; for (FormattedCharSequence l : font.split(Component.literal(step.where), w)) { g.text(font, l, x, yy, Skin.INK, false); yy += 10; } yy += 4; }
@@ -401,7 +401,7 @@ public final class ChartScreen extends Screen {
 		sideMax = Math.max(0, yy - begin - (end - start));
 		sideScroll = Math.clamp(sideScroll, 0, sideMax);
 		scrollbar(g, x + w + 5, start, end, sideScroll, sideMax);
-		if (Guide.goal(step) != null && !ok) small(g, on(step) ? "Follow the petals when you are on this island." : "Track this to see a petal trail to it.", x, buttons - 9, Skin.INK_SOFT);
+		if (!Guide.spots(step).isEmpty() && !ok) small(g, !on(step) ? "Track this to see a petal trail to it." : Guide.here(step, Guide.area(minecraft)) != null ? "Follow the petals!" : "Go to: " + Guide.spots(step).getFirst().island() + ". The petals show you the way there.", x, buttons - 9, Skin.INK_SOFT);
 		int half = w / 2 - 2;
 		boolean on = step.id.equals(pro.tracked());
 		if (!ok) button(g, k, x, buttons, half, on ? "Stop tracking" : "Track this", mx, my, () -> { pro.track(step.id); Sounds.track(); });

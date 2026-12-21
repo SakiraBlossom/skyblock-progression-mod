@@ -28,6 +28,19 @@ def frame(name):
         o=plate_(q,m,CW,CH,[]); t=P(CW,CH); ys,xs=np.nonzero(m); a,b=xs.min(),xs.max(); y=int(np.mean([np.nonzero(m[:,a])[0].mean(),np.nonzero(m[:,b])[0].mean()]))-3
         t.art(TIP,q,a-7,y); t.art(R,q,b+2,y); k=(o.a[...,3]>0)|m; t.a[k]=o.a[k]; k=t.a[...,3]>0; e.a[k]=t.a[k]; al|=m
     return e,al
+VR=20
+def rail_frame(name):
+    """two holders of the same width: a chain of heart sockets, and a tray with drop shaped windows whose lower edge follows the drops"""
+    q=pal(name); m=np.zeros((CH,CW),bool); t=np.zeros((CH,CW),bool)
+    for i in range(10): m[OY-3:OY+19,OX+i*HP-3:OX+i*HP+19]|=HS; t[OY+VR-3:OY+VR+19,OX+i*HP-3:OX+i*HP+19]|=DS
+    e=P(CW,CH); ys,xs=np.nonzero(m); a,b=xs.min(),xs.max(); y=(ys.min()+ys.max())//2-5
+    e.art(TIP,q,a-7,y); R=[r[::-1] for r in TIP]; e.art(R,q,b+2,y); o=plate_(q,m,CW,CH,[]); k=(o.a[...,3]>0)|m; e.a[k]=o.a[k]
+    ty,tx=np.nonzero(t); y0,y1=ty.min(),ty.max(); Y,X=np.mgrid[0:CH,0:CW]+.5; rim=y0+6; t&=Y>rim                 # a scoop only holds the lower half
+    out=(X>=a-3)&(X<b+4)&(Y>rim)&(Y<rim+5)
+    for i in range(10): out|=(np.hypot(X-(OX+i*HP+8),(Y-(y1-3.6)))<=8.1)&(Y>rim)
+    r=rail(q,out,t,[]); k=(r.a[...,3]>0)&(Y>rim); k&=~t; e.a[k]=r.a[k]
+    for x in(a-6,b+3): e.art([".OO.","OGgO","OgqO",".OO."],q,x,rim)
+    return e,m|t
 def hollow(m):       # grey, the game colors it like the heart
     o=P(m.shape[1],m.shape[0]); up=~np.roll(m,1,0); 
     for y,x in zip(*np.nonzero(m)): e=m[y-1:y+2,x-1:x+2].all(); a=not m[y-2,x] or not m[y-1,x]; o.p(x,y,H('808080') if a else H('ffffff') if e else H('b8b8b8'))
@@ -64,7 +77,7 @@ if __name__=='__main__':
     def tint(im,c): q=np.array(im).astype(float); q[...,:3]*=np.array(c)/255; return Image.fromarray(q.astype('uint8'))
     w=['wood','gold','crystal','blossom','night','dragon']; cols=['e8435a','f0782a','f2bd2e','ff7fb4','9a6bf0','a07cf0']
     for k,n in enumerate(THEMES):
-        A=C(368,200); a,m=frame(n); A.paste(a.up(),0,0); A.paste(hollow(m).up(),0,100); im=A.img(); im.save(f'out/hearts_{n}.png'); a,b=joint(n); J.paste(a.up(),k*128,0); J.paste(b.up(),k*128,144)
+        A=C(368,400); a,m=frame(n); A.paste(a.up(),0,0); A.paste(hollow(m).up(),0,100); a,m=rail_frame(n); A.paste(a.up(),0,200); A.paste(hollow(m).up(),0,300); im=A.img(); im.save(f'out/hearts_{n}.png'); a,b=joint(n); J.paste(a.up(),k*128,0); J.paste(b.up(),k*128,144)
     Ji=J.img(); Ji.save('out/joints.png')
     for i,n in enumerate(w):
         k=list(THEMES).index(n); lo_=i%6; im=Image.open(f'out/hearts_{n}.png'); t=Image.new('RGBA',(246,130)); y=5; x=20

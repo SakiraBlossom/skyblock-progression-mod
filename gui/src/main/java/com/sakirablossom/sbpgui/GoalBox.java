@@ -26,7 +26,8 @@ final class GoalBox {
 		return List.of(first, cut(mc.font, t.substring(first.length()).trim(), w));
 	}
 
-	static int height(int w) { return 21 + lines(w - 26).size() * 10; }
+	private static boolean tall() { return Minecraft.getInstance().getWindow().getGuiScaledHeight() >= 300; }
+	static int height(int w) { return 21 + lines(w - 26).size() * 10 + (tall() && !QuestBook.where().isEmpty() ? 10 : 0); }
 
 	static void draw(GuiGraphicsExtractor g, int x, int y, int w, int h, String right) {
 		Font f = Minecraft.getInstance().font;
@@ -45,6 +46,9 @@ final class GoalBox {
 		Skin.flower(g, x + 7, y + 17);
 		List<String> all = lines(w - 26);
 		for (int i = 0; i < all.size(); i++) if (22 + i * 10 < h) g.text(f, all.get(i), x + 20, y + 17 + i * 10, k.accent, k.dark);
+		int y2 = 17 + all.size() * 10;
+		String away = tall() ? QuestBook.where() : "";
+		if (!away.isEmpty() && y2 + 13 < h) g.text(f, cut(f, "on: " + away, w - 26), x + 20, y + y2, k.soft, k.dark);
 	}
 
 	// ---------- while you play ----------

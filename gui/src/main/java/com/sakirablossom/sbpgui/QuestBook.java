@@ -20,6 +20,13 @@ final class QuestBook {
 	/** Is the chart mod there? */
 	static boolean here() { return !FabricLoader.getInstance().getEntrypoints("skyblock-progression:next", Supplier.class).isEmpty(); }
 
+	/** Island of the step you follow, when you are somewhere else. */
+	@SuppressWarnings("unchecked")
+	static String where() {
+		var found = FabricLoader.getInstance().getEntrypoints("skyblock-progression:where", Supplier.class);
+		return found.isEmpty() ? "" : String.valueOf(((Supplier<Object>) found.getFirst()).get());
+	}
+
 	/** Name of your next step, if the chart mod is there. */
 	@SuppressWarnings("unchecked")
 	static String next() {
