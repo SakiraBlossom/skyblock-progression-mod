@@ -1,0 +1,93 @@
+package com.sakirablossom.sbpgui;
+
+import com.mojang.brigadier.Command;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Locale;
+
+/**
+ * Skyblock Progression GUI: a new look for the hotbar, health and mana on Hypixel SkyBlock.
+ * It only changes how things look. It never clicks, moves or sends anything.
+ */
+public final class GuiMod implements ClientModInitializer {
+	public static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-gui");
+	public static final Stats STATS = new Stats();
+	/** Only used by the automatic screenshots: pretend to be on SkyBlock. */
+	public static boolean pretend = false;
+
+	private static Config config;
+	private static boolean onSkyblock = false, openSettings = false;
+	private static int tick = 0;
+
+	public static Config config() { return config; }
+	public static boolean active() { return config.enabled && (onSkyblock || pretend); }
+
+	/** The look that belongs to your maximum health. */
+	public static Bars.Look look() {
+		return Bars.Look.of(config.keepBestLook ? Math.max(config.bestMaxHealth, STATS.maxHealth) : STATS.maxHealth);
+	}
+
+	@Override
+	public void onInitializeClient() {
+		config = Config.load();
+		HudView.register();
+
+		// Read the text above the hotbar before other mods change it, then take out what the bars show.
+		Identifier early = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "early");
+		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(early, Event.DEFAULT_PHASE);
+		ClientReceiveMessageEvents.ALLOW_GAME.register(early, (message, overlay) -> {
+			if (overlay && (onSkyblock || pretend)) onActionBar(message.getString());
+			return true;
+		});
+		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+			if (!overlay || !active()) return message;
+			String s = message.getString(), rest = Stats.without(s);
+			return rest.equals(s.trim()) ? message : Component.literal(rest);
+		});
+
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
+			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
+
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
+			ClientCommands.literal("sbpgui")
+				.executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })
+				.then(ClientCommands.literal("on").executes(c -> { config.enabled = true; config.save(); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("off").executes(c -> { config.enabled = false; config.save(); return Command.SINGLE_SUCCESS; }))
+		));
+		LOG.info("[Skyblock Progression GUI] ready");
+	}
+
+	public static void onActionBar(String text) {
+		STATS.read(text);
+		if (STATS.maxHealth > config.bestMaxHealth && !pretend) { config.bestMaxHealth = STATS.maxHealth; config.save(); }
+	}
+
+	/** On Hypixel with a sidebar titled SKYBLOCK. */
+	private static boolean checkSkyblock(Minecraft mc) {
+		try {
+			var server = mc.getCurrentServer();
+			String ip = server == null ? "" : server.ip.toLowerCase(Locale.ROOT);
+			if (mc.level == null || !(ip.contains("hypixel.net") || ip.contains("hypixel.io"))) return false;
+			Objective o = mc.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+			return o != null && o.getDisplayName().getString().replaceAll("\u00A7.", "").toUpperCase(Locale.ROOT).contains("SKYBLOCK");
+		} catch (RuntimeException e) { return false; }
+	}
+}

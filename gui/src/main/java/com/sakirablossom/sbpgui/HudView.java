@@ -1,0 +1,115 @@
+package com.sakirablossom.sbpgui;
+
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Locale;
+
+/** The new HUD: hotbar at the top left, bars at the top right. Everything is drawn from what the game already shows. */
+public final class HudView {
+	private static final int SLOT = 22, GAP = 2, LEFT = 8, NAME_Y = 6, SLOTS_Y = 18;
+	private static final int HOTBAR_RIGHT = LEFT + 9 * SLOT + 8 * GAP;
+	private static final int BARS_HEIGHT = 8 + 2 * Bars.HEIGHT + 2;
+	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;
+
+	private static String lastKey = "";
+	private static long nameSince = 0;
+
+	private HudView() {}
+
+	static void register() {
+		HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, old -> (g, t) -> { if (GuiMod.active()) draw(g); else old.extractRenderState(g, t); });
+		for (Identifier id : new Identifier[]{VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP})
+			HudElementRegistry.replaceElement(id, old -> (g, t) -> { if (!GuiMod.active()) old.extractRenderState(g, t); });
+		// The hotbar left the bottom, so what sat on top of it moves down.
+		shift(VanillaHudElements.INFO_BAR, 22);
+		shift(VanillaHudElements.EXPERIENCE_LEVEL, 22);
+		shift(VanillaHudElements.AIR_BAR, 32);
+		shift(VanillaHudElements.OVERLAY_MESSAGE, 32);
+		try { shift(Identifier.withDefaultNamespace("info_bar_foreground"), 22); } catch (RuntimeException e) { /* only exists since 26.3 */ }
+		// Potion effects sit where the bars are now.
+		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT);
+		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, old -> (g, t) -> {
+			int mid = g.guiWidth() / 2;
+			boolean tight = GuiMod.active() && (mid - 91 < HOTBAR_RIGHT + 4 || mid + 91 > g.guiWidth() - Bars.WIDTH - 12);
+			g.pose().pushMatrix();
+			if (tight) g.pose().translate(0, BARS_HEIGHT);
+			old.extractRenderState(g, t);
+			g.pose().popMatrix();
+		});
+	}
+
+	private static void shift(Identifier id, int down) {
+		HudElementRegistry.replaceElement(id, old -> (g, t) -> {
+			g.pose().pushMatrix();
+			if (GuiMod.active()) g.pose().translate(0, down);
+			old.extractRenderState(g, t);
+			g.pose().popMatrix();
+		});
+	}
+
+	private static void draw(GuiGraphicsExtractor g) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		Inventory inv = mc.player.getInventory();
+		int selected = inv.getSelectedSlot();
+
+		for (int i = 0; i < 9; i++) {
+			int x = LEFT + i * (SLOT + GAP);
+			slot(g, x, SLOTS_Y, i == selected);
+			ItemStack st = inv.getItem(i);
+			if (!st.isEmpty()) {
+				g.item(st, x + 3, SLOTS_Y + 3);
+				g.itemDecorations(mc.font, st, x + 3, SLOTS_Y + 3);
+			}
+		}
+		name(g, mc, inv.getItem(selected), selected);
+		bars(g, mc);
+	}
+
+	private static void slot(GuiGraphicsExtractor g, int x, int y, boolean on) {
+		int edge = on ? 0xFFFFD36B : 0xFF4C9298, fill = on ? 0xE63A7580 : 0xD91D4A54;
+		g.fill(x + 1, y, x + SLOT - 1, y + SLOT, edge);
+		g.fill(x, y + 1, x + SLOT, y + SLOT - 1, edge);
+		g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0xFF10282D);
+		g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, fill);
+		g.fill(x + 1, y + 1, x + SLOT - 1, y + 2, 0x26FFFFFF);
+		g.fill(x + 1, y + SLOT - 3, x + SLOT - 1, y + SLOT - 1, 0x38000000);
+	}
+
+	/** Name of the item in your hand: shows when it changes, then fades away. */
+	private static void name(GuiGraphicsExtractor g, Minecraft mc, ItemStack st, int selected) {
+		String key = st.isEmpty() ? "" : selected + "|" + st.getHoverName().getString();
+		long now = System.currentTimeMillis();
+		if (!key.equals(lastKey)) { lastKey = key; nameSince = now; }
+		long age = now - nameSince;
+		if (key.isEmpty() || age >= NAME_SHOWN + NAME_FADES) return;
+		int alpha = age <= NAME_SHOWN ? 255 : (int) (255 * (NAME_SHOWN + NAME_FADES - age) / NAME_FADES);
+		if (alpha < 8) return;
+		g.text(mc.font, st.getStyledHoverName(), LEFT + 1, NAME_Y, alpha << 24 | 0xFFFFFF, true);
+	}
+
+	private static void bars(GuiGraphicsExtractor g, Minecraft mc) {
+		Stats s = GuiMod.STATS;
+		Config c = GuiMod.config();
+		int x = g.guiWidth() - Bars.WIDTH - 6, y = 6;
+		Bars.health(g, x, y, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart);
+		if (s.knowsHealth()) number(g, mc, s.healthNow(mc), s.maxHealth, x, y, c.style);
+		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
+		Bars.mana(g, x, y, c.style, s.manaPart());
+		if (s.knowsMana()) number(g, mc, s.mana, s.maxMana, x, y, c.style);
+	}
+
+	/** On the bar for the framed styles, left of it for the hearts. */
+	static void number(GuiGraphicsExtractor g, Minecraft mc, int now, int max, int x, int y, Bars.Style style) {
+		String t = String.format(Locale.ROOT, "%,d / %,d", now, max);
+		int w = mc.font.width(t);
+		int tx = style == Bars.Style.HEARTS ? x - w - 3 : x + 63 - w / 2;
+		g.text(mc.font, t, tx, y + 6, 0xFFFFFFFF, true);
+	}
+}

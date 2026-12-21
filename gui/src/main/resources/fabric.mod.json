@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression-gui",
+	"version": "${version}",
+	"name": "Skyblock Progression GUI",
+	"description": "A clean new hotbar with health and mana bars for Hypixel SkyBlock. Only changes how the game looks; never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
+	"authors": ["SakiraBlossom"],
+	"contact": {
+		"homepage": "https://skyblockprogression.com",
+		"sources": "https://github.com/SakiraBlossom/skyblock-progression-mod"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.sakirablossom.sbpgui.GuiMod"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": ">=26.2 <26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

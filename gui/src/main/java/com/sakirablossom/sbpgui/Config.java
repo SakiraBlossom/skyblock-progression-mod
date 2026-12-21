@@ -1,0 +1,41 @@
+package com.sakirablossom.sbpgui;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Settings, saved in config/skyblock-progression-gui.json. */
+public final class Config {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression-gui.json");
+
+	public boolean enabled = true;
+	public Bars.Style style = Bars.Style.BLOSSOM;
+	/** Health (in %) where the slow change to the low health look begins. */
+	public int fadeStart = 75;
+	/** true: keep the best look ever reached. false: follow the maximum health of right now. */
+	public boolean keepBestLook = true;
+	public int bestMaxHealth = 0;
+
+	public static Config load() {
+		try {
+			if (Files.exists(FILE)) {
+				Config c = GSON.fromJson(Files.readString(FILE), Config.class);
+				if (c != null) {
+					if (c.style == null) c.style = Bars.Style.BLOSSOM;
+					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
+					return c;
+				}
+			}
+		} catch (Exception e) { GuiMod.LOG.warn("Couldn't read the settings, using the defaults", e); }
+		return new Config();
+	}
+
+	public void save() {
+		try { Files.writeString(FILE, GSON.toJson(this)); }
+		catch (Exception e) { GuiMod.LOG.warn("Couldn't save the settings", e); }
+	}
+}

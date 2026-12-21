@@ -1,0 +1,68 @@
+package com.sakirablossom.sbpgui.test;
+
+import com.sakirablossom.sbpgui.Bars;
+import com.sakirablossom.sbpgui.GuiMod;
+import com.sakirablossom.sbpgui.SettingsScreen;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.network.chat.Component;
+
+/** Starts the real game, pretends to be on SkyBlock and takes pictures of the HUD. */
+public final class HudShots implements FabricClientGameTest {
+	private static void bar(TestSingleplayerContext world, String text) {
+		world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal(text), true));
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.runOnClient(mc -> mc.options.guiScale().set(3));
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getServer().runCommand("/gamemode survival @a");
+			world.getServer().runCommand("/item replace entity @a hotbar.0 with diamond_sword");
+			world.getServer().runCommand("/item replace entity @a hotbar.1 with iron_pickaxe[damage=100]");
+			world.getServer().runCommand("/item replace entity @a hotbar.2 with golden_apple 16");
+			world.getServer().runCommand("/item replace entity @a hotbar.8 with nether_star");
+			world.getServer().runCommand("/effect give @a speed 100");
+			world.getServer().runCommand("/bossbar add test:boss \"Boss\"");
+			world.getServer().runCommand("/bossbar set test:boss players @a");
+			context.waitTicks(40);
+			context.takeScreenshot("0-vanilla");
+
+			GuiMod.pretend = true;
+			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.player.getInventory().setSelectedSlot(1); });
+			bar(world, "\u00A7c310/310\uE010     \u00A7a40\uE008 Defense     \u00A7b126/140\uE003 Mana");
+			context.waitTicks(10);
+			context.takeScreenshot("1-blossom-full");
+			String kept = context.computeOnClient(mc -> GuiMod.STATS.health + "/" + GuiMod.STATS.maxHealth + " " + GuiMod.STATS.mana + "/" + GuiMod.STATS.maxMana);
+			if (!kept.equals("310/310 126/140")) throw new AssertionError("Read from the action bar: " + kept);
+
+			world.getServer().runCommand("/damage @a 9");
+			context.waitTicks(70);
+			bar(world, "\u00A7c3,410/6,200\u2764     \u00A7b1,900/2,000\u270E Mana");
+			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.CRYSTAL);
+			context.waitTicks(5);
+			context.takeScreenshot("2-crystal-starlight-55");
+
+			world.getServer().runCommand("/damage @a 7");
+			context.waitTicks(20);
+			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
+			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.GOLD);
+			context.waitTicks(5);
+			context.takeScreenshot("3-gold-prismatic-low");
+			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
+			context.waitTicks(2);
+			context.takeScreenshot("4-hearts-low");
+
+			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.options.guiScale().set(4); mc.resizeGui(); });
+			context.waitTicks(5);
+			context.takeScreenshot("5-scale-4");
+			context.setScreen(SettingsScreen::new);
+			context.waitTicks(5);
+			context.takeScreenshot("6-settings");
+			context.setScreen(() -> null);
+			GuiMod.pretend = false;
+		}
+	}
+}
