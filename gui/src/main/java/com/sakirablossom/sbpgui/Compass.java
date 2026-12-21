@@ -195,8 +195,9 @@ final class Compass {
 		if (mc.player == null || !news && !stays(mc)) return;
 		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = wrap(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 		frame = now;
-		int mid = g.guiWidth() / 2, y = 9;
-		if (mid - 135 < HudView.HOTBAR_END || mid + 135 > g.guiWidth() - 265) y = 44;      // no room for the names between hotbar and bars: below them
+		// right at the top edge, between the hotbar and the bars; only a very narrow window pushes it below them
+		int mid = g.guiWidth() / 2, lo = HudView.HOTBAR_END + 2, hi = g.guiWidth() - 215, y = 1;
+		if (mid - 76 < lo || mid + 76 > hi) y = 44;
 		int cy = y + 37;
 		Skin.now().dial(g, mid - 74, y);
 		// the ring turns with you: a line every 15 degrees, longer ones every 45, and the four directions
@@ -251,7 +252,9 @@ final class Compass {
 			// the name stands outside of the ring, on the side where the head is
 			String name = m.full == null ? m.text : m.full;
 			int w = mc.font.width(name), nx, ny = (int) Math.round(cy - cos * RING_Y) - 5;
-			if (Math.abs(at) < 14) { nx = mx - w / 2; ny = y - 8; } else nx = (int) Math.round(mid + sin * RING_X) + (at > 0 ? 2 : -w - 2);
+			nx = (int) Math.round(mid + sin * RING_X) + (at > 0 ? 2 : -w - 2);
+			// beside the ring where there is room for it; straight ahead, or when it would run into the hotbar or the bars, under the dial
+			if (Math.abs(at) < 40 || y < 40 && (nx < lo || nx + w > hi)) { nx = Math.clamp(mx - w / 2, mid - 74, Math.max(mid - 74, mid + 74 - w)); ny = y + 45; }
 			for (int[] t : taken) if (nx < t[1] && nx + w > t[0] && Math.abs(ny - t[2]) < 9) ny = t[2] + 9;
 			taken.add(new int[]{nx - 3, nx + w + 3, ny});
 			for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.text(mc.font, name, nx + o[0], ny + o[1], 0xE0140E1A, false);
