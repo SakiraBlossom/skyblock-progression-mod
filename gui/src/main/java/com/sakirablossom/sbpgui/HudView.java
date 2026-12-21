@@ -82,6 +82,7 @@ public final class HudView {
 		}
 		name(g, mc, inv.getItem(selected), selected);
 		Pickups.draw(g, mc);
+		GoalBox.hud(g);
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
 		XpStar.draw(g, mc.player.experienceProgress, mc.player.experienceLevel);

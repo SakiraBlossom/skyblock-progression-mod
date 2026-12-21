@@ -17,8 +17,8 @@ def swell(c,full):
     if full: o[ring]=c[ring]                             # a whole heart fills its socket up to the metal, but never covers it
     return o.repeat(2,0).repeat(2,1)
 for j,Z in enumerate(ZS):
-    n=at(Z)
-    for i,f in enumerate(n['HEARTS']+n['DROPS']):
+    n,n2=at(Z),at(Z*1.12)                                # drops a little bigger, so both rows look equally heavy
+    for i,f in enumerate(n['HEARTS']+n2['DROPS']):
         o=f(); m=o.a[...,3]>0; ys,xs=np.nonzero(m); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; c=o.a[y0:y1,x0:x1][:CELL,:CELL]; h,w=c.shape[:2]
         if i==0: print(Z,w/2,h/2,end=' | ')
         A.a[i*CELL+(CELL-h)//4*2:,j*CELL+(CELL-w)//4*2:][:h,:w]=c

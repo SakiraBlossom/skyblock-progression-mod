@@ -69,6 +69,20 @@ public final class ChartShots implements FabricClientGameTest {
 			context.takeScreenshot("9-after-drag");
 			context.getInput().pressMouse(0); context.waitTicks(4); context.takeScreenshot("9-after-click");
 			context.setScreen(() -> null);
+			// both mods together: track a step with a real click, then look at the box while playing and in the inventory
+			context.runOnClient(mc -> { com.sakirablossom.sbpgui.GuiMod.pretend = true; com.sakirablossom.sbpgui.Side.area = "Village"; com.sakirablossom.sbpgui.Side.purse = "12,480"; ChartMod.testGuide("start:buy-a-rookie-pickaxe", "Hub"); });
+			context.waitTicks(10); context.takeScreenshot("a-goal-before");
+			String step = "m3:enter-the-crystal-hollows";
+			open(context, step, "m3"); context.waitTicks(3); context.takeScreenshot("a-goal-step");
+			int[] at = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testButton("Track this"));
+			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(2); context.getInput().pressMouse(0); context.waitTicks(3); context.takeScreenshot("a-goal-tracked");
+			Object now = context.computeOnClient(mc -> ChartMod.next());
+			System.out.println("TRACKED " + now);
+			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing");
+			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(10); context.takeScreenshot("a-goal-bag");
+			context.setScreen(() -> null);
+			if (!String.valueOf(now).toLowerCase().contains("crystal hollows")) throw new AssertionError("Tracking did not work: " + now);
+			com.sakirablossom.sbpgui.GuiMod.pretend = false;
 		}
 	}
 }

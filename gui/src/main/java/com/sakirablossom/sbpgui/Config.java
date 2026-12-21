@@ -18,6 +18,8 @@ public final class Config {
 	public Skin skin = Skin.WOOD;
 	/** List of items you just picked up, under the hotbar. */
 	public boolean pickups = true;
+	/** The box with your place and the step you follow, while you play. */
+	public boolean goalBox = true;
 	/** Show your character in the inventory. */
 	public boolean character = false;
 	public Bars.Style style = Bars.Style.FRAMED;

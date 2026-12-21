@@ -195,7 +195,7 @@ public enum Skin {
 		int w = Math.min(210, right - left);
 		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
 	}
-	/** Two holders, one above the other: a chain of ten heart sockets and a rail with ten scoops for the drops; 184 x 50. The sockets get a dark shade of the two colors. */
+	/** Two holders, one above the other: a chain of ten heart sockets and a chain of ten drop sockets; 184 x 50. The sockets get a dark shade of the two colors. */
 	void sockets(GuiGraphicsExtractor g, int x, int y, int heart, int drop) {
 		Identifier t = file("hearts_" + name().toLowerCase(java.util.Locale.ROOT));
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 100, 184, 21, 368, 42, 368, 200, 0xF0000000 | mix(heart, 0x120A16, .74f));

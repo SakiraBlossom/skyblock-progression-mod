@@ -31,7 +31,8 @@ public final class SettingsScreen extends Screen {
 			"More max health and mana give you new heart and drop designs. Choose if you keep the best one you ever unlocked, or if it changes back when you wear weaker gear.");
 		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
 		button(r, y + 110, half, () -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
-		button(x, y + 132, w, () -> "Done", this::onClose);
+		button(x, y + 132, half, () -> "Goal box: " + (c.goalBox ? "On" : "Off"), () -> c.goalBox = !c.goalBox, "The box at the bottom right while you play: your place, your coins and the step you follow in the quest book.");
+		button(r, y + 132, half, () -> "Done", this::onClose);
 	}
 
 	/** The preview shows the health and mana looks of the same rank together. */

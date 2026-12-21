@@ -15,6 +15,9 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+// The pictures are taken with the GUI mod next to it, so both are tested together.
+evaluationDependsOn(":gui")
+
 // Starts the real game in CI and takes screenshots of the chart: ./gradlew :chart:runClientGameTest
 fabricApi {
 	configureTests {
@@ -58,4 +61,8 @@ jar {
 	from(rootProject.file("LICENSE")) {
 		rename { "${it}_skyblock-progression-chart" }
 	}
+}
+
+dependencies {
+	gametestImplementation files(project(":gui").tasks.named("jar").flatMap { it.archiveFile })
 }

@@ -108,7 +108,7 @@ public final class Bars {
 	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
 		Skin.now().sockets(g, x, y, look.color, mana.color);
 		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, i);
-		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 24, 6 + mana.ordinal(), manaPart * 10 - i, -1);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 25, 6 + mana.ordinal(), manaPart * 10 - i, -1);
 	}
 	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
 	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
@@ -125,7 +125,7 @@ public final class Bars {
 		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
 		long t = beat < 0 ? 999 : Math.floorMod(System.currentTimeMillis() - beat * 90L, 2200L);
 		int swell = t < 70 ? 1 : t < 200 ? 2 : t < 290 ? 1 : 0;
-		Skin.heart(g, x - 3, y - 3 + (beat >= 0 ? 0 : size - 1), look, size, swell, left >= .98f ? 1 : .45f + .55f * left);
+		Skin.heart(g, x - 3, y - 3, look, size, swell, left >= .98f ? 1 : .45f + .55f * left);
 	}
 
 	static int mix(int a, int b, float k) {

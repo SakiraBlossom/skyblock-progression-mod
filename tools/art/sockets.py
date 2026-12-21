@@ -17,20 +17,17 @@ def plate_(q,inner,W_,H_,joints):
             else: o.p(x,y,q['O'])
     for x,y in joints: o.art([".OO.","OGgO","OgqO",".OO."],q,x,y)
     return o
-OX,OY,VP=11,4,20; CW,CH=184,50
+OX,OY,VP=11,4,21; CW,CH=184,50
 TIP=["....OO","..OOWM","OOGgOM","OGgqOm","OOqqOm","..OOMm","....OO"]
 def frame(name):
-    """two holders of the same width: a chain of heart sockets, and a tray with drop shaped windows whose lower edge follows the drops"""
-    q=pal(name); m=np.zeros((CH,CW),bool); t=np.zeros((CH,CW),bool)
-    for i in range(10): m[OY-3:OY+19,OX+i*HP-3:OX+i*HP+19]|=HS; t[OY+VP-3:OY+VP+19,OX+i*HP-3:OX+i*HP+19]|=DS
-    e=P(CW,CH); ys,xs=np.nonzero(m); a,b=xs.min(),xs.max(); y=(ys.min()+ys.max())//2-5
-    e.art(TIP,q,a-7,y); R=[r[::-1] for r in TIP]; e.art(R,q,b+2,y); o=plate_(q,m,CW,CH,[]); k=(o.a[...,3]>0)|m; e.a[k]=o.a[k]
-    ty,tx=np.nonzero(t); y0,y1=ty.min(),ty.max(); Y,X=np.mgrid[0:CH,0:CW]+.5; rim=y0+6; t&=Y>rim                 # a scoop only holds the lower half
-    out=(X>=a-3)&(X<b+4)&(Y>rim)&(Y<rim+5)
-    for i in range(10): out|=(np.hypot(X-(OX+i*HP+8),(Y-(y1-3.6)))<=8.1)&(Y>rim)
-    r=rail(q,out,t,[]); k=(r.a[...,3]>0)&(Y>rim); k&=~t; e.a[k]=r.a[k]
-    for x in(a-6,b+3): e.art([".OO.","OGgO","OgqO",".OO."],q,x,rim)
-    return e,m|t
+    """two holders of the same kind: a chain of ten heart sockets and a chain of ten drop sockets, with a small gem at each end"""
+    q=pal(name); e=P(CW,CH); al=np.zeros((CH,CW),bool); R=[r[::-1] for r in TIP]
+    for S_,oy in((HS,OY),(DS,OY+VP)):
+        m=np.zeros((CH,CW),bool)
+        for i in range(10): m[oy-3:oy+19,OX+i*HP-3:OX+i*HP+19]|=S_
+        o=plate_(q,m,CW,CH,[]); t=P(CW,CH); ys,xs=np.nonzero(m); a,b=xs.min(),xs.max(); y=int(np.mean([np.nonzero(m[:,a])[0].mean(),np.nonzero(m[:,b])[0].mean()]))-3
+        t.art(TIP,q,a-7,y); t.art(R,q,b+2,y); k=(o.a[...,3]>0)|m; t.a[k]=o.a[k]; k=t.a[...,3]>0; e.a[k]=t.a[k]; al|=m
+    return e,al
 def hollow(m):       # grey, the game colors it like the heart
     o=P(m.shape[1],m.shape[0]); up=~np.roll(m,1,0); 
     for y,x in zip(*np.nonzero(m)): e=m[y-1:y+2,x-1:x+2].all(); a=not m[y-2,x] or not m[y-1,x]; o.p(x,y,H('808080') if a else H('ffffff') if e else H('b8b8b8'))
@@ -78,7 +75,7 @@ if __name__=='__main__':
         yy=76; SP=OY+17; t.alpha_composite(tint(h2(im,(0,100,368,100+SP*2)),H(cols[lo_])*.26+H('1a0c18')*.4),(20,yy)); t.alpha_composite(tint(h2(im,(0,100+SP*2,368,200)),(24,28,66)),(20,yy+SP)); t.alpha_composite(h2(im,(0,0,368,100)),(20,yy))
         for h_ in range(10):
             for p,row,X_,Y_ in((6.4-h_,lo_,OX+h_*HP,OY),(7.6-h_,6+lo_,OX+h_*HP,OY+VP)):
-                if p>0: s_=0 if p>=1 else 6-int(p*6); t.alpha_composite(h2(g,(s_*44,row*44,s_*44+44,row*44+44)),(20+X_-3,yy+Y_-3+(s_ if row>5 else 0)))
+                if p>0: s_=0 if p>=1 else 6-int(p*6); t.alpha_composite(h2(g,(s_*44,row*44,s_*44+44,row*44+44)),(20+X_-3,yy+Y_-3+0))
         S.paste(t,(i%3*250,i//3*195),t)
     S=S.resize((2250,1170),0); S.save('/home/claude/n18.png')
 

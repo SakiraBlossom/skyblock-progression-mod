@@ -434,7 +434,11 @@ public final class ChartScreen extends Screen {
 		k.button(g, x, y, w, 20, mx >= x && my >= y && mx < x + w && my < y + 20);
 		text(g, t, x + (w - font.width(t)) / 2, y + 6, k.text);
 		hits.add(new Hit(x, y, w, 20, click));
+		testNames.put(t, new int[]{x + w / 2, y + 10});
 	}
+	/** For the automatic tests: where a button is. */
+	private final java.util.Map<String, int[]> testNames = new java.util.HashMap<>();
+	public int[] testButton(String name) { return testNames.get(name); }
 
 	/** Shows a step and moves the tree so that its stage can be seen left of the details. */
 	private void pick(Data.Step s) {

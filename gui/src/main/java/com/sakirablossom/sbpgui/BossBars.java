@@ -35,7 +35,7 @@ public final class BossBars {
 		if (events.isEmpty() && TRAILS.isEmpty()) return;
 
 		Set<UUID> alive = new HashSet<>();
-		int w = Math.min(204, g.guiWidth() / 2 - 60), x = g.guiWidth() - w - 10, y = g.guiHeight() - HEIGHT - 6, n = 0;
+		int w = Math.min(204, g.guiWidth() / 2 - 60), x = g.guiWidth() - w - 10, y = g.guiHeight() - HEIGHT - 6 - GoalBox.taken(), n = 0;
 		for (BossEvent e : events) {
 			alive.add(e.getId());
 			Trail t = TRAILS.get(e.getId());
