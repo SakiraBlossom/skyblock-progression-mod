@@ -135,9 +135,9 @@ final class Compass {
 		if (m.face != null) FACES.put(key, m.face);
 	}
 
-	private static final String[] WINDS = {"South", "South-west", "West", "North-west", "North", "North-east", "East", "South-east"}, LETTERS = {"S", "", "W", "", "N", "", "E", ""};
-	/** Outside of the ring, middle of the band where the marks sit. */
-	private static final int RING = 48, BAND = 37;
+	private static final String[] WINDS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"}, LETTERS = {"S", "", "W", "", "N", "", "E", ""};
+	/** Half width and height of the line just outside of the ring, and of the middle of the band where the marks sit. */
+	private static final double RING_X = 73, RING_Y = 36, BAND_X = 58.5, BAND_Y = 23.5;
 
 	static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
@@ -146,31 +146,32 @@ final class Compass {
 		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = wrap(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 		frame = now;
 		int mid = g.guiWidth() / 2, y = 9;
-		if (mid - 115 < HudView.HOTBAR_END || mid + 115 > g.guiWidth() - 265) y = 44;      // no room for the names between hotbar and bars: below them
-		int cy = y + 52;
-		Skin.now().dial(g, mid - 52, y);
+		if (mid - 135 < HudView.HOTBAR_END || mid + 135 > g.guiWidth() - 265) y = 44;      // no room for the names between hotbar and bars: below them
+		int cy = y + 37;
+		Skin.now().dial(g, mid - 74, y);
 		// the ring turns with you: a line every 15 degrees, longer ones every 45, and the four directions
 		for (int d = (int) Math.ceil((yaw - 88) / 15) * 15; d <= yaw + 88; d += 15) {
 			double a = Math.toRadians(d - yaw), sin = Math.sin(a), cos = Math.cos(a);
 			int wind = Math.floorMod(Math.round(d / 45f), 8);
 			boolean big = Math.floorMod(d, 45) == 0;
-			for (int r = big && LETTERS[wind].isEmpty() ? 39 : 41; r < 44; r++) dot(g, mid + sin * r, cy - cos * r, big ? 0xB0FFFFFF : 0x60FFFFFF);
-			if (big && !LETTERS[wind].isEmpty() && Math.abs(d - yaw) < 82) {
+			int lx = Integer.MIN_VALUE, ly = 0;
+			for (int k = big && LETTERS[wind].isEmpty() ? 9 : 13; k <= 17; k++) {      // from the inside of the band to its edge, every pixel once
+				int px = (int) Math.floor(mid + sin * (50 + k)), py = (int) Math.floor(cy - cos * (17 + k * 13 / 17.0));
+				if (px != lx || py != ly) g.fill(px, py, px + 1, py + 1, big ? 0xD0FFFFFF : 0x80FFFFFF);
+				lx = px; ly = py;
+			}
+			if (big && !LETTERS[wind].isEmpty() && Math.abs(d - yaw) < 78) {
 				int c = LETTERS[wind].equals("N") ? 0xFFFF6B6B : 0xFFFFF2DC;
-				g.text(mc.font, LETTERS[wind], (int) Math.round(mid + sin * 35 - 2.5), (int) Math.round(cy - cos * 35 - 3.5), c, false);
+				g.text(mc.font, LETTERS[wind], (int) Math.round(mid + sin * 56 - 2.5), (int) Math.round(cy - cos * 22 - 3.5), c, true);
 			}
 		}
 		// the same degrees as on the F3 screen: 0 south, 90 west, 180 north, -90 east
 		int deg = Math.round(yaw);
 		if (deg == -180) deg = 180;
 		String number = deg + "\u00B0", way = WINDS[Math.floorMod(Math.round(yaw / 45f), 8)];
-		g.text(mc.font, number, mid - mc.font.width(Integer.toString(deg)) / 2, cy - 20, 0xFFFFFFFF, true);
-		float s = Skin.fine();
-		g.pose().pushMatrix();
-		g.pose().translate(Math.round(mid - mc.font.width(way) * s / 2), cy - 10);
-		g.pose().scale(s, s);
-		g.text(mc.font, way, 0, 0, Skin.now().dark ? Skin.now().soft : 0xFFE8D9C0, false);
-		g.pose().popMatrix();
+		int wide = mc.font.width(number) + 4 + mc.font.width(way), left = mid - wide / 2;
+		g.text(mc.font, number, left, cy - 11, 0xFFFFFFFF, true);
+		g.text(mc.font, way, left + mc.font.width(number) + 4, cy - 11, Skin.now().dark ? Skin.now().soft : 0xFFFFE9B8, true);
 
 		List<Mark> live = new ArrayList<>();
 		for (Mark m : MARKS) if (last.contains(m.text) && m.seen >= newest()) live.add(m);
@@ -180,10 +181,10 @@ final class Compass {
 		for (Mark m : live) {
 			who(mc, m, now);
 			m.shown += wrap((float) (m.bearing - m.shown)) * (1 - Math.exp(-dt / .09));
-			float rel = wrap((float) (m.shown - yaw)), at = Math.clamp(rel, -82f, 82f);
+			float rel = wrap((float) (m.shown - yaw)), at = Math.clamp(rel, -76f, 76f);
 			boolean side = Math.abs(rel) > 90;                  // behind you: waits at the end of the ring
 			double a = Math.toRadians(at), sin = Math.sin(a), cos = Math.cos(a);
-			int mx = (int) Math.round(mid + sin * BAND), my = (int) Math.round(cy - cos * BAND);
+			int mx = (int) Math.round(mid + sin * BAND_X), my = (int) Math.round(cy - cos * BAND_Y);
 			int color = 0xFF000000 | (m.style.getColor() == null ? 0xFFFFFF : m.style.getColor().getValue());
 			if (!m.text.matches("\\w{2,3}")) {
 				Component c = Component.literal(m.text).withStyle(m.style);
@@ -199,16 +200,14 @@ final class Compass {
 			if (side) g.fill(mx - 5, my - 5, mx + 5, my + 5, 0x70140E1A);
 			// the name stands outside of the ring, on the side where the head is
 			String name = m.full == null ? m.text : m.full;
-			int w = mc.font.width(name), nx, ny = (int) Math.round(cy - cos * (RING + 4)) - 4;
-			if (Math.abs(at) < 14) { nx = mx - w / 2; ny = y - 8; } else nx = at > 0 ? (int) Math.round(mid + sin * (RING + 4)) + 1 : (int) Math.round(mid + sin * (RING + 4)) - w - 1;
+			int w = mc.font.width(name), nx, ny = (int) Math.round(cy - cos * RING_Y) - 5;
+			if (Math.abs(at) < 14) { nx = mx - w / 2; ny = y - 8; } else nx = (int) Math.round(mid + sin * RING_X) + (at > 0 ? 2 : -w - 2);
 			for (int[] t : taken) if (nx < t[1] && nx + w > t[0] && Math.abs(ny - t[2]) < 9) ny = t[2] + 9;
 			taken.add(new int[]{nx - 3, nx + w + 3, ny});
 			for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.text(mc.font, name, nx + o[0], ny + o[1], 0xE0140E1A, false);
 			g.text(mc.font, name, nx, ny, color, false);
 		}
 	}
-
-	private static void dot(GuiGraphicsExtractor g, double x, double y, int argb) { int px = (int) Math.floor(x), py = (int) Math.floor(y); g.fill(px, py, px + 1, py + 1, argb); }
 
 	private static long newest() { long n = 0; for (Mark m : MARKS) n = Math.max(n, m.seen); return n; }
 	/** For the automatic tests. */

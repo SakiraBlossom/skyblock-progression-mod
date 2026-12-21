@@ -202,8 +202,8 @@ public enum Skin {
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y + 21, 0, 142, 184, 29, 368, 58, 368, 200, 0xF0000000 | mix(drop, 0x120A16, .74f));
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 50, 368, 100, 368, 200);
 	}
-	/** The dungeon compass: a half circle with a band for the marks and a dome for the degrees, 104 x 60. Its center is 52, 52. */
-	void dial(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, file("dial"), x, y, ordinal() % 2 * 208, ordinal() / 2 * 120, 104, 60, 208, 120, 416, 840); }
+	/** The dungeon compass: a wide half circle with a band for the marks and a dome for the degrees, 148 x 42. Its center is 74, 37. */
+	void dial(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, file("dial"), x, y, ordinal() % 2 * 296, ordinal() / 2 * 84, 148, 42, 296, 84, 592, 588); }
 
 	/** The scrolls that hold the two round windows together. cx, cy = middle of the upper one. The clasp (front) lies on top of the frames, the rest behind them. */
 	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1792, 288); }
