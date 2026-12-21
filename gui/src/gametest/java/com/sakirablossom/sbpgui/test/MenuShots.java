@@ -115,7 +115,7 @@ public final class MenuShots implements FabricClientGameTest {
 				Side.bank = "1.2M"; Side.sawEquipment = true; Side.pet = item("lapis_ore", "\u00A76Lapis Pet"); Side.EQUIPMENT[0] = item("gold_ingot", "\u00A75Necklace"); Side.EQUIPMENT[2] = item("leather", "\u00A79Belt");
 			});
 			context.waitTicks(20);
-			world.getServer().runCommand("/give @a wheat 12"); world.getServer().runCommand("/give @a diamond 3"); world.getServer().runCommand("/clear @a lapis_lazuli 5");
+			world.getServer().runCommand("/team modify p prefix \"Purse: 130,950\""); world.getServer().runCommand("/effect give @a[limit=1] speed 600 0"); world.getServer().runCommand("/give @a wheat 12"); world.getServer().runCommand("/give @a diamond 3"); world.getServer().runCommand("/clear @a lapis_lazuli 5");
 			context.waitTicks(12);
 			context.takeScreenshot("b0-hud");
 			// the pet that is out: from the pets menu, from messages, from the player list, and after a restart
