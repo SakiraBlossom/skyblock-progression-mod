@@ -171,7 +171,10 @@ final class ItemTip {
 		float scale = 1;
 		int inner = 0, h = 0;
 		List<Row> rows = List.of();
-		for (float[] t : new float[][]{{230, 1}, {320, 1}, {320, .8f}, {420, .7f}}) {
+		// Long texts get smaller letters, but only in steps that keep every letter pixel even. The frame never shrinks.
+		int gs = (int) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+		float less = gs >= 3 ? (gs - 1f) / gs : gs == 2 ? .5f : 1, least = gs >= 4 ? (float) ((gs + 1) / 2) / gs : less;
+		for (float[] t : new float[][]{{230, 1}, {320, 1}, {340, less}, {480, less}, {480, least}}) {
 			scale = t[1];
 			inner = Math.max(90, Math.min(Math.min(want, (int) t[0]), (int) (sw / scale) - 2 * PAD));
 			rows = rows(font, body, inner);
@@ -200,8 +203,9 @@ final class ItemTip {
 		g.nextStratum();
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
+		box(g, rw, rh, Math.round(HEAD * scale), tier, color, deco, style);
+		g.pose().pushMatrix();
 		g.pose().scale(scale, scale);
-		box(g, w, h, tier, color, deco, style);
 
 		// header: item in its rarity slot, name, kind
 		g.fill(8, 7, 26, 25, 0x90000000);
@@ -220,7 +224,8 @@ final class ItemTip {
 			g.fill(w - 6, HEAD + 5, w - 5, HEAD + 5 + track, 0x50FFFFFF);
 			g.fill(w - 6, HEAD + 5 + (track - bar) * scroll / hidden, w - 5, HEAD + 5 + (track - bar) * scroll / hidden + bar, 0xFF000000 | color);
 		}
-		ornaments(g, w, h, tier, color, kind, fam, style);
+		g.pose().popMatrix();
+		ornaments(g, rw, rh, tier, color, kind, fam, style);
 		g.pose().popMatrix();
 	}
 
@@ -242,24 +247,24 @@ final class ItemTip {
 
 	private static void stat(GuiGraphicsExtractor g, int i, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, TEX, x, y, i * 16, 232, 8, 8, 16, 16, 256, 256); }
 
-	private static void box(GuiGraphicsExtractor g, int w, int h, int tier, int color, int deco, String style) {
+	private static void box(GuiGraphicsExtractor g, int w, int h, int head, int tier, int color, int deco, String style) {
 		long now = System.currentTimeMillis();
 		// soft glow around the best items
 		if (tier >= Rarity.MYTHIC.ordinal()) { int al = 40 + (int) (22 * Math.sin(now / 380.0)); g.outline(-3, -3, w + 6, h + 6, al << 24 | color); g.outline(-2, -2, w + 4, h + 4, al * 2 << 24 | color); }
 		g.fill(1, -1, w - 1, h + 1, 0xFF0B0810); g.fill(-1, 1, w + 1, h - 1, 0xFF0B0810); g.fill(0, 0, w, h, 0xFF0B0810);
 		int in = 0xF8000000 | Skin.mix(color, 0x120D18, .93f);
 		g.fill(1, 1, w - 1, h - 1, in);
-		g.fillGradient(3, 3, w - 3, Math.min(h - 3, HEAD + 34), 0x48000000 | deco, deco);
+		g.fillGradient(3, 3, w - 3, Math.min(h - 3, head + 34), 0x48000000 | deco, deco);
 		g.fillGradient(3, Math.max(3, h - 26), w - 3, h - 3, color, 0x20000000 | color);
 		// painted landscape: behind the header from epic on, along the bottom from legendary on
-		if (tier >= Rarity.EPIC.ordinal()) { Skin.land(g, style, 3, 3, w - 6, false, 0xFFFFFFFF); g.fill(3, 3, w - 3, 33, 0x58100A16); g.fill(28, 6, w - 6, 28, 0x38100A16); }
+		if (tier >= Rarity.EPIC.ordinal()) { g.enableScissor(3, 3, w - 3, head + 4); Skin.land(g, style, 3, head - 26, w - 6, false, 0xFFFFFFFF); g.disableScissor(); g.fill(3, 3, w - 3, head + 4, 0x70100A16); }
 		if (tier >= Rarity.LEGENDARY.ordinal()) Skin.land(g, style, 3, h - 23, w - 6, true, 0xFF8C8494);
 		// frame: still for common items, with running light from legendary on
 		metal(g, w, h, tier < Rarity.UNCOMMON.ordinal() ? 0 : tier < Rarity.EPIC.ordinal() ? 1 : tier < Rarity.MYTHIC.ordinal() ? 2 : 3, tier < 0 ? Skin.mix(color, 0x9A90A6, .5f) : color);
 		if (tier >= Rarity.LEGENDARY.ordinal()) frame(g, w, h, color, tier >= Rarity.MYTHIC.ordinal() ? Skin.mix(deco, 0xFFFFFF, .5f) : 0xFFF6D0, now);
 		// line under the header, fading out to both sides
 		int mid = w / 2;
-		for (int i = 0; i < mid - 6; i += 4) { int al = 255 - 215 * i / mid; g.fill(mid + i, HEAD, mid + i + 4, HEAD + 1, al << 24 | color); g.fill(mid - i - 4, HEAD, mid - i, HEAD + 1, al << 24 | color); }
+		for (int i = 0; i < mid - 6; i += 4) { int al = 255 - 215 * i / mid; g.fill(mid + i, head, mid + i + 4, head + 1, al << 24 | color); g.fill(mid - i - 4, head, mid - i, head + 1, al << 24 | color); }
 		if (tier >= Rarity.MYTHIC.ordinal()) for (int i = 0; i < 12; i++) {         // slow rising sparkles
 			double t = (now / 5200.0 + i * .618) % 1, k = Math.sin(t * Math.PI);
 			int px = 6 + (int) ((i * 73 + 17) % Math.max(1, w - 12) + 3 * Math.sin(now / 600.0 + i)), py = (int) (h - 6 - t * (h - 12)), c = (int) (150 * k) << 24 | (i % 3 == 0 ? 0xFFFFFF : Skin.mix(color, 0xFFFFFF, .4f));
