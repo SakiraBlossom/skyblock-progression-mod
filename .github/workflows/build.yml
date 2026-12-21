@@ -69,3 +69,27 @@ jobs:
         run: |
           ls jars
           gh release upload "${{ github.event.release.tag_name }}" jars/*.jar --clobber --repo "${{ github.repository }}"
+
+  # Every push to main also stores the finished .jars in the "builds" branch (one folder, newest only),
+  # so they can be fetched with plain git.
+  builds-branch:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: jars
+          merge-multiple: true
+      - name: push the jars to the builds branch
+        run: |
+          ls jars
+          git init -q out && cd out
+          git checkout -q -b builds
+          mkdir -p latest && cp ../jars/*.jar latest/
+          echo "Built from ${{ github.sha }} on $(date -u +%Y-%m-%dT%H:%MZ)" > latest/BUILD.txt
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Jars for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" builds
