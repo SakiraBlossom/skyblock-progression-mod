@@ -74,7 +74,7 @@ public final class BossBars {
 	/** Hypixel also uses boss bars for objectives, events and timers. Those have a word with a colon, or name an event. */
 	private static boolean isBoss(String n) { return !n.replaceAll("\u00A7.", "").matches("(?is).*(:|objective|quest|event|passive|active in|starts in|ends in|festival|contest).*"); }
 
-	/** The thin bar for objectives and events. */
+	/** The very first bar design (GUI 0.1.1), for objectives and events. */
 	private static void quest(GuiGraphicsExtractor g, Component name, int color, float p, float trail, int x, int y, int w, long now) {
 		Font font = Minecraft.getInstance().font;
 		boolean low = p < .25f;
@@ -103,27 +103,23 @@ public final class BossBars {
 		g.pose().popMatrix();
 
 		// thin colored line, then the bar with pointed ends
-		int edge = Bars.mix(Skin.now().accent & 0xFFFFFF, 0x3A2A3C, .35f), by = y + 22, l = x + 8, r = x + w - 10;
+		int by = y + 23, l = x + 6, r = x + w - 8;
 		fill(g, l + 4, y + 18, r - 4, y + 21, QDARK);
 		fill(g, l + 5, y + 19, r - 5, y + 20, accent);
-		int h = 9;
-		for (int i = -1; i <= h; i++) { int in = Math.abs(i * 2 - (h - 1)) / 2; fill(g, l - 8 + in, by + i, r + 8 - in, by + i + 1, QDARK); }
-		for (int i = 1; i < h - 1; i++) { int in = Math.abs(i * 2 - (h - 1)) / 2; fill(g, l - 6 + in, by + i, l, by + i + 1, low ? accent : edge); fill(g, r, by + i, r + 6 - in, by + i + 1, low ? accent : edge); }
-		for (int d = -1; d <= 1; d++) { fill(g, l - 4 + Math.abs(d), by + 4 + d, l - 1 - Math.abs(d), by + 5 + d, 0xFFFFFF); fill(g, r + 1 + Math.abs(d), by + 4 + d, r + 4 - Math.abs(d), by + 5 + d, 0xFFFFFF); }
-		fill(g, l - 1, by - 1, r + 1, by + h + 1, QDARK);
-		fill(g, l, by, r, by + h, 0x1C1622);
+		for (int i = 0; i < 6; i++) { int in = Math.abs(i * 2 - 5) / 2 + 1; fill(g, l - 6 + in, by + i, r + 6 - in, by + i + 1, QDARK); }
+		fill(g, l - 1, by - 1, r + 1, by + 7, QDARK);
+		for (int i = 1; i < 5; i++) { int in = i == 1 || i == 4 ? 3 : 1; fill(g, l - 5 + in, by + i, l, by + i + 1, low ? accent : 0x4C9298); fill(g, r, by + i, r + 5 - in, by + i + 1, low ? accent : 0x4C9298); }
+		fill(g, l, by, r, by + 6, 0x1C1622);
 		int full = r - l - 2, a = l + 1 + Math.round(full * p), b = l + 1 + Math.round(full * trail);
 		if (p > 0) {
 			a = Math.max(a, l + 2);
-			fill(g, l + 1, by + 1, a, by + h - 1, accent);
-			fill(g, l + 1, by + 1, a, by + 3, Bars.mix(accent, 0xFFFFFF, .45f));
-			fill(g, l + 1, by + h - 3, a, by + h - 1, Bars.mix(accent, 0, .32f));
-			int shine = (int) (now / 14 % (full + 90)) - 40;                     // a soft light runs over the bar
-			for (int i = 0; i < 14; i += 2) { int sx = l + 1 + shine + i; if (sx > l && sx + 2 < a) g.fill(sx, by + 1, sx + 2, by + h - 1, 0x26FFFFFF); }
+			fill(g, l + 1, by + 1, a, by + 5, accent);
+			fill(g, l + 1, by + 1, a, by + 2, Bars.mix(accent, 0xFFFFFF, .5f));
+			fill(g, l + 1, by + 4, a, by + 5, Bars.mix(accent, 0, .35f));
 		}
-		if (b > a) { fill(g, a, by + 1, b, by + h - 1, 0xF0503C); fill(g, a, by + 1, b, by + 3, 0xFFA08C); }
-		if (p > 0 && p < 1) fill(g, a - 1, by, a, by + h, 0xFFFFFF);
-		for (int i = 1; i < 10; i++) { int tx = l + 1 + full * i / 10; fill(g, tx, by + (i == 5 ? 5 : 7), tx + 1, by + 8, 0x1C1622); }
+		if (b > a) { fill(g, a, by + 1, b, by + 5, 0xF0503C); fill(g, a, by + 1, b, by + 2, 0xFFA08C); }
+		if (p > 0 && p < 1) fill(g, a - 1, by, a, by + 6, 0xFFFFFF);
+		for (int i = 1; i < 10; i++) { int tx = l + 1 + full * i / 10; fill(g, tx, by + 4, tx + 1, by + 5, 0x1C1622); }
 	}
 
 	/** Emblem that fits the boss, by words in its name. */
