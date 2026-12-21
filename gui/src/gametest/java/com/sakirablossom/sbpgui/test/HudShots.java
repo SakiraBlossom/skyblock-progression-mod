@@ -134,12 +134,13 @@ public final class HudShots implements FabricClientGameTest {
 				context.waitTicks(4);
 				if (i % 4 == 2) context.takeScreenshot("9-compass-" + i / 4);
 			}
-			System.out.println("SPAN " + context.computeOnClient(mc -> BossBars.testSpan()));
+			float span = context.computeOnClient(mc -> BossBars.testSpan());
+			if (span < 125 || span > 175) throw new AssertionError("The compass should have learned about 150 degrees, but it is " + span);
 			context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeGui(); }); context.waitTicks(3); context.takeScreenshot("9-compass-wide"); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
 			// a full bar with something unknown
 			world.getServer().runCommand("/bossbar set test:friend name \"Something new                      \""); context.waitTicks(40); context.takeScreenshot("9-friend");
 			world.getServer().runCommand("/bossbar remove test:friend");
-			String[] who = {"Barbarian Duke X", "Revenant Horror", "Bonzo", "Necron", "Superior Dragon", "Tarantula Broodfather", "The Watcher", "Magma Boss"};
+			String[] who = {"Barbarian Duke X", "\u00A7c\u00A7lRevenant Horror", "\u00A7c\u00A7lScarf", "Necron", "Superior Dragon", "Tarantula Broodfather", "The Watcher", "Magma Boss"};
 			for (int i = 0; i < who.length; i += 2) {
 				for (int k = 0; k < 2; k++) { String id = "test:w" + (i + k); world.getServer().runCommand("/bossbar add " + id + " \"" + who[i + k] + "\""); world.getServer().runCommand("/bossbar set " + id + " players @a"); world.getServer().runCommand("/bossbar set " + id + " value " + (k == 0 ? 100 : 80)); }
 				context.waitTicks(30); context.takeScreenshot("9-emblems-" + i / 2);

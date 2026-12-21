@@ -104,21 +104,29 @@ public final class BossBars {
 	/** Hypixel fills some names up with blanks, which would make the text tiny. One blank is enough. */
 	private static Component tidy(Component name) {
 		net.minecraft.network.chat.MutableComponent out = Component.empty();
-		boolean[] gap = {true};
-		StringBuilder waiting = new StringBuilder();
+		boolean[] gap = {true, false};                                    // at a blank right now? is one waiting?
 		name.visit((style, s) -> {
+			net.minecraft.network.chat.Style now = style;
 			StringBuilder b = new StringBuilder();
-			for (int c : s.codePoints().toArray()) {
-				boolean blank = Character.isWhitespace(c) || Character.isSpaceChar(c) || c == 0x2800 || c == 0x3164 || Character.getType(c) == Character.FORMAT || Character.getType(c) == Character.CONTROL;
-				if (blank) { if (!gap[0]) { gap[0] = true; waiting.append(' '); } continue; }
-				b.append(waiting); waiting.setLength(0);
+			for (int i = 0; i < s.length(); ) {
+				int c = s.codePointAt(i); i += Character.charCount(c);
+				if (c == 0xA7 && i < s.length()) {                      // old color codes become real styles, so the outline can follow them
+					var f = net.minecraft.ChatFormatting.getByCode(s.charAt(i)); i++;
+					if (f == null) continue;
+					if (!b.isEmpty()) { out.append(Component.literal(b.toString()).withStyle(now)); b.setLength(0); }
+					now = f == net.minecraft.ChatFormatting.RESET ? style : now.applyLegacyFormat(f);
+					continue;
+				}
+				if (Compass.blank(c)) { if (!gap[0]) gap[1] = true; gap[0] = true; continue; }
+				if (gap[1]) { b.append(' '); gap[1] = false; }
 				b.appendCodePoint(c); gap[0] = false;
 			}
-			if (!b.isEmpty()) out.append(Component.literal(b.toString()).withStyle(style));
+			if (!b.isEmpty()) out.append(Component.literal(b.toString()).withStyle(now));
 			return java.util.Optional.empty();
 		}, net.minecraft.network.chat.Style.EMPTY);
 		return out;
 	}
+
 
 	private static final java.util.LinkedHashSet<String> LAST = new java.util.LinkedHashSet<>();
 	private static void remember(String s) { if (LAST.add(s)) GuiMod.LOG.info("Bar at the top: {}", escape(s)); if (LAST.size() > 30) LAST.removeFirst(); }
@@ -228,7 +236,9 @@ public final class BossBars {
 	}
 
 	private static void outlined(GuiGraphicsExtractor g, Font font, Component t, int rgb) {
-		Component plain = Component.literal(t.getString().replaceAll("\u00A7.", ""));
+		// the outline has the same bold and italic letters as the text, only dark; otherwise the two don't line up
+		net.minecraft.network.chat.MutableComponent plain = Component.empty();
+		t.visit((style, s) -> { plain.append(Component.literal(s).withStyle(style.withColor(DARK))); return java.util.Optional.empty(); }, net.minecraft.network.chat.Style.EMPTY);
 		for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.text(font, plain, d[0], d[1], 0xFF000000 | DARK, false);
 		g.text(font, t, 0, 0, 0xFF000000 | rgb, false);
 	}
