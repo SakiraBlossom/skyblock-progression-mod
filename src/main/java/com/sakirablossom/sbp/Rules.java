@@ -31,6 +31,8 @@ public final class Rules {
 	public List<CollRule> collRules = new ArrayList<>();
 	public List<CollAll> collAll = new ArrayList<>();
 	public Map<String, List<String>> items = new HashMap<>();
+	/** Steps proven by being somewhere other than your own island (the island tutorial). */
+	public List<String> leftIsland = new ArrayList<>();
 
 	/** Collection name in the game (normalized) -> collection key on the website. */
 	private transient Map<String, String> collByName;

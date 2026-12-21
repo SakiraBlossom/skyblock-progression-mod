@@ -48,7 +48,7 @@ public final class SbpMod implements ClientModInitializer {
 	private static int skyblockSeconds = 0;
 	private static long nextSendAt = 0;
 	private static final Set<String> unlinkedTold = new HashSet<>();
-	private static final Set<String> failed = new HashSet<>();
+	private static final Set<String> seenUnknown = new HashSet<>();
 
 	// Sign-in in progress
 	private static String loginRequest = "", loginSecret = "";
@@ -108,7 +108,7 @@ public final class SbpMod implements ClientModInitializer {
 						if (known != null && !known.equals(profileId)) switchProfile(known);
 					}
 				}
-				if (!profileId.isEmpty()) markProfile(mc);
+				if (!profileId.isEmpty()) { markProfile(mc); checkLeftIsland(side); }
 				else if (++skyblockSeconds == 20 && !idHint) {
 					idHint = true;
 					say(text("Type ", ChatFormatting.WHITE).append(text("/profileid", ChatFormatting.AQUA)).append(text(" once so the mod learns which SkyBlock profile this is.", ChatFormatting.WHITE)));
@@ -172,6 +172,15 @@ public final class SbpMod implements ClientModInitializer {
 		if (change) store.markDirty();
 	}
 
+	/** The sidebar shows "⏣ <area>". Anywhere other than "Your Island" means the island tutorial is done. */
+	private static void checkLeftIsland(List<String> side) {
+		Store.Profile p = current();
+		if (p == null || rules.leftIsland.isEmpty() || p.sent.containsAll(rules.leftIsland)) return;
+		String area = side.stream().filter(s -> s.contains("\u23E3")).findFirst().orElse("");
+		if (area.isEmpty() || area.contains("Your Island")) return;
+		queue(p, rules.leftIsland, "left your island: " + area.replace("\u23E3", "").trim());
+	}
+
 	private static Store.Profile current() { return profileId.isEmpty() ? null : store.profiles.get(profileId); }
 
 	private static void readMenu(Minecraft mc) {
@@ -187,6 +196,7 @@ public final class SbpMod implements ClientModInitializer {
 		Store.Profile p = current();
 		if (p == null || p.skills.getOrDefault(skill, -1) >= lvl) return;
 		p.skills.put(skill, lvl);
+		if (store.debug) say(text("Saw (" + where + "): " + skill + " " + lvl, ChatFormatting.DARK_GRAY));
 		store.markDirty();
 		recheck(p, where + ": " + skill + " " + lvl);
 	}
@@ -194,8 +204,11 @@ public final class SbpMod implements ClientModInitializer {
 	private static void setColl(String gameName, int tier, String where) {
 		Store.Profile p = current();
 		String key = rules.collectionKey(gameName);
-		if (p == null || key == null || p.colls.getOrDefault(key, -1) >= tier) return;
+		if (p == null) return;
+		if (key == null) { if (store.debug && seenUnknown.add(gameName)) say(text("Saw (" + where + "): " + gameName + " " + tier + " (not a collection on the site)", ChatFormatting.DARK_GRAY)); return; }
+		if (p.colls.getOrDefault(key, -1) >= tier) return;
 		p.colls.put(key, tier);
+		if (store.debug) say(text("Saw (" + where + "): " + gameName + " " + tier, ChatFormatting.DARK_GRAY));
 		store.markDirty();
 		recheck(p, where + ": " + gameName + " " + tier);
 	}

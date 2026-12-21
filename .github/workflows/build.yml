@@ -48,6 +48,8 @@ jobs:
           name: skyblock-progression-mc${{ matrix.mc }}
           path: out/*.jar
           if-no-files-found: error
+          # one .jar per job: download it directly, without a .zip around it
+          archive: false
 
   # Publishing a release on GitHub adds every .jar to it (easy one-click download from the Releases page).
   release:

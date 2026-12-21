@@ -46,7 +46,9 @@ for (const n of c.N) {
     }
   }
 }
-const out = { v: 1, made: new Date().toISOString().slice(0, 10), skills, skillAvg, collections, collRules, collAll, items, chat: [] };
+// Leaving your own island means the island tutorial is done (user's rule).
+const leftIsland = need(["start:finish-the-island-tutorial-quests"]);
+const out = { v: 1, made: new Date().toISOString().slice(0, 10), skills, skillAvg, collections, collRules, collAll, items, leftIsland, chat: [] };
 const dest = path.join(__dirname, "..", "src", "main", "resources", "sbp-rules.json");
 fs.writeFileSync(dest, JSON.stringify(out));
 console.log("wrote", dest, "items:", Object.keys(items).length, "collections:", collections.length, "bytes:", fs.statSync(dest).size);
