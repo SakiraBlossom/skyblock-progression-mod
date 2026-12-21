@@ -23,7 +23,7 @@ final class ItemTip {
 	private static final Identifier TEX = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tips.png");
 	private static final int LINE = 10, HEAD = 29, PAD = 10;
 	/** Room for the art outside the box, from "no rarity" to divine. */
-	private static final int[] TOPS = {4, 5, 6, 13, 20, 26, 31, 31}, SIDES = {4, 5, 5, 11, 15, 20, 20, 20}, BOTTOMS = {4, 5, 6, 11, 14, 19, 20, 20};
+	private static final int[] TOPS = {4, 5, 6, 6, 6, 15, 15, 15}, SIDES = {4, 5, 5, 5, 5, 5, 6, 6}, BOTTOMS = {4, 5, 6, 6, 6, 6, 6, 6};
 	/** Art style of every family, see deco_*.png. */
 	private static final String[] STYLE = {"gold", "gold", "wing", "dragon", "wither", "ender", "spider", "undead", "flame", "ice", "sea", "farm", "leaf", "gem", "gold", "rift", "flower"};
 	private static final Pattern STAT = Pattern.compile("^([A-Z][A-Za-z' ]{2,24}): ([+-]?[\\d,.]+[%kKmM]?s?)(?: .*)?$");
@@ -300,10 +300,9 @@ final class ItemTip {
 		int in = 0xF8000000 | Skin.mix(color, 0x120D18, .93f);
 		g.fill(1, 1, w - 1, h - 1, in);
 		g.fillGradient(3, 3, w - 3, Math.min(h - 3, head + 34), 0x48000000 | deco, deco);
-		g.fillGradient(3, Math.max(3, h - 26), w - 3, h - 3, color, 0x20000000 | color);
+		g.fillGradient(3, Math.max(3, h - 16), w - 3, h - 3, 0, 0x30000000 | color);
 		// painted landscape: behind the header from epic on, along the bottom from legendary on
 		if (tier >= Rarity.EPIC.ordinal()) { g.enableScissor(3, 3, w - 3, head + 4); Skin.land(g, style, 3, head - 26, w - 6, false, 0xFFFFFFFF); g.disableScissor(); g.fill(3, 3, w - 3, head + 4, 0x70100A16); }
-		if (tier >= Rarity.LEGENDARY.ordinal()) Skin.land(g, style, 3, h - 23, w - 6, true, 0xFF8C8494);
 		// frame: still for common items, with running light from legendary on
 		metal(g, w, h, tier < Rarity.UNCOMMON.ordinal() ? 0 : tier < Rarity.EPIC.ordinal() ? 1 : tier < Rarity.MYTHIC.ordinal() ? 2 : 3, tier < 0 ? Skin.mix(color, 0x9A90A6, .5f) : color);
 		if (tier >= Rarity.LEGENDARY.ordinal()) frame(g, w, h, color, tier >= Rarity.MYTHIC.ordinal() ? Skin.mix(deco, 0xFFFFFF, .5f) : 0xFFF6D0, now);
@@ -348,18 +347,12 @@ final class ItemTip {
 
 	private static void ornaments(GuiGraphicsExtractor g, int w, int h, int tier, int color, Kind kind, Family f, String style) {
 		int metal = Skin.mix(color, 0xFFFFFF, .18f), tint = f.color == 0 ? metal : 0xFFFFFF, u = f.ordinal() % 8 * 32, v = f.ordinal() / 8 * 32, o = f == Family.TIP ? 2 : 4;
-		if (tier == 0 || tier == 1) {                                    // common and uncommon: small corners
+		// clean: a small piece in each corner, the same shape for every rarity, only its color and how many change
+		if (tier >= 0) {
 			part(g, -o, -o, u, v, 32, 32, false, false, tint);
 			part(g, w - 16 + o, h - 16 + o, u, v, 32, 32, true, true, tint);
-			if (tier == 1) { part(g, w - 16 + o, -o, u, v, 32, 32, true, false, tint); part(g, -o, h - 16 + o, u, v, 32, 32, false, true, tint); }
 		}
-		if (tier >= 2) {                                                 // rare and better: the art of the family grows out of the box
-			int e = tier - 2;
-			Skin.lift = 4;
-			Skin.garnish(g, style, 0, 0, w, h, new int[]{0, 1, 2, 2, 2}[e], new int[]{-1, 0, 1, 2, 2}[e], new int[]{-1, 0, 1, 2, 2}[e], e >= 2, e >= 3);
-			Skin.lift = 0;
-			if (e >= 3) Skin.glints(g, 0, 0, w, h, color);
-		}
+		if (tier >= 1) { part(g, w - 16 + o, -o, u, v, 32, 32, true, false, tint); part(g, -o, h - 16 + o, u, v, 32, 32, false, true, tint); }
 		if (tier >= Rarity.EPIC.ordinal()) part(g, w / 2 - 16, -14, kind.ordinal() % 4 * 64, 96 + kind.ordinal() / 4 * 32, 64, 32, false, false, metal);
 	}
 }
