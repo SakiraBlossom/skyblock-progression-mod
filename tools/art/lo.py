@@ -17,7 +17,7 @@ class P:                                                   # small canvas in int
 def pal(name):
     t=THEMES[name]; met,kind,gem=X_[name]; cold=kind in('gem','ice'); f=ramp(t['fr'],cold); m=ramp(H(met),cold); g=ramp(H(gem)); O=t['fd']*.5+SH*.25
     d={str(i):f[i] for i in range(5)}; d.update(O=O,m=m[2],M=m[3],W=m[4],k=m[1],K=m[0],g=g[2],G=g[4],q=g[1],n=H('5fae48'),N=H('b4ec84'),p=H('ff9ec4'),y=H('ffe27a'),w=H('ffffff')); d['kind']=kind; d['t']=t; return d
-MOT=dict(wood=["22nN22222pp2","1122nN211pp1"],vine=["33nN3333NN33","2233nN22yN22"],gold=["3232323232Gg","1212121212gq"],gem=["234432112344","344321123443"],ice=["wwwwwwwwwwww","344323443234"],leather=["222MMM222MMM","111111111111"],rope=["134113411341","341134113411"],hex=["331133113311","113311331133"],lava=["22gG22222gg2","112gG1111111"],stars=["22222M222222","1w1111111111"],scale=["321321321321","132132132132"],ivory=["44M444M444M4","3M3M3M3M3M3M"])
+MOT=dict(bark=["221222212232","112111121211"],wood=["22nN22222pp2","1122nN211pp1"],vine=["33nN3333NN33","2233nN22yN22"],gold=["3232323232Gg","1212121212gq"],gem=["234432112344","344321123443"],ice=["wwwwwwwwwwww","344323443234"],leather=["222MMM222MMM","111111111111"],rope=["134113411341","341134113411"],hex=["331133113311","113311331133"],lava=["22gG22222gg2","112gG1111111"],stars=["22222M222222","1w1111111111"],scale=["321321321321","132132132132"],ivory=["44M444M444M4","3M3M3M3M3M3M"])
 def ringd(w,h,cut=2):
     y,x=np.mgrid[0:h,0:w]; dx,dy=np.minimum(x,w-1-x),np.minimum(y,h-1-y); d=np.minimum(dx,dy); return np.where(dx+dy<cut,-1,d),dx,dy
 def inn_(d): return mix(d['t']['inn'],d['t']['in2'],.5)
@@ -59,7 +59,7 @@ def button(name,hover):
         if y==h-3: return lo_
         u=x-4
         if kd in('gem','ice'): return mix(b,r[3],.22) if (u+y)%16<5 else b
-        if kd in('wood','vine','stars','leather','ivory','rope'): return ln if (y==6 and u%16 in range(2,11)) or (y==11 and u%16 in(12,13,14,15,0,1,2,3)) or (y==15 and u%16 in range(5,12)) else b
+        if kd in('wood','bark','vine','stars','leather','ivory','rope'): return ln if (y==6 and u%16 in range(2,11)) or (y==11 and u%16 in(12,13,14,15,0,1,2,3)) or (y==15 and u%16 in range(5,12)) else b
         if kd=='hex': return ln if (y in(6,12) and u%8 in(1,2,3,4)) or (y in(7,8,10,11) and u%8 in((0,5) if y in(7,11) else (0,5))) else b
         if kd=='scale': return ln if (y%4==2 and (u+(y//4)*4)%8 in(2,3,4)) else b
         return ln if (u+y)%8==0 else b

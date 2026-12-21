@@ -62,10 +62,10 @@ def joint(name):
     B=P(JW,JH); B.art(["..OOOOOO..",".OWMGgMMO.","OWMOGgOMmO","OMmOgqOmmO",".OmmgqmmO.","..OOOOOO.."],q,JX-3,JY+9); return A,B
 
 if __name__=='__main__':
-    S=Image.new('RGB',(3*250,3*130),'#6d8a5a'); g=Image.open('out/hearts20.png'); Fr=Image.open('out/barframes.png'); O=Image.open('out/orbs.png'); L_=Image.open('out/liquids.png'); J=C(128*13//1,144*2)
+    S=Image.new('RGB',(3*250,3*130),'#6d8a5a'); g=Image.open('out/hearts20.png'); Fr=Image.open('out/barframes.png'); O=Image.open('out/orbs.png'); L_=Image.open('out/liquids.png'); J=C(128*14,144*2)
     h2=lambda im,box:im.crop(box).resize(((box[2]-box[0])//2,(box[3]-box[1])//2),0)
     def tint(im,c): q=np.array(im).astype(float); q[...,:3]*=np.array(c)/255; return Image.fromarray(q.astype('uint8'))
-    w=['blossom','gold','crystal','storybook','night','dragon']; cols=['e8435a','f0782a','f2bd2e','ff7fb4','9a6bf0','a07cf0']
+    w=['wood','gold','crystal','blossom','night','dragon']; cols=['e8435a','f0782a','f2bd2e','ff7fb4','9a6bf0','a07cf0']
     for k,n in enumerate(THEMES):
         A=C(368,200); a,m=frame(n); A.paste(a.up(),0,0); A.paste(hollow(m).up(),0,100); im=A.img(); im.save(f'out/hearts_{n}.png'); a,b=joint(n); J.paste(a.up(),k*128,0); J.paste(b.up(),k*128,144)
     Ji=J.img(); Ji.save('out/joints.png')

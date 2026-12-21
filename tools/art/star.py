@@ -25,7 +25,7 @@ for f in range(25):
     if f:
         c=crystal(max(.2,f/24)); k=c.a[...,3]>0; h.a[k]=c.a[k]
     A.paste(h.up(),f%5*72,f//5*72)
-A.img().save('out/star.png'); F=C(72*13,72)
+A.img().save('out/star.png'); F=C(72*14,72)
 for t,nm in enumerate(THEMES):
     q=pal(nm); o=plate_(q,m,n,n,[])
     for a,b in((16,0),(16,32),(0,16),(32,16)): o.art([".OO.","OGgO","OgqO",".OO."],q,a,b)

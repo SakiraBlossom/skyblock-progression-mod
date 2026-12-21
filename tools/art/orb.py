@@ -46,6 +46,8 @@ def heart_cracks(cells):
             for x in range(20):
                 if op[y,x] and any(not(0<=x+p<20 and 0<=y+q<20) or not op[y+q,x+p] for p,q in((1,0),(-1,0),(0,1),(0,-1))): inner[y,x]=False
         rng=random.Random(5+(src is None)); pts=[(6,6),(13.5,5),(8.5,9.5),(15,9.5),(4,10),(11.5,13),(8,15),(15,14)] if src is not None else [(3,4),(9,2),(16,5),(18,11),(14,17),(7,18),(2,12),(9,9)]; c=shards(20,20,pts); seam,t=grow(c,inner,[(10,4,1),(15,8,7),(5,10,9)],rng); f=t[np.isfinite(t)]; t=t/(f.max() if len(f) else 1)*.66; ct=dict(zip((3,0,7,5,4,2,6,1),(.42,.55,.62,.70,.80,.88,.94,.98)))
+        if src is None:
+            for z in {int(c[y,x]) for y in range(5,15) for x in range(0,3)}: ct[z]=min(ct[z],.45)
         D=[H(z) for z in('7c3040','5a1c2a','451322','300c18')]
         for s in range(16):
             k=(s+1)/16; o=P(20,20)

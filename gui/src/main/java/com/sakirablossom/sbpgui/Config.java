@@ -13,7 +13,9 @@ public final class Config {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression-gui.json");
 
 	public boolean enabled = true;
-	public Skin skin = Skin.BLOSSOM;
+	/** Counts up when a default changes. */
+	public int version = 0;
+	public Skin skin = Skin.WOOD;
 	/** List of items you just picked up, under the hotbar. */
 	public boolean pickups = true;
 	/** Show your character in the inventory. */
@@ -37,15 +39,19 @@ public final class Config {
 				Config c = GSON.fromJson(Files.readString(FILE), Config.class);
 				if (c != null) {
 					if (c.style == null) c.style = Bars.Style.FRAMED;   // also for settings from older versions
-					if (c.skin == null) c.skin = Skin.BLOSSOM;
+					if (c.skin == null) c.skin = Skin.WOOD;
+					if (c.version < 1 && c.skin == Skin.BLOSSOM) c.skin = Skin.WOOD;      // Blossom was the default before Wood
+					if (c.version < 1) { c.version = 1; c.save(); }
 					if (c.length == null) c.length = Bars.Length.NORMAL;
 					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
-					if (c.skin.rank > c.bestRank) c.skin = Skin.BLOSSOM;
+					if (c.skin.rank > c.bestRank) c.skin = Skin.WOOD;
 					return c;
 				}
 			}
 		} catch (Exception e) { GuiMod.LOG.warn("Couldn't read the settings, using the defaults", e); }
-		return new Config();
+		Config fresh = new Config();
+		fresh.version = 1;
+		return fresh;
 	}
 
 	public void save() {

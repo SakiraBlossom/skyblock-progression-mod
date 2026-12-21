@@ -4,13 +4,14 @@ from vitals import *
 src=open('/home/claude/art/art.py').read(); ns={}; exec(src[src.index('THEMES={'):src.index('def KIND')],dict(H=H,dict=dict),ns); THEMES=ns['THEMES']
 i=src.index('def T(kind'); j=src.index('ORN=dict('); exec(src[i:j],dict(H=H,THEMES=THEMES)); 
 class _D: pass
+THEMES={'wood':dict(zip('kind fr fl fd inn in2 slot edge sel btn txt sub acc'.split(),[v if i in(0,10,11,12) else H(v) for i,v in enumerate(('wood','a8743e','e2b574','3a2212','2b1d14','35251a','1b120b','7e5631','ffdc8c','8c5d33','fff2dc','dcbd95','ffc766'))])),**THEMES}         # plain oak, nothing else; the first one
 # metal of the brackets and beads, material, gem color
-X_=dict(blossom=('e6b25a','wood','ff6fae'),gold=('f2c14a','gold','e0304a'),crystal=('cfeef0','gem','7ff0e4'),storybook=('e8b04a','leather','3f8f8a'),meadow=('c9a24a','vine','ffd84a'),ocean=('e2c07a','rope','fff1e0'),frost=('dcecf6','ice','5ab4f0'),amethyst=('c8a8e8','gem','ff6fe0'),honey=('ffd24a','hex','ff8a1e'),ember=('8a7a7c','lava','ff7a1e'),night=('c4c8ee','stars','ff9edb'),dragon=('d8a040','scale','ffb01e'),superior=('f0c04a','ivory','6ad0ff'))
+X_=dict(wood=('cb9152','bark','aab4bc'),blossom=('e6b25a','wood','ff6fae'),gold=('f2c14a','gold','e0304a'),crystal=('cfeef0','gem','7ff0e4'),storybook=('e8b04a','leather','3f8f8a'),meadow=('c9a24a','vine','ffd84a'),ocean=('e2c07a','rope','fff1e0'),frost=('dcecf6','ice','5ab4f0'),amethyst=('c8a8e8','gem','ff6fe0'),honey=('ffd24a','hex','ff8a1e'),ember=('8a7a7c','lava','ff7a1e'),night=('c4c8ee','stars','ff9edb'),dragon=('d8a040','scale','ffb01e'),superior=('f0c04a','ivory','6ad0ff'))
 def motif(kind,u,v,T,met,gem):
     """relief along a band. u = along (repeats after 48), v = -1..1 across. Returns height and colors."""
     h=np.zeros(u.shape); c=np.broadcast_to(T['fr'],u.shape+(3,)).copy(); P=2*np.pi
     def cc(m,col): c[m]=col if isinstance(col,np.ndarray) else H(col)
-    if kind in('wood','vine'):
+    if kind in('wood','vine','bark'):
         h+=.35*np.sin(v*7+np.sin(u*P/24)*1.2); w=np.sin(u*P/24)*.55; m=np.abs(v-w)<.26; h+=m*1.1; cc(m,met if kind=='wood' else '9ad05a')
         for k in(0,24):
             for off,sg in((6,-1),(18,1)): q=(((u-k-off+24)%48-24)/2.8)**2+((v+sg*.45)/.5)**2<1; h+=q*1.5; cc(q,'8fd06a' if kind=='wood' else 'e8f58a')
@@ -42,7 +43,7 @@ def motif(kind,u,v,T,met,gem):
 def surf(kind,x,y,base,fl):
     """calm version of the material for flat faces"""
     P=2*np.pi; c=np.broadcast_to(base,x.shape+(3,)).copy(); x=x%48
-    if kind in('wood','vine','stars'): h=.55*np.sin(y*1.5+1.6*np.sin(x*P/48+y*.13))+.35*np.sin(y*.62+np.sin(x*P/24)*.8); k=((x-34)/6)**2+((y-14)/3.0)**2; h=np.where(k<1,np.sin(k*7)*.6,h)
+    if kind in('wood','bark','vine','stars'): h=.55*np.sin(y*1.5+1.6*np.sin(x*P/48+y*.13))+.35*np.sin(y*.62+np.sin(x*P/24)*.8); k=((x-34)/6)**2+((y-14)/3.0)**2; h=np.where(k<1,np.sin(k*7)*.6,h)
     elif kind in('gem','ice'): h=2.6*np.abs((((x+y*.9)%24)-12)/12)+1.3*np.abs((((x-y*1.3)%48)-24)/24)
     elif kind=='hex':
         h=np.zeros(x.shape)
@@ -92,6 +93,7 @@ def emblem(name,n=22):
     def star(cx,cy,r,q=.45,m=5): return [(cx+math.sin(i*math.pi/m)*(r if i%2==0 else r*q),cy-math.cos(i*math.pi/m)*(r if i%2==0 else r*q)) for i in range(2*m)]
     def bloom(d,cs,R=6.6,r=5.4,m=5,c='a'): [E(d,cs[i%len(cs)],12+R*math.sin(i*2*math.pi/m)-r,12-R*math.cos(i*2*math.pi/m)-r,12+R*math.sin(i*2*math.pi/m)+r,12-R*math.cos(i*2*math.pi/m)+r) for i in range(m)]
     F=dict(
+     wood=(lambda d:(E(d,'a',0,0,24,24),E(d,'b',2,2,22,22),E(d,'c',4.5,4.5,20,20),E(d,'b',6.5,6.5,18,18),E(d,'c',9,9,16,16),E(d,'d',11,11,14,14),P(d,'d',(12,12),(23,8.5),(23,10.5))),dict(a='6b4323',b='e6bd80',c='b98046',d='6f4524')),
      blossom=(lambda d:(bloom(d,'abdef'),[P(d,'g',(12,12),(12+9*math.sin(i*1.2566-.12),12-9*math.cos(i*1.2566-.12)),(12+9*math.sin(i*1.2566+.12),12-9*math.cos(i*1.2566+.12))) for i in range(5)],E(d,'c',8,8,16,16),E(d,'h',10,10,14,14)),dict(a='ff9ec4',b='ffa9cb',d='ff93bd',e='ffa2c7',f='ff98c0',g='e0508e',c='ffd34a',h='c8752a')),
      gold=(lambda d:(P(d,'g',*star(12,12,12,.72,8)),E(d,'d',4.5,4.5,19.5,19.5),P(d,'r',(12,5),(17,7),(19,12),(17,17),(12,19),(7,17),(5,12),(7,7)),P(d,'s',(12,8),(16,12),(12,16),(8,12))),dict(g='eeb63a',d='5a3410',r='d8203f',s='ff6a7a')),
      crystal=(lambda d:(P(d,'a',(3,22),(0,12),(4,7),(8,12),(9,22)),P(d,'b',(7,23),(8,6),(12,0),(16,6),(17,23)),P(d,'a',(15,22),(16,13),(20,8),(24,13),(21,22)),P(d,'c',(12,1),(15.5,7),(15,22),(12,22)),P(d,'d',(2,23),(12,19),(22,23))),dict(a='5fd0d8',b='b8fff6',c='7fe8ea',d='3b7f8d')),
@@ -111,7 +113,7 @@ def fl(rows,h,v):
 def bracket(d):
     """scrolled metal corner under the emblem"""
     d.polygon([(0,0),(27,0),(29,3),(25,6),(16,6),(13,8),(8,13),(6,16),(6,25),(3,29),(0,27)],fill=ord('m')); d.ellipse([22,4,28,10],fill=ord('m')); d.ellipse([4,22,10,28],fill=ord('m')); d.ellipse([24,6,26,8],fill=ord('k')); d.ellipse([6,24,8,26],fill=ord('k')); d.line([(17,3),(23,3)],fill=ord('k')); d.line([(3,17),(3,23)],fill=ord('k'))
-UPRIGHT={'crystal','ember','ocean','honey','storybook','blossom','night','meadow'}
+UPRIGHT={'wood','crystal','ember','ocean','honey','storybook','blossom','night','meadow'}
 def corner(name,h,v):
     met=H(X_[name][0]); o=C(32,32); b=sculpt(fl(draw(30,30,bracket),h,v),dict(m=met,k=met*.45),.05,R=3,flat='k',cold=X_[name][1] in('gem','ice')); o.paste(b,0,0)
     r,p=emblem(name); e=sculpt(r if name in UPRIGHT else fl(r,h,v),p,.1,R=4,s=1.15,cold=X_[name][1] in('gem','ice')); x=0 if not h else 32-e.w; y=0 if not v else 32-e.h; o.paste(e,x,y); return o

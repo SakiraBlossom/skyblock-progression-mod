@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Pick a theme. Four are free, one more comes with every rank on the chart. */
+/** Pick a theme. Five are free, one more comes with every rank on the chart. */
 public final class ThemeScreen extends Screen {
 	private static final int W = 356, CARD_W = 82, CARD_H = 46;
 	private final Screen before;

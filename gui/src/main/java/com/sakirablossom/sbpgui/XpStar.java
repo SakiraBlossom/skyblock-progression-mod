@@ -18,7 +18,7 @@ final class XpStar {
 		progress = Math.clamp(progress, 0f, 1f);
 		int f = progress >= 1 ? 24 : progress <= 0 ? 0 : Math.clamp(Math.round(progress * 24), 1, 23);      // 25 pictures from empty to full
 		g.blit(RenderPipelines.GUI_TEXTURED, TEX, ox, oy, f % 5 * 72, f / 5 * 72, 36, 36, 72, 72, 360, 360);
-		g.blit(RenderPipelines.GUI_TEXTURED, FRAMES, ox, oy, Skin.now().ordinal() * 72, 0, 36, 36, 72, 72, 936, 72);
+		g.blit(RenderPipelines.GUI_TEXTURED, FRAMES, ox, oy, Skin.now().ordinal() * 72, 0, 36, 36, 72, 72, 1008, 72);
 		Minecraft mc = Minecraft.getInstance();
 		String t = Integer.toString(level);
 		int tx = ox + MID - (mc.font.width(t) - 1) / 2, ty = oy + MID - 4;

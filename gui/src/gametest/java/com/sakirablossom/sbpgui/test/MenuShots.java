@@ -106,8 +106,8 @@ public final class MenuShots implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); context.waitForScreen(BagScreen.class); context.waitTicks(5); context.takeScreenshot("b0-bag-hearts");
 			context.setScreen(() -> null); menu(context, world, "Your Skills", MenuShots::skills); context.takeScreenshot("b0-skills-hearts"); close(context);
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.FRAMED; });
-			for (Skin s : new Skin[]{Skin.BLOSSOM, Skin.GOLD, Skin.CRYSTAL, Skin.STORYBOOK}) {
-				context.runOnClient(mc -> { Skin.use(s); GuiMod.config().character = s == Skin.GOLD || s == Skin.STORYBOOK; mc.gui.setScreen(new InventoryScreen(mc.player)); });
+			for (Skin s : new Skin[]{Skin.WOOD, Skin.BLOSSOM, Skin.GOLD, Skin.CRYSTAL, Skin.STORYBOOK}) {
+				context.runOnClient(mc -> { Skin.use(s); GuiMod.config().character = s == Skin.WOOD || s == Skin.GOLD || s == Skin.STORYBOOK; mc.gui.setScreen(new InventoryScreen(mc.player)); });
 				context.waitForScreen(BagScreen.class);
 				context.waitTicks(5);
 				context.takeScreenshot("b1-bag-" + s.label.toLowerCase());
@@ -183,7 +183,7 @@ public final class MenuShots implements FabricClientGameTest {
 				context.runOnClient(mc -> Skin.use(s)); if (s.rank % 2 == 1) menu(context, world, "Your Skills", MenuShots::skills); else menu(context, world, "Craft Item", MenuShots::crafting);
 				context.takeScreenshot("c1-rank" + s.rank); close(context);
 			}
-			context.runOnClient(mc -> Skin.use(Skin.BLOSSOM));
+			context.runOnClient(mc -> Skin.use(Skin.WOOD));
 			com.sakirablossom.sbpgui.Ranks.pretend = 5;
 			context.setScreen(() -> new com.sakirablossom.sbpgui.ThemeScreen(null)); context.getInput().setCursorPos(20, 1000); context.waitTicks(4); context.takeScreenshot("c2-themes"); context.setScreen(() -> null);
 			com.sakirablossom.sbpgui.Ranks.pretend = -1;

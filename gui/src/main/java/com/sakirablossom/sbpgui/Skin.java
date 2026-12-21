@@ -6,6 +6,8 @@ import net.minecraft.resources.Identifier;
 
 /** The hand-drawn themes. Pictures have two pixels per GUI pixel, so all sizes in the files are double. */
 public enum Skin {
+	/** The one you start with: plain oak. */
+	WOOD("Wood", 0xFFF2DC, 0xDCBD95, 0xFFC766, true, 0),
 	BLOSSOM("Blossom", 0xFFF1E4, 0xE8B9C8, 0xFF9EC4, true, 0),
 	GOLD("Gold", 0xFFF3CF, 0xD8BD7A, 0xFFD15C, true, 0),
 	CRYSTAL("Crystal", 0xE9FFFB, 0x9ED6D8, 0x7FF0E4, true, 0),
@@ -38,7 +40,7 @@ public enum Skin {
 		tex = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/" + name().toLowerCase(java.util.Locale.ROOT) + ".png");
 	}
 
-	private static Skin current = BLOSSOM;
+	private static Skin current = WOOD;
 	public static Skin now() { return current; }
 	public static void use(Skin s) { current = s; }
 	public Skin next() { return values()[(ordinal() + 1) % values().length]; }
@@ -72,7 +74,7 @@ public enum Skin {
 	}
 
 	private static final int[] CORNER = {-1, 1, 1, 1, 1, 1, 2, 2, 2, 2}, CROWN = {-1, -1, 0, 1, 1, 1, 1, 2, 2, 2}, FOOT = {-1, -1, -1, -1, 1, 1, 1, 1, 2, 2};
-	private static final String[] STYLE = {"flower", "gold", "gem", "book", "leaf", "sea", "ice", "rift", "farm", "flame", "night", "dragon", "wing"};
+	private static final String[] STYLE = {"leaf", "flower", "gold", "gem", "book", "leaf", "sea", "ice", "rift", "farm", "flame", "night", "dragon", "wing"};
 	/** How far the art reaches out of a panel. */
 	public int reach() { return rank == 0 ? 2 : rank < 6 ? 15 : rank == 6 ? 19 : 25; }
 	/** Only the art around the edge. */
@@ -201,7 +203,7 @@ public enum Skin {
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 50, 368, 100, 368, 200);
 	}
 	/** The scrolls that hold the two round windows together. cx, cy = middle of the upper one. The clasp (front) lies on top of the frames, the rest behind them. */
-	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1664, 288); }
+	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1792, 288); }
 	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 1 = whole, then smaller and smaller down to 7; every size is its own drawing. big = one pixel bigger all around, with the light in the same place. */
 	static void heart(GuiGraphicsExtractor g, int x, int y, int look, int size, boolean big, float alpha) { g.blit(RenderPipelines.GUI_TEXTURED, HEARTS, x, y, (size - 1 + (big ? 7 : 0)) * 44, look * 44, 22, 22, 44, 44, 616, 528, Math.round(alpha * 255) << 24 | 0xFFFFFF); }
 	/** Small versions (9 x 9) of a few icons. False if there is none. */
