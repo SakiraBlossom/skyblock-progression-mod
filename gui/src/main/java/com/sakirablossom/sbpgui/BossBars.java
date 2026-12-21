@@ -56,17 +56,20 @@ public final class BossBars {
 
 		// big percentage on the left
 		String pct = p >= 1 ? "100%" : p < .1f ? String.format(java.util.Locale.ROOT, "%.1f%%", p * 100) : Math.round(p * 100) + "%";
-		int pw = font.width(pct) * 2;
+		Component name = e.getName();
+		int nw = font.width(name);
+		// Notices (always full) with a long text don't need the percentage.
+		boolean notice = p >= 1 && nw > w - 26 - font.width(pct) * 2;
+		int pw = notice ? 0 : font.width(pct) * 2;
 		g.pose().pushMatrix();
 		g.pose().translate(x + 8, y);
 		g.pose().scale(2, 2);
-		outlined(g, font, Component.literal(pct), low ? Bars.mix(0xFFFFFF, RAGE, pulse) : 0xFFFFFF);
+		if (!notice) outlined(g, font, Component.literal(pct), low ? Bars.mix(0xFFFFFF, RAGE, pulse) : 0xFFFFFF);
 		g.pose().popMatrix();
 
 		// name on the right, made smaller when it is long
-		Component name = e.getName();
-		int room = w - 26 - pw, nw = font.width(name);
-		float s = nw > room ? Math.max(.5f, (float) room / nw) : 1;
+		int room = w - (notice ? 18 : 26 + pw);
+		float s = nw > room ? (float) room / nw : 1;
 		g.pose().pushMatrix();
 		g.pose().translate(x + w - 10 - nw * s, y + 15 - 8 * s);
 		g.pose().scale(s, s);

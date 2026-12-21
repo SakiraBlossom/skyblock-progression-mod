@@ -3,54 +3,60 @@ package com.sakirablossom.sbpgui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** A four-pointed star that fills from the bottom until the next level, with the level inside. */
+/** A star with four rounded petals (shape by Sakira). It grows from the center until the next level, with the level inside. */
 final class XpStar {
 	static final int SIZE = 39;
 	private static final int R = 18, MID = SIZE / 2;
-	private static final int OUTSIDE = 0, OUTLINE = 1, RIM = 2, INSIDE = 3;
-	private static final int[][] SHAPE = shape();
+	/** For each pixel: how big the star has to be (0..1) to reach it; above 1 = outside. */
+	private static final float[][] REACH = reach();
 
 	private XpStar() {}
 
-	private static boolean in(int x, int y) {
-		double a = Math.abs(x - MID) / (R + .5), b = Math.abs(y - MID) / (R + .5);
-		return Math.pow(a, .72) + Math.pow(b, .72) <= 1;
+	/** Is this point (in star radii) inside the star? */
+	private static boolean in(double x, double y) { return petal(Math.abs(x), Math.abs(y)) || petal(Math.abs(y), Math.abs(x)); }
+
+	private static boolean petal(double side, double along) {
+		double notch = .36, half = .43;
+		if (along > 1) return false;
+		return side <= (along <= notch ? notch : half * (1 - Math.pow((along - notch) / (1 - notch), 1.7)));
 	}
 
-	private static int[][] shape() {
-		int[][] s = new int[SIZE][SIZE];
+	private static float[][] reach() {
+		float[][] s = new float[SIZE][SIZE];
 		for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; x++) {
-			boolean me = in(x, y), all = in(x - 1, y) && in(x + 1, y) && in(x, y - 1) && in(x, y + 1), any = in(x - 1, y) || in(x + 1, y) || in(x, y - 1) || in(x, y + 1);
-			s[y][x] = me ? all ? INSIDE : RIM : any ? OUTLINE : OUTSIDE;
+			double dx = (x - MID) / (R + .4), dy = (y - MID) / (R + .4), lo = 0, hi = 4;
+			for (int i = 0; i < 20; i++) { double m = (lo + hi) / 2; if (m > 0 && in(dx / m, dy / m)) hi = m; else lo = m; }
+			s[y][x] = (float) hi;
 		}
 		return s;
 	}
 
+	private static boolean inside(int x, int y) { return x >= 0 && y >= 0 && x < SIZE && y < SIZE && REACH[y][x] <= 1; }
+
 	static void draw(GuiGraphicsExtractor g, int ox, int oy, float progress, int level) {
 		progress = Math.clamp(progress, 0f, 1f);
-		int surface = MID + R - 1 - Math.round(progress * (2 * R - 2));   // rows below this are filled
-		for (int y = 0; y < SIZE; y++) {
-			boolean full = progress > 0 && y >= surface;
-			for (int x = 0; x < SIZE; ) {
-				int c = color(x, y, full, full && y == surface && progress < 1), e = x + 1;
-				while (e < SIZE && color(e, y, full, full && y == surface && progress < 1) == c) e++;
-				if (c != 0) g.fill(ox + x, oy + y, ox + e, oy + y + 1, c);
-				x = e;
-			}
+		for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; ) {
+			int c = color(x, y, progress), e = x + 1;
+			while (e < SIZE && color(e, y, progress) == c) e++;
+			if (c != 0) g.fill(ox + x, oy + y, ox + e, oy + y + 1, c);
+			x = e;
 		}
 		Minecraft mc = Minecraft.getInstance();
 		String t = Integer.toString(level);
 		int tx = ox + MID + 1 - mc.font.width(t) / 2, ty = oy + MID - 3;
-		for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.text(mc.font, t, tx + d[0], ty + d[1], 0xFF10282D, false);
+		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(mc.font, t, tx + dx, ty + dy, 0xFF10282D, false);
 		g.text(mc.font, t, tx, ty, 0xFFFFFFFF, false);
 	}
 
-	private static int color(int x, int y, boolean full, boolean surface) {
-		return switch (SHAPE[y][x]) {
-			case OUTLINE -> 0xFF10282D;
-			case RIM -> full ? 0xFFE6F9A8 : 0xFF4C9298;
-			case INSIDE -> !full ? 0xE61C1622 : surface ? 0xFFF4FFD0 : x < MID == y < MID ? 0xFF9BE04E : 0xFF7CC43A;
-			default -> 0;
-		};
+	private static int color(int x, int y, float progress) {
+		boolean near = inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+		if (!inside(x, y)) return inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1) ? 0xFF10282D : 0;
+		if (!near) return 0xFF000000 | Bars.mix(0x4C9298, 0xE6F9A8, progress);
+		float r = REACH[y][x];
+		if (progress <= 0 || r > progress) return 0xE61C1622;
+		if (progress < 1 && r > progress - .07f) return 0xFFF4FFD0;                       // bright growing edge
+		int dx = x - MID, dy = y - MID;
+		boolean light = Math.abs(dy) > Math.abs(dx) ? dx < 0 : dy < 0;                     // each petal has a light and a dark half
+		return light ? 0xFFA6E65A : 0xFF78BE38;
 	}
 }

@@ -76,6 +76,9 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot("3-gold-prismatic-low");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
+			world.getServer().runCommand("/experience set @a 9 levels");
+			world.getServer().runCommand("/experience set @a 24 points");
+			context.waitTicks(3);
 			context.takeScreenshot("4-hearts-low");
 
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.options.guiScale().set(4); mc.resizeGui(); });
