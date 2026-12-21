@@ -12,7 +12,7 @@ import java.util.Locale;
 
 /** The new HUD: hotbar at the top left, bars at the top right. Everything is drawn from what the game already shows. */
 public final class HudView {
-	private static final int SLOT = 22, GAP = 2, LEFT = 8, NAME_Y = 6, SLOTS_Y = 18;
+	private static final int SLOT = 22, GAP = 2, LEFT = 8, SLOTS_Y = 6, NAME_Y = SLOTS_Y + SLOT + 4;
 	private static final int HOTBAR_RIGHT = LEFT + 9 * SLOT + 8 * GAP;
 	private static final int BARS_HEIGHT = 8 + 2 * Bars.HEIGHT + 2;
 	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;

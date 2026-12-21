@@ -47,6 +47,8 @@ public final class HudShots implements FabricClientGameTest {
 			bar(world, "\u00A7c3,410/6,200\u2764     \u00A7b1,900/2,000\u270E Mana");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.CRYSTAL);
 			context.waitTicks(5);
+			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+			context.waitTicks(5);
 			context.takeScreenshot("2-crystal-starlight-55");
 
 			world.getServer().runCommand("/damage @a[limit=1] 7");
