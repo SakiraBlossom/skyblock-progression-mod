@@ -136,7 +136,7 @@ final class Compass {
 		Minecraft mc = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
 		if (now - fed > 400 || mc.player == null) return;
-		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = mc.gameRenderer.getMainCamera().yRot();
+		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		frame = now;
 		Skin k = Skin.now();
 		int mid = g.guiWidth() / 2, free = Math.min(mid - HudView.HOTBAR_END - 6, g.guiWidth() - 205 - mid), w = Math.clamp(free * 2, 120, 260) / 2 * 2, y = 3;
