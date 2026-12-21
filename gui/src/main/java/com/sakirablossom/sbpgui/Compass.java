@@ -55,6 +55,15 @@ final class Compass {
 		return blanks >= 8 && longest <= 5 && (longest > 0 || Side.dungeon);
 	}
 
+	/** A bar that was the compass already: still mostly blanks, but the words may be longer and the bar not full. */
+	static boolean still(String plain) {
+		int blanks = 0, other = 0;
+		for (int c : plain.codePoints().toArray()) if (blank(c)) blanks++; else other++;
+		return blanks >= 8 && blanks >= other;
+	}
+
+	static boolean shown() { return System.currentTimeMillis() - fed < 400; }
+
 	/** Takes over the newest line. Called every frame; only does something when the line has changed. */
 	static void feed(Component line) {
 		long now = System.currentTimeMillis();

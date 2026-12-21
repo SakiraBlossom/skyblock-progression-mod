@@ -147,7 +147,13 @@ public final class HudShots implements FabricClientGameTest {
 				world.getServer().runCommand("/bossbar set test:friend name {\"text\":\"" + " ".repeat(20) + "Bas" + " ".repeat(21) + "\",\"color\":\"green\"}");
 				context.waitTicks(12); context.takeScreenshot("9-compass-turn" + t);
 			}
-			context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeGui(); }); context.waitTicks(3); context.takeScreenshot("9-compass-wide"); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
+			context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeGui(); }); context.waitTicks(3); context.takeScreenshot("9-compass-wide");
+			// after the Watcher: the same bar, but not full any more and with a longer word in it
+			world.getServer().runCommand("/bossbar set test:friend value 40");
+			world.getServer().runCommand("/bossbar set test:friend name {\"text\":\"" + " ".repeat(14) + "Bas" + " ".repeat(10) + "Watcher" + " ".repeat(14) + "\",\"color\":\"red\"}");
+			context.waitTicks(10); context.takeScreenshot("9-compass-watcher");
+			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The compass went away when its bar changed");
+			world.getServer().runCommand("/bossbar set test:friend value 100"); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
 			// a full bar with something unknown
 			world.getServer().runCommand("/bossbar set test:friend name \"Something new                      \""); context.waitTicks(40); context.takeScreenshot("9-friend");
 			world.getServer().runCommand("/bossbar remove test:friend");
