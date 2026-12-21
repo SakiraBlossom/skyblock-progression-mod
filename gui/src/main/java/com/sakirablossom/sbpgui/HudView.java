@@ -92,20 +92,21 @@ public final class HudView {
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc) {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
-		int x = g.guiWidth() - Bars.WIDTH - 6, y = 6;
-		Bars.health(g, x, y, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, s.knowsHealth() ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
-		if (s.knowsHealth()) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, c.style);
+		int seg = Bars.fit(c.length, g.guiWidth() - (LEFT + 9 * SLOT + 8 * GAP) - 14);
+		int x = g.guiWidth() - Bars.width(seg) - 6, y = 6;
+		Bars.health(g, x, y, seg, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, s.knowsHealth() ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
+		if (s.knowsHealth()) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
 		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
-		Bars.mana(g, x, y, c.style, s.manaPart());
-		if (s.knowsMana()) number(g, mc, label(s.mana, s.maxMana), x, y, c.style);
+		Bars.mana(g, x, y, seg, c.style, s.manaPart());
+		if (s.knowsMana()) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
 	}
 
 	private static String label(int now, int max) { return String.format(Locale.ROOT, "%,d / %,d", now, max); }
 
 	/** On the bar for the framed styles, left of it for the hearts. */
-	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, Bars.Style style) {
+	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, int seg, Bars.Style style) {
 		int w = mc.font.width(t);
-		int tx = style == Bars.Style.HEARTS ? x - w - 3 : x + 63 - w / 2;
+		int tx = style == Bars.Style.HEARTS ? x + Bars.width(seg) - 140 - w - 3 : x + Bars.middle(seg) - w / 2;
 		g.text(mc.font, t, tx, y + 6, 0xFFFFFFFF, true);
 	}
 }

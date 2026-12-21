@@ -62,7 +62,7 @@ public final class HudShots implements FabricClientGameTest {
 			float hearts = context.computeOnClient(mc -> mc.player.getHealth());
 			if (hearts != 4f) throw new AssertionError("Health after damage: " + hearts);
 			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
-			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.GOLD);
+			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.GOLD; GuiMod.config().length = Bars.Length.LONG; });
 			context.waitTicks(5);
 			world.getServer().runCommand("/experience set @a 128 levels");
 			world.getServer().runCommand("/experience set @a 10 points");

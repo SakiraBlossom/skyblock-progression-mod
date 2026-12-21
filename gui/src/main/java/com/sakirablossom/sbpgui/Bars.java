@@ -2,9 +2,24 @@ package com.sakirablossom.sbpgui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Draws the health and mana bars pixel by pixel (own art, no texture files). A bar is 140 x 20. */
+/** Draws the health and mana bars pixel by pixel (own art, no texture files). A bar is 20 high; its width follows the length setting. */
 public final class Bars {
-	public static final int WIDTH = 140, HEIGHT = 20;
+	public static final int HEIGHT = 20;
+
+	/** Bar length: ten segments of this many pixels. */
+	public enum Length {
+		SHORT("Short", 11), NORMAL("Normal", 16), LONG("Long", 21);
+		public final String label;
+		final int seg;
+		Length(String label, int seg) { this.label = label; this.seg = seg; }
+		public Length next() { return values()[(ordinal() + 1) % values().length]; }
+	}
+
+	/** Segment size that still fits into the given width. */
+	public static int fit(Length l, int room) { return Math.clamp((room - 30) / 10, 11, l.seg); }
+	public static int width(int seg) { return 30 + 10 * seg; }
+	/** Middle of the filled part, where the number goes. */
+	public static int middle(int seg) { return 8 + 5 * seg; }
 
 	public enum Style {
 		HEARTS("Hearts", 0, 0, 0),
@@ -50,32 +65,32 @@ public final class Bars {
 	}
 
 	/** numberWidth: how wide the number on the bar is, so stars and flames keep that spot free (0 = no number). */
-	public static void health(GuiGraphicsExtractor g, int x, int y, Style style, Look look, float part, int fadeStart, int numberWidth) {
-		draw(g, x, y, style, look, part, drain(part, fadeStart), true, numberWidth);
+	public static void health(GuiGraphicsExtractor g, int x, int y, int seg, Style style, Look look, float part, int fadeStart, int numberWidth) {
+		draw(g, x, y, seg, style, look, part, drain(part, fadeStart), true, numberWidth);
 	}
 
-	public static void mana(GuiGraphicsExtractor g, int x, int y, Style style, float part) {
-		draw(g, x, y, style, Look.ROSE, part, 0, false, 0);
+	public static void mana(GuiGraphicsExtractor g, int x, int y, int seg, Style style, float part) {
+		draw(g, x, y, seg, style, Look.ROSE, part, 0, false, 0);
 	}
 
-	private static void draw(GuiGraphicsExtractor g, int ox, int oy, Style st, Look look, float part, float k, boolean hp, int numberWidth) {
+	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Style st, Look look, float part, float k, boolean hp, int numberWidth) {
 		part = Math.clamp(part, 0f, 1f);
 		int base = hp ? mix(look.color, BLOOD, k) : MANA;
 		int shine = mix(WHITE, BLOOD, k);
 		boolean rainbow = hp && look == Look.PRISMATIC;
-		if (st == Style.HEARTS) { hearts(g, ox, oy, look, part, k, hp, base, shine, rainbow); return; }
+		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, look, part, k, hp, base, shine, rainbow); return; }
 
 		// frame
-		int x0 = 8, x1 = 118, y0 = hp ? 5 : 6, y1 = hp ? 15 : 14, h = y1 - y0;
-		px(g, ox, oy, x0 - 3, y0 - 3, 116, h + 6, st.dark);
-		px(g, ox, oy, x0 - 2, y0 - 2, 114, h + 4, st.mid);
-		px(g, ox, oy, x0 - 2, y0 - 2, 114, 1, st.light);
-		px(g, ox, oy, x0, y0, 110, h, HOLE);
+		int full = 10 * seg, x0 = 8, x1 = x0 + full, y0 = hp ? 5 : 6, y1 = hp ? 15 : 14, h = y1 - y0;
+		px(g, ox, oy, x0 - 3, y0 - 3, full + 6, h + 6, st.dark);
+		px(g, ox, oy, x0 - 2, y0 - 2, full + 4, h + 4, st.mid);
+		px(g, ox, oy, x0 - 2, y0 - 2, full + 4, 1, st.light);
+		px(g, ox, oy, x0, y0, full, h, HOLE);
 
 		// fill: ten segments, emptying from the left
-		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(110 * part)));
+		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part)));
 		for (int i = 0; i < 10; i++) {
-			int a = Math.max(fx, x1 - (i + 1) * 11), w = x1 - i * 11 - a;
+			int a = Math.max(fx, x1 - (i + 1) * seg), w = x1 - i * seg - a;
 			if (w <= 0) continue;
 			int c = rainbow ? mix(RAINBOW[i], BLOOD, k) : base;
 			px(g, ox, oy, a, y0, w, h, c);
@@ -83,35 +98,38 @@ public final class Bars {
 			px(g, ox, oy, a, y1 - 2, w, 2, mix(c, 0, .32f));
 		}
 		for (int i = 1; i < 10; i++) {
-			int x = x0 + i * 11;
+			int x = x0 + i * seg;
 			px(g, ox, oy, x, y0, 1, h, x > fx ? mix(rainbow ? mix(RAINBOW[9 - i], BLOOD, k) : base, 0, .32f) : 0x33283C);
 		}
 		if (fx < x1) px(g, ox, oy, fx, y0, 1, h, WHITE);
 		if (hp) for (int i = 0; i < 10; i++) {
-			int x = x1 - (i + 1) * 11 + 3;
-			boolean underNumber = numberWidth > 0 && x + 5 > 63 - numberWidth / 2 - 2 && x < 63 + numberWidth / 2 + 2;
+			int x = x1 - (i + 1) * seg + (seg - 5) / 2;
+			boolean underNumber = numberWidth > 0 && x + 5 > middle(seg) - numberWidth / 2 - 2 && x < middle(seg) + numberWidth / 2 + 2;
 			if (x > fx && !underNumber) pattern(g, ox, oy, look, x, y0, y1, k, shine);
 		}
 
 		// decoration
 		switch (st) {
 			case BLOSSOM -> {
-				for (int x : new int[]{22, 58, 92}) { px(g, ox, oy, x, y1 + 2, 7, 1, 0x6FBF62); px(g, ox, oy, x + 2, y1 + 3, 3, 1, 0x4F9A50); }
-				flower(g, ox + 3, oy + 1); flower(g, ox + 44, oy); flower(g, ox + 80, oy + y1);
+				for (int p : new int[]{22, 58, 92}) { int x = spot(p, seg); px(g, ox, oy, x, y1 + 2, 7, 1, 0x6FBF62); px(g, ox, oy, x + 2, y1 + 3, 3, 1, 0x4F9A50); }
+				flower(g, ox + 3, oy + 1); flower(g, ox + spot(44, seg), oy); flower(g, ox + spot(80, seg), oy + y1);
 			}
 			case CRYSTAL -> {
 				px(g, ox, oy, x0 - 5, y0 - 3, 2, h + 6, st.mid); px(g, ox, oy, x0 - 7, y0 - 1, 2, h + 2, st.mid);
 				px(g, ox, oy, x0 - 8, y0 + 2, 1, h - 4, st.mid); px(g, ox, oy, x0 - 5, y0, 2, h, st.light);
-				for (int x : new int[]{36, 72}) { px(g, ox, oy, x, y0 - 4, 7, 1, st.light); px(g, ox, oy, x + 1, y0 - 5, 5, 1, st.light); }
+				for (int p : new int[]{36, 72}) { int x = spot(p, seg); px(g, ox, oy, x, y0 - 4, 7, 1, st.light); px(g, ox, oy, x + 1, y0 - 5, 5, 1, st.light); }
 			}
 			case GOLD -> {
 				px(g, ox, oy, x0 - 6, y0 - 3, 3, h + 6, st.mid); px(g, ox, oy, x0 - 8, y0 - 1, 2, h + 2, st.mid); px(g, ox, oy, x0 - 6, y0 + 1, 2, h - 2, st.light);
-				for (int x : new int[]{30, 62, 94}) { px(g, ox, oy, x, y0 - 4, 4, 2, st.light); px(g, ox, oy, x, y1 + 2, 4, 2, st.mid); }
+				for (int p : new int[]{30, 62, 94}) { int x = spot(p, seg); px(g, ox, oy, x, y0 - 4, 4, 2, st.light); px(g, ox, oy, x, y1 + 2, 4, 2, st.mid); }
 			}
 			default -> {}
 		}
-		cap(g, ox + 120, oy, st, look, base, k, hp);
+		cap(g, ox + x1 + 2, oy, st, look, base, k, hp);
 	}
+
+	/** Decorations keep their place when the bar gets longer. */
+	private static int spot(int x, int seg) { return 8 + (x - 8) * seg / 11; }
 
 	/** The round end piece with the heart or drop. */
 	private static void cap(GuiGraphicsExtractor g, int x, int y, Style st, Look look, int base, float k, boolean hp) {

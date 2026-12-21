@@ -14,6 +14,7 @@ public final class Config {
 
 	public boolean enabled = true;
 	public Bars.Style style = Bars.Style.BLOSSOM;
+	public Bars.Length length = Bars.Length.NORMAL;
 	/** Health (in %) where the slow change to the low health look begins. */
 	public int fadeStart = 75;
 	/** true: keep the best look ever reached. false: follow the maximum health of right now. */
@@ -26,6 +27,7 @@ public final class Config {
 				Config c = GSON.fromJson(Files.readString(FILE), Config.class);
 				if (c != null) {
 					if (c.style == null) c.style = Bars.Style.BLOSSOM;
+					if (c.length == null) c.length = Bars.Length.NORMAL;
 					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
 					return c;
 				}
