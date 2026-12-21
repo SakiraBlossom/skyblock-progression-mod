@@ -192,7 +192,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	protected void drawBag(GuiGraphicsExtractor g) {
 		Skin k = Skin.now();
 		int sel = minecraft.player.getInventory().getSelectedSlot();
-		for (int i = 0; i < 9; i++) k.bigSlot(g, HudView.LEFT + i * 24, HudView.SLOTS_Y, i == sel);
+		for (int i = 0; i < 9; i++) { k.bigSlot(g, HudView.LEFT + i * 24, HudView.SLOTS_Y, i == sel); HudView.number(g, i, HudView.LEFT + i * 24, HudView.SLOTS_Y); }
 		for (int i = 0; i < 27; i++) k.bigSlot(g, HudView.LEFT + i % 9 * 24, BAG_Y + i / 9 * 24, false);
 		searchBack(g);
 	}

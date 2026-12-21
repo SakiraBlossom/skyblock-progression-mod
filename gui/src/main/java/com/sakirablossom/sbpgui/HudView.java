@@ -64,18 +64,39 @@ public final class HudView {
 
 		for (int i = 0; i < 9; i++) {
 			int x = LEFT + i * (SLOT + GAP);
-			Skin.now().bigSlot(g, x, SLOTS_Y, i == selected);
 			ItemStack st = inv.getItem(i);
+			// Like in Terraria, the slot in your hand is a bit bigger and the others step back.
+			g.pose().pushMatrix();
+			float big = grow[i] += ((i == selected ? 1 : 0) - grow[i]) * .3f;
+			g.pose().translate(x + 11, SLOTS_Y + 11);
+			g.pose().scale(.94f + .16f * big, .94f + .16f * big);
+			g.pose().translate(-x - 11, -SLOTS_Y - 11);
+			Skin.now().bigSlot(g, x, SLOTS_Y, i == selected);
+			number(g, i, x, SLOTS_Y);
 			if (!st.isEmpty()) {
 				Items.glow(g, st, x + 3, SLOTS_Y + 3);
 				g.item(st, x + 3, SLOTS_Y + 3);
 				g.itemDecorations(mc.font, st, x + 3, SLOTS_Y + 3);
 			}
+			g.pose().popMatrix();
 		}
 		name(g, mc, inv.getItem(selected), selected);
+		Pickups.draw(g, mc);
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
 		XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
+	}
+
+	private static final float[] grow = new float[9];
+
+	/** Small key number in the corner of a hotbar slot. */
+	static void number(GuiGraphicsExtractor g, int i, int x, int y) {
+		Skin k = Skin.now();
+		g.pose().pushMatrix();
+		g.pose().translate(x + 3.5f, y + 3);
+		g.pose().scale(.5f, .5f);
+		g.text(Minecraft.getInstance().font, Integer.toString(i + 1), 0, 0, k.dark ? 0xC0FFFFFF : 0xC04A2B33, false);
+		g.pose().popMatrix();
 	}
 
 	/** Name of the item in your hand: shows when it changes, then fades away. */

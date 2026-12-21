@@ -10,9 +10,10 @@ public final class Stats {
 	// Hypixel uses its own icons (U+E010 health, U+E003 mana); the older ❤ and ✎ still work too.
 	static final Pattern HEALTH = Pattern.compile("([\\d,]+)/([\\d,]+)[\u2764\uE010]");
 	static final Pattern MANA = Pattern.compile("([\\d,]+)/([\\d,]+)[\u270E\uE003]");
+	static final Pattern DEFENSE = Pattern.compile("([\\d,]+)[\u2748\uE008]");
 	private static final long FRESH_MS = 10_000;
 
-	public int health, maxHealth, mana, maxMana;
+	public int health, maxHealth, mana, maxMana, defense;
 	private long healthAt, manaAt;
 
 	public void read(String bar) {
@@ -20,6 +21,8 @@ public final class Stats {
 		long now = System.currentTimeMillis();
 		Matcher m = HEALTH.matcher(s);
 		if (m.find()) { health = num(m.group(1)); maxHealth = num(m.group(2)); healthAt = now; }
+		m = DEFENSE.matcher(s);
+		if (m.find()) defense = num(m.group(1));
 		m = MANA.matcher(s);
 		if (m.find()) { mana = num(m.group(1)); maxMana = num(m.group(2)); manaAt = now; }
 	}

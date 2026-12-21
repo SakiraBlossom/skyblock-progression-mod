@@ -56,6 +56,12 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 			k.bigSlot(g, cols + 48, y, false);
 			show(g, Side.EQUIPMENT[i], cols + 24, y, Skin.Icon.ACCESSORY);
 		}
+		if (GuiMod.STATS.defense > 0) {                 // like Terraria: your defense right by your armor
+			String d = String.format(java.util.Locale.ROOT, "%,d", GuiMod.STATS.defense);
+			int dx = width - 8 - font.width(d);
+			outlined(g, d, dx, gear.y() + 101);
+			Skin.shield(g, dx - 19, gear.y() + 97);
+		}
 		k.bigSlot(g, cols, gear.y(), true);
 		show(g, Side.pet, cols, gear.y(), Skin.Icon.PETS);
 		drawQuick(g);

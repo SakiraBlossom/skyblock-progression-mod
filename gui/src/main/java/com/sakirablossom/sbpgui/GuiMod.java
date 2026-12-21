@@ -75,6 +75,7 @@ public final class GuiMod implements ClientModInitializer {
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
 			if (tick % 10 == 0 && active()) Side.read(mc);
+			if (tick % 5 == 0) Pickups.look(mc);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());

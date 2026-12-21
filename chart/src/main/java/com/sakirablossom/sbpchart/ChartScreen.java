@@ -95,6 +95,7 @@ public final class ChartScreen extends Screen {
 		for (Data.Step s : peek.steps) if (next.size() < 5 && !pro.done.contains(s.id) && !s.optional && pro.open(s)) next.add(s);
 		int w = 186, h = 40 + Math.max(1, next.size()) * 11 + (peekReady > 5 ? 11 : 0), x = Math.min(mx + 10, width - w - 5), y = Math.clamp(my + 10, 5, height - h - 5);
 		g.nextStratum();
+		g.fill(x + 3, y + 3, x + w - 3, y + h - 3, k.dark ? 0xFF1E1624 : 0xFFF2E0BD);
 		k.soft(g, x, y, w, h);
 		text(g, cut(peek.name, w - 20), x + 10, y + 8, k.accent);
 		small(g, Math.round(pro.part(peek) * 100) + "% done, " + data.branch.get(peek.branch).name, x + 10, y + 19, k.soft);

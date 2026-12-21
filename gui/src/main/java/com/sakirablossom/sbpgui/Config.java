@@ -14,6 +14,8 @@ public final class Config {
 
 	public boolean enabled = true;
 	public Skin skin = Skin.BLOSSOM;
+	/** List of items you just picked up, under the hotbar. */
+	public boolean pickups = true;
 	/** Show your character in the inventory. */
 	public boolean character = false;
 	public Bars.Style style = Bars.Style.FRAMED;

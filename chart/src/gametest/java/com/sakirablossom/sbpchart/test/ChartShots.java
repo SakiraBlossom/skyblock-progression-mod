@@ -61,7 +61,7 @@ public final class ChartShots implements FabricClientGameTest {
 			context.takeScreenshot("7-trail");
 			context.runOnClient(mc -> { Skin.use(Skin.BLOSSOM); ChartMod.testMap("", null, 1); });
 			context.waitTicks(4); context.takeScreenshot("8-map-hub");
-			context.runOnClient(mc -> ChartMod.testMap("hub", "Banker", 2.6)); context.waitTicks(4); context.takeScreenshot("9-map-zoom");
+			context.runOnClient(mc -> ChartMod.testMap("hub", "Fisherwoman Enid", 2.6)); context.waitTicks(4); context.takeScreenshot("9-map-zoom");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.AMETHYST); ChartMod.testMap("rift", null, 1); }); context.waitTicks(4); context.takeScreenshot("9-map-rift-scale4");
 			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); Skin.use(Skin.BLOSSOM); ChartMod.open(); });
 			context.getInput().setCursorPos(1120, 440); context.waitTicks(4); context.takeScreenshot("9-peek");

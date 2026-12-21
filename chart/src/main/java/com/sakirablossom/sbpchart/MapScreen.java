@@ -141,15 +141,16 @@ public final class MapScreen extends Screen {
 		g.enableScissor(x0, y0, x1, y1);
 		int s = (int) size(), left = (int) px(0), top = (int) py(0);
 		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("skyblock-progression-chart", "textures/map/" + isl.id + ".png"), left, top, 0, 0, s, s, 512, 512, 512, 512);
-		for (List<Object> z : isl.zones) small(g, String.valueOf(z.get(0)), px(isl.u(num(z.get(1)))), py(isl.v(num(z.get(2)))) - 3, 0xFFFFF1CF);
 		String q = query();
 		boolean in = mx >= x0 && my >= y0 && mx < x1 && my < y1 && !(picked != null && over(mx, my));
 		Pin hot = null;
 		double best = 7 * 7;
 		List<Pin> all = pins(isl);
 		if (in) for (Pin p : all) { double dx = px(isl.u(p.x())) - mx, dy = py(isl.v(p.z())) - my, d = dx * dx + dy * dy; if (d < best) { best = d; hot = p; } }
-		for (Pin p : all) if (!p.quest()) pin(g, p, p == hot || p.equals(picked), q);
+		taken.clear();
+		for (List<Object> z : isl.zones) label(g, String.valueOf(z.get(0)), (int) px(isl.u(num(z.get(1)))), (int) py(isl.v(num(z.get(2)))) - 3, 0xFFFFF1CF, true);
 		for (Pin p : all) if (p.quest()) pin(g, p, p == hot || p.equals(picked), q);
+		for (Pin p : all) if (!p.quest()) pin(g, p, p == hot || p.equals(picked), q);
 		// your tracked step, if it has a place on this island
 		Data.Step t = ChartMod.data().byId.get(ChartMod.progress().tracked());
 		double[] goal = Guide.goal(t);
@@ -183,6 +184,15 @@ public final class MapScreen extends Screen {
 		small(g, help, x0 + mapW() / 2.0, height - 14, 0xFFD9CBE2);
 	}
 
+	/** Names never cover each other: a name that doesn't fit shows when you zoom in more or point at the pin. */
+	private final List<int[]> taken = new ArrayList<>();
+	private void label(GuiGraphicsExtractor g, String t, int x, int y, int c, boolean always) {
+		int w = font.width(t) * 3 / 8 + 2;
+		for (int[] b : taken) if (!always && x - w < b[2] && x + w > b[0] && y < b[3] && y + 8 > b[1]) return;
+		taken.add(new int[]{x - w, y, x + w, y + 8});
+		small(g, t, x, y, c);
+	}
+
 	/** Gold "!" for an open quest, a small white dot for everyone else. */
 	private void pin(GuiGraphicsExtractor g, Pin p, boolean hot, String q) {
 		int x = (int) px(isl.u(p.x())), y = (int) py(isl.v(p.z()));
@@ -196,7 +206,7 @@ public final class MapScreen extends Screen {
 			g.fill(x - r, y - r + 1, x + r, y + r - 1, 0xFF221428); g.fill(x - r + 1, y - r, x + r - 1, y + r, 0xFF221428);
 			g.fill(x - r + 1, y - r + 1, x + r - 1, y + r - 1, hit ? 0xFF7FF0E4 : hot ? 0xFFFF9EC4 : 0xFFFFF1DC);
 		}
-		if (zoom >= 2.2 || hit) small(g, p.name(), x, y + 5, hit ? 0xFF7FF0E4 : 0xFFFFFFFF);
+		if (zoom >= 2.2 || hit || p.quest() && zoom >= 1.4) label(g, p.name(), x, y + 5, hit ? 0xFF7FF0E4 : p.quest() ? 0xFFFFE27A : 0xFFFFFFFF, hot || hit);
 	}
 
 	private void list(GuiGraphicsExtractor g, Skin k, int mx, int my) {

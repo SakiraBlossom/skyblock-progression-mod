@@ -91,6 +91,9 @@ public enum Skin {
 
 	void heart(GuiGraphicsExtractor g, int x, int y, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 108, 96, 12, 11, 24, 22, 256, 256, 0xFF000000 | lift(rgb)); }
 	void drop(GuiGraphicsExtractor g, int x, int y, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 136, 96, 10, 13, 20, 26, 256, 256, 0xFF000000 | lift(rgb)); }
+	/** Defense shield, 16 x 16. */
+	static void shield(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tips.png"), x, y, 80, 232, 16, 16, 16, 16, 256, 256); }
+
 	/** The picture is light gray, so the color needs a little more light. */
 	private static int lift(int rgb) { return mix(rgb, 0xFFFFFF, .16f); }
 

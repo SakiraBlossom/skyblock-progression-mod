@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 
 /** Key H or /sbpgui: theme, bars and inventory, with a live preview. "New look: Off" brings the normal Minecraft look back. */
 public final class SettingsScreen extends Screen {
-	private static final int W = 236, H = 246;
+	private static final int W = 236, H = 266;
 	private Bars.Look shown = GuiMod.look();
 	private int left, top;
 
@@ -28,8 +28,9 @@ public final class SettingsScreen extends Screen {
 		button(x, y + 66, 34, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5));
 		button(x + w - 34, y + 66, 34, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5));
 		button(x, y + 88, w, () -> "Look: " + (c.keepBestLook ? "keep the best I reached" : "follow my stats now"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); });
-		button(x, y + 110, half, () -> "Show: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length]);
-		button(r, y + 110, half, () -> "Done", this::onClose);
+		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups);
+		button(r, y + 110, half, () -> "Show: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length]);
+		button(x, y + 132, w, () -> "Done", this::onClose);
 	}
 
 	/** The preview shows the health and mana looks of the same rank together. */
