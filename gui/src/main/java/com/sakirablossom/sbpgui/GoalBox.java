@@ -46,10 +46,10 @@ final class GoalBox {
 		k.soft(g, x, y, w, h);
 		int room = w - 14;
 		if (!right.isEmpty()) {
-			room -= f.width(right) + 16;
+			room -= f.width(right) + 19;
 			g.text(f, right, x + w - 7 - f.width(right), y + 6, k.text, k.dark);
 			g.pose().pushMatrix();
-			g.pose().translate(x + w - 19 - f.width(right), y + 4);
+			g.pose().translate(x + w - 22 - f.width(right), y + 4);
 			Skin.icon(g, Skin.Icon.COIN, -2, -2);
 			g.pose().popMatrix();
 		}

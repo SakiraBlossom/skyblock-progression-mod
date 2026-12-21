@@ -55,10 +55,10 @@ public enum Skin {
 		int W = w * 2, H = h * 2, mw = sw - 2 * c, mh = sh - 2 * c;
 		for (int py = 0; py < H; ) {
 			int sv, dh;
-			if (py < c) { sv = v; dh = c; } else if (py >= H - c) { sv = v + sh - c; dh = c; } else { sv = v + c; dh = Math.min(mh, H - c - py); }
+			if (py < c) { sv = v; dh = c; } else if (py >= H - c) { dh = H - py; sv = v + sh - dh; } else { sv = v + c; dh = Math.min(mh, H - c - py); }
 			for (int px = 0; px < W; ) {
 				int su, dw;
-				if (px < c) { su = u; dw = c; } else if (px >= W - c) { su = u + sw - c; dw = c; } else { su = u + c; dw = Math.min(mw, W - c - px); }
+				if (px < c) { su = u; dw = c; } else if (px >= W - c) { dw = W - px; su = u + sw - dw; } else { su = u + c; dw = Math.min(mw, W - c - px); }
 				part(g, x + px / 2, y + py / 2, su, sv, dw, dh);
 				px += dw;
 			}
