@@ -4,9 +4,9 @@ const html=fs.readFileSync(site+"/index.html","utf8").split("\n"),line=p=>html.f
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 eval(fs.readFileSync(site+"/tree-data.js","utf8")+";globalThis.D={BR,NODES,QUEST_LIST,ISLANDS,RADIAL,REQUIREMENTS,AREA_ENTRY,LEGACY_SPLITS,SYNC_ALIASES}");
 const {BR,NODES,QUEST_LIST,ISLANDS,RADIAL,REQUIREMENTS,AREA_ENTRY,LEGACY_SPLITS,SYNC_ALIASES}=D;
-eval(line("SYNC_ALIASES.push("));
 eval(line("const RANKS=").replace("const RANKS","globalThis.RANKS"));eval(line("const COL=").replace("const COL","globalThis.COL"));
 for(const n of NODES){n.items=[];let g="";for(const s of n.it){if(s[0]==="#"){g=s.slice(1);continue}const [t,note,keep]=s.split("|");n.items.push({id:n.id+":"+(keep||slug(t)),t,note:note||"",g})}}
+eval(line("SYNC_ALIASES.push("));
 for(const i of QUEST_LIST){if(REQUIREMENTS[i.id]?.length)continue;const p=ISLANDS.filter(s=>s.groups.some(g=>g.ids.includes(i.id))).map(s=>s.place);if(p.length===1&&AREA_ENTRY[p[0]]&&!i.optional)REQUIREMENTS[i.id]=[AREA_ENTRY[p[0]]]}
 const dup=new Set(SYNC_ALIASES.map(p=>p[1]));
 const step=i=>({id:i.id,t:i.t,n:i.note||"",g:i.g||"",r:REQUIREMENTS[i.id]||[],...(i.optional?{o:true}:{})});

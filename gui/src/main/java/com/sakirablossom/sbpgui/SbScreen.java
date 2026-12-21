@@ -120,6 +120,24 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		}
 	}
 
+	private final ItemTip tip = new ItemTip();
+
+	/** Our own description box instead of the normal one. Drawn later, above everything else. */
+	@Override
+	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
+		tip.clear();
+		if (hoveredSlot != null && hoveredSlot.hasItem() && menu.getCarried().isEmpty()) itemTip(hoveredSlot.getItem(), mx, my);
+	}
+
+	protected void itemTip(ItemStack st, int mx, int my) { tip.show(st, getTooltipFromContainerItem(st), mx, my); }
+	void drawTip(GuiGraphicsExtractor g) { tip.draw(g, font); }
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		if (tip.canScroll()) { tip.scroll(dy); return true; }
+		return super.mouseScrolled(mx, my, dx, dy);
+	}
+
 	protected boolean smallBars() { return true; }
 
 	protected boolean matches(ItemStack st) {

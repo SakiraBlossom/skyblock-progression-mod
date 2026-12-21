@@ -60,13 +60,14 @@ public final class HudView {
 		if (mc.player == null) return;
 		Inventory inv = mc.player.getInventory();
 		int selected = inv.getSelectedSlot();
-		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
+		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
 
 		for (int i = 0; i < 9; i++) {
 			int x = LEFT + i * (SLOT + GAP);
 			Skin.now().bigSlot(g, x, SLOTS_Y, i == selected);
 			ItemStack st = inv.getItem(i);
 			if (!st.isEmpty()) {
+				Items.glow(g, st, x + 3, SLOTS_Y + 3);
 				g.item(st, x + 3, SLOTS_Y + 3);
 				g.itemDecorations(mc.font, st, x + 3, SLOTS_Y + 3);
 			}
@@ -74,7 +75,7 @@ public final class HudView {
 		name(g, mc, inv.getItem(selected), selected);
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
-		XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
+		XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
 	}
 
 	/** Name of the item in your hand: shows when it changes, then fades away. */
@@ -92,6 +93,11 @@ public final class HudView {
 	/** With the inventory or another menu open, the bars are drawn on top of it, so you can point at them. */
 	private static void overMenu(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
+		drawBars(g, mc, mouseX, mouseY);
+		if (mc.gui.screen() instanceof SbScreen<?> s) s.drawTip(g);      // last, so nothing covers it
+	}
+
+	private static void drawBars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
 		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)), 50))) bars(g, mc, mouseX, mouseY);
 	}
 

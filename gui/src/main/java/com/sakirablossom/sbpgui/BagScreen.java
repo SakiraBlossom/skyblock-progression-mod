@@ -82,7 +82,7 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	}
 
 	private void tip(GuiGraphicsExtractor g, ItemStack st, String name, int mx, int my) {
-		if (!st.isEmpty()) g.setTooltipForNextFrame(font, st, mx, my);
+		if (!st.isEmpty()) itemTip(st, mx, my);
 		else g.setTooltipForNextFrame(font, Component.literal(name + (Side.sawEquipment ? "" : " (click to open, then it shows here)")), mx, my);
 	}
 

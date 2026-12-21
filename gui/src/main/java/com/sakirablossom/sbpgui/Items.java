@@ -16,10 +16,7 @@ import java.util.regex.Pattern;
 /** Small helpers for items: names, descriptions, rarity color and progress. */
 final class Items {
 	private static final Pattern PERCENT = Pattern.compile("([\\d.]+)%");
-	/** Minecraft's color codes 0-f. */
-	private static final int[] CLASSIC = {0, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
-	private static final Pattern RARITY = Pattern.compile("\\b(?:UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SUPREME|SPECIAL)\\b");
-	private record Info(int glow, float progress) {}
+	private record Info(Rarity rarity, float progress) {}
 	private static final Map<ItemStack, Info> CACHE = new IdentityHashMap<>();
 
 	private Items() {}
@@ -43,31 +40,16 @@ final class Items {
 		return CACHE.computeIfAbsent(st, s -> {
 			float p = -1;
 			for (String l : lore(s)) if (l.contains("Progress")) { Matcher m = PERCENT.matcher(l); if (m.find()) { try { p = Math.clamp(Float.parseFloat(m.group(1)) / 100f, 0f, 1f); } catch (NumberFormatException e) { /* not a number */ } break; } }
-			return new Info(rarity(s) ? color(s.getHoverName()) : -1, p);
+			return new Info(Rarity.of(lore(s)), p);
 		});
 	}
 
-	/** Real items end with their rarity; menu buttons don't. */
-	private static boolean rarity(ItemStack st) {
-		List<String> l = lore(st);
-		for (int i = l.size() - 1; i >= 0; i--) if (!l.get(i).isBlank()) return RARITY.matcher(l.get(i)).find();
-		return false;
-	}
+	static Rarity rarity(ItemStack st) { return st.isEmpty() ? null : info(st).rarity(); }
 
-	/** Color of the item's name (its rarity), or -1. */
-	private static int color(Component c) {
-		if (c.getStyle().getColor() != null) return c.getStyle().getColor().getValue();
-		for (Component s : c.getSiblings()) { int k = color(s); if (k >= 0) return k; }
-		Matcher m = Pattern.compile("\u00A7([0-9a-f])").matcher(c.getString());
-		return m.find() ? CLASSIC[Integer.parseInt(m.group(1), 16)] : -1;
-	}
-
-	/** Soft light in the item's rarity color behind it. White and gray names get none. */
+	/** The rarity look behind an item. */
 	static void glow(GuiGraphicsExtractor g, ItemStack st, int x, int y) {
-		if (st.isEmpty()) return;
-		int c = info(st).glow();
-		if (c < 0 || c == 0xFFFFFF || c == 0xAAAAAA || c == 0x555555) return;
-		g.fillGradient(x, y, x + 16, y + 16, 0x12000000 | c, 0x70000000 | c);
+		Rarity r = rarity(st);
+		if (r != null) r.slot(g, x, y);
 	}
 
 	/** Progress in the description (0..1), or -1. */

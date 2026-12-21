@@ -11,6 +11,6 @@ pluginManagement {
 
 rootProject.name = 'skyblock-progression'
 
-// The GUI mod (folder "gui") is for Minecraft 26.2 and 26.3; other versions only build the tracker.
+// The GUI and chart mods (folders "gui" and "chart") are for Minecraft 26.2 and 26.3; other versions only build the tracker.
 def mc = providers.gradleProperty('minecraft_version').get()
-if (mc.startsWith('26.2') || mc.startsWith('26.3')) include 'gui'
+if (mc.startsWith("26.2") || mc.startsWith("26.3")) { include "gui" }

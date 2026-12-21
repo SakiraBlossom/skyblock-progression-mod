@@ -112,6 +112,23 @@ public final class MenuShots implements FabricClientGameTest {
 				menu(context, world, "Craft Item", MenuShots::crafting); context.takeScreenshot("b4-crafting-" + s.label.toLowerCase()); close(context);
 			}
 			context.runOnClient(mc -> Skin.use(Skin.BLOSSOM));
+			// one item of every rarity, and descriptions close to the edges
+			menu(context, world, "Ender Chest (1/9)", c -> {
+				for (int i = 9; i < 54; i++) c.setItem(i, ItemStack.EMPTY);
+				String[] r = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL", "VERY SPECIAL"};
+				String[] col = {"f", "a", "9", "5", "6", "d", "b", "c", "c"}, ids = {"stone_sword", "iron_sword", "bow", "golden_chestplate", "diamond_sword", "netherite_sword", "beacon", "cake", "player_head"};
+				for (int i = 0; i < 9; i++) c.setItem(18 + i, item(ids[i], "\u00A7" + col[i] + "Example " + r[i].toLowerCase() + " item", "\u00A77Damage: \u00A7c+120", "\u00A77Strength: \u00A7c+60", "", "\u00A76Ability: Test \u00A7e\u00A7lRIGHT CLICK", "\u00A77Does something nice for a few", "\u00A77seconds and then stops.", "", "\u00A7" + col[i] + "\u00A7l" + r[i] + (i % 2 == 0 ? " SWORD" : "")));
+				String[] big = new String[60];
+				for (int i = 0; i < 59; i++) big[i] = "\u00A77Line " + (i + 1) + " of a very long description that also has quite wide lines in it";
+				big[59] = "\u00A76\u00A7lLEGENDARY CHESTPLATE";
+				c.setItem(53, item("golden_chestplate", "\u00A76A Long Item Name To Make It Harder", big));
+			});
+			context.getInput().setCursorPos((221 + 20 * 4 + 20) * 3, 150); context.waitTicks(2);
+			int[] at = context.computeOnClient(mc -> { var s = ((MenuScreen) mc.gui.screen()).getMenu(); return new int[]{s.getSlot(22).x + 8, s.getSlot(22).y + 8, s.getSlot(53).x + 8, s.getSlot(53).y + 8}; });
+			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(3); context.takeScreenshot("d1-rarities");
+			context.getInput().setCursorPos(at[2] * 3, at[3] * 3); context.waitTicks(3); context.takeScreenshot("d2-long");
+			context.getInput().scroll(-3); context.waitTicks(3); context.takeScreenshot("d3-long-scrolled");
+			close(context);
 			menu(context, world, "Mining Collections", MenuShots::collection);
 			context.getInput().setCursorPos(700, 400); context.waitTicks(3);
 			context.takeScreenshot("b5-collection"); close(context);
