@@ -67,8 +67,10 @@ final class GoalBox {
 	/** How much room it takes at the bottom of the screen, so the boss bars can sit above it. */
 	static int taken() { return !shown() ? 0 : bar() ? BossBars.HEIGHT + 4 : height(W) + 4; }
 	private static boolean bar() { return GuiMod.config().quest == Config.Quest.BAR; }
-	/** While it shows, Hypixel's own objective bar isn't needed. */
-	static boolean shown() { return GuiMod.active() && GuiMod.config().quest != Config.Quest.OFF && !(Minecraft.getInstance().gui.screen() instanceof SbScreen<?>); }
+	/** Does the player want it at all? Then Hypixel's own objective bar isn't needed. */
+	static boolean wanted() { return GuiMod.active() && GuiMod.config().quest != Config.Quest.OFF; }
+	/** It makes room for a boss. */
+	static boolean shown() { return wanted() && !BossBars.fighting && !(Minecraft.getInstance().gui.screen() instanceof SbScreen<?>); }
 	static void hud(GuiGraphicsExtractor g) {
 		if (!shown()) return;
 		if (bar()) {

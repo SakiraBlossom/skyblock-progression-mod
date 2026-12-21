@@ -202,6 +202,16 @@ public enum Skin {
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y + 21, 0, 142, 184, 29, 368, 58, 368, 200, 0xF0000000 | mix(drop, 0x120A16, .74f));
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 50, 368, 100, 368, 200);
 	}
+	/** Frame of the dungeon compass, 22 high, any width; and the pointer for straight ahead. */
+	void compass(GuiGraphicsExtractor g, int x, int y, int w) {
+		int u = ordinal() % 2 * 128, v = ordinal() / 2 * 48;
+		strip(g, x, y, u, v, 16);
+		for (int px = 16; px < w - 16; px += 16) strip(g, x + px, y, u + 32, v, Math.min(16, w - 16 - px));
+		strip(g, x + w - 16, y, u + 64, v, 16);
+	}
+	void pointer(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, file("compass"), x, y, ordinal() % 2 * 128 + 100, ordinal() / 2 * 48, 12, 8, 24, 16, 256, 336); }
+	private static void strip(GuiGraphicsExtractor g, int x, int y, int u, int v, int w) { g.blit(RenderPipelines.GUI_TEXTURED, file("compass"), x, y, u, v, w, 22, w * 2, 44, 256, 336); }
+
 	/** The scrolls that hold the two round windows together. cx, cy = middle of the upper one. The clasp (front) lies on top of the frames, the rest behind them. */
 	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1792, 288); }
 	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 1 = whole, then smaller and smaller down to 7; every size is its own drawing. beat 0 = calm, 1 = a little brighter, 2 = fills its socket up to the metal. */

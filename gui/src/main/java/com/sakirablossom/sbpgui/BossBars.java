@@ -28,31 +28,37 @@ public final class BossBars {
 
 	private BossBars() {}
 
+	/** A boss is there: its bar takes the place of the quest box. */
+	static boolean fighting = false;
+
 	public static void draw(GuiGraphicsExtractor g, Collection<? extends BossEvent> events) {
 		long now = System.currentTimeMillis();
 		float dt = Math.min(.1f, (now - lastFrame) / 1000f);
 		lastFrame = now;
 		if (HudView.bagOpen()) return;                 // the quick buttons are there now
-		if (events.isEmpty() && TRAILS.isEmpty()) return;
+		if (events.isEmpty() && TRAILS.isEmpty()) { fighting = false; return; }
+		boolean fight = false;
 
 		Set<UUID> alive = new HashSet<>();
 		int w = Math.min(204, g.guiWidth() / 2 - 60), x = g.guiWidth() - w - 10, y = g.guiHeight() - HEIGHT - 6 - GoalBox.taken(), n = 0;
 		for (BossEvent e : events) {
 			String plain = e.getName().getString().replaceAll("\u00A7.", "").trim();
-			if (plain.startsWith("Objective: ")) { GoalBox.hypixel(plain.substring(11)); if (GoalBox.shown()) { TRAILS.remove(e.getId()); continue; } }
+			if (plain.startsWith("Objective: ")) { GoalBox.hypixel(plain.substring(11)); if (GoalBox.wanted()) { TRAILS.remove(e.getId()); continue; } }
 			remember(e.getName().getString());
 			float p = Math.clamp(e.getProgress(), 0f, 1f);
 			Trail t = TRAILS.get(e.getId());
+			if (Compass.is(plain, p) && (t == null || !t.boss)) { Compass.feed(e.getName()); TRAILS.remove(e.getId()); continue; }
 			if (pointless(plain, p) && (t == null || !t.boss)) { TRAILS.remove(e.getId()); continue; }
 			alive.add(e.getId());
 			if (t == null) { t = new Trail(); t.shown = t.last = p; t.since = now; TRAILS.put(e.getId(), t); }
-			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || known(plain);
+			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || known(plain); fight |= t.boss && isBoss(t.name.getString());
 			if (p < t.last - .0005f) t.hitAt = now;
 			t.last = p;
 			if (p >= t.shown) t.shown = p;
 			else if (now - t.hitAt > TRAIL_WAITS) t.shown = Math.max(p, t.shown - .5f * dt);
 			if (n++ < MAX) { stage(g, t, p, x, y, w, now, ease(Math.min(1, (now - t.since) / (float) OPENS))); y -= HEIGHT + 4; }
 		}
+		if (fighting != fight) fighting = fight;
 		// bars that just ended: a beaten boss empties and closes
 		for (var it = TRAILS.entrySet().iterator(); it.hasNext(); ) {
 			var en = it.next();
@@ -61,6 +67,7 @@ public final class BossBars {
 			if (t.gone == 0) t.gone = now;
 			float k = 1 - (now - t.gone) / (float) CLOSES;
 			if (k <= 0) { it.remove(); continue; }
+			fighting |= t.boss;                            // until the beaten boss's bar has closed
 			if (n++ < MAX) { t.shown = Math.max(0, t.shown - 1.2f * dt); stage(g, t, t.last < .3f ? 0 : t.last, x, y, w, now, ease(k)); y -= HEIGHT + 4; }
 		}
 	}
