@@ -1,0 +1,311 @@
+  public net.minecraft.client.gui.screens.inventory.AbstractContainerScreen(T, net.minecraft.world.entity.player.Inventory, net.minecraft.network.chat.Component);
+        10: invokespecial #71                 // Method "<init>":(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/chat/Component;II)V
+  public net.minecraft.client.gui.screens.inventory.AbstractContainerScreen(T, net.minecraft.world.entity.player.Inventory, net.minecraft.network.chat.Component, int, int);
+         2: invokespecial #79                 // Method net/minecraft/client/gui/screens/Screen."<init>":(Lnet/minecraft/network/chat/Component;)V
+         6: invokestatic  #85                 // Method com/google/common/collect/Sets.newHashSet:()Ljava/util/HashSet;
+        26: invokevirtual #102                // Method net/minecraft/world/entity/player/Inventory.getDisplayName:()Lnet/minecraft/network/chat/Component;
+        81: invokespecial #123                // Method java/util/ArrayList."<init>":()V
+  protected void init();
+        34: invokeinterface #141,  1          // InterfaceMethod java/util/List.clear:()V
+        48: invokespecial #150                // Method net/minecraft/client/gui/BundleMouseActions."<init>":(Lnet/minecraft/client/Minecraft;)V
+        51: invokevirtual #154                // Method addItemSlotMouseAction:(Lnet/minecraft/client/gui/ItemSlotMouseAction;)V
+  protected void addItemSlotMouseAction(net.minecraft.client.gui.ItemSlotMouseAction);
+         5: invokeinterface #159,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+         6: invokevirtual #169                // Method extractContents:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V
+        13: invokevirtual #173                // Method extractCarriedItem:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V
+        20: invokevirtual #176                // Method extractTooltip:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V
+  public void extractContents(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+        18: invokespecial #180                // Method net/minecraft/client/gui/screens/Screen.extractRenderState:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V
+        22: invokevirtual #186                // Method net/minecraft/client/gui/GuiGraphicsExtractor.pose:()Lorg/joml/Matrix3x2fStack;
+        25: invokevirtual #191                // Method org/joml/Matrix3x2fStack.pushMatrix:()Lorg/joml/Matrix3x2fStack;
+        30: invokevirtual #186                // Method net/minecraft/client/gui/GuiGraphicsExtractor.pose:()Lorg/joml/Matrix3x2fStack;
+        39: invokevirtual #195                // Method org/joml/Matrix3x2fStack.translate:(FF)Lorg/joml/Matrix3x2f;
+        47: invokevirtual #198                // Method extractLabels:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V
+        62: invokevirtual #204                // Method getHoveredSlot:(DD)Lnet/minecraft/world/inventory/Slot;
+        70: invokevirtual #208                // Method extractSlotHighlightBack:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
+        77: invokevirtual #211                // Method extractSlots:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V
+        82: invokevirtual #214                // Method extractSlotHighlightFront:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
+       102: invokevirtual #218                // Method onStopHovering:(Lnet/minecraft/world/inventory/Slot;)V
+       106: invokevirtual #186                // Method net/minecraft/client/gui/GuiGraphicsExtractor.pose:()Lorg/joml/Matrix3x2fStack;
+       109: invokevirtual #223                // Method org/joml/Matrix3x2fStack.popMatrix:()Lorg/joml/Matrix3x2fStack;
+  public void extractCarriedItem(net.minecraft.client.gui.GuiGraphicsExtractor, int, int);
+         4: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+        11: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        39: invokeinterface #244,  1          // InterfaceMethod java/util/Set.size:()I
+        54: invokevirtual #250                // Method net/minecraft/world/item/ItemStack.copyWithCount:(I)Lnet/minecraft/world/item/ItemStack;
+        61: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        70: invokestatic  #262                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+        73: invokedynamic #274,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+        81: invokevirtual #277                // Method net/minecraft/client/gui/GuiGraphicsExtractor.nextStratum:()V
+        98: invokevirtual #281                // Method extractFloatingItem:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V
+  protected void extractSlots(net.minecraft.client.gui.GuiGraphicsExtractor, int, int);
+         7: invokevirtual #296                // Method net/minecraft/core/NonNullList.iterator:()Ljava/util/Iterator;
+        14: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        24: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        36: invokevirtual #308                // Method net/minecraft/world/inventory/Slot.isActive:()Z
+        48: invokevirtual #312                // Method extractSlot:(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V
+  public boolean mouseScrolled(double, double, double, double);
+        11: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+        21: invokeinterface #323,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+        30: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        40: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        56: invokeinterface #329,  2          // InterfaceMethod net/minecraft/client/gui/ItemSlotMouseAction.matches:(Lnet/minecraft/world/inventory/Slot;)Z
+        81: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+        84: invokeinterface #339,  7          // InterfaceMethod net/minecraft/client/gui/ItemSlotMouseAction.onMouseScrolled:(DDILnet/minecraft/world/item/ItemStack;)Z
+  private void extractSlotHighlightBack(net.minecraft.client.gui.GuiGraphicsExtractor);
+        11: invokevirtual #344                // Method net/minecraft/world/inventory/Slot.isHighlightable:()Z
+        28: getfield      #354                // Field net/minecraft/world/inventory/Slot.x:I
+        37: getfield      #356                // Field net/minecraft/world/inventory/Slot.y:I
+        46: invokevirtual #360                // Method net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite:(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V
+  private void extractSlotHighlightFront(net.minecraft.client.gui.GuiGraphicsExtractor);
+        11: invokevirtual #344                // Method net/minecraft/world/inventory/Slot.isHighlightable:()Z
+        28: getfield      #354                // Field net/minecraft/world/inventory/Slot.x:I
+        37: getfield      #356                // Field net/minecraft/world/inventory/Slot.y:I
+        46: invokevirtual #360                // Method net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite:(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V
+  protected void extractTooltip(net.minecraft.client.gui.GuiGraphicsExtractor, int, int);
+        11: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+        22: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+        31: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+        34: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        43: invokevirtual #366                // Method showTooltipWithItemInHand:(Lnet/minecraft/world/item/ItemStack;)Z
+        57: invokevirtual #374                // Method getTooltipFromContainerItem:(Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;
+        62: invokevirtual #378                // Method net/minecraft/world/item/ItemStack.getTooltipImage:()Ljava/util/Optional;
+        72: invokevirtual #388                // Method net/minecraft/world/item/ItemStack.get:(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;
+        78: invokevirtual #394                // Method net/minecraft/client/gui/GuiGraphicsExtractor.setTooltipForNextFrame:(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V
+  private boolean showTooltipWithItemInHand(net.minecraft.world.item.ItemStack);
+         1: invokevirtual #378                // Method net/minecraft/world/item/ItemStack.getTooltipImage:()Ljava/util/Optional;
+         4: invokedynamic #416,  0            // InvokeDynamic #1:apply:()Ljava/util/function/Function;
+         9: invokevirtual #422                // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+        12: invokedynamic #428,  0            // InvokeDynamic #2:apply:()Ljava/util/function/Function;
+        17: invokevirtual #422                // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+        21: invokestatic  #433                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        24: invokevirtual #436                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+        30: invokevirtual #439                // Method java/lang/Boolean.booleanValue:()Z
+  protected java.util.List<net.minecraft.network.chat.Component> getTooltipFromContainerItem(net.minecraft.world.item.ItemStack);
+         5: invokestatic  #445                // Method getTooltipFromItem:(Lnet/minecraft/client/Minecraft;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;
+  private void extractFloatingItem(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.world.item.ItemStack, int, int, java.lang.String);
+         5: invokevirtual #448                // Method net/minecraft/client/gui/GuiGraphicsExtractor.item:(Lnet/minecraft/world/item/ItemStack;II)V
+        19: invokevirtual #452                // Method net/minecraft/client/gui/GuiGraphicsExtractor.itemDecorations:(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V
+  protected void extractLabels(net.minecraft.client.gui.GuiGraphicsExtractor, int, int);
+        21: invokevirtual #461                // Method net/minecraft/client/gui/GuiGraphicsExtractor.text:(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V
+        45: invokevirtual #461                // Method net/minecraft/client/gui/GuiGraphicsExtractor.text:(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V
+  protected void extractSlot(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.world.inventory.Slot, int, int);
+         1: getfield      #354                // Field net/minecraft/world/inventory/Slot.x:I
+         7: getfield      #356                // Field net/minecraft/world/inventory/Slot.y:I
+        13: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+        28: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+        48: invokeinterface #464,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+        58: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        68: invokeinterface #244,  1          // InterfaceMethod java/util/Set.size:()I
+        82: invokestatic  #468                // Method net/minecraft/world/inventory/AbstractContainerMenu.canItemQuickReplace:(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/item/ItemStack;Z)Z
+        93: invokevirtual #471                // Method net/minecraft/world/inventory/AbstractContainerMenu.canDragTo:(Lnet/minecraft/world/inventory/Slot;)Z
+       104: invokevirtual #474                // Method net/minecraft/world/item/ItemStack.getMaxStackSize:()I
+       110: invokevirtual #477                // Method net/minecraft/world/inventory/Slot.getMaxStackSize:(Lnet/minecraft/world/item/ItemStack;)I
+       113: invokestatic  #483                // Method java/lang/Math.min:(II)I
+       119: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+       122: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       133: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+       136: invokevirtual #486                // Method net/minecraft/world/item/ItemStack.getCount:()I
+       145: invokeinterface #244,  1          // InterfaceMethod java/util/Set.size:()I
+       156: invokestatic  #492                // Method net/minecraft/world/inventory/AbstractContainerMenu.getQuickCraftPlaceCount:(IILnet/minecraft/world/item/ItemStack;)I
+       178: invokevirtual #496                // Method net/minecraft/ChatFormatting.toString:()Ljava/lang/String;
+       183: invokedynamic #501,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;I)Ljava/lang/String;
+       194: invokevirtual #250                // Method net/minecraft/world/item/ItemStack.copyWithCount:(I)Lnet/minecraft/world/item/ItemStack;
+       207: invokeinterface #504,  2          // InterfaceMethod java/util/Set.remove:(Ljava/lang/Object;)Z
+       214: invokevirtual #507                // Method recalculateQuickCraftRemaining:()V
+       219: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       226: invokevirtual #308                // Method net/minecraft/world/inventory/Slot.isActive:()Z
+       233: invokevirtual #511                // Method net/minecraft/world/inventory/Slot.getNoItemIcon:()Lnet/minecraft/resources/Identifier;
+       257: invokevirtual #360                // Method net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite:(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V
+       291: invokevirtual #516                // Method net/minecraft/client/gui/GuiGraphicsExtractor.fill:(IIIII)V
+       295: getfield      #354                // Field net/minecraft/world/inventory/Slot.x:I
+       299: getfield      #356                // Field net/minecraft/world/inventory/Slot.y:I
+       311: invokevirtual #519                // Method net/minecraft/world/inventory/Slot.isFake:()Z
+       326: invokevirtual #523                // Method net/minecraft/client/gui/GuiGraphicsExtractor.fakeItem:(Lnet/minecraft/world/item/ItemStack;III)V
+       341: invokevirtual #525                // Method net/minecraft/client/gui/GuiGraphicsExtractor.item:(Lnet/minecraft/world/item/ItemStack;III)V
+       357: invokevirtual #452                // Method net/minecraft/client/gui/GuiGraphicsExtractor.itemDecorations:(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V
+  private void recalculateQuickCraftRemaining();
+         4: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+         9: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        33: invokevirtual #474                // Method net/minecraft/world/item/ItemStack.getMaxStackSize:()I
+        42: invokevirtual #486                // Method net/minecraft/world/item/ItemStack.getCount:()I
+        52: invokeinterface #533,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+        59: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        68: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        78: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+        85: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        97: invokevirtual #486                // Method net/minecraft/world/item/ItemStack.getCount:()I
+       103: invokevirtual #474                // Method net/minecraft/world/item/ItemStack.getMaxStackSize:()I
+       108: invokevirtual #477                // Method net/minecraft/world/inventory/Slot.getMaxStackSize:(Lnet/minecraft/world/item/ItemStack;)I
+       111: invokestatic  #483                // Method java/lang/Math.min:(II)I
+       120: invokeinterface #244,  1          // InterfaceMethod java/util/Set.size:()I
+       130: invokestatic  #492                // Method net/minecraft/world/inventory/AbstractContainerMenu.getQuickCraftPlaceCount:(IILnet/minecraft/world/item/ItemStack;)I
+       138: invokestatic  #483                // Method java/lang/Math.min:(II)I
+  private net.minecraft.world.inventory.Slot getHoveredSlot(double, double);
+         7: invokevirtual #296                // Method net/minecraft/core/NonNullList.iterator:()Ljava/util/Iterator;
+        14: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        24: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        36: invokevirtual #308                // Method net/minecraft/world/inventory/Slot.isActive:()Z
+        47: invokevirtual #538                // Method isHovering:(Lnet/minecraft/world/inventory/Slot;DD)Z
+  public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent, boolean);
+         3: invokespecial #544                // Method net/minecraft/client/gui/screens/Screen.mouseClicked:(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
+        22: invokevirtual #562                // Method net/minecraft/client/KeyMapping.matchesMouse:(Lnet/minecraft/client/input/MouseButtonEvent;)Z
+        35: invokevirtual #571                // Method net/minecraft/client/player/LocalPlayer.hasInfiniteMaterials:()Z
+        49: invokevirtual #576                // Method net/minecraft/client/input/MouseButtonEvent.x:()D
+        53: invokevirtual #578                // Method net/minecraft/client/input/MouseButtonEvent.y:()D
+        56: invokevirtual #204                // Method getHoveredSlot:(DD)Lnet/minecraft/world/inventory/Slot;
+        89: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+        96: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       121: invokevirtual #576                // Method net/minecraft/client/input/MouseButtonEvent.x:()D
+       125: invokevirtual #578                // Method net/minecraft/client/input/MouseButtonEvent.y:()D
+       132: invokevirtual #589                // Method hasClickedOutside:(DDII)Z
+       179: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+       182: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       198: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       204: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       219: invokevirtual #602                // Method net/minecraft/client/input/MouseButtonEvent.hasShiftDown:()Z
+       250: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+       258: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+       261: invokevirtual #608                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+       300: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       305: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       323: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       333: invokeinterface #617,  1          // InterfaceMethod java/util/Set.clear:()V
+       339: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       354: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       383: invokevirtual #621                // Method checkHotbarMouseClicked:(Lnet/minecraft/client/input/MouseButtonEvent;)V
+  private void checkHotbarMouseClicked(net.minecraft.client.input.MouseButtonEvent);
+        11: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+        14: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        31: invokevirtual #562                // Method net/minecraft/client/KeyMapping.matchesMouse:(Lnet/minecraft/client/input/MouseButtonEvent;)Z
+        54: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+        79: invokevirtual #562                // Method net/minecraft/client/KeyMapping.matchesMouse:(Lnet/minecraft/client/input/MouseButtonEvent;)Z
+       101: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+  protected boolean hasClickedOutside(double, double, int, int);
+  public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent, double, double);
+         2: invokevirtual #576                // Method net/minecraft/client/input/MouseButtonEvent.x:()D
+         6: invokevirtual #578                // Method net/minecraft/client/input/MouseButtonEvent.y:()D
+         9: invokevirtual #204                // Method getHoveredSlot:(DD)Lnet/minecraft/world/inventory/Slot;
+        18: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+        33: invokevirtual #648                // Method shouldAddSlotToQuickCraft:(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/item/ItemStack;)Z
+        45: invokeinterface #649,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+        54: invokevirtual #507                // Method recalculateQuickCraftRemaining:()V
+        68: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+        71: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        82: invokespecial #651                // Method net/minecraft/client/gui/screens/Screen.mouseDragged:(Lnet/minecraft/client/input/MouseButtonEvent;DD)Z
+  public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent);
+         2: invokevirtual #576                // Method net/minecraft/client/input/MouseButtonEvent.x:()D
+         6: invokevirtual #578                // Method net/minecraft/client/input/MouseButtonEvent.y:()D
+         9: invokevirtual #204                // Method getHoveredSlot:(DD)Lnet/minecraft/world/inventory/Slot;
+        26: invokevirtual #576                // Method net/minecraft/client/input/MouseButtonEvent.x:()D
+        30: invokevirtual #578                // Method net/minecraft/client/input/MouseButtonEvent.y:()D
+        36: invokevirtual #589                // Method hasClickedOutside:(DDII)Z
+        76: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+        90: invokevirtual #656                // Method net/minecraft/world/inventory/AbstractContainerMenu.canTakeItemForPickAll:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;)Z
+        97: invokevirtual #602                // Method net/minecraft/client/input/MouseButtonEvent.hasShiftDown:()Z
+       107: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       120: invokevirtual #296                // Method net/minecraft/core/NonNullList.iterator:()Ljava/util/Iterator;
+       127: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+       137: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+       161: invokevirtual #660                // Method net/minecraft/world/inventory/Slot.mayPickup:(Lnet/minecraft/world/entity/player/Player;)Z
+       169: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+       194: invokestatic  #468                // Method net/minecraft/world/inventory/AbstractContainerMenu.canItemQuickReplace:(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/item/ItemStack;Z)Z
+       209: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       215: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       229: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       235: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       258: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       273: invokeinterface #617,  1          // InterfaceMethod java/util/Set.clear:()V
+       310: invokeinterface #668,  1          // InterfaceMethod java/util/Set.isEmpty:()Z
+       319: invokevirtual #671                // Method quickCraftToSlots:()V
+       329: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+       332: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       349: invokevirtual #562                // Method net/minecraft/client/KeyMapping.matchesMouse:(Lnet/minecraft/client/input/MouseButtonEvent;)Z
+       360: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       366: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       381: invokevirtual #602                // Method net/minecraft/client/input/MouseButtonEvent.hasShiftDown:()Z
+       405: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+       412: invokevirtual #335                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+       415: invokevirtual #608                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+       432: invokevirtual #585                // Method net/minecraft/client/input/MouseButtonEvent.button:()I
+       449: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       459: invokespecial #673                // Method net/minecraft/client/gui/screens/Screen.mouseReleased:(Lnet/minecraft/client/input/MouseButtonEvent;)Z
+  private boolean isHovering(net.minecraft.world.inventory.Slot, double, double);
+         2: getfield      #354                // Field net/minecraft/world/inventory/Slot.x:I
+         6: getfield      #356                // Field net/minecraft/world/inventory/Slot.y:I
+        16: invokevirtual #677                // Method isHovering:(IIIIDD)Z
+  protected boolean isHovering(int, int, int, int, double, double);
+  private void onStopHovering(net.minecraft.world.inventory.Slot);
+         1: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+        11: invokeinterface #323,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+        18: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        27: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        38: invokeinterface #329,  2          // InterfaceMethod net/minecraft/client/gui/ItemSlotMouseAction.matches:(Lnet/minecraft/world/inventory/Slot;)Z
+        48: invokeinterface #682,  2          // InterfaceMethod net/minecraft/client/gui/ItemSlotMouseAction.onStopHovering:(Lnet/minecraft/world/inventory/Slot;)V
+  protected void slotClicked(net.minecraft.world.inventory.Slot, int, int, net.minecraft.world.inventory.ContainerInput);
+        13: invokevirtual #687                // Method onMouseClickAction:(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/inventory/ContainerInput;)V
+        41: invokevirtual #700                // Method net/minecraft/client/multiplayer/MultiPlayerGameMode.handleContainerInput:(IIILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V
+  protected void onMouseClickAction(net.minecraft.world.inventory.Slot, net.minecraft.world.inventory.ContainerInput);
+         5: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+        15: invokeinterface #323,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+        22: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        31: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        44: invokeinterface #329,  2          // InterfaceMethod net/minecraft/client/gui/ItemSlotMouseAction.matches:(Lnet/minecraft/world/inventory/Slot;)Z
+        56: invokeinterface #703,  3          // InterfaceMethod net/minecraft/client/gui/ItemSlotMouseAction.onSlotClicked:(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/inventory/ContainerInput;)V
+  protected void handleSlotStateChanged(int, int, boolean);
+        10: invokevirtual #708                // Method net/minecraft/client/multiplayer/MultiPlayerGameMode.handleSlotStateChanged:(IIZ)V
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent);
+         2: invokespecial #712                // Method net/minecraft/client/gui/screens/Screen.keyPressed:(Lnet/minecraft/client/input/KeyEvent;)Z
+        21: invokevirtual #717                // Method net/minecraft/client/KeyMapping.matches:(Lnet/minecraft/client/input/KeyEvent;)Z
+        28: invokevirtual #720                // Method onClose:()V
+        35: invokevirtual #723                // Method checkHotbarKeyPressed:(Lnet/minecraft/client/input/KeyEvent;)Z
+        50: invokevirtual #322                // Method net/minecraft/world/inventory/Slot.hasItem:()Z
+        67: invokevirtual #717                // Method net/minecraft/client/KeyMapping.matches:(Lnet/minecraft/client/input/KeyEvent;)Z
+        89: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+       106: invokevirtual #717                // Method net/minecraft/client/KeyMapping.matches:(Lnet/minecraft/client/input/KeyEvent;)Z
+       125: invokevirtual #731                // Method net/minecraft/client/input/KeyEvent.hasControlDown:()Z
+       139: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+  protected boolean checkHotbarKeyPressed(net.minecraft.client.input.KeyEvent);
+         4: invokevirtual #232                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+         7: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        31: invokevirtual #717                // Method net/minecraft/client/KeyMapping.matches:(Lnet/minecraft/client/input/KeyEvent;)Z
+        54: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+        80: invokevirtual #717                // Method net/minecraft/client/KeyMapping.matches:(Lnet/minecraft/client/input/KeyEvent;)Z
+       102: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+  public void removed();
+        22: invokevirtual #736                // Method net/minecraft/world/inventory/AbstractContainerMenu.removed:(Lnet/minecraft/world/entity/player/Player;)V
+  public boolean isPauseScreen();
+  public boolean isInGameUi();
+  public final void tick();
+         1: invokespecial #741                // Method net/minecraft/client/gui/screens/Screen.tick:()V
+        11: invokevirtual #744                // Method net/minecraft/client/player/LocalPlayer.isAlive:()Z
+        24: invokevirtual #747                // Method net/minecraft/client/player/LocalPlayer.isRemoved:()Z
+        37: invokevirtual #750                // Method net/minecraft/client/player/LocalPlayer.closeContainer:()V
+        44: invokevirtual #753                // Method containerTick:()V
+  protected void containerTick();
+  private boolean shouldAddSlotToQuickCraft(net.minecraft.world.inventory.Slot, net.minecraft.world.item.ItemStack);
+         8: invokevirtual #236                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        15: invokevirtual #486                // Method net/minecraft/world/item/ItemStack.getCount:()I
+        22: invokeinterface #244,  1          // InterfaceMethod java/util/Set.size:()I
+        41: invokestatic  #468                // Method net/minecraft/world/inventory/AbstractContainerMenu.canItemQuickReplace:(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/item/ItemStack;Z)Z
+        49: invokevirtual #756                // Method net/minecraft/world/inventory/Slot.mayPlace:(Lnet/minecraft/world/item/ItemStack;)Z
+        60: invokevirtual #471                // Method net/minecraft/world/inventory/AbstractContainerMenu.canDragTo:(Lnet/minecraft/world/inventory/Slot;)Z
+  private void quickCraftToSlots();
+        10: invokestatic  #759                // Method net/minecraft/world/inventory/AbstractContainerMenu.getQuickcraftMask:(II)I
+        16: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+        23: invokeinterface #533,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+        30: invokeinterface #301,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        39: invokeinterface #305,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        59: invokestatic  #759                // Method net/minecraft/world/inventory/AbstractContainerMenu.getQuickcraftMask:(II)I
+        65: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+        81: invokestatic  #759                // Method net/minecraft/world/inventory/AbstractContainerMenu.getQuickcraftMask:(II)I
+        87: invokevirtual #599                // Method slotClicked:(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V
+  public T getMenu();
+  public void onClose();
+         7: invokevirtual #750                // Method net/minecraft/client/player/LocalPlayer.closeContainer:()V
+        22: invokevirtual #218                // Method onStopHovering:(Lnet/minecraft/world/inventory/Slot;)V
+        26: invokespecial #767                // Method net/minecraft/client/gui/screens/Screen.onClose:()V
+         3: invokestatic  #774                // Method net/minecraft/resources/Identifier.withDefaultNamespace:(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;
+        12: invokestatic  #774                // Method net/minecraft/resources/Identifier.withDefaultNamespace:(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;
+        21: invokestatic  #774                // Method net/minecraft/resources/Identifier.withDefaultNamespace:(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;
