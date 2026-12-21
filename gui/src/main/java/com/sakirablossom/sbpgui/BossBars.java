@@ -135,7 +135,7 @@ public final class BossBars {
 		Skin k = Skin.now();
 		boolean low = p < .25f;
 		float pulse = low ? .5f + .5f * (float) Math.sin(now / 260.0) : 0;
-		int white = low ? Bars.mix(0xFFFFFF, RAGE, pulse) : 0xFFFFFF, fy = y + 14, l = x + 13, r = x + w - 18;
+		int white = low ? Bars.mix(0xFFFFFF, RAGE, pulse) : 0xFFFFFF, fy = y + 14, l = x + 13, r = x + w - 25;
 
 		// tab with the percentage next to the emblem on the right
 		String pct = p >= 1 ? "100%" : String.format(java.util.Locale.ROOT, "%.1f%%", p * 100);
@@ -155,16 +155,16 @@ public final class BossBars {
 		// it empties toward the emblem: liquid first, then the damage you just did, then the dark glass
 		int by = fy + 5;
 		float full = r - l, a = r - full * p, b = r - full * trail, time = now % 6_400_000 / 180f;
-		fill(g, l, by, r + 2, by + 10, DARK);
+		fill(g, l, by, r, by + 10, DARK);
 		if (p > 0) {
-			Skin.liquid(g, l, by, r + 2 - l, fill, -time, 1);
-			if (low) Skin.liquid(g, l, by, r + 2 - l, 1, -time, .35f + .65f * pulse);          // glowing when it is nearly beaten
+			Skin.liquid(g, l, by, r - l, fill, -time, 1);
+			if (low) Skin.liquid(g, l, by, r - l, 1, -time, .35f + .65f * pulse);          // glowing when it is nearly beaten
 		}
 		Skin.smooth(g, l, b, by, by + 10, 0xFF000000 | DARK); Skin.smooth(g, l, b, by + 7, by + 10, 0xFF2A1220);
 		Skin.smooth(g, b, a, by, by + 10, 0xFFE8503C); Skin.smooth(g, b, a, by + 1, by + 2, 0xFFFFB08A); Skin.smooth(g, b, a, by + 8, by + 10, 0xFF9A2430);
-		k.bossFrame(g, x, fy, w - 14);
+		k.bossFrame(g, x, fy, w - 26);
 		if (p > 0 && p < 1) { float gs = (float) Minecraft.getInstance().getWindow().getGuiScale(); g.pose().pushMatrix(); g.pose().translate(Math.round((a - 4) * gs) / gs, 0); k.bossMarker(g, 0, fy + 2); g.pose().popMatrix(); }
-		k.bossMedal(g, x + w - 26, fy - 3);
+		k.bossMedal(g, x + w - 28, fy - 3);
 		Skin.vital(g, x + w - 21, fy + 2, 128 + emblem(name.getString()) * 32, 112, 32, 32, 1);
 	}
 

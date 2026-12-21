@@ -189,7 +189,7 @@ public enum Skin {
 	}
 
 	// ---- boss bar: round piece, frame, pointed end, marker, tab
-	void bossMedal(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 48, 196, 52, 52); }
+	void bossMedal(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 48, 196, 56, 52); }
 	void bossFrame(GuiGraphicsExtractor g, int x, int y, int w) {
 		part(g, x, y, 104, 194, 40, 40);
 		for (int px = 20; px < w; px += 16) part(g, x + px, y, 148, 194, Math.min(16, w - px) * 2, 40);
