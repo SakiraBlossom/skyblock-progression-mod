@@ -20,22 +20,22 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	@Override
 	void build() {
 		boolean body = GuiMod.config().character;
-		int w = 88 + (body ? 58 : 0);
-		gear = new Box(width - w - 2, 53, w, 112);
+		int w = 70 + (body ? 58 : 0);
+		gear = new Box(width - w - 6, 54, w, 94);
 		boxes.add(gear);
-		cols = gear.x() + 9 + (body ? 58 : 0);
+		cols = gear.x() + (body ? 58 : 0);
 		buildBag();
 		int y = BAG_Y + BAG_H + 4;
 		addRenderableWidget(new SkinButton(8, y, 22, Skin.Icon.CRAFTING, "Crafting", () -> Screens.open("craft")).asSlot());
 		// The free places under the pet: themes and settings, and the character on or off.
-		addRenderableWidget(new SkinButton(cols, gear.y() + 56, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
-		addRenderableWidget(new SkinButton(cols, gear.y() + 80, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
+		addRenderableWidget(new SkinButton(cols, gear.y() + 48, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
+		addRenderableWidget(new SkinButton(cols, gear.y() + 72, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
 			() -> { GuiMod.config().character = !body; GuiMod.config().save(); rebuildWidgets(); }).asSlot());
 		buildQuick();
 		placeBag();
 		for (Slot s : menu.slots) {
 			if (s.container instanceof Inventory && s.getContainerSlot() < 36) continue;
-			if (s.container instanceof Inventory && s.getContainerSlot() < 40) put(s, cols + 48 + 3, gear.y() + 8 + (39 - s.getContainerSlot()) * 24 + 3);
+			if (s.container instanceof Inventory && s.getContainerSlot() < 40) put(s, cols + 48 + 3, gear.y() + (39 - s.getContainerSlot()) * 24 + 3);
 			else away(s);                              // the small crafting grid and the off hand do nothing on SkyBlock
 		}
 	}
@@ -44,21 +44,20 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
 		Skin k = Skin.now();
 		drawBag(g);
-		panel(g, gear);
+		drawMoney(g, BAG_Y + BAG_H + 6);
 		if (GuiMod.config().character) {
-			int x = gear.x() + 9, y = gear.y() + 9;
-			g.fill(x, y, x + 52, y + 94, 0xFF000000 | Bars.mix(k.soft, 0, .6f));
-			g.fillGradient(x + 1, y + 1, x + 51, y + 93, 0xFF2B3A55, 0xFF191521);
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 1, y + 1, x + 51, y + 93, 38, .0625f, mx, my, minecraft.player);
+			int x = gear.x(), y = gear.y();
+			k.soft(g, x, y, 54, 94);
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 3, y + 3, x + 51, y + 91, 38, .0625f, mx, my, minecraft.player);
 		}
 		for (int i = 0; i < 4; i++) {
-			int y = gear.y() + 8 + i * 24;
+			int y = gear.y() + i * 24;
 			k.bigSlot(g, cols + 24, y, false);
 			k.bigSlot(g, cols + 48, y, false);
 			show(g, Side.EQUIPMENT[i], cols + 24, y, Skin.Icon.ACCESSORY);
 		}
-		k.bigSlot(g, cols, gear.y() + 8, true);
-		show(g, Side.pet, cols, gear.y() + 8, Skin.Icon.PETS);
+		k.bigSlot(g, cols, gear.y(), true);
+		show(g, Side.pet, cols, gear.y(), Skin.Icon.PETS);
 		drawQuick(g);
 	}
 
@@ -72,10 +71,10 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
 		super.extractTooltip(g, mx, my);
-		bagTips(g, mx, my);
-		if (over(cols, gear.y() + 8, 22, 22, mx, my)) tip(g, Side.pet, "Pet", mx, my);
+		moneyTips(g, BAG_Y + BAG_H + 6, mx, my);
+		if (over(cols, gear.y(), 22, 22, mx, my)) tip(g, Side.pet, "Pet", mx, my);
 		for (int i = 0; i < 4; i++) {
-			int y = gear.y() + 8 + i * 24;
+			int y = gear.y() + i * 24;
 			if (over(cols + 24, y, 22, 22, mx, my)) tip(g, Side.EQUIPMENT[i], GEAR[i], mx, my);
 			else if (over(cols + 48, y, 22, 22, mx, my) && (hoveredSlot == null || !hoveredSlot.hasItem())) g.setTooltipForNextFrame(font, Component.literal(ARMOR[i]), mx, my);
 		}
@@ -88,8 +87,8 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubled) {
-		if (over(cols, gear.y() + 8, 22, 22, e.x(), e.y())) { Screens.open("pets"); return true; }
-		if (over(cols + 24, gear.y() + 8, 22, 94, e.x(), e.y())) { Screens.open("equipment"); return true; }
+		if (over(cols, gear.y(), 22, 22, e.x(), e.y())) { Screens.open("pets"); return true; }
+		if (over(cols + 24, gear.y(), 22, 94, e.x(), e.y())) { Screens.open("equipment"); return true; }
 		return super.mouseClicked(e, doubled);
 	}
 }

@@ -123,7 +123,6 @@ public final class MenuShots implements FabricClientGameTest {
 				big[59] = "\u00A76\u00A7lLEGENDARY CHESTPLATE";
 				c.setItem(53, item("golden_chestplate", "\u00A76A Long Item Name To Make It Harder", big));
 			});
-			context.getInput().setCursorPos((221 + 20 * 4 + 20) * 3, 150); context.waitTicks(2);
 			int[] at = context.computeOnClient(mc -> { var s = ((MenuScreen) mc.gui.screen()).getMenu(); return new int[]{s.getSlot(22).x + 8, s.getSlot(22).y + 8, s.getSlot(53).x + 8, s.getSlot(53).y + 8}; });
 			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(3); context.takeScreenshot("d1-rarities");
 			context.getInput().setCursorPos(at[2] * 3, at[3] * 3); context.waitTicks(3); context.takeScreenshot("d2-long");
@@ -138,9 +137,9 @@ public final class MenuShots implements FabricClientGameTest {
 			context.waitForScreen(BagScreen.class);
 			context.waitTicks(3);
 			context.takeScreenshot("b6-bag-scale4");
-			context.getInput().setCursorPos((8 + 11) * 4, (40 + 11) * 4); context.waitTicks(2);
+			context.getInput().setCursorPos((8 + 11) * 4, (30 + 11) * 4); context.waitTicks(2);
 			context.getInput().pressMouse(0); context.waitTicks(3);
-			context.getInput().setCursorPos((8 + 24 * 3 + 11) * 4, (40 + 11) * 4); context.waitTicks(2);
+			context.getInput().setCursorPos((8 + 24 * 3 + 11) * 4, (30 + 11) * 4); context.waitTicks(2);
 			context.takeScreenshot("b7-carrying");
 			context.getInput().pressMouse(0); context.waitTicks(5);
 			String moved = context.computeOnClient(mc -> mc.player.getInventory().getItem(9).isEmpty() + " " + mc.player.getInventory().getItem(12).getCount());
@@ -158,7 +157,7 @@ public final class MenuShots implements FabricClientGameTest {
 			}
 			context.runOnClient(mc -> Skin.use(Skin.BLOSSOM));
 			com.sakirablossom.sbpgui.Ranks.pretend = 5;
-			context.setScreen(() -> new com.sakirablossom.sbpgui.ThemeScreen(null)); context.getInput().setCursorPos(1300, 880); context.waitTicks(4); context.takeScreenshot("c2-themes"); context.setScreen(() -> null);
+			context.setScreen(() -> new com.sakirablossom.sbpgui.ThemeScreen(null)); context.getInput().setCursorPos(20, 1000); context.waitTicks(4); context.takeScreenshot("c2-themes"); context.setScreen(() -> null);
 			com.sakirablossom.sbpgui.Ranks.pretend = -1;
 			context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-scale4"); context.setScreen(() -> null);
 			// Turned off: the normal inventory comes back.

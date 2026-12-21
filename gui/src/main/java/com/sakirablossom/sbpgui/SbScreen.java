@@ -28,7 +28,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	static final int AWAY = -5000;
 
 	/** Bag panel measurements, shared by the inventory and the crafting menu. */
-	static final int BAG_W = 281, BAG_Y = 32, BAG_H = 104;
+	static final int BAG_W = 276, BAG_Y = 30, BAG_H = 72;
 
 	/** Everything that belongs to us; a click outside of it throws the held item, like in the normal game. */
 	protected final List<Box> boxes = new ArrayList<>();
@@ -149,13 +149,13 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 
 	protected boolean over(int x, int y, int w, int h, double mx, double my) { return mx >= x && my >= y && mx < x + w && my < y + h; }
 
-	protected void panel(GuiGraphicsExtractor g, Box b) { Skin.now().panel(g, b.x(), b.y(), b.w(), b.h()); }
+	protected void panel(GuiGraphicsExtractor g, Box b) { Skin.now().soft(g, b.x(), b.y(), b.w(), b.h()); }
 
 	/** Title on a ribbon that sits on the top edge of a panel. */
 	protected void ribbon(GuiGraphicsExtractor g, Box b, String t) {
 		int w = Math.min(b.w() - 24, Math.max(70, font.width(t) + 30));
 		String s = font.width(t) > w - 24 ? font.plainSubstrByWidth(t, w - 30) + "..." : t;
-		int x = b.x() + (b.w() - w) / 2, y = b.y() - 5;
+		int x = b.x() + (b.w() - w) / 2, y = b.y() - 6;
 		Skin.now().plate(g, x, y, w);
 		int tx = b.x() + (b.w() - font.width(s)) / 2;
 		int c = Skin.now().ribbonText();
@@ -167,16 +167,16 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 
 	private static final Object[][] BAGS = {{Skin.Icon.STORAGE, "Storage", "storage"}, {Skin.Icon.ACCESSORY, "Accessory Bag", "accessories"}, {Skin.Icon.SACKS, "Sacks", "sacks"},
 		{Skin.Icon.QUIVER, "Quiver", "quiver"}, {Skin.Icon.POTION, "Potion Bag", "potionbag"}, {Skin.Icon.FISHING, "Fishing Bag", "fishingbag"}};
-	protected final Box bag = new Box(1, BAG_Y, BAG_W, BAG_H);
+	protected final Box bag = new Box(4, BAG_Y, BAG_W, BAG_H + 2);
 
 	protected void buildBag() {
 		boxes.add(new Box(0, 0, HudView.HOTBAR_END, BAG_Y));
 		boxes.add(bag);
 		for (int i = 0; i < BAGS.length; i++) {
 			Object[] b = BAGS[i];
-			addRenderableWidget(new SkinButton(228 + i % 2 * 23, BAG_Y + 8 + i / 2 * 24, 22, (Skin.Icon) b[0], (String) b[1], () -> Screens.open((String) b[2])).asSlot());
+			addRenderableWidget(new SkinButton(230 + i % 2 * 24, HudView.SLOTS_Y + i / 2 * 24, 22, (Skin.Icon) b[0], (String) b[1], () -> Screens.open((String) b[2])).asSlot());
 		}
-		searchBox(198, BAG_Y + 83, 74);
+		searchBox(230, BAG_Y + 48, 46);
 	}
 
 	/** Slots 0-8 of the player's inventory are the hotbar, 9-35 the bag. */
@@ -185,30 +185,38 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 			if (!(s.container instanceof Inventory)) continue;
 			int i = s.getContainerSlot();
 			if (i < 9) put(s, HudView.LEFT + i * 24 + 3, HudView.SLOTS_Y + 3);
-			else if (i < 36) put(s, HudView.LEFT + (i - 9) % 9 * 24 + 3, BAG_Y + 8 + (i - 9) / 9 * 24 + 3);
+			else if (i < 36) put(s, HudView.LEFT + (i - 9) % 9 * 24 + 3, BAG_Y + (i - 9) / 9 * 24 + 3);
 		}
 	}
 
 	protected void drawBag(GuiGraphicsExtractor g) {
 		Skin k = Skin.now();
-		panel(g, bag);
 		int sel = minecraft.player.getInventory().getSelectedSlot();
 		for (int i = 0; i < 9; i++) k.bigSlot(g, HudView.LEFT + i * 24, HudView.SLOTS_Y, i == sel);
-		for (int i = 0; i < 27; i++) k.bigSlot(g, HudView.LEFT + i % 9 * 24, BAG_Y + 8 + i / 9 * 24, false);
+		for (int i = 0; i < 27; i++) k.bigSlot(g, HudView.LEFT + i % 9 * 24, BAG_Y + i / 9 * 24, false);
 		searchBack(g);
-		int y = BAG_Y + 82;
-		Skin.icon(g, Skin.Icon.COIN, 10, y);
-		String purse = Side.purse.isEmpty() ? "-" : Side.purse;
-		g.text(font, purse, 29, y + 4, k.text, k.dark);
-		int bx = Math.max(102, 29 + font.width(purse) + 10);
-		Skin.icon(g, Skin.Icon.BANK, bx, y);
-		g.text(font, Side.bank.isEmpty() ? "-" : Side.bank, bx + 19, y + 4, k.text, k.dark);
 	}
 
-	protected void bagTips(GuiGraphicsExtractor g, int mx, int my) {
-		int y = BAG_Y + 82;
-		if (over(8, y, 88, 16, mx, my)) g.setTooltipForNextFrame(font, Component.literal("Purse"), mx, my);
-		else if (over(100, y, 94, 16, mx, my)) g.setTooltipForNextFrame(font, Component.literal(Side.bank.isEmpty() ? "Bank: open your bank once to see it here" : "Bank (when you last opened it)"), mx, my);
+	/** Purse and bank, in the row of the crafting button. */
+	protected void drawMoney(GuiGraphicsExtractor g, int y) {
+		String purse = Side.purse.isEmpty() ? "-" : Side.purse, bank = Side.bank.isEmpty() ? "-" : Side.bank;
+		int x = 38;
+		Skin.icon(g, Skin.Icon.COIN, x, y);
+		outlined(g, purse, x + 19, y + 4);
+		bankX = Math.max(x + 74, x + 19 + font.width(purse) + 10);
+		Skin.icon(g, Skin.Icon.BANK, bankX, y);
+		outlined(g, bank, bankX + 19, y + 4);
+	}
+	private int bankX = 112;
+
+	protected void outlined(GuiGraphicsExtractor g, String t, int x, int y) {
+		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(font, t, x + dx, y + dy, 0xFF1C1622, false);
+		g.text(font, t, x, y, 0xFFFFFFFF, false);
+	}
+
+	protected void moneyTips(GuiGraphicsExtractor g, int y, int mx, int my) {
+		if (over(36, y, bankX - 40, 16, mx, my)) g.setTooltipForNextFrame(font, Component.literal("Purse"), mx, my);
+		else if (over(bankX, y, 60, 16, mx, my)) g.setTooltipForNextFrame(font, Component.literal(Side.bank.isEmpty() ? "Bank: open your bank once to see it here" : "Bank (when you last opened it)"), mx, my);
 	}
 
 	// ---------- quick buttons at the bottom right ----------
@@ -219,22 +227,22 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	protected Box quick = new Box(0, 0, 0, 0);
 
 	protected void buildQuick() {
-		quick = new Box(width - 137, height - 94, 135, 92);
+		quick = new Box(width - 128, height - 86, 122, 80);
 		boxes.add(quick);
 		for (int i = 0; i < QUICK.length; i++) {
 			Object[] q = QUICK[i];
 			String cmd = (String) q[2];
-			addRenderableWidget(new SkinButton(quick.x() + 8 + i % 5 * 24, quick.y() + 36 + i / 5 * 24, 22, (Skin.Icon) q[0], (String) q[1],
+			addRenderableWidget(new SkinButton(quick.x() + 2 + i % 5 * 24, quick.y() + 34 + i / 5 * 24, 22, (Skin.Icon) q[0], (String) q[1],
 				() -> { if (cmd.isEmpty()) QuestBook.open(); else Screens.open(cmd); }).asSlot());
 		}
 	}
 
 	protected void drawQuick(GuiGraphicsExtractor g) {
 		Skin k = Skin.now();
-		panel(g, quick);
+		k.soft(g, quick.x(), quick.y(), quick.w(), 31);
 		String area = Side.area.isEmpty() ? "SkyBlock" : Side.area, goal = Side.goal.isEmpty() ? QuestBook.next() : Side.goal;
-		g.text(font, cut(area, quick.w() - 26), quick.x() + 13, quick.y() + 9, k.accent, k.dark);
-		g.text(font, cut(goal, quick.w() - 22), quick.x() + 13, quick.y() + 20, k.soft, k.dark);
+		g.text(font, cut(area, quick.w() - 14), quick.x() + 7, quick.y() + 6, k.accent, k.dark);
+		g.text(font, cut(goal, quick.w() - 14), quick.x() + 7, quick.y() + 17, k.soft, k.dark);
 	}
 
 	protected String cut(String s, int w) { return font.width(s) <= w ? s : font.plainSubstrByWidth(s, w - font.width("...")) + "..."; }

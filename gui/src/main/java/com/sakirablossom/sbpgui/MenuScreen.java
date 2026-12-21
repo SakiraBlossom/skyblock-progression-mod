@@ -27,7 +27,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private final List<Card> cards = new ArrayList<>();
 	private final List<Slot> row = new ArrayList<>();
 	private Box box = new Box(0, 0, 0, 0);
-	private int cardsShown = -1, inventoryY;
+	private static final int MENU_Y = BAG_Y + BAG_H + 9;
+	private int cardsShown = -1, step = 24;
 
 	static MenuScreen of(ContainerScreen old, Inventory inv) { return new MenuScreen(old.getMenu(), inv, old.getTitle()); }
 
@@ -39,30 +40,26 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	}
 
 	/** The bars on the right may be covered by a wide menu; then they stay behind it. */
-	boolean covers(int x, int y) { return box.x() + box.w() > x && box.y() < y; }
-	/** The crafting menu keeps the bag where it is in the inventory. */
-	boolean showsBag() { return layout == Layout.CRAFTING; }
+	boolean covers(int x, int y) { return layout == Layout.CARDS && box.x() + box.w() > x && box.y() < y; }
+	/** Your bag stays where it always is, except in the card menus, which don't need it. */
+	boolean showsBag() { return layout != Layout.CARDS; }
 
 	@Override
 	void build() {
 		search = null;
 		switch (layout) {
 			case GRID -> {
-				int rows = size / 9, w = 9 * 20 + 22, h = 14 + rows * 20 + 9 + 3 * 18 + 4 + 18 + 9;
-				if (h > height - 26) h = 14 + rows * 18 + 9 + 3 * 18 + 4 + 18 + 9;
-				int barsX = width - 6 - 190, x = Math.min((width - w) / 2, barsX - w - 4), y = Math.max(8, (height - h) / 2);
-				box = new Box(Math.max(4, x), y, w, h);
-				boxes.add(box);
-				int sx = Math.min(box.x() + w + 4, width - 90);
-				searchBox(sx, box.y() + h - 18, 84);
+				buildBag();
+				buildQuick();
+				step = height >= 330 ? 24 : 22;
 			}
 			case CARDS -> { cardsShown = -1; place(); }
 			case CRAFTING -> {
 				buildBag();
 				buildQuick();
-				box = new Box(34, BAG_Y + BAG_H + 6, 190, 96);
+				box = new Box(34, MENU_Y + 1, 190, 94);
 				boxes.add(box);
-				addRenderableWidget(new SkinButton(8, BAG_Y + BAG_H + 4, 22, Skin.Icon.CRAFTING, "Close crafting", this::onClose).asSlot());
+				addRenderableWidget(new SkinButton(8, MENU_Y - 3, 22, Skin.Icon.CRAFTING, "Close crafting", this::onClose).asSlot());
 			}
 		}
 		place();
@@ -71,16 +68,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	/** Puts every slot where it belongs. Runs all the time, because Hypixel fills menus piece by piece. */
 	private void place() {
 		switch (layout) {
-			case GRID -> {
-				int rows = size / 9, step = box.h() == 14 + rows * 20 + 94 ? 20 : 18, left = box.x() + 11 + (9 * 20 - 9 * step) / 2;
-				inventoryY = box.y() + 14 + rows * step + 9;
-				for (Slot s : menu.slots) {
-					if (s.index < size) {
-						if (Items.filler(s.getItem())) away(s);
-						else put(s, left + s.index % 9 * step + (step - 16) / 2, box.y() + 14 + s.index / 9 * step + (step - 16) / 2);
-					} else inventory(s, box.x() + (box.w() - 162) / 2, inventoryY);
-				}
-			}
+			case GRID -> placeGrid();
 			case CARDS -> placeCards();
 			case CRAFTING -> {
 				placeBag();
@@ -102,10 +90,27 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 
 	private static int find(int[] a, int v) { for (int i = 0; i < a.length; i++) if (a[i] == v) return i; return -1; }
 
-	private void inventory(Slot s, int x, int y) {
-		int i = s.index - size;
-		if (i < 27) put(s, x + i % 9 * 18 + 1, y + i / 9 * 18 + 1);
-		else put(s, x + (i - 27) * 18 + 1, y + 3 * 18 + 4 + 1);
+	/** Like a chest in Terraria: right under the bag, in the same columns. Rows with only background glass shrink to a small gap. */
+	private void placeGrid() {
+		placeBag();
+		int rows = size / 9, y = MENU_Y + 15, top = y;
+		boolean gap = false, any = false;
+		for (int r = 0; r < rows; r++) {
+			boolean empty = true;
+			for (int c = 0; c < 9; c++) if (!Items.filler(menu.getSlot(r * 9 + c).getItem())) empty = false;
+			if (empty) { gap = any; for (int c = 0; c < 9; c++) away(menu.getSlot(r * 9 + c)); continue; }
+			if (gap) y += 5;
+			gap = false; any = true;
+			for (int c = 0; c < 9; c++) {
+				Slot s = menu.getSlot(r * 9 + c);
+				if (Items.filler(s.getItem())) away(s); else put(s, HudView.LEFT + c * 24 + 3, y + 3);
+			}
+			y += step;
+		}
+		if (!any) y = top + 22;
+		box = new Box(1, MENU_Y, 228, y - MENU_Y + (step == 24 ? 5 : 7));
+		if (boxes.size() > 3) boxes.removeLast();
+		boxes.add(box);
 	}
 
 	private void placeCards() {
@@ -151,14 +156,12 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
 		place();
 		Skin k = Skin.now();
-		if (layout == Layout.CRAFTING) { drawBag(g); drawQuick(g); }
+		if (showsBag()) { drawBag(g); drawQuick(g); }
 		else g.fillGradient(0, 0, width, height, 0x60100C16, 0x90100C16);
 		panel(g, box);
 		switch (layout) {
 			case GRID -> {
-				for (Slot s : menu.slots) if (s.x != AWAY && (s.index >= size || s.hasItem() || !hasFiller())) k.slot(g, s.x - 1, s.y - 1);
-				k.divider(g, box.x() + 11, inventoryY - 6, box.w() - 22);
-				searchBack(g);
+				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY && (s.hasItem() || !hasFiller())) k.bigSlot(g, s.x - 3, s.y - 3, false); }
 			}
 			case CARDS -> {
 				for (Card c : cards) card(g, c, c.box().has(mx, my));
@@ -199,6 +202,6 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
 		super.extractTooltip(g, mx, my);
-		if (layout == Layout.CRAFTING) bagTips(g, mx, my);
+		
 	}
 }

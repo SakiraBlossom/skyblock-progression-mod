@@ -71,6 +71,9 @@ public enum Skin {
 		part(g, x - o, y + h - 16 + o, 64, 144, 32, 32); part(g, x + w - 16 + o, y + h - 16 + o, 96, 144, 32, 32);
 	}
 
+	/** A calm panel with a thin frame, for everything around item slots. */
+	public void soft(GuiGraphicsExtractor g, int x, int y, int w, int h) { nine(g, x, y, w, h, 0, 192, 48, 48, 12); }
+
 	/** Ribbon for titles, 16 high. */
 	public void plate(GuiGraphicsExtractor g, int x, int y, int w) { nine(g, x, y, w, 16, 192, 48, 64, 32, 20); }
 	public void button(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hover) { nine(g, x, y, w, h, hover ? 144 : 96, 48, 48, 40, 8); }
