@@ -21,7 +21,7 @@ public final class SettingsScreen extends Screen {
 		int x = left + 12, w = W - 24, half = w / 2 - 2, r = x + half + 4, y = top + 90;
 		button(x, y, half, () -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled);
 		button(r, y, half, () -> "Themes...", () -> minecraft.gui.setScreen(new ThemeScreen(this)));
-		button(x, y + 22, half, () -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets. Hearts + rail: the drops sit in a horizontal rail.");
+		button(x, y + 22, half, () -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets.");
 		button(r, y + 22, half, () -> "Length: " + c.length.label, () -> c.length = c.length.next());
 		button(x, y + 44, half, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
 		button(r, y + 44, half, () -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
@@ -31,7 +31,7 @@ public final class SettingsScreen extends Screen {
 			"More max health and mana give you new heart and drop designs. Choose if you keep the best one you ever unlocked, or if it changes back when you wear weaker gear.");
 		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
 		button(r, y + 110, half, () -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
-		button(x, y + 132, half, () -> "Goal box: " + (c.goalBox ? "On" : "Off"), () -> c.goalBox = !c.goalBox, "The box at the bottom right while you play: your place, your coins and the step you follow in the quest book.");
+		button(x, y + 132, half, () -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");
 		button(r, y + 132, half, () -> "Done", this::onClose);
 	}
 
@@ -57,7 +57,7 @@ public final class SettingsScreen extends Screen {
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
 		boolean hearts = c.style.hearts();
-		if (hearts) Bars.hearts(g, mid - 92, top + 16, c.style == Bars.Style.RAIL, shown, part, manaShown(), .85f);
+		if (hearts) Bars.hearts(g, mid - 92, top + 16, shown, part, manaShown(), .85f);
 		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
 		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
 		center(g, hearts ? "Cracks: bars only" : "Cracks start at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);

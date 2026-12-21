@@ -76,6 +76,7 @@ public final class ChartMod implements ClientModInitializer {
 	public static void testArea(String area) { Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */
 	public static Object rank() { return progress().rank(); }
+	public static Object tracked() { Data.Step s = data().byId.get(progress().tracked()); return s == null ? "" : s.title; }
 	/** Island of the tracked step when you are somewhere else, otherwise empty. */
 	public static Object where() {
 		Data.Step s = data().byId.get(progress().tracked());

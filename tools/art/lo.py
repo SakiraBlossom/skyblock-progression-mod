@@ -67,18 +67,20 @@ def button(name,hover):
     for a,c in((1,1),(w-2,1),(1,h-2),(w-2,h-2)): o.p(a,c,q['M'])
     return o.up()
 def plate(name):
-    q=pal(name); t=q['t']; o=P(32,16); cl=ramp(t['fr'] if name not in('frost','superior') else mix(t['fr'],W,.1)); 
-    for s in(0,1):
-        X=(lambda x:31-x) if s else (lambda x:x)
-        for y in range(4,16):
-            for x in range(0,8):
-                n=abs(y-9.5)
-                if x<max(0,3-n*.6): continue
-                ed=y in(4,15) or x-max(0,3-n*.6)<1; o.p(X(x),y,q['O'] if ed else cl[1])
-        for y in(12,13): o.p(X(4),y+1,cl[0]); o.p(X(5),y+1,cl[0])
-        for i in range(3): [o.p(X(4+j),13+i-1,q['O']) for j in range(i,3)]
-    for y in range(13):
-        for x in range(4,28): ed=y in(0,12) or x in(4,27); o.p(x,y,q['O'] if ed else q['W'] if y==1 else q['k'] if y==11 else q['m'] if x in(5,26) else mix(cl[2],cl[3],.5) if y==2 else mix(cl[2],cl[1],.45) if y>8 else cl[2])
+    """title sign: one solid piece with pointed ends and a stud in each, like the bars; wood shows its grain"""
+    q=pal(name); t=q['t']; o=P(32,16); b=t['fr'] if name not in('frost','superior') else mix(t['fr'],W,.1); r=ramp(b); kd=q['kind']; li=name=='storybook'
+    m=np.zeros((16,32),bool)
+    for y in range(1,15):
+        e=int(round(max(0,abs(y-7.5)-1.5)*.62)); m[y,e:32-e]=True
+    d=edt(np.pad(m,1))[1:-1,1:-1]
+    for y in range(16):
+        for x in range(32):
+            if not m[y,x]: continue
+            D=d[y,x]; ln=False; u=(x-10)%12
+            if kd in('bark','wood','vine','stars','leather','ivory'): ln=(y==5 and u in range(1,8)) or (y==8 and (u>8 or u<2)) or (y==11 and u in range(3,10))
+            c=q['O'] if D<=1 else (q['W'] if y<8 else q['m']) if D<=2 else mix(b,r[3],.35) if y==3 else mix(b,r[1],.55) if y>=12 else mix(b,r[1],.34) if ln else b
+            o.p(x,y,c)
+    for x in(3,25): o.art([".OO.","OGgO","OgqO",".OO."],q,x,6)
     return o.up()
 def medal(name,n,hole='20162a'):
     q=pal(name); n//=2; o=P(n,n); R=n/2; y,x=np.mgrid[0:n,0:n]; r=np.hypot(x+.5-R,y+.5-R); a=np.arctan2(y+.5-R,x+.5-R); L=-np.sin(a+math.pi/4); b=2 if n<24 else 4

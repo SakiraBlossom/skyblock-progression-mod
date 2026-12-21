@@ -65,12 +65,10 @@ public final class HudView {
 		for (int i = 0; i < 9; i++) {
 			int x = LEFT + i * (SLOT + GAP);
 			ItemStack st = inv.getItem(i);
-			// Like in Terraria, the slot in your hand is a bit bigger and the others step back.
+			// The slot in your hand lifts up. Nothing is scaled, so every pixel keeps its size.
 			g.pose().pushMatrix();
-			float big = grow[i] += ((i == selected ? 1 : 0) - grow[i]) * .3f;
-			g.pose().translate(x + 11, SLOTS_Y + 11);
-			g.pose().scale(.94f + .16f * big, .94f + .16f * big);
-			g.pose().translate(-x - 11, -SLOTS_Y - 11);
+			grow[i] += ((i == selected ? 1 : 0) - grow[i]) * .3f;
+			g.pose().translate(0, -Math.round(grow[i] * 2));
 			Skin.now().bigSlot(g, x, SLOTS_Y, i == selected);
 			number(g, i, x, SLOTS_Y);
 			if (!st.isEmpty()) {
@@ -94,8 +92,10 @@ public final class HudView {
 	static void number(GuiGraphicsExtractor g, int i, int x, int y) {
 		Skin k = Skin.now();
 		g.pose().pushMatrix();
-		g.pose().translate(x + 3.5f, y + 3);
-		g.pose().scale(.5f, .5f);
+		g.pose().translate(x + 3, y + 3);
+		int s = (int) Minecraft.getInstance().getWindow().getGuiScale();
+		float half = Math.max(1, Math.round(s * .5f)) / (float) s;           // about half size, in whole screen pixels
+		g.pose().scale(half, half);
 		g.text(Minecraft.getInstance().font, Integer.toString(i + 1), 0, 0, k.dark ? 0xC0FFFFFF : 0xC04A2B33, false);
 		g.pose().popMatrix();
 	}
@@ -131,7 +131,7 @@ public final class HudView {
 		String hp = label(s.healthNow(mc), s.maxHealth), mp = label(s.mana, s.maxMana);
 		if (c.style.hearts()) {
 			int x = g.guiWidth() - 187, y = 2;
-			Bars.hearts(g, x, y, c.style == Bars.Style.RAIL, GuiMod.look(), hpShown, GuiMod.manaLook(), mpShown);
+			Bars.hearts(g, x, y, GuiMod.look(), hpShown, GuiMod.manaLook(), mpShown);
 			if (s.knowsHealth() && (c.numbers || in(x, y, 184, 21, mouseX, mouseY))) outlined(g, mc, hp, x - 2 - mc.font.width(hp), y + 7);
 			if (s.knowsMana() && (c.numbers || in(x, y + 21, 184, 27, mouseX, mouseY))) outlined(g, mc, mp, x - 2 - mc.font.width(mp), y + 28);
 			return;

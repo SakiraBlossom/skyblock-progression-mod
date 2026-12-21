@@ -3,6 +3,7 @@ package com.sakirablossom.sbpgui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
@@ -10,8 +11,18 @@ import java.util.List;
 final class GoalBox {
 	private GoalBox() {}
 
-	/** Without the quest book: Hypixel's own objective. */
-	private static String goal() { return QuestBook.here() || Side.goal.isEmpty() ? QuestBook.next() : Side.goal; }
+	/** Hypixel's objective from its bar at the top; it counts for a moment after it was last seen. */
+	private static String bossGoal = "";
+	private static long bossSeen = 0;
+	static void hypixel(String text) { bossGoal = text; bossSeen = System.currentTimeMillis(); }
+
+	/** First the step you track yourself, then Hypixel's objective, then your next open step. */
+	private static String goal() {
+		String t = QuestBook.tracked();
+		if (!t.isEmpty()) return t;
+		if (System.currentTimeMillis() - bossSeen < 1500) return bossGoal;
+		return Side.goal.isEmpty() ? QuestBook.next() : Side.goal;
+	}
 
 	static String cut(Font f, String s, int w) { return f.width(s) <= w ? s : f.plainSubstrByWidth(s, w - f.width("...")) + "..."; }
 
@@ -54,10 +65,17 @@ final class GoalBox {
 	// ---------- while you play ----------
 	private static final int W = 150;
 	/** How much room it takes at the bottom of the screen, so the boss bars can sit above it. */
-	static int taken() { return shown() ? height(W) + 4 : 0; }
-	private static boolean shown() { return GuiMod.active() && GuiMod.config().goalBox && !(Minecraft.getInstance().gui.screen() instanceof SbScreen<?>); }
+	static int taken() { return !shown() ? 0 : bar() ? BossBars.HEIGHT + 4 : height(W) + 4; }
+	private static boolean bar() { return GuiMod.config().quest == Config.Quest.BAR; }
+	/** While it shows, Hypixel's own objective bar isn't needed. */
+	static boolean shown() { return GuiMod.active() && GuiMod.config().quest != Config.Quest.OFF && !(Minecraft.getInstance().gui.screen() instanceof SbScreen<?>); }
 	static void hud(GuiGraphicsExtractor g) {
 		if (!shown()) return;
+		if (bar()) {
+			int w = Math.min(204, g.guiWidth() / 2 - 60);
+			BossBars.quest(g, Component.literal("Quest: ").append(Component.literal(goal()).withColor(0xFFD75A)), 0xF2BD2E, 1, 1, g.guiWidth() - w - 10, g.guiHeight() - BossBars.HEIGHT - 6, w, System.currentTimeMillis());
+			return;
+		}
 		int h = height(W);
 		draw(g, g.guiWidth() - W - 6, g.guiHeight() - h - 6, W, h, Side.purse);
 	}

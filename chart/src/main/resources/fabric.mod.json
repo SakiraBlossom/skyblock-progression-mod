@@ -26,6 +26,9 @@
 		"skyblock-progression:next": [
 			"com.sakirablossom.sbpchart.ChartMod::next"
 		],
+		"skyblock-progression:tracked": [
+			"com.sakirablossom.sbpchart.ChartMod::tracked"
+		],
 		"skyblock-progression:where": [
 			"com.sakirablossom.sbpchart.ChartMod::where"
 		]

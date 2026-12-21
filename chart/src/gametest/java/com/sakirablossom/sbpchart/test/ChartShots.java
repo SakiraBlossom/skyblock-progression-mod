@@ -78,7 +78,7 @@ public final class ChartShots implements FabricClientGameTest {
 			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(2); context.getInput().pressMouse(0); context.waitTicks(3); context.takeScreenshot("a-goal-tracked");
 			Object now = context.computeOnClient(mc -> ChartMod.next());
 			System.out.println("TRACKED " + now);
-			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing");
+			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BAR); context.waitTicks(4); context.takeScreenshot("a-goal-bar"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BOX);
 			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(10); context.takeScreenshot("a-goal-bag");
 			context.setScreen(() -> null);
 			// a quest without coordinates in its text: the map knows where the person stands

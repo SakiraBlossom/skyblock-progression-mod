@@ -22,7 +22,7 @@ public final class Bars {
 	public static int middle(int seg) { return 8 + 5 * seg; }
 
 	public enum Style {
-		FRAMED("Framed"), HEARTS("Hearts"), RAIL("Hearts + rail");
+		FRAMED("Framed"), HEARTS("Hearts");
 		public final String label;
 		Style(String label) { this.label = label; }
 		/** Hearts and drops instead of bars. */
@@ -107,10 +107,10 @@ public final class Bars {
 	}
 
 	/** A row of ten hearts and a row of ten drops, each in a holder of its own. What you are losing shrinks and fades. */
-	static void hearts(GuiGraphicsExtractor g, int x, int y, boolean rail, Look look, float part, ManaLook mana, float manaPart) {
-		Skin.now().sockets(g, x, y, rail, look.color, mana.color);
+	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
+		Skin.now().sockets(g, x, y, look.color, mana.color);
 		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, i);
-		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + (rail ? 24 : 25), 6 + mana.ordinal(), manaPart * 10 - i, rail ? -2 : -1);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 25, 6 + mana.ordinal(), manaPart * 10 - i, -1);
 	}
 	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
 	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
@@ -127,7 +127,7 @@ public final class Bars {
 		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
 		long t = beat < 0 ? 999 : Math.floorMod(System.currentTimeMillis() - beat * 90L, 2200L);
 		int swell = t < 70 ? 1 : t < 200 ? 2 : t < 290 ? 1 : 0;
-		Skin.heart(g, x - 3, y - 3 + (beat == -2 ? size - 1 : 0), look, size, swell, left >= .98f ? 1 : .45f + .55f * left);
+		Skin.heart(g, x - 3, y - 3, look, size, swell, left >= .98f ? 1 : .45f + .55f * left);
 	}
 
 	static int mix(int a, int b, float k) {

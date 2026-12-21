@@ -15,7 +15,8 @@ import java.util.UUID;
 
 /** Boss bars at the bottom right: big percentage, name, and a red trail that shows the damage you just did. */
 public final class BossBars {
-	private static final int HEIGHT = 38, MAX = 3;
+	static final int HEIGHT = 38;
+	private static final int MAX = 3;
 	private static final long TRAIL_WAITS = 500;
 	private static final int DARK = 0x140E1A, QDARK = 0x10282D, RAGE = 0xFF5A4A;
 
@@ -37,6 +38,8 @@ public final class BossBars {
 		Set<UUID> alive = new HashSet<>();
 		int w = Math.min(204, g.guiWidth() / 2 - 60), x = g.guiWidth() - w - 10, y = g.guiHeight() - HEIGHT - 6 - GoalBox.taken(), n = 0;
 		for (BossEvent e : events) {
+			String plain = e.getName().getString().replaceAll("\u00A7.", "").trim();
+			if (plain.startsWith("Objective: ")) { GoalBox.hypixel(plain.substring(11)); if (GoalBox.shown()) { TRAILS.remove(e.getId()); continue; } }
 			alive.add(e.getId());
 			Trail t = TRAILS.get(e.getId());
 			float p = Math.clamp(e.getProgress(), 0f, 1f);
@@ -75,7 +78,7 @@ public final class BossBars {
 	private static boolean isBoss(String n) { return !n.replaceAll("\u00A7.", "").matches("(?is).*(:|objective|quest|event|passive|active in|starts in|ends in|festival|contest).*"); }
 
 	/** The very first bar design (GUI 0.1.1), for objectives and events. */
-	private static void quest(GuiGraphicsExtractor g, Component name, int color, float p, float trail, int x, int y, int w, long now) {
+	static void quest(GuiGraphicsExtractor g, Component name, int color, float p, float trail, int x, int y, int w, long now) {
 		Font font = Minecraft.getInstance().font;
 		boolean low = p < .25f;
 		float pulse = low ? .5f + .5f * (float) Math.sin(now / 160.0) : 0;

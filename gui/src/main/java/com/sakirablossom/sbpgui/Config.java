@@ -18,8 +18,14 @@ public final class Config {
 	public Skin skin = Skin.WOOD;
 	/** List of items you just picked up, under the hotbar. */
 	public boolean pickups = true;
-	/** The box with your place and the step you follow, while you play. */
-	public boolean goalBox = true;
+	/** How the step you follow shows while you play. */
+	public enum Quest {
+		BOX("Box"), BAR("Bar"), OFF("Off");
+		public final String label;
+		Quest(String label) { this.label = label; }
+		public Quest next() { return values()[(ordinal() + 1) % values().length]; }
+	}
+	public Quest quest = Quest.BOX;
 	/** Show your character in the inventory. */
 	public boolean character = false;
 	public Bars.Style style = Bars.Style.FRAMED;
@@ -44,6 +50,7 @@ public final class Config {
 					if (c.skin == null) c.skin = Skin.WOOD;
 					if (c.version < 1 && c.skin == Skin.BLOSSOM) c.skin = Skin.WOOD;      // Blossom was the default before Wood
 					if (c.version < 1) { c.version = 1; c.save(); }
+					if (c.quest == null) c.quest = Quest.BOX;
 					if (c.length == null) c.length = Bars.Length.NORMAL;
 					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
 					if (c.skin.rank > c.bestRank) c.skin = Skin.WOOD;

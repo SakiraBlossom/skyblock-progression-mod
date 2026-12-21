@@ -77,7 +77,7 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/bossbar set test:two color yellow");
 			world.getServer().runCommand("/bossbar set test:two value 100");
 			context.waitTicks(40);
-			context.takeScreenshot("3-gold-prismatic-low"); for (int i = 0; i < 4; i++) { context.waitTicks(3); context.takeScreenshot("3-flow-" + i); }
+			context.takeScreenshot("3-gold-prismatic-low"); context.runOnClient(mc -> GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BAR); context.waitTicks(3); context.takeScreenshot("3-quest-bar"); context.runOnClient(mc -> GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.OFF); context.waitTicks(12); context.takeScreenshot("3-quest-off"); context.runOnClient(mc -> GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BOX); context.waitTicks(3); for (int i = 0; i < 4; i++) { context.waitTicks(3); context.takeScreenshot("3-flow-" + i); }
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
 			world.getServer().runCommand("/experience set @a 9 levels");
@@ -119,7 +119,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(2);
 			context.takeScreenshot("9-mana-hearts");
 			world.getServer().runCommand("/effect give @a instant_health 1 1"); context.waitTicks(15); world.getServer().runCommand("/damage @a[limit=1] 0.5"); GuiMod.config().numbers = true;
-			bar(world, "\u00A7c1,130/2,000\u2764     \u00A7b640/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-half"); context.runOnClient(mc -> GuiMod.config().style = Bars.Style.RAIL); context.waitTicks(3); context.takeScreenshot("9-rail-half"); context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
+			bar(world, "\u00A7c1,130/2,000\u2764     \u00A7b640/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-half");
 			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); for (int i = 0; i < 12; i++) { context.waitTicks(3); context.takeScreenshot("9-wave-" + i); } context.takeScreenshot("9-hearts-last");
 			GuiMod.pretend = false;
 		}
