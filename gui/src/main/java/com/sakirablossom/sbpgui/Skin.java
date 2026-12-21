@@ -244,8 +244,13 @@ public enum Skin {
 	/** Ribbon text: dark on the two light ribbons. */
 	public int ribbonText() { return this == FROST || this == SUPERIOR ? 0xFF2B3350 : 0xFFFFFFFF; }
 
+	private static final java.util.Map<String, net.minecraft.world.item.ItemStack> ITEMS = new java.util.HashMap<>();
 	public static void icon(GuiGraphicsExtractor g, Icon i, int x, int y) {
-		if (i == Icon.CRAFTING) { g.item(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE), x, y); return; }      // the game's own block
+		String id = switch (i) {                                         // the game's own items, where there is a fitting one
+			case CRAFTING -> "crafting_table"; case STORAGE -> "chest"; case ACCESSORY -> "pink_bundle"; case SACKS -> "bundle"; case QUIVER -> "arrow"; case POTION -> "potion"; case FISHING -> "fishing_rod";
+			case QUESTS -> "writable_book"; case COLLECTIONS -> "painting"; case SKILLS -> "diamond_sword"; case RECIPES -> "knowledge_book"; case PETS -> "bone"; case WARDROBE -> "leather_chestplate";
+			case TRAVEL -> "compass"; case CALENDAR -> "clock"; case TRADES -> "emerald"; case MENU -> "nether_star"; case BANK -> "gold_block"; case CHARACTER -> "armor_stand"; case VANILLA -> "grass_block"; default -> null; };
+		if (id != null) { g.item(ITEMS.computeIfAbsent(id, n -> new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(n)))), x, y); return; }
 		g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, i.ordinal() % 8 * 32, i.ordinal() / 8 * 32, 16, 16, 32, 32, 256, 128);
 	}
 }
