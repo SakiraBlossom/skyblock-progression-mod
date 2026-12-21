@@ -20,7 +20,11 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private static final int RESULT = 23, CARD_H = 23;
 
 	/** Places in Hypixel's equipment menu: necklace to gloves, helmet to boots, and the pet. */
-	private static final int EQUIP = 10, WORN = 11, PET = 47;
+	private static final int PET = 47;
+	private int[] equip = {10, 19, 28, 37};
+	/** Opened from the slots in your inventory: everything stays where it is, only the slots become real. */
+	private final boolean quiet;
+	boolean quiet() { return quiet; }
 
 	private record Card(Slot slot, Box box) {}
 
@@ -41,7 +45,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		super(menu, inv, title);
 		name = title.getString().replaceAll("\u00A7.", "").trim();
 		size = menu.getRowCount() * 9;
-		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : name.contains("Equipment") && name.contains("Stats") && size >= 45 ? Layout.GEAR : Layout.GRID;
+		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : Gear.page(name) && size >= 45 ? Layout.GEAR : Layout.GRID;
+		quiet = layout == Layout.GEAR && Screens.asked();
 	}
 
 	/** The bars on the right may be covered by a wide menu; then they stay behind it. */
@@ -63,6 +68,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				buildGear(true);
 				buildBag();
 				buildQuick();
+				if (quiet) addRenderableWidget(new SkinButton(8, BAG_Y + BAG_H + 4, 22, Skin.Icon.CRAFTING, "Crafting", () -> Screens.open("craft")).asSlot());
 				step = height >= 330 ? 24 : 22;
 				base = boxes.size();
 			}
@@ -84,10 +90,11 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		switch (layout) {
 			case GRID -> placeGrid();
 			case GEAR -> {
-				placeGrid();
+				equip = Gear.slots(menu);
+				if (quiet) { placeBag(); for (int i = 0; i < size; i++) away(menu.getSlot(i)); } else placeGrid();
 				for (int i = 0; i < 4; i++) {
-					put(menu.getSlot(EQUIP + i * 9), left + 3, gear.y() + i * 24 + 3);
-					Slot w = menu.getSlot(WORN + i * 9);
+					put(menu.getSlot(equip[i]), left + 3, gear.y() + i * 24 + 3);
+					Slot w = menu.getSlot(equip[i] + 1);
 					if (armor(w)) put(w, right + 3, gear.y() + i * 24 + 3);
 				}
 				if (size > PET) put(menu.getSlot(PET), cols + 3, gear.y() + 3);
@@ -119,8 +126,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	/** Slots that sit in the gear columns instead of the grid. */
 	private boolean atGear(Slot s) {
 		if (layout != Layout.GEAR || s.index >= size) return false;
-		int c = s.index % 9, r = s.index / 9;
-		return s.index == PET || r >= 1 && r <= 4 && (c == EQUIP % 9 || c == WORN % 9 && armor(s));
+		return s.index == PET || find(equip, s.index) >= 0 || find(equip, s.index - 1) >= 0 && armor(s);
 	}
 	private boolean skip(Slot s) { return Items.filler(s.getItem()) || atGear(s); }
 	@Override protected boolean hides(Slot s) { return atGear(s) && free(s.getItem()) || layout == Layout.GEAR && s.index == PET; }
@@ -198,6 +204,13 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		Skin k = Skin.now();
 		if (showsBag()) { drawBag(g); drawQuick(g); }
 		else g.fillGradient(0, 0, width, height, 0x60100C16, 0x90100C16);
+		if (quiet) {
+			drawMoney(g, BAG_Y + BAG_H + 6);
+			gears(g, mx, my);
+			String t = "Click a piece to wear it";
+			outlined(g, t, width - 8 - font.width(t), gear.y() + 100);
+			return;
+		}
 		if (layout == Layout.GRID || layout == Layout.GEAR) panel(g, box); else k.plainPanel(g, box.x(), box.y(), box.w(), box.h());
 		if (showsBag()) g.enableScissor(0, MENU_Y - 5, width, height);         // never over the bag
 		k.grow(g, box.x(), box.y(), box.w(), box.h());
@@ -205,8 +218,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		switch (layout) {
 			case GEAR -> {
 				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY && !atGear(s)) k.bigSlot(g, s.x - 3, s.y - 3, false); }
-				drawGear(g, true, mx, my);
-				for (int i = 0; i < 4; i++) { if (free(menu.getSlot(EQUIP + i * 9).getItem())) hollow(g, i); if (!armor(menu.getSlot(WORN + i * 9))) worn(g, i); }
+				gears(g, mx, my);
 			}
 			case GRID -> {
 				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY) k.bigSlot(g, s.x - 3, s.y - 3, false); }
@@ -225,6 +237,22 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			}
 		}
 		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : layout == Layout.GEAR ? "Click gear to wear it" : name);
+	}
+
+	private void gears(GuiGraphicsExtractor g, int mx, int my) {
+		drawGear(g, true, mx, my);
+		for (int i = 0; i < 4; i++) {
+			ItemStack st = menu.getSlot(equip[i]).getItem();
+			if (st.isEmpty()) remembered(g, i); else if (free(st)) hollow(g, i);
+			if (!armor(menu.getSlot(equip[i] + 1))) worn(g, i);
+		}
+	}
+
+	/** On this page Hypixel takes a normal click on the piece you want to wear, so shift-click does the same. */
+	@Override
+	protected void slotClicked(Slot s, int id, int button, net.minecraft.world.inventory.ContainerInput input) {
+		if (layout == Layout.GEAR && input == net.minecraft.world.inventory.ContainerInput.QUICK_MOVE) { input = net.minecraft.world.inventory.ContainerInput.PICKUP; button = 0; }
+		super.slotClicked(s, id, button, input);
 	}
 
 	/** Icon, name and a progress bar with its percentage. */
@@ -248,5 +276,6 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
 		super.extractTooltip(g, mx, my);
+		if (quiet) moneyTips(g, BAG_Y + BAG_H + 6, mx, my);
 	}
 }

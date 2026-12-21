@@ -111,6 +111,10 @@ public enum Skin {
 		Identifier t = file("deco_" + style);
 		int u = Math.floorMod(64 - (w - 26), 256);                       // the moon ends up near the right edge
 		for (int px = 0; px < w; ) { int n = Math.min(256 - u, w - px), hh = front ? 40 : 60; g.blit(RenderPipelines.GUI_TEXTURED, t, x + px, y, u * 2, front ? 472 : 410, n, hh / 2, n * 2, hh, 512, 512, argb); px += n; u = 0; }
+		if (!front) for (int mx = w - 26 - 256; mx > -14; mx -= 256) {      // the picture repeats every 256: cover the extra moons with sky from the same picture
+			int a = Math.max(0, mx - 13), b = Math.min(w, mx + 14);
+			if (b > a) g.blit(RenderPipelines.GUI_TEXTURED, t, x + a, y, 2 * (100 + a - (mx - 13)), 410, b - a, 16, (b - a) * 2, 32, 512, 512, argb);
+		}
 	}
 
 	/** Little lights that run around the edge. */

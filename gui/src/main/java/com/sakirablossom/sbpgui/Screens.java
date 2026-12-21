@@ -28,6 +28,23 @@ public final class Screens {
 		((SlotAccessor) slot).sbpgui$setY(y);
 	}
 
+	/** When you clicked the equipment slots: the page that comes then looks just like your inventory. */
+	private static long askedGear = 0;
+	static void gear() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		if (!mc.player.containerMenu.getCarried().isEmpty()) {           // put the item in your hand back first, like closing the inventory does
+			if (mc.player.getInventory().getFreeSlot() < 0) return;
+			mc.player.closeContainer();
+			mc.gui.setScreen(new InventoryScreen(mc.player));
+		}
+		askedGear = System.currentTimeMillis();
+		open("stats");
+	}
+	static boolean asked() { boolean yes = System.currentTimeMillis() - askedGear < 5000; askedGear = 0; return yes || Minecraft.getInstance().gui.screen() instanceof MenuScreen m && m.quiet(); }
+	/** For the tests: as if you had clicked the slots. */
+	public static void testAsk() { askedGear = System.currentTimeMillis(); }
+
 	/** One click sends one command, exactly like typing it. Never called by anything but a click or key press. */
 	static void open(String command) {
 		Minecraft mc = Minecraft.getInstance();

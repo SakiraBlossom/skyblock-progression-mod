@@ -40,10 +40,17 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 		gearTips(g, mx, my);
 	}
 
+	/** Shift-click on a necklace, cloak, belt or gloves: opens the real slots, the item stays under your mouse. */
+	@Override
+	protected void slotClicked(Slot s, int id, int button, net.minecraft.world.inventory.ContainerInput input) {
+		if (input == net.minecraft.world.inventory.ContainerInput.QUICK_MOVE && s != null && Gear.piece(s.getItem())) { Screens.gear(); return; }
+		super.slotClicked(s, id, button, input);
+	}
+
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubled) {
 		if (over(cols, gear.y(), 22, 22, e.x(), e.y())) { Screens.open("pets"); return true; }
-		if (over(left, gear.y(), 22, 94, e.x(), e.y())) { Screens.open("equipment"); return true; }
+		if (over(left, gear.y(), 22, 94, e.x(), e.y())) { Screens.gear(); return true; }
 		return super.mouseClicked(e, doubled);
 	}
 }

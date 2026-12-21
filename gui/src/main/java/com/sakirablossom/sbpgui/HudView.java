@@ -47,10 +47,18 @@ public final class HudView {
 			int good = 0, bad = 0;
 			for (var e : mc.player.getActiveEffects()) if (e.showIcon()) { if (e.getEffect().value().isBeneficial()) good++; else bad++; }
 			if (good + bad == 0) return;
-			g.pose().pushMatrix();
-			g.pose().translate(LEFT - (g.guiWidth() - 25 * Math.max(good, bad)), EFFECTS_Y - 1);      // the game puts them at the right edge, one row each for good and bad
-			old.extractRenderState(g, t);
-			g.pose().popMatrix();
+			// the game draws both rows from the right edge, so each row is moved on its own: both start at the left edge of the hotbar
+			for (int row = 0; row < 2; row++) {
+				int n = row == 0 ? good : bad;
+				if (n == 0) continue;
+				int y = EFFECTS_Y + (good > 0 ? row * 26 : 0);
+				g.enableScissor(0, y - 1, LEFT + 25 * n + 1, y + 25);
+				g.pose().pushMatrix();
+				g.pose().translate(LEFT - (g.guiWidth() - 25 * n), y - 1 - row * 26);
+				old.extractRenderState(g, t);
+				g.pose().popMatrix();
+				g.disableScissor();
+			}
 		});
 	}
 

@@ -3,7 +3,9 @@ package com.sakirablossom.sbpgui.test;
 import com.sakirablossom.sbpgui.BagScreen;
 import com.sakirablossom.sbpgui.Bars;
 import com.sakirablossom.sbpgui.GuiMod;
+import com.sakirablossom.sbpgui.Gear;
 import com.sakirablossom.sbpgui.Pets;
+import com.sakirablossom.sbpgui.Screens;
 import com.sakirablossom.sbpgui.MenuScreen;
 import com.sakirablossom.sbpgui.SettingsScreen;
 import com.sakirablossom.sbpgui.Side;
@@ -144,6 +146,19 @@ public final class MenuShots implements FabricClientGameTest {
 				}
 				close(context);
 			}
+			// from the inventory: the page opens in the same place, nothing else moves; shift-click works like a click; it is remembered
+			world.getServer().runOnServer(sv -> sv.getPlayerList().getPlayers().getFirst().getInventory().setItem(15, item("lead", "\u00A76Molten Cloak", "\u00A77Health: \u00A7a+20", "", "\u00A76\u00A7lLEGENDARY CLOAK")));
+			context.waitTicks(4);
+			context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); context.waitForScreen(BagScreen.class); context.waitTicks(5); context.takeScreenshot("b0-gear-bag");
+			if (!context.computeOnClient(mc -> Gear.testPiece(mc.player.getInventory().getItem(15)) && !Gear.testPiece(mc.player.getInventory().getItem(0)))) throw new AssertionError("A cloak should count as equipment and a sword not");
+			context.runOnClient(mc -> Screens.testAsk()); menu(context, world, "Stats & Equipment", c -> { gear(c, true); c.setItem(22, item("diamond_sword", "Combat Stats")); }); context.takeScreenshot("b0-gear-quiet");
+			if (!context.computeOnClient(mc -> { var m = ((MenuScreen) mc.gui.screen()).getMenu(); return m.getSlot(22).x < -1000 && m.getSlot(10).x > 0; })) throw new AssertionError("Only the gear slots should show");
+			int[] cl = context.computeOnClient(mc -> { for (var sl : mc.player.containerMenu.slots) if (sl.getItem().getHoverName().getString().contains("Molten Cloak")) return new int[]{sl.x, sl.y}; return new int[]{-1, -1}; });
+			context.getInput().setCursorPos((cl[0] + 8) * 3, (cl[1] + 8) * 3); context.waitTicks(2); context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT); context.getInput().pressMouse(0); context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT); context.waitTicks(4);
+			if (!context.computeOnClient(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().contains("Molten Cloak"))) throw new AssertionError("Shift-click should arrive as a normal click");
+			context.getInput().pressMouse(0); context.waitTicks(4); context.getInput().setCursorPos(20, 1000); close(context);
+			context.runOnClient(mc -> Gear.testReload());
+			if (!context.computeOnClient(mc -> Side.EQUIPMENT[0].getHoverName().getString().contains("Lapis Necklace") && Side.EQUIPMENT[1].isEmpty() && Side.EQUIPMENT[2].getHoverName().getString().contains("Farmer Belt"))) throw new AssertionError("The equipment should be remembered");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); }); menu(context, world, "Your Equipment and Stats", c -> gear(c, true)); context.takeScreenshot("b0-gear-live-scale4"); close(context); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.HEARTS; }); context.waitTicks(130); context.takeScreenshot("b0-hud-hearts");
 			context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); context.waitForScreen(BagScreen.class); context.waitTicks(5); context.takeScreenshot("b0-bag-hearts");

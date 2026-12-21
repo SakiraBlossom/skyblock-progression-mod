@@ -239,7 +239,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		gear = new Box(x, y0, w, 94);
 		boxes.add(gear);
 		cols = x + (body ? 58 : 0); left = cols + 24; right = cols + 48;
-		addRenderableWidget(new SkinButton(cols, y0 + 24, 22, Skin.Icon.SWAP, live ? "Back to your inventory" : "Change equipment", () -> {
+		addRenderableWidget(new SkinButton(cols, y0 + 24, 22, Skin.Icon.SWAP, live ? "Back to your inventory" : "Equipment sets", () -> {
 			if (!live) { Screens.open("equipment"); return; }
 			minecraft.player.closeContainer();
 			minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
@@ -250,7 +250,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	}
 
 	/** Hypixel marks free places with a named glass pane; we show our own picture there. */
-	static boolean free(ItemStack st) { return st.isEmpty() || Items.filler(st) || Items.name(st).startsWith("Empty") && Items.name(st).contains("Slot"); }
+	static boolean free(ItemStack st) { String n = Items.name(st).toLowerCase(Locale.ROOT); return st.isEmpty() || Items.filler(st) || n.startsWith("empty") && n.contains("slot") || n.startsWith("slot "); }
 
 	protected void drawGear(GuiGraphicsExtractor g, boolean live, int mx, int my) {
 		Skin k = Skin.now();
@@ -276,6 +276,8 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		if (Side.pet.isEmpty() && !Pets.name.isEmpty()) Skin.icon(g, Skin.Icon.PETS, cols + 3, gear.y() + 3);      // out, but we haven't seen its picture yet
 		else show(g, Side.pet, cols, gear.y(), Skin.Icon.PETS);
 	}
+	/** What you wore last, until the page has loaded. */
+	protected void remembered(GuiGraphicsExtractor g, int i) { show(g, Side.EQUIPMENT[i], left, gear.y() + i * 24, EMPTY[i]); }
 	/** Free place in the live view. */
 	protected void hollow(GuiGraphicsExtractor g, int i) { show(g, ItemStack.EMPTY, left, gear.y() + i * 24, EMPTY[i]); }
 	/** Armor you wear, when the menu doesn't have it. */
@@ -299,7 +301,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		for (int i = 0; i < 4; i++) {
 			int y = gear.y() + i * 24;
 			if (over(left, y, 22, 22, mx, my)) {
-				if (Side.EQUIPMENT[i].isEmpty()) g.setTooltipForNextFrame(font, Component.literal(GEAR[i] + ": click to change your equipment"), mx, my); else itemTip(Side.EQUIPMENT[i], mx, my);
+				if (Side.EQUIPMENT[i].isEmpty()) g.setTooltipForNextFrame(font, Component.literal(GEAR[i] + ": click, then click the piece you want to wear"), mx, my); else itemTip(Side.EQUIPMENT[i], mx, my);
 			} else if (over(right, y, 22, 22, mx, my) && (hoveredSlot == null || !hoveredSlot.hasItem())) g.setTooltipForNextFrame(font, Component.literal(ARMOR[i]), mx, my);
 		}
 	}

@@ -52,6 +52,7 @@ final class Compass {
 		if (p < .999f) return false;
 		int blanks = 0, word = 0, longest = 0;
 		for (int c : plain.codePoints().toArray()) if (blank(c)) { blanks++; word = 0; } else longest = Math.max(longest, ++word);
+		if (blanks >= 15 && longest <= 18 && longest % 3 <= 1) return true;      // heads close together: "BasAKTC0s"
 		return blanks >= 8 && longest <= 5 && (longest > 0 || Side.dungeon);
 	}
 
@@ -62,7 +63,15 @@ final class Compass {
 		return blanks >= 8 && blanks >= other;
 	}
 
-	static boolean shown() { return System.currentTimeMillis() - fed < 400; }
+	/**
+	 * While the Watcher is there and after it, Hypixel sends no compass until the end of the run. The dial stays with your degrees;
+	 * your teammates are not on it then, because we only show what Hypixel tells us.
+	 */
+	private static Object run;
+	static void bossSeen() { run = null; }
+	private static boolean stays(Minecraft mc) { return Side.dungeon && run != null && run == mc.level; }
+
+	static boolean shown() { if (stays(Minecraft.getInstance())) return true; return System.currentTimeMillis() - fed < 400; }
 
 	/** Takes over the newest line. Called every frame; only does something when the line has changed. */
 	static void feed(Component line) {
@@ -71,6 +80,7 @@ final class Compass {
 		fed = now;
 		String s = line.getString();
 		Minecraft mc = Minecraft.getInstance();
+		run = mc.level;
 		if (s.equals(last) || mc.player == null) return;
 		last = s;
 		float yaw = mc.player.getYRot();
@@ -181,7 +191,8 @@ final class Compass {
 	static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
-		if (now - fed > 400 || mc.player == null) return;
+		boolean news = now - fed <= 400;
+		if (mc.player == null || !news && !stays(mc)) return;
 		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = wrap(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 		frame = now;
 		int mid = g.guiWidth() / 2, y = 9;
@@ -213,7 +224,7 @@ final class Compass {
 		g.text(mc.font, way, left + mc.font.width(number) + 4, cy - 11, Skin.now().dark ? Skin.now().soft : 0xFFFFE9B8, true);
 
 		List<Mark> live = new ArrayList<>();
-		for (Mark m : MARKS) if (last.contains(m.text) && m.seen >= newest()) live.add(m);
+		if (news) for (Mark m : MARKS) if (last.contains(m.text) && m.seen >= newest()) live.add(m);
 		MARKS.removeIf(m -> !live.contains(m));
 		live.sort((a, b) -> Float.compare(Math.abs(b.at - .5f), Math.abs(a.at - .5f)));      // whoever is straight ahead is on top
 		List<int[]> taken = new ArrayList<>();

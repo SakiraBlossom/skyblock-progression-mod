@@ -59,7 +59,7 @@ public final class GuiMod implements ClientModInitializer {
 		Identifier early = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "early");
 		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(early, Event.DEFAULT_PHASE);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(early, (message, overlay) -> {
-			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else Pets.chat(message.getString()); }
+			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else { Pets.chat(message.getString()); BossBars.chat(message.getString()); } }
 			return true;
 		});
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {

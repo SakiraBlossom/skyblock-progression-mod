@@ -49,6 +49,7 @@ public final class Side {
 	}
 
 	static void read(Minecraft mc) {
+		Gear.load();
 		String newGoal = "";
 		List<String> all = lines(mc);
 		for (int i = 0; i < all.size(); i++) {
@@ -65,16 +66,13 @@ public final class Side {
 	/** Remembers what an open menu shows. Only looks, never clicks. */
 	static void readMenu(String title, ChestMenu menu) {
 		Pets.menu(title, menu);
-		if (title.contains("Equipment") && title.contains("Stats") && menu.getRowCount() >= 5) {
-			for (int i = 0; i < 4; i++) EQUIPMENT[i] = real(menu.getSlot(10 + i * 9).getItem());
-			if (menu.getRowCount() == 6) Pets.equipped(real(menu.getSlot(47).getItem()));
-			sawEquipment = true;
-		}
+		Gear.read(title, menu);
+		if (Gear.page(title) && menu.getRowCount() == 6 && !menu.getSlot(47).getItem().isEmpty()) Pets.equipped(real(menu.getSlot(47).getItem()));
 		if (title.contains("Bank")) for (var slot : menu.slots) {
 			if (!slot.hasItem()) continue;
 			for (String l : Items.lore(slot.getItem())) { Matcher m = BANK.matcher(l); if (m.find()) bank = m.group(1); }
 		}
 	}
 
-	private static ItemStack real(ItemStack st) { return st.isEmpty() || Items.filler(st) || Items.name(st).startsWith("Empty") ? ItemStack.EMPTY : st.copy(); }
+	private static ItemStack real(ItemStack st) { return SbScreen.free(st) ? ItemStack.EMPTY : st.copy(); }
 }

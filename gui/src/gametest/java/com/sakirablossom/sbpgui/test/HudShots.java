@@ -124,6 +124,8 @@ public final class HudShots implements FabricClientGameTest {
 			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); for (int i = 0; i < 12; i++) { context.waitTicks(3); context.takeScreenshot("9-wave-" + i); } context.takeScreenshot("9-hearts-last");
 			for (String e : new String[]{"speed", "strength", "night_vision", "poison", "slowness"}) world.getServer().runCommand("/effect give @a[limit=1] " + e + " 600 0");
 			context.waitTicks(10); context.takeScreenshot("9-effects");
+			world.getServer().runCommand("/effect clear @a slowness"); context.waitTicks(10); context.takeScreenshot("9-effects-uneven");
+			world.getServer().runCommand("/effect clear @a speed"); world.getServer().runCommand("/effect clear @a strength"); world.getServer().runCommand("/effect clear @a night_vision"); context.waitTicks(10); context.takeScreenshot("9-effects-bad");
 			world.getServer().runCommand("/effect clear @a");
 			// Hypixel's dungeon compass: a long line of blanks with short names in it, sent again and again while you turn
 			for (String c : new String[]{"remove test:two", "remove test:boss", "add test:friend \"x\"", "set test:friend value 100", "set test:friend color yellow", "set test:friend players @a"}) world.getServer().runCommand("/bossbar " + c);
@@ -154,6 +156,18 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(10); context.takeScreenshot("9-compass-watcher");
 			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The compass went away when its bar changed");
 			world.getServer().runCommand("/bossbar set test:friend value 100"); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
+			// a real run on Hypixel: compass, then only "The Watcher" until the final boss, long after the Watcher is beaten
+			for (String c : new String[]{"scoreboard objectives add dg dummy \"SKYBLOCK\"", "scoreboard objectives setdisplay sidebar dg", "team add dgt", "team modify dgt prefix \"The Catacombs (F3)\"", "team join dgt dgline", "scoreboard players set dgline dg 5"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(15);
+			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
+			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
+			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away at the Watcher");
+			context.runOnClient(mc -> BossBars.chat("\u00A7c[BOSS] The Watcher\u00A7r\u00A7f: You have proven yourself. You may pass.")); context.waitTicks(40); context.takeScreenshot("9-run-2-after");
+			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away after the Watcher");
+			if (context.computeOnClient(mc -> BossBars.testFight())) throw new AssertionError("The beaten Watcher still counts as a fight");
+			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Professor\""); context.waitTicks(40); context.takeScreenshot("9-run-3-boss");
+			if (context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial should make room for the final boss");
+			world.getServer().runCommand("/scoreboard objectives remove dg"); context.waitTicks(15);
 			// a full bar with something unknown
 			world.getServer().runCommand("/bossbar set test:friend name \"Something new                      \""); context.waitTicks(40); context.takeScreenshot("9-friend");
 			world.getServer().runCommand("/bossbar remove test:friend");

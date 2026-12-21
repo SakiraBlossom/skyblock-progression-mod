@@ -33,7 +33,17 @@ public final class BossBars {
 	public static void testName(String first, String full) { Compass.name(first, full); }
 	public static boolean testHead(String first) { return Compass.head(first); }
 	public static boolean testCompass() { return Compass.shown(); }
+	public static boolean testFight() { return fighting; }
 	public static float testSpan() { return Compass.span(); }
+
+	/** The Watcher has let you pass. */
+	private static boolean watched = false;
+	/** Only read, never changed. */
+	public static void chat(String text) {
+		String s = text.replaceAll("\u00A7.", "").trim();
+		if (s.startsWith("[BOSS] The Watcher: You have proven yourself")) watched = true;
+		else if (s.startsWith("[BOSS] The Watcher:")) watched = false;
+	}
 
 	/** A boss is there: its bar takes the place of the quest box. */
 	static boolean fighting = false;
@@ -57,10 +67,11 @@ public final class BossBars {
 			String raw = e.getName().getString().replaceAll("\u00A7.", "");
 			// once a bar was the compass it stays the compass, even when Hypixel changes how full it is or what is in it (after the Watcher)
 			if (Compass.is(raw, p) || COMPASS.contains(e.getId()) && Compass.still(raw)) { COMPASS.add(e.getId()); Compass.feed(e.getName()); TRAILS.remove(e.getId()); continue; }
+			if (watched && plain.contains("The Watcher")) { TRAILS.remove(e.getId()); continue; }      // beaten, but Hypixel leaves its bar on the screen
 			if (pointless(plain, p) && (t == null || !t.boss)) { TRAILS.remove(e.getId()); continue; }
 			alive.add(e.getId());
 			if (t == null) { t = new Trail(); t.shown = t.last = p; t.since = now; TRAILS.put(e.getId(), t); }
-			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || known(plain); fight |= t.boss && isBoss(t.name.getString());
+			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || known(plain); fight |= t.boss && isBoss(t.name.getString()); if (t.boss && isBoss(t.name.getString()) && !plain.contains("The Watcher")) Compass.bossSeen();
 			if (p < t.last - .0005f) t.hitAt = now;
 			t.last = p;
 			if (p >= t.shown) t.shown = p;
