@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
  * Hypixel's own dungeon compass, drawn nicer. Hypixel sends it as a boss bar whose name is a long line of blanks with the first
  * three letters of your teammates and signs for closed doors in it. Everything here comes from that line; we never look for
  * players or doors ourselves. Between two updates the marks move with your view, so the compass runs smoothly.
+ * The dial is a half circle: straight ahead is on top, your left and right are at the ends.
  */
 final class Compass {
 	private static final class Mark {
@@ -134,59 +135,80 @@ final class Compass {
 		if (m.face != null) FACES.put(key, m.face);
 	}
 
+	private static final String[] WINDS = {"South", "South-west", "West", "North-west", "North", "North-east", "East", "South-east"}, LETTERS = {"S", "", "W", "", "N", "", "E", ""};
+	/** Outside of the ring, middle of the band where the marks sit. */
+	private static final int RING = 48, BAND = 37;
+
 	static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
 		if (now - fed > 400 || mc.player == null) return;
-		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = wrap(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 		frame = now;
-		Skin k = Skin.now();
-		int mid = g.guiWidth() / 2, free = Math.min(mid - HudView.HOTBAR_END - 6, g.guiWidth() - 265 - mid), w = Math.min(free * 2, 260), y = 3;
-		if (free < 70) { y = 42; w = 220; }                   // no room between hotbar and bars: below them
-		int x = mid - w / 2, l = x + 9, r = x + w - 9;
-		// dark glass, a bit lighter in the middle, with little lines that move when you turn
-		g.fill(l, y + 6, r, y + 16, 0xF0140E1A);
-		for (int i = 1; i < 16; i++) { int in = (r - l) * i / 32; g.fill(l + in, y + 6, r - in, y + 16, 0x04FFFFFF); }
-		float each = (r - l) / span;
-		for (int d = (int) Math.ceil((yaw - span / 2) / 15) * 15; d <= yaw + span / 2; d += 15) {
-			int tx = Math.round(mid + (d - yaw) * each);
-			if (tx <= l || tx >= r) continue;
+		int mid = g.guiWidth() / 2, y = 9;
+		if (mid - 115 < HudView.HOTBAR_END || mid + 115 > g.guiWidth() - 265) y = 44;      // no room for the names between hotbar and bars: below them
+		int cy = y + 52;
+		Skin.now().dial(g, mid - 52, y);
+		// the ring turns with you: a line every 15 degrees, longer ones every 45, and the four directions
+		for (int d = (int) Math.ceil((yaw - 88) / 15) * 15; d <= yaw + 88; d += 15) {
+			double a = Math.toRadians(d - yaw), sin = Math.sin(a), cos = Math.cos(a);
+			int wind = Math.floorMod(Math.round(d / 45f), 8);
 			boolean big = Math.floorMod(d, 45) == 0;
-			g.fill(tx, y + (big ? 12 : 14), tx + 1, y + 16, big ? 0x90FFFFFF : 0x50FFFFFF);
+			for (int r = big ? 39 : 41; r < 44; r++) dot(g, mid + sin * r, cy - cos * r, big ? 0xB0FFFFFF : 0x60FFFFFF);
+			if (big && !LETTERS[wind].isEmpty() && Math.abs(d - yaw) < 82) {
+				int c = LETTERS[wind].equals("N") ? 0xFFFF6B6B : 0xFFFFF2DC;
+				g.text(mc.font, LETTERS[wind], (int) Math.round(mid + sin * 35 - 2.5), (int) Math.round(cy - cos * 35 - 3.5), c, false);
+			}
 		}
-		k.compass(g, x, y, w);
+		// the same degrees as on the F3 screen: 0 south, 90 west, 180 north, -90 east
+		int deg = Math.round(yaw);
+		if (deg == -180) deg = 180;
+		String number = deg + "\u00B0", way = WINDS[Math.floorMod(Math.round(yaw / 45f), 8)];
+		g.text(mc.font, number, mid - mc.font.width(Integer.toString(deg)) / 2, cy - 20, 0xFFFFFFFF, true);
+		float s = Skin.fine();
+		g.pose().pushMatrix();
+		g.pose().translate(Math.round(mid - mc.font.width(way) * s / 2), cy - 10);
+		g.pose().scale(s, s);
+		g.text(mc.font, way, 0, 0, Skin.now().dark ? Skin.now().soft : 0xFFE8D9C0, false);
+		g.pose().popMatrix();
+
 		List<Mark> live = new ArrayList<>();
 		for (Mark m : MARKS) if (last.contains(m.text) && m.seen >= newest()) live.add(m);
 		MARKS.removeIf(m -> !live.contains(m));
 		live.sort((a, b) -> Float.compare(Math.abs(b.at - .5f), Math.abs(a.at - .5f)));      // whoever is straight ahead is on top
+		List<int[]> taken = new ArrayList<>();
 		for (Mark m : live) {
 			who(mc, m, now);
 			m.shown += wrap((float) (m.bearing - m.shown)) * (1 - Math.exp(-dt / .09));
-			float rel = wrap((float) (m.shown - yaw));
-			boolean side = Math.abs(rel) > span / 2;              // further around than the line reaches: waits at the edge
-			int mx = Math.clamp(Math.round(mid + rel * each), l + 6, r - 6);
+			float rel = wrap((float) (m.shown - yaw)), at = Math.clamp(rel, -82f, 82f);
+			boolean side = Math.abs(rel) > 90;                  // behind you: waits at the end of the ring
+			double a = Math.toRadians(at), sin = Math.sin(a), cos = Math.cos(a);
+			int mx = (int) Math.round(mid + sin * BAND), my = (int) Math.round(cy - cos * BAND);
 			int color = 0xFF000000 | (m.style.getColor() == null ? 0xFFFFFF : m.style.getColor().getValue());
-			boolean person = m.text.matches("\\w{2,3}");
-			if (person) {
-				g.fill(mx - 5, y + 6, mx + 5, y + 16, side ? color & 0x90FFFFFF : color);
-				if (m.face != null) {
-					g.blit(RenderPipelines.GUI_TEXTURED, m.face, mx - 4, y + 7, 8, 8, 8, 8, 8, 8, 64, 64);
-					g.blit(RenderPipelines.GUI_TEXTURED, m.face, mx - 4, y + 7, 40, 8, 8, 8, 8, 8, 64, 64);
-				} else { g.fill(mx - 4, y + 7, mx + 4, y + 15, 0xFF1C1622); String i = m.text.substring(0, 1); g.text(mc.font, i, mx - 2, y + 7, color, false); }
-				String name = m.full == null ? m.text : m.full;
-				int nw = mc.font.width(name), nx = Math.clamp(mx - nw / 2, x, x + w - nw);
-				g.pose().pushMatrix();
-				g.pose().translate(nx, y + 21);
-				for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.text(mc.font, name, o[0], o[1], 0xE0140E1A, false);
-				g.text(mc.font, name, 0, 0, color, false);
-				g.pose().popMatrix();
-			} else {
+			if (!m.text.matches("\\w{2,3}")) {
 				Component c = Component.literal(m.text).withStyle(m.style);
-				g.text(mc.font, c, mx - mc.font.width(c) / 2, y + 7, 0xFFFFFFFF, true);
+				g.text(mc.font, c, mx - mc.font.width(c) / 2, my - 4, 0xFFFFFFFF, true);
+				continue;
 			}
+			g.fill(mx - 6, my - 6, mx + 6, my + 6, 0xFF140E1A);
+			g.fill(mx - 5, my - 5, mx + 5, my + 5, color);
+			if (m.face != null) {
+				g.blit(RenderPipelines.GUI_TEXTURED, m.face, mx - 4, my - 4, 8, 8, 8, 8, 8, 8, 64, 64);
+				g.blit(RenderPipelines.GUI_TEXTURED, m.face, mx - 4, my - 4, 40, 8, 8, 8, 8, 8, 64, 64);
+			} else { g.fill(mx - 4, my - 4, mx + 4, my + 4, 0xFF1C1622); g.text(mc.font, m.text.substring(0, 1), mx - 2, my - 4, color, false); }
+			if (side) g.fill(mx - 5, my - 5, mx + 5, my + 5, 0x70140E1A);
+			// the name stands outside of the ring, on the side where the head is
+			String name = m.full == null ? m.text : m.full;
+			int w = mc.font.width(name), nx, ny = (int) Math.round(cy - cos * (RING + 4)) - 4;
+			if (Math.abs(at) < 14) { nx = mx - w / 2; ny = y - 8; } else nx = at > 0 ? (int) Math.round(mid + sin * (RING + 4)) + 1 : (int) Math.round(mid + sin * (RING + 4)) - w - 1;
+			for (int[] t : taken) if (nx < t[1] && nx + w > t[0] && Math.abs(ny - t[2]) < 9) ny = t[2] + 9;
+			taken.add(new int[]{nx - 3, nx + w + 3, ny});
+			for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.text(mc.font, name, nx + o[0], ny + o[1], 0xE0140E1A, false);
+			g.text(mc.font, name, nx, ny, color, false);
 		}
-		k.pointer(g, mid - 5, y + 1);
 	}
+
+	private static void dot(GuiGraphicsExtractor g, double x, double y, int argb) { int px = (int) Math.floor(x), py = (int) Math.floor(y); g.fill(px, py, px + 1, py + 1, argb); }
 
 	private static long newest() { long n = 0; for (Mark m : MARKS) n = Math.max(n, m.seen); return n; }
 	/** For the automatic tests. */
