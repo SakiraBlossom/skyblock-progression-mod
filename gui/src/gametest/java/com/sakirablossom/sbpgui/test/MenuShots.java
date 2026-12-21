@@ -61,6 +61,16 @@ public final class MenuShots implements FabricClientGameTest {
 		c.setItem(4, item("diamond_sword", "\u00A7aYour Skills")); c.setItem(48, item("arrow", "\u00A7aGo Back")); c.setItem(49, item("barrier", "\u00A7cClose"));
 	}
 
+	private static void gear(SimpleContainer c, boolean armor) {
+		c.setItem(10, item("gold_nugget", "\u00A75Lapis Necklace", "\u00A77Health: \u00A7a+20", "", "\u00A7eClick to unequip!")); c.setItem(19, item("light_gray_stained_glass_pane", "\u00A77Empty Equipment Slot", "\u00A78> Cloak"));
+		c.setItem(28, item("leather", "\u00A79Farmer Belt")); c.setItem(37, item("light_gray_stained_glass_pane", "\u00A77Empty Equipment Slot", "\u00A78> Gloves"));
+		if (armor) { c.setItem(11, item("golden_helmet", "\u00A7aFarm Suit Helmet")); c.setItem(20, item("iron_chestplate", "\u00A7aFarm Suit Chestplate")); c.setItem(29, item("iron_leggings", "\u00A7aFarm Suit Leggings")); c.setItem(38, item("light_gray_stained_glass_pane", "\u00A77Empty Boots Slot")); }
+		c.setItem(47, item("rabbit_foot", "\u00A77[Lvl 27] \u00A75Rabbit", "", "\u00A7eClick to view your pets!"));
+		String[] ids = {"iron_sword", "golden_carrot", "clock", "book"}, names = {"Combat Stats", "Gathering Stats", "Misc Stats", "Wisdom Stats"};
+		for (int i = 0; i < 4; i++) c.setItem(14 + i + (i > 1 ? 7 : 0), item(ids[i], "\u00A7a" + names[i]));
+		c.setItem(48, item("arrow", "\u00A7aGo Back")); c.setItem(49, item("barrier", "\u00A7cClose"));
+	}
+
 	private static void collection(SimpleContainer c) {
 		String[] ids = {"cobblestone", "coal", "iron_ingot", "gold_ingot", "diamond", "lapis_lazuli", "emerald", "redstone", "quartz", "obsidian", "glowstone_dust", "gravel", "ice", "netherrack", "sand", "end_stone", "mycelium", "red_sand"};
 		for (int i = 0; i < ids.length; i++) {
@@ -119,6 +129,22 @@ public final class MenuShots implements FabricClientGameTest {
 			context.runOnClient(mc -> Pets.line(" [Lvl 9] Wolf")); pet(context, "[Lvl 9] Wolf", "air");
 			context.runOnClient(mc -> { Pets.chat("You summoned your Bee!"); GuiMod.config().sidebar = false; });
 			context.takeScreenshot("b0-no-sidebar");
+			// the equipment menu: the same place as in the inventory, but the slots are real
+			for (boolean armor : new boolean[]{true, false}) {
+				menu(context, world, "Your Equipment and Stats", c -> gear(c, armor));
+				int[] n = context.computeOnClient(mc -> { var m = (MenuScreen) mc.gui.screen(); var s = m.getMenu().getSlot(10); return new int[]{s.x, s.y, m.getMenu().getSlot(37).y}; });
+				context.getInput().setCursorPos((n[0] + 8) * 3, (n[1] + 8) * 3); context.waitTicks(4); context.takeScreenshot("b0-gear-live-" + (armor ? "armor" : "plain"));
+				context.getInput().setCursorPos(20, 1000);
+				if (armor) {
+					// one real click takes the necklace out of its slot
+					context.getInput().setCursorPos((n[0] + 8) * 3, (n[1] + 8) * 3); context.waitTicks(2); context.getInput().pressMouse(0); context.waitTicks(4);
+					boolean took = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(10).getItem().isEmpty() && !mc.player.containerMenu.getCarried().isEmpty());
+					if (!took) throw new AssertionError("The necklace slot did not react to a click");
+					context.getInput().pressMouse(0); context.waitTicks(4);
+				}
+				close(context);
+			}
+			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); }); menu(context, world, "Your Equipment and Stats", c -> gear(c, true)); context.takeScreenshot("b0-gear-live-scale4"); close(context); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.HEARTS; }); context.waitTicks(130); context.takeScreenshot("b0-hud-hearts");
 			context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); context.waitForScreen(BagScreen.class); context.waitTicks(5); context.takeScreenshot("b0-bag-hearts");
 			context.setScreen(() -> null); menu(context, world, "Your Skills", MenuShots::skills); context.takeScreenshot("b0-skills-hearts"); close(context);

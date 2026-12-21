@@ -24,7 +24,7 @@ public enum Skin {
 	SUPERIOR("Starlight", 0xFFFDF2, 0xE0D6B8, 0xFFE98A, true, 9);
 
 	/** Same order as in icons.png. */
-	public enum Icon { STORAGE, ACCESSORY, SACKS, QUIVER, POTION, FISHING, CRAFTING, QUESTS, COLLECTIONS, SKILLS, RECIPES, PETS, WARDROBE, TRAVEL, CALENDAR, TRADES, MENU, COIN, BANK, CHARACTER, CLOSE, VANILLA, CHECK, LOCK, NECKLACE, CLOAK, BELT, GLOVES }
+	public enum Icon { STORAGE, ACCESSORY, SACKS, QUIVER, POTION, FISHING, CRAFTING, QUESTS, COLLECTIONS, SKILLS, RECIPES, PETS, WARDROBE, TRAVEL, CALENDAR, TRADES, MENU, COIN, BANK, CHARACTER, CLOSE, VANILLA, CHECK, LOCK, NECKLACE, CLOAK, BELT, GLOVES, SWAP }
 
 	private static final Identifier ICONS = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/icons.png");
 	public final String label;

@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -111,6 +112,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	protected void extractSlot(GuiGraphicsExtractor g, Slot s, int mouseX, int mouseY) {
 		if (s.x == AWAY) return;
 		ItemStack st = s.getItem();
+		if (hides(s)) return;
 		Items.glow(g, st, s.x, s.y);
 		super.extractSlot(g, s, mouseX, mouseY);
 		if (smallBars()) Items.progress(g, st, s.x, s.y);
@@ -119,6 +121,9 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 			else g.fill(s.x, s.y, s.x + 16, s.y + 16, 0xB0141018);
 		}
 	}
+
+	/** Slots whose placeholder we don't draw. */
+	protected boolean hides(Slot s) { return false; }
 
 	private final ItemTip tip = new ItemTip();
 
@@ -217,6 +222,86 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	protected void moneyTips(GuiGraphicsExtractor g, int y, int mx, int my) {
 		if (over(36, y, bankX - 40, 16, mx, my)) g.setTooltipForNextFrame(font, Component.literal("Purse"), mx, my);
 		else if (over(bankX, y, 60, 16, mx, my)) g.setTooltipForNextFrame(font, Component.literal(Side.bank.isEmpty() ? "Bank: open your bank once to see it here" : "Bank (when you last opened it)"), mx, my);
+	}
+
+	// ---------- gear at the right edge: your character, a column with pet and buttons, equipment and armor ----------
+
+	private static final Skin.Icon[] EMPTY = {Skin.Icon.NECKLACE, Skin.Icon.CLOAK, Skin.Icon.BELT, Skin.Icon.GLOVES};
+	private static final String[] GEAR = {"Necklace", "Cloak", "Belt", "Gloves"}, ARMOR = {"Helmet", "Chestplate", "Leggings", "Boots"};
+	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+	protected Box gear = new Box(0, 0, 0, 0);
+	protected int left, right, cols;                   // x of the equipment and armor columns and of the column with the buttons
+
+	/** live: Hypixel's equipment menu is open, so the equipment slots are the real ones. */
+	protected void buildGear(boolean live) {
+		boolean body = GuiMod.config().character;
+		int w = 70 + (body ? 58 : 0), x = width - 8 - w, lowest = height - 100 - 94, y0 = Math.max(62, Math.min(height / 2 - 47, lowest));
+		gear = new Box(x, y0, w, 94);
+		boxes.add(gear);
+		cols = x + (body ? 58 : 0); left = cols + 24; right = cols + 48;
+		addRenderableWidget(new SkinButton(cols, y0 + 24, 22, Skin.Icon.SWAP, live ? "Back to your inventory" : "Change equipment", () -> {
+			if (!live) { Screens.open("equipment"); return; }
+			minecraft.player.closeContainer();
+			minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+		}).asSlot());
+		addRenderableWidget(new SkinButton(cols, y0 + 48, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
+		addRenderableWidget(new SkinButton(cols, y0 + 72, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
+			() -> { GuiMod.config().character = !body; GuiMod.config().save(); rebuildWidgets(); }).asSlot());
+	}
+
+	/** Hypixel marks free places with a named glass pane; we show our own picture there. */
+	static boolean free(ItemStack st) { return st.isEmpty() || Items.filler(st) || Items.name(st).startsWith("Empty") && Items.name(st).contains("Slot"); }
+
+	protected void drawGear(GuiGraphicsExtractor g, boolean live, int mx, int my) {
+		Skin k = Skin.now();
+		if (GuiMod.config().character) {
+			int x = gear.x(), y = gear.y();
+			k.soft(g, x, y, 54, 94);
+			net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 3, y + 3, x + 51, y + 91, 38, .0625f, mx, my, minecraft.player);
+		}
+		if (live) { int c = k.accent & 0xFFFFFF, p = 70 + (int) (50 * Math.sin(System.currentTimeMillis() / 350.0)); g.fill(left - 1, gear.y() - 1, left + 23, gear.y() + 95, p << 24 | c); }      // these take items now
+		for (int i = 0; i < 4; i++) {
+			int y = gear.y() + i * 24;
+			k.bigSlot(g, left, y, live);
+			k.bigSlot(g, right, y, false);
+			if (!live) show(g, Side.EQUIPMENT[i], left, y, EMPTY[i]);
+		}
+		if (GuiMod.STATS.defense > 0) {                 // like Terraria: your defense right by your armor
+			String d = String.format(Locale.ROOT, "%,d", GuiMod.STATS.defense);
+			int end = gear.x() - 6;
+			outlined(g, d, end - font.width(d), gear.y() + 7);
+			Skin.shield(g, end - font.width(d) - 18, gear.y() + 3);
+		}
+		k.bigSlot(g, cols, gear.y(), true);
+		if (Side.pet.isEmpty() && !Pets.name.isEmpty()) Skin.icon(g, Skin.Icon.PETS, cols + 3, gear.y() + 3);      // out, but we haven't seen its picture yet
+		else show(g, Side.pet, cols, gear.y(), Skin.Icon.PETS);
+	}
+	/** Free place in the live view. */
+	protected void hollow(GuiGraphicsExtractor g, int i) { show(g, ItemStack.EMPTY, left, gear.y() + i * 24, EMPTY[i]); }
+	/** Armor you wear, when the menu doesn't have it. */
+	protected void worn(GuiGraphicsExtractor g, int i) {
+		ItemStack st = minecraft.player.getItemBySlot(WORN[i]);
+		if (!st.isEmpty()) show(g, st, right, gear.y() + i * 24, Skin.Icon.WARDROBE);
+	}
+
+	private void show(GuiGraphicsExtractor g, ItemStack st, int x, int y, Skin.Icon empty) {
+		if (st.isEmpty()) { Skin.icon(g, empty, x + 3, y + 3); g.fill(x + 3, y + 3, x + 19, y + 19, 0x9A000000 | (Skin.now().dark ? 0x1C1622 : 0xD9BD8E)); return; }
+		Items.glow(g, st, x + 3, y + 3);
+		g.item(st, x + 3, y + 3);
+		g.itemDecorations(font, st, x + 3, y + 3);
+	}
+
+	protected void gearTips(GuiGraphicsExtractor g, int mx, int my) {
+		if (over(cols, gear.y(), 22, 22, mx, my)) {
+			if (Side.pet.isEmpty()) g.setTooltipForNextFrame(font, Component.literal(Pets.name.isEmpty() ? "No pet out (click to open your pets)" : Pets.name + " (open your pets once to see its picture)"), mx, my);
+			else itemTip(Side.pet, mx, my);
+		}
+		for (int i = 0; i < 4; i++) {
+			int y = gear.y() + i * 24;
+			if (over(left, y, 22, 22, mx, my)) {
+				if (Side.EQUIPMENT[i].isEmpty()) g.setTooltipForNextFrame(font, Component.literal(GEAR[i] + ": click to change your equipment"), mx, my); else itemTip(Side.EQUIPMENT[i], mx, my);
+			} else if (over(right, y, 22, 22, mx, my) && (hoveredSlot == null || !hoveredSlot.hasItem())) g.setTooltipForNextFrame(font, Component.literal(ARMOR[i]), mx, my);
+		}
 	}
 
 	// ---------- quick buttons at the bottom right ----------

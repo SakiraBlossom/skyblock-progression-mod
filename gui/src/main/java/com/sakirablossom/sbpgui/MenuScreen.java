@@ -12,12 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** Every chest-like SkyBlock menu in our look. Three layouts: a neat grid, a list of cards, and the crafting table. */
+/** Every chest-like SkyBlock menu in our look. A neat grid, a list of cards, the crafting table, and your gear with live slots. */
 public final class MenuScreen extends SbScreen<ChestMenu> {
-	private enum Layout { GRID, CARDS, CRAFTING }
+	private enum Layout { GRID, CARDS, CRAFTING, GEAR }
 	private static final Pattern CARDS = Pattern.compile("(?:Your )?Skills|(?:\\w+ )?Collections?|Slayer");
 	private static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30}, QUICK = {16, 25, 34};
 	private static final int RESULT = 23, CARD_H = 23;
+
+	/** Places in Hypixel's equipment menu: necklace to gloves, helmet to boots, and the pet. */
+	private static final int EQUIP = 10, WORN = 11, PET = 47;
 
 	private record Card(Slot slot, Box box) {}
 
@@ -28,7 +31,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private final List<Slot> row = new ArrayList<>();
 	private Box box = new Box(0, 0, 0, 0);
 	private static final int MENU_Y = BAG_Y + BAG_H + 9;
-	private int cardsShown = -1, step = 24;
+	private int cardsShown = -1, step = 24, base = 3;
 	/** Moves the menu down a little when the theme's art needs room above it. */
 	private int drop(int menuHeight) { return Math.clamp(height - 6 - MENU_Y - menuHeight, 0, Skin.now().reach()); }
 
@@ -38,7 +41,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		super(menu, inv, title);
 		name = title.getString().replaceAll("\u00A7.", "").trim();
 		size = menu.getRowCount() * 9;
-		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : Layout.GRID;
+		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : name.contains("Equipment") && name.contains("Stats") && size >= 45 ? Layout.GEAR : Layout.GRID;
 	}
 
 	/** The bars on the right may be covered by a wide menu; then they stay behind it. */
@@ -54,6 +57,14 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				buildBag();
 				buildQuick();
 				step = height >= 330 ? 24 : 22;
+				base = boxes.size();
+			}
+			case GEAR -> {
+				buildGear(true);
+				buildBag();
+				buildQuick();
+				step = height >= 330 ? 24 : 22;
+				base = boxes.size();
 			}
 			case CARDS -> { cardsShown = -1; place(); }
 			case CRAFTING -> {
@@ -72,6 +83,15 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private void place() {
 		switch (layout) {
 			case GRID -> placeGrid();
+			case GEAR -> {
+				placeGrid();
+				for (int i = 0; i < 4; i++) {
+					put(menu.getSlot(EQUIP + i * 9), left + 3, gear.y() + i * 24 + 3);
+					Slot w = menu.getSlot(WORN + i * 9);
+					if (armor(w)) put(w, right + 3, gear.y() + i * 24 + 3);
+				}
+				if (size > PET) put(menu.getSlot(PET), cols + 3, gear.y() + 3);
+			}
 			case CARDS -> placeCards();
 			case CRAFTING -> {
 				placeBag();
@@ -91,6 +111,20 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 
 	@Override protected boolean smallBars() { return layout != Layout.CARDS; }
 
+	/** Does the menu have your armor next to the equipment? A free place counts too. */
+	private static boolean armor(Slot s) {
+		ItemStack st = s.getItem();
+		return !st.isEmpty() && !Items.filler(st) && (free(st) || st.has(net.minecraft.core.component.DataComponents.EQUIPPABLE));
+	}
+	/** Slots that sit in the gear columns instead of the grid. */
+	private boolean atGear(Slot s) {
+		if (layout != Layout.GEAR || s.index >= size) return false;
+		int c = s.index % 9, r = s.index / 9;
+		return s.index == PET || r >= 1 && r <= 4 && (c == EQUIP % 9 || c == WORN % 9 && armor(s));
+	}
+	private boolean skip(Slot s) { return Items.filler(s.getItem()) || atGear(s); }
+	@Override protected boolean hides(Slot s) { return atGear(s) && free(s.getItem()) || layout == Layout.GEAR && s.index == PET; }
+
 	private static int find(int[] a, int v) { for (int i = 0; i < a.length; i++) if (a[i] == v) return i; return -1; }
 
 	/** Like a chest in Terraria: right under the bag, in the same columns. Rows with only background glass shrink to a small gap. */
@@ -100,24 +134,24 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		boolean gap = false, any = false;
 		for (int r = 0; r < rows; r++) {
 			boolean empty = true;
-			for (int c = 0; c < 9; c++) if (!Items.filler(menu.getSlot(r * 9 + c).getItem())) empty = false;
+			for (int c = 0; c < 9; c++) if (!skip(menu.getSlot(r * 9 + c))) empty = false;
 			if (empty) { gap = any; for (int c = 0; c < 9; c++) away(menu.getSlot(r * 9 + c)); continue; }
 			if (gap) y += 5;
 			gap = false; any = true;
 			for (int c = 0; c < 9; c++) {
 				Slot s = menu.getSlot(r * 9 + c);
-				if (Items.filler(s.getItem())) away(s); else put(s, HudView.LEFT + c * 24 + 3, y + 3);
+				if (skip(s)) away(s); else put(s, HudView.LEFT + c * 24 + 3, y + 3);
 			}
 			y += step;
 		}
 		if (!any) y = top + 22;
 		box = new Box(1, MENU_Y + d, 228, y - MENU_Y - d + (step == 24 ? 5 : 7));
-		if (boxes.size() > 3) boxes.removeLast();
+		while (boxes.size() > base) boxes.removeLast();
 		boxes.add(box);
 	}
 
 	/** Rows that have more than background glass in them. */
-	private int used() { int n = 0; for (int r = 0; r < size / 9; r++) for (int c = 0; c < 9; c++) if (!Items.filler(menu.getSlot(r * 9 + c).getItem())) { n++; break; } return n; }
+	private int used() { int n = 0; for (int r = 0; r < size / 9; r++) for (int c = 0; c < 9; c++) if (!skip(menu.getSlot(r * 9 + c))) { n++; break; } return n; }
 
 	private void placeCards() {
 		List<Slot> shown = new ArrayList<>();
@@ -164,11 +198,16 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		Skin k = Skin.now();
 		if (showsBag()) { drawBag(g); drawQuick(g); }
 		else g.fillGradient(0, 0, width, height, 0x60100C16, 0x90100C16);
-		if (layout == Layout.GRID) panel(g, box); else k.plainPanel(g, box.x(), box.y(), box.w(), box.h());
+		if (layout == Layout.GRID || layout == Layout.GEAR) panel(g, box); else k.plainPanel(g, box.x(), box.y(), box.w(), box.h());
 		if (showsBag()) g.enableScissor(0, MENU_Y - 5, width, height);         // never over the bag
 		k.grow(g, box.x(), box.y(), box.w(), box.h());
 		if (showsBag()) g.disableScissor();
 		switch (layout) {
+			case GEAR -> {
+				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY && !atGear(s)) k.bigSlot(g, s.x - 3, s.y - 3, false); }
+				drawGear(g, true, mx, my);
+				for (int i = 0; i < 4; i++) { if (free(menu.getSlot(EQUIP + i * 9).getItem())) hollow(g, i); if (!armor(menu.getSlot(WORN + i * 9))) worn(g, i); }
+			}
 			case GRID -> {
 				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY) k.bigSlot(g, s.x - 3, s.y - 3, false); }
 			}
@@ -185,7 +224,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				for (Slot s : row) k.slot(g, s.x - 1, s.y - 1);
 			}
 		}
-		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : name);
+		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : layout == Layout.GEAR ? "Click gear to wear it" : name);
 	}
 
 	/** Icon, name and a progress bar with its percentage. */
@@ -209,6 +248,5 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
 		super.extractTooltip(g, mx, my);
-		
 	}
 }
