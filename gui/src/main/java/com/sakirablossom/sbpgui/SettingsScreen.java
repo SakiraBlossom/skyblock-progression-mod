@@ -16,7 +16,8 @@ public final class SettingsScreen extends Screen {
 	protected void init() {
 		Config c = GuiMod.config();
 		int x = width / 2 - W / 2, y = Math.max(96, height / 2 - 24);
-		button(x, y, W, () -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled);
+		button(x, y, W / 2 - 2, () -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled);
+		button(x + W / 2 + 2, y, W / 2 - 2, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers);
 		button(x, y + 24, W / 2 - 2, () -> "Style: " + c.style.label, () -> c.style = c.style.next());
 		button(x + W / 2 + 2, y + 24, W / 2 - 2, () -> "Length: " + c.length.label, () -> c.length = c.length.next());
 		button(x, y + 48, 40, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5));

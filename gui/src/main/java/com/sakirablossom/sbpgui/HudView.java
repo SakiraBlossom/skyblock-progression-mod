@@ -1,9 +1,11 @@
 package com.sakirablossom.sbpgui;
 
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,9 @@ public final class HudView {
 	private HudView() {}
 
 	static void register() {
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof AbstractContainerScreen<?>) ScreenEvents.afterForeground(screen).register((sc, g, mouseX, mouseY, t) -> overMenu(g, mouseX, mouseY));
+		});
 		HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, old -> (g, t) -> { if (GuiMod.active()) draw(g); else old.extractRenderState(g, t); });
 		for (Identifier id : new Identifier[]{VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP,
 			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL}) hide(id);
@@ -62,7 +67,7 @@ public final class HudView {
 			}
 		}
 		name(g, mc, inv.getItem(selected), selected);
-		bars(g, mc);
+		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
 		XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
 	}
@@ -89,16 +94,27 @@ public final class HudView {
 		g.text(mc.font, st.getStyledHoverName(), LEFT + 1, NAME_Y, alpha << 24 | 0xFFFFFF, true);
 	}
 
-	private static void bars(GuiGraphicsExtractor g, Minecraft mc) {
+	/** With the inventory or another menu open, the bars are drawn on top of it, so you can point at them. */
+	private static void overMenu(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		Minecraft mc = Minecraft.getInstance();
+		if (GuiMod.active() && mc.player != null) bars(g, mc, mouseX, mouseY);
+	}
+
+	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
 		int seg = Bars.fit(c.length, g.guiWidth() - (LEFT + 9 * SLOT + 8 * GAP) - 14);
 		int x = g.guiWidth() - Bars.width(seg) - 6, y = 6;
-		Bars.health(g, x, y, seg, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, s.knowsHealth() ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
-		if (s.knowsHealth()) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
+		boolean health = s.knowsHealth() && (c.numbers || over(x, y, seg, mouseX, mouseY));
+		Bars.health(g, x, y, seg, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
+		if (health) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
 		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
 		Bars.mana(g, x, y, seg, c.style, s.manaPart());
-		if (s.knowsMana()) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
+		if (s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY))) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
+	}
+
+	private static boolean over(int x, int y, int seg, int mouseX, int mouseY) {
+		return mouseX >= x && mouseX < x + Bars.width(seg) && mouseY >= y && mouseY < y + Bars.HEIGHT;
 	}
 
 	private static String label(int now, int max) { return String.format(Locale.ROOT, "%,d / %,d", now, max); }

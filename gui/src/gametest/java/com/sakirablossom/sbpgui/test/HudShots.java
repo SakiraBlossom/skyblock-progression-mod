@@ -7,6 +7,8 @@ import com.sakirablossom.sbpgui.SettingsScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
 /** Starts the real game, pretends to be on SkyBlock and takes pictures of the HUD. */
@@ -89,6 +91,15 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitForScreen(SettingsScreen.class);
 			context.waitTicks(5);
 			context.takeScreenshot("6-settings");
+			context.setScreen(() -> null);
+			context.runOnClient(mc -> { GuiMod.config().numbers = false; GuiMod.config().length = Bars.Length.NORMAL; mc.options.guiScale().set(3); mc.resizeGui(); });
+			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
+			context.waitTicks(5);
+			context.takeScreenshot("7-numbers-hidden");
+			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+			context.getInput().setCursorPos(1600, 48);
+			context.waitTicks(3);
+			context.takeScreenshot("8-inventory-hover");
 			context.setScreen(() -> null);
 			GuiMod.pretend = false;
 		}
