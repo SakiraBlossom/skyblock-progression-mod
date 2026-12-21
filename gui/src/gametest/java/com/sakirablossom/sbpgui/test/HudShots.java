@@ -136,6 +136,12 @@ public final class HudShots implements FabricClientGameTest {
 			}
 			float span = context.computeOnClient(mc -> BossBars.testSpan());
 			if (span < 125 || span > 175) throw new AssertionError("The compass should have learned about 150 degrees, but it is " + span);
+			// the other half of the circle: north-west to south
+			for (int t : new int[]{179, -135, -90, -30}) {
+				world.getServer().runCommand("/tp @a[limit=1] ~ ~ ~ " + t + " 0");
+				world.getServer().runCommand("/bossbar set test:friend name {\"text\":\"" + " ".repeat(20) + "Bas" + " ".repeat(21) + "\",\"color\":\"green\"}");
+				context.waitTicks(12); context.takeScreenshot("9-compass-turn" + t);
+			}
 			context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeGui(); }); context.waitTicks(3); context.takeScreenshot("9-compass-wide"); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
 			// a full bar with something unknown
 			world.getServer().runCommand("/bossbar set test:friend name \"Something new                      \""); context.waitTicks(40); context.takeScreenshot("9-friend");

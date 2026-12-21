@@ -154,7 +154,7 @@ final class Compass {
 			double a = Math.toRadians(d - yaw), sin = Math.sin(a), cos = Math.cos(a);
 			int wind = Math.floorMod(Math.round(d / 45f), 8);
 			boolean big = Math.floorMod(d, 45) == 0;
-			for (int r = big ? 39 : 41; r < 44; r++) dot(g, mid + sin * r, cy - cos * r, big ? 0xB0FFFFFF : 0x60FFFFFF);
+			for (int r = big && LETTERS[wind].isEmpty() ? 39 : 41; r < 44; r++) dot(g, mid + sin * r, cy - cos * r, big ? 0xB0FFFFFF : 0x60FFFFFF);
 			if (big && !LETTERS[wind].isEmpty() && Math.abs(d - yaw) < 82) {
 				int c = LETTERS[wind].equals("N") ? 0xFFFF6B6B : 0xFFFFF2DC;
 				g.text(mc.font, LETTERS[wind], (int) Math.round(mid + sin * 35 - 2.5), (int) Math.round(cy - cos * 35 - 3.5), c, false);
