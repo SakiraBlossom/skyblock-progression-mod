@@ -159,6 +159,22 @@ public final class HudShots implements FabricClientGameTest {
 			// a real run on Hypixel: compass, then only "The Watcher" until the final boss, long after the Watcher is beaten
 			for (String c : new String[]{"scoreboard objectives add dg dummy \"SKYBLOCK\"", "scoreboard objectives setdisplay sidebar dg", "team add dgt", "team modify dgt prefix \"The Catacombs (F3)\"", "team join dgt dgline", "scoreboard players set dgline dg 5"}) world.getServer().runCommand("/" + c);
 			context.waitTicks(15);
+			// the dungeon corner: Hypixel's map item, the team from the player list and the sidebar
+			world.getServer().runOnServer(sv -> {
+				var lv = sv.overworld();
+				var map = net.minecraft.world.item.MapItem.create(lv, 0, 0, (byte) 0, true, false);
+				var md = net.minecraft.world.item.MapItem.getSavedData(map, lv);
+				int[][] rooms = {{30, 30, 30}, {50, 30, 106}, {70, 30, 106}, {50, 50, 106}, {30, 50, 74}, {70, 50, 18}, {30, 70, 106}, {50, 70, 62}};
+				for (int[] rm : rooms) for (int yy = 0; yy < 16; yy++) for (int xx = 0; xx < 16; xx++) md.setColor(rm[0] + xx, rm[1] + yy, (byte) rm[2]);
+				sv.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, map);
+			});
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of("Party (4)", "[212] \u00A7bPlayer0 \u00A7f(Mage XXIV)", "Ult Cooldown: READY", "Revives: 0", "", "[187] \u00A7b[MVP] Notch \u2620 \u00A7f(Berserk XXI)", "Ult Cooldown: 12s", "Revives: 1", "",
+				"[95] Alex \u00A7f(DEAD)", "[143] Steve_VeryLong16 \u00A7f(Archer XIX)", "Puzzles: (3)", " Three Weirdos: [\u2714] (Notch)", " Tic Tac Toe: [\u2716]", " ???: [\u2726]", "Team Deaths: 2", "Secrets Found: 7", "Crypts: 3", "Secrets Found: 23.5%"),
+				java.util.List.of("12/21/26 m12A", "The Catacombs (F3)", "Time Elapsed: 05m 12s", "Cleared: 45% (132)", "[B] Notch 1,234\u2764", "[H] Alex DEAD", "[A] Steve_VeryLong16 987\u2764"), "Player0"));
+			context.waitTicks(30);
+			String run = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTeam());
+			if (!run.equals("Notch:Berserk:1,234 Alex:Healer:dead Steve_VeryLong16:Archer:987 | 05m 12s | 45% | 7 (23.5%) | 3 | 2 | 3")) throw new AssertionError("The dungeon team was read wrong: " + run);
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
 			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away at the Watcher");
@@ -167,6 +183,7 @@ public final class HudShots implements FabricClientGameTest {
 			if (context.computeOnClient(mc -> BossBars.testFight())) throw new AssertionError("The beaten Watcher still counts as a fight");
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Professor\""); context.waitTicks(40); context.takeScreenshot("9-run-3-boss");
 			if (context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial should make room for the final boss");
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testEnd()); world.getServer().runCommand("/item replace entity @a hotbar.8 with nether_star");
 			world.getServer().runCommand("/scoreboard objectives remove dg"); context.waitTicks(15);
 			// a full bar with something unknown
 			world.getServer().runCommand("/bossbar set test:friend name \"Something new                      \""); context.waitTicks(40); context.takeScreenshot("9-friend");

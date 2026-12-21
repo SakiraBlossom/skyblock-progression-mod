@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 
 /** Key H or /sbpgui: theme, bars and inventory, with a live preview. "New look: Off" brings the normal Minecraft look back. */
 public final class SettingsScreen extends Screen {
-	private static final int W = 236, H = 266;
+	private static final int W = 236, H = 288;
 	private Bars.Look shown = GuiMod.look();
 	private int left, top;
 
@@ -32,8 +32,10 @@ public final class SettingsScreen extends Screen {
 		button(r, y + 88, half, () -> "Sidebar: " + (c.sidebar ? "Shown" : "Hidden"), () -> c.sidebar = !c.sidebar, "Hypixel's own list at the right edge. It also shows the date, slayer quests, events and dungeon info.");
 		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
 		button(r, y + 110, half, () -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
-		button(x, y + 132, half, () -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");
-		button(r, y + 132, half, () -> "Done", this::onClose);
+		button(x, y + 132, half, () -> "Dungeon team: " + (c.dungeonInfo ? "On" : "Off"), () -> c.dungeonInfo = !c.dungeonInfo, "In a dungeon run: who is alive or dead, the time, secrets, crypts, deaths and puzzles, under your bars. It is what Hypixel's sidebar and player list say.");
+		button(r, y + 132, half, () -> "Dungeon map: " + (c.dungeonMap ? "On" : "Off"), () -> c.dungeonMap = !c.dungeonMap, "Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars. Nothing is added to it.");
+		button(x, y + 154, half, () -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");
+		button(r, y + 154, half, () -> "Done", this::onClose);
 	}
 
 	/** The preview shows the health and mana looks of the same rank together. */

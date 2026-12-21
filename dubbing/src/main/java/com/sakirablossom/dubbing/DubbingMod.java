@@ -74,7 +74,7 @@ public final class DubbingMod implements ClientModInitializer {
 		if (line == null) return;
 		String file = line.file();
 		if (!line.npc().equals("Test") && KNOWN.add(file)) {
-			String row = String.join("\t", place(mc), line.npc(), line.text().replace('\t', ' '), "Free", "", file) + "\n";
+			String row = String.join("\t", place(mc), line.npc(), line.text().replace('\t', ' '), "", "", file) + "\n";
 			try { Files.writeString(LINES, row, StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (IOException e) { LOG.warn("Couldn't write down a line", e); }
 		}
 		if (!settings.on) return;

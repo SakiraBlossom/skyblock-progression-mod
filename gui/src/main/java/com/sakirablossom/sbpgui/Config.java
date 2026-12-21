@@ -18,6 +18,8 @@ public final class Config {
 	public Skin skin = Skin.WOOD;
 	/** List of items you just picked up, under the hotbar. */
 	public boolean pickups = true;
+	/** In a dungeon run: your team and the run under your bars, and Hypixel's own map above them. */
+	public boolean dungeonInfo = true, dungeonMap = true;
 	/** Hypixel's own list at the right edge. Its place, coins and objective are in our box. */
 	public boolean sidebar = false;
 	/** How the step you follow shows while you play. */

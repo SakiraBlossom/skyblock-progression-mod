@@ -4,9 +4,9 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** One thing a character says: "[NPC] Jerry: Hello!" Your own name becomes {player}, so everybody gets the same file name. */
+/** One thing a character says: "[NPC] Jerry: Hello!", and the same for [BOSS] and [CROWD] Your own name becomes {player}, so everybody gets the same file name. */
 public record Line(String npc, String text) {
-	private static final Pattern SPOKEN = Pattern.compile("^\\[NPC] ([^:]{1,40}): (.+)$");
+	private static final Pattern SPOKEN = Pattern.compile("^\\[(?:NPC|BOSS|CROWD)] ([^:]{1,40}): (.+)$");
 
 	public static Line of(String chat, String player) {
 		Matcher m = SPOKEN.matcher(chat.replaceAll("\u00A7.", "").trim());
