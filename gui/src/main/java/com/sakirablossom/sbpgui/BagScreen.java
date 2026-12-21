@@ -9,33 +9,35 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** The inventory on SkyBlock: bag under the hotbar, gear under the bars, quick buttons at the bottom right. */
+/** The inventory on SkyBlock: bag under the hotbar, gear in the middle, quick buttons at the bottom right. */
 public final class BagScreen extends SbScreen<InventoryMenu> {
 	private static final String[] GEAR = {"Necklace", "Cloak", "Belt", "Gloves"}, ARMOR = {"Helmet", "Chestplate", "Leggings", "Boots"};
+	/** Gear in the middle of the screen: equipment, your character, armor, and a row with pet, settings and character button below. */
 	private Box gear;
-	private int cols;                                  // x of the pet column
+	private int left, right, row, below;               // x of the equipment and armor columns, x and y of the row below
 
 	BagScreen(Player player) { super(player.inventoryMenu, player.getInventory(), Component.literal("Inventory")); }
 
 	@Override
 	void build() {
 		boolean body = GuiMod.config().character;
-		int w = 70 + (body ? 58 : 0);
-		gear = new Box(width - w - 6, 54, w, 94);
+		int inside = body ? 104 : 46, w = Math.max(70, inside), bagEnd = 284, mid = Math.max(width / 2, bagEnd + w / 2);
+		int x = mid - w / 2, lowest = x + w > width - 132 ? height - 90 - 118 : height - 124, y0 = Math.max(54, Math.min(height / 2 - 59, lowest));
+		gear = new Box(x, y0, w, 118);
 		boxes.add(gear);
-		cols = gear.x() + (body ? 58 : 0);
+		left = mid - inside / 2; right = left + inside - 22; row = mid - 35; below = y0 + 96;
 		buildBag();
 		int y = BAG_Y + BAG_H + 4;
 		addRenderableWidget(new SkinButton(8, y, 22, Skin.Icon.CRAFTING, "Crafting", () -> Screens.open("craft")).asSlot());
-		// The free places under the pet: themes and settings, and the character on or off.
-		addRenderableWidget(new SkinButton(cols, gear.y() + 48, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
-		addRenderableWidget(new SkinButton(cols, gear.y() + 72, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
+		// Next to the pet: themes and settings, and the character on or off.
+		addRenderableWidget(new SkinButton(row + 24, below, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
+		addRenderableWidget(new SkinButton(row + 48, below, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
 			() -> { GuiMod.config().character = !body; GuiMod.config().save(); rebuildWidgets(); }).asSlot());
 		buildQuick();
 		placeBag();
 		for (Slot s : menu.slots) {
 			if (s.container instanceof Inventory && s.getContainerSlot() < 36) continue;
-			if (s.container instanceof Inventory && s.getContainerSlot() < 40) put(s, cols + 48 + 3, gear.y() + (39 - s.getContainerSlot()) * 24 + 3);
+			if (s.container instanceof Inventory && s.getContainerSlot() < 40) put(s, right + 3, gear.y() + (39 - s.getContainerSlot()) * 24 + 3);
 			else away(s);                              // the small crafting grid and the off hand do nothing on SkyBlock
 		}
 	}
@@ -46,24 +48,23 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 		drawBag(g);
 		drawMoney(g, BAG_Y + BAG_H + 6);
 		if (GuiMod.config().character) {
-			int x = gear.x(), y = gear.y();
+			int x = left + 25, y = gear.y();
 			k.soft(g, x, y, 54, 94);
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 3, y + 3, x + 51, y + 91, 38, .0625f, mx, my, minecraft.player);
 		}
 		for (int i = 0; i < 4; i++) {
 			int y = gear.y() + i * 24;
-			k.bigSlot(g, cols + 24, y, false);
-			k.bigSlot(g, cols + 48, y, false);
-			show(g, Side.EQUIPMENT[i], cols + 24, y, Skin.Icon.ACCESSORY);
+			k.bigSlot(g, left, y, false);
+			k.bigSlot(g, right, y, false);
+			show(g, Side.EQUIPMENT[i], left, y, Skin.Icon.ACCESSORY);
 		}
 		if (GuiMod.STATS.defense > 0) {                 // like Terraria: your defense right by your armor
 			String d = String.format(java.util.Locale.ROOT, "%,d", GuiMod.STATS.defense);
-			int dx = width - 8 - font.width(d);
-			outlined(g, d, dx, gear.y() + 101);
-			Skin.shield(g, dx - 19, gear.y() + 97);
+			Skin.shield(g, right + 26, gear.y() + 3);
+			outlined(g, d, right + 44, gear.y() + 7);
 		}
-		k.bigSlot(g, cols, gear.y(), true);
-		show(g, Side.pet, cols, gear.y(), Skin.Icon.PETS);
+		k.bigSlot(g, row, below, true);
+		show(g, Side.pet, row, below, Skin.Icon.PETS);
 		drawQuick(g);
 	}
 
@@ -78,11 +79,11 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
 		super.extractTooltip(g, mx, my);
 		moneyTips(g, BAG_Y + BAG_H + 6, mx, my);
-		if (over(cols, gear.y(), 22, 22, mx, my)) tip(g, Side.pet, "Pet", mx, my);
+		if (over(row, below, 22, 22, mx, my)) tip(g, Side.pet, "Pet", mx, my);
 		for (int i = 0; i < 4; i++) {
 			int y = gear.y() + i * 24;
-			if (over(cols + 24, y, 22, 22, mx, my)) tip(g, Side.EQUIPMENT[i], GEAR[i], mx, my);
-			else if (over(cols + 48, y, 22, 22, mx, my) && (hoveredSlot == null || !hoveredSlot.hasItem())) g.setTooltipForNextFrame(font, Component.literal(ARMOR[i]), mx, my);
+			if (over(left, y, 22, 22, mx, my)) tip(g, Side.EQUIPMENT[i], GEAR[i], mx, my);
+			else if (over(right, y, 22, 22, mx, my) && (hoveredSlot == null || !hoveredSlot.hasItem())) g.setTooltipForNextFrame(font, Component.literal(ARMOR[i]), mx, my);
 		}
 	}
 
@@ -93,8 +94,8 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubled) {
-		if (over(cols, gear.y(), 22, 22, e.x(), e.y())) { Screens.open("pets"); return true; }
-		if (over(cols + 24, gear.y(), 22, 94, e.x(), e.y())) { Screens.open("equipment"); return true; }
+		if (over(row, below, 22, 22, e.x(), e.y())) { Screens.open("pets"); return true; }
+		if (over(left, gear.y(), 22, 94, e.x(), e.y())) { Screens.open("equipment"); return true; }
 		return super.mouseClicked(e, doubled);
 	}
 }

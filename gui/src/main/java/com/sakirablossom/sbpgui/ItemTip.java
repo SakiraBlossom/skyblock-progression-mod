@@ -168,34 +168,43 @@ final class ItemTip {
 		int sw = g.guiWidth() - 8 - 2 * SIDE, inset = tier >= Rarity.EPIC.ordinal() ? 4 : 0, sh = g.guiHeight() - 8 - TOP - BOTTOM - inset;
 		int want = Math.max(tier >= Rarity.EPIC.ordinal() ? 150 : 110, Math.max(font.width(text.getFirst()), font.width(under)) + 26);
 		for (Component c : body) want = Math.max(want, font.width(c) + 12);
-		float scale = 1;
-		int inner = 0, h = 0;
+		// The letters always keep their size. A long text first makes the box taller, then wider, then it gets columns side by side.
+		int most = sw - 2 * PAD, inner = 0, h = 0;
+		int[] cut = null;
 		List<Row> rows = List.of();
-		// Long texts get smaller letters, but only in steps that keep every letter pixel even. The frame never shrinks.
-		int gs = (int) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
-		float less = gs >= 3 ? (gs - 1f) / gs : gs == 2 ? .5f : 1, least = gs >= 4 ? (float) ((gs + 1) / 2) / gs : less;
-		for (float[] t : new float[][]{{230, 1}, {320, 1}, {340, less}, {480, less}, {480, least}}) {
-			scale = t[1];
-			inner = Math.max(90, Math.min(Math.min(want, (int) t[0]), (int) (sw / scale) - 2 * PAD));
+		for (int wide : new int[]{230, 320}) {
+			inner = Math.max(90, Math.min(Math.min(want, wide), most));
 			rows = rows(font, body, inner);
-			h = HEAD + (rows.isEmpty() ? 6 : 6 + rows.stream().mapToInt(Row::height).sum() + 8);
-			if (h * scale <= sh) break;
+			h = HEAD + (rows.isEmpty() ? 6 : 14 + height(rows, 0, rows.size()));
+			if (h <= sh) { cut = new int[]{0, rows.size()}; break; }
 		}
-		// Still too long? Show what fits and scroll with the mouse wheel.
-		int room = (int) (sh / scale) - HEAD - 26, to = rows.size();
+		for (int n = 2; cut == null && n <= 4; n++) {
+			inner = Math.min(Math.min(want, 230), (most - (n - 1) * GAP) / n);
+			if (inner < 118) break;
+			rows = rows(font, body, inner);
+			cut = columns(rows, n, sh - HEAD - 14);
+		}
+		// Still too long, even with columns? Show what fits and scroll with the mouse wheel.
 		hidden = 0;
-		if (h * scale > sh) {
-			int sum = 0;
+		if (cut == null) {
+			inner = Math.max(90, Math.min(Math.min(want, 320), most));
+			rows = rows(font, body, inner);
+			int room = sh - HEAD - 26, to = rows.size(), sum = 0;
 			hidden = rows.size();
 			for (int i = rows.size() - 1; i >= 0 && sum + rows.get(i).height() <= room; i--) { sum += rows.get(i).height(); hidden = i; }
 			scroll = Math.clamp(scroll, 0, hidden);
 			sum = 0;
 			to = scroll;
 			while (to < rows.size() && sum + rows.get(to).height() <= room) sum += rows.get(to++).height();
+			cut = new int[]{scroll, to};
 			h = HEAD + 26 + room;
-		} else scroll = 0;
-
-		int w = inner + 2 * PAD, rw = (int) Math.ceil(w * scale), rh = (int) Math.ceil(h * scale) + inset;
+		} else {
+			scroll = 0;
+			int tall = 0;
+			for (int c = 0; c + 1 < cut.length; c++) tall = Math.max(tall, height(rows, cut[c], cut[c + 1]));
+			h = HEAD + (rows.isEmpty() ? 6 : 14 + tall);
+		}
+		int cols = cut.length - 1, w = cols * inner + (cols - 1) * GAP + 2 * PAD, rw = w, rh = h + inset;
 		int x = mx + 14 + SIDE + rw <= g.guiWidth() - 4 - SIDE ? mx + 14 + SIDE : mx - 14 - SIDE - rw;
 		x = Math.clamp(x, 4 + SIDE, Math.max(4 + SIDE, g.guiWidth() - 4 - SIDE - rw));
 		int y = Math.clamp(my - 14, 4 + TOP, Math.max(4 + TOP, g.guiHeight() - 4 - BOTTOM - rh));
@@ -203,31 +212,66 @@ final class ItemTip {
 		g.nextStratum();
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
-		box(g, rw, rh, Math.round(HEAD * scale) + inset, tier, color, deco, style);
+		box(g, rw, rh, HEAD + inset, tier, color, deco, style);
 		g.pose().pushMatrix();
 		g.pose().translate(0, inset);                                    // room for the ornament in the middle
-		g.pose().scale(scale, scale);
 
 		// header: item in its rarity slot, name, kind
 		g.fill(8, 7, 26, 25, 0x90000000);
 		if (r != null) r.slot(g, 9, 8);
 		g.item(stack, 9, 8);
 		boolean two = !under.isEmpty();
-		g.text(font, font.split(text.getFirst(), inner - 22).getFirst(), 31, two ? 7 : 12, 0xFFFFFFFF, true);
+		g.text(font, font.split(text.getFirst(), w - 2 * PAD - 22).getFirst(), 31, two ? 7 : 12, 0xFFFFFFFF, true);
 		if (two) g.text(font, under, 31, 18, 0xFF000000 | Skin.mix(color, 0xFFFFFF, .3f), false);
 
 		int ty = HEAD + 6;
-		for (int i = scroll; i < to; i++) { row(g, font, rows.get(i), ty, w, inner, deco); ty += rows.get(i).height(); }
+		for (int c = 0; c < cols; c++) {
+			g.pose().pushMatrix();
+			g.pose().translate(c * (inner + GAP), 0);
+			int yy = ty, i = cut[c];
+			while (cols > 1 && i < cut[c + 1] && blank(rows.get(i))) i++;
+			for (; i < cut[c + 1]; i++) { row(g, font, rows.get(i), yy, inner + 2 * PAD, inner, deco); yy += rows.get(i).height(); }
+			if (c > 0) g.fill(PAD - GAP / 2 - 1, ty, PAD - GAP / 2, h - 10, 0x50000000 | Skin.mix(color, 0xFFFFFF, .2f));
+			g.pose().popMatrix();
+		}
 		if (hidden > 0) {
 			String t = scroll < hidden ? "Scroll for more" : "That's all";
 			g.text(font, t, (w - font.width(t)) / 2, h - 14, 0xFFB9AFC4, false);
-			int track = h - HEAD - 12, bar = Math.max(8, track * (to - scroll) / rows.size());
+			int track = h - HEAD - 12, bar = Math.max(8, track * (cut[1] - scroll) / rows.size());
 			g.fill(w - 6, HEAD + 5, w - 5, HEAD + 5 + track, 0x50FFFFFF);
 			g.fill(w - 6, HEAD + 5 + (track - bar) * scroll / hidden, w - 5, HEAD + 5 + (track - bar) * scroll / hidden + bar, 0xFF000000 | color);
 		}
 		g.pose().popMatrix();
 		ornaments(g, rw, rh, tier, color, kind, fam, style);
 		g.pose().popMatrix();
+	}
+
+	private static final int GAP = 18;
+	private static boolean blank(Row r) { return r.left() == null && r.height() == 4; }
+	private static int height(List<Row> rows, int from, int to) { int n = 0; for (int i = from; i < to; i++) n += rows.get(i).height(); return n; }
+
+	/** Where every column starts: as even as possible, and sections stay together when they can. Null if it doesn't fit. */
+	private static int[] columns(List<Row> rows, int n, int room) {
+		for (int loose = 0; loose < 2; loose++)
+			for (int tall = height(rows, 0, rows.size()) / n; tall <= room; tall += 5) {
+				int[] cut = new int[n + 1];
+				int i = 0;
+				for (int c = 0; c < n; c++) {
+					cut[c] = i;
+					int used = 0;
+					while (i < rows.size()) {
+						int e = i;
+						if (loose == 0) while (e < rows.size() && !blank(rows.get(e))) e++;
+						e = Math.max(i + 1, e);
+						int part = height(rows, i, e);
+						if (used + part > tall) break;
+						used += part;
+						i = e;
+					}
+				}
+				if (i >= rows.size()) { cut[n] = rows.size(); return cut; }
+			}
+		return null;
 	}
 
 	private static void row(GuiGraphicsExtractor g, Font font, Row r, int y, int w, int inner, int deco) {
