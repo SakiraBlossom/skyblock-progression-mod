@@ -13,7 +13,6 @@ import java.util.Locale;
 /** The new HUD: hotbar at the top left, bars at the top right. Everything is drawn from what the game already shows. */
 public final class HudView {
 	private static final int SLOT = 22, GAP = 2, LEFT = 8, SLOTS_Y = 6, NAME_Y = SLOTS_Y + SLOT + 4;
-	private static final int HOTBAR_RIGHT = LEFT + 9 * SLOT + 8 * GAP;
 	private static final int BARS_HEIGHT = 8 + 2 * Bars.HEIGHT + 2;
 	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;
 
@@ -32,14 +31,6 @@ public final class HudView {
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
 		// Potion effects sit where the bars are now.
 		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT);
-		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, old -> (g, t) -> {
-			int mid = g.guiWidth() / 2;
-			boolean tight = GuiMod.active() && (mid - 91 < HOTBAR_RIGHT + 4 || mid + 91 > g.guiWidth() - Bars.WIDTH - 12);
-			g.pose().pushMatrix();
-			if (tight) g.pose().translate(0, BARS_HEIGHT);
-			old.extractRenderState(g, t);
-			g.pose().popMatrix();
-		});
 	}
 
 	private static void hide(Identifier id) {

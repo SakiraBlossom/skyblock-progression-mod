@@ -27,8 +27,10 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/item replace entity @a hotbar.2 with golden_apple 16");
 			world.getServer().runCommand("/item replace entity @a hotbar.8 with nether_star");
 			world.getServer().runCommand("/effect give @a speed 100");
-			world.getServer().runCommand("/bossbar add test:boss \"Boss\"");
+			world.getServer().runCommand("/bossbar add test:boss \"Lapis Zombie Lord\"");
 			world.getServer().runCommand("/bossbar set test:boss players @a");
+			world.getServer().runCommand("/bossbar set test:boss color purple");
+			world.getServer().runCommand("/bossbar set test:boss value 82");
 			world.getServer().runCommand("/experience set @a 27 levels");
 			world.getServer().runCommand("/experience set @a 50 points");
 			context.waitTicks(40);
@@ -51,6 +53,8 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
 			context.waitTicks(5);
+			world.getServer().runCommand("/bossbar set test:boss value 64");
+			context.waitTicks(9);
 			context.takeScreenshot("2-crystal-starlight-55");
 
 			world.getServer().runCommand("/damage @a[limit=1] 7");
@@ -63,6 +67,12 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/experience set @a 128 levels");
 			world.getServer().runCommand("/experience set @a 10 points");
 			context.waitTicks(3);
+			world.getServer().runCommand("/bossbar set test:boss value 7");
+			world.getServer().runCommand("/bossbar add test:two \"A Very Long Boss Name That Needs Much More Room\"");
+			world.getServer().runCommand("/bossbar set test:two players @a");
+			world.getServer().runCommand("/bossbar set test:two color yellow");
+			world.getServer().runCommand("/bossbar set test:two value 100");
+			context.waitTicks(40);
 			context.takeScreenshot("3-gold-prismatic-low");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
