@@ -49,7 +49,7 @@ public final class DubbingMod implements ClientModInitializer {
 			.then(ClientCommands.literal("on").executes(c -> { settings.on = true; save(); say("Voices are on."); return Command.SINGLE_SUCCESS; }))
 			.then(ClientCommands.literal("off").executes(c -> { settings.on = false; Voice.stop(); save(); say("Voices are off. New lines are still collected."); return Command.SINGLE_SUCCESS; }))
 			.then(ClientCommands.literal("mumble").executes(c -> { settings.babble = !settings.babble; save(); say("Mumbling for lines without a recording: " + (settings.babble ? "on" : "off")); return Command.SINGLE_SUCCESS; }))
-			.then(ClientCommands.literal("folder").executes(c -> { Util.getPlatform().openPath(DIR); return Command.SINGLE_SUCCESS; }))
+			.then(ClientCommands.literal("folder").executes(c -> { Util.getPlatform().openUri(DIR.toUri()); return Command.SINGLE_SUCCESS; }))
 			.then(ClientCommands.literal("test").executes(c -> { heard("[NPC] Test: Hello there! Can you hear me? This is how lines without a recording sound."); return Command.SINGLE_SUCCESS; }))));
 	}
 
