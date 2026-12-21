@@ -9,9 +9,10 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,12 +50,17 @@ public final class DubbingMod implements ClientModInitializer {
 			.then(ClientCommands.literal("on").executes(c -> { settings.on = true; save(); say("Voices are on."); return Command.SINGLE_SUCCESS; }))
 			.then(ClientCommands.literal("off").executes(c -> { settings.on = false; Voice.stop(); save(); say("Voices are off. New lines are still collected."); return Command.SINGLE_SUCCESS; }))
 			.then(ClientCommands.literal("mumble").executes(c -> { settings.babble = !settings.babble; save(); say("Mumbling for lines without a recording: " + (settings.babble ? "on" : "off")); return Command.SINGLE_SUCCESS; }))
-			.then(ClientCommands.literal("folder").executes(c -> { Util.getPlatform().openUri(DIR.toUri()); return Command.SINGLE_SUCCESS; }))
+			.then(ClientCommands.literal("folder").executes(c -> { link(); return Command.SINGLE_SUCCESS; }))
 			.then(ClientCommands.literal("test").executes(c -> { heard("[NPC] Test: Hello there! Can you hear me? This is how lines without a recording sound."); return Command.SINGLE_SUCCESS; }))));
 	}
 
 	private static void save() { try { Files.writeString(SETTINGS, new GsonBuilder().setPrettyPrinting().create().toJson(settings)); } catch (IOException e) { LOG.warn("Couldn't save the settings", e); } }
 	private static void say(String t) { var p = Minecraft.getInstance().player; if (p != null) p.sendSystemMessage(Component.literal("[Dubbing] " + t)); }
+
+	private static void link() {
+		var p = Minecraft.getInstance().player;
+		if (p != null) p.sendSystemMessage(Component.literal("[Dubbing] Click here to open the folder").withStyle(s -> s.withColor(ChatFormatting.AQUA).withUnderlined(true).withClickEvent(new ClickEvent.OpenFile(DIR.toAbsolutePath()))));
+	}
 
 	private static void status() {
 		long made = KNOWN.stream().filter(f -> Files.exists(VOICES.resolve(f))).count();
