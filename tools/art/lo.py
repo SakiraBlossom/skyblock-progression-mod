@@ -285,7 +285,8 @@ if __name__=='__main__':
     for j,(L,m) in enumerate(((V.HEARTS,V.HM),(V.DROPS,V.DM))):
         for i,o in enumerate([f() for f in L]+[V.dead(m)]): A.paste(o,128+i*32,j*32)
     for i,o in enumerate(g['minis']()): A.paste(o,128+i%8*20,64+i//8*20)
-    for i,(k,(f,p)) in enumerate(g['EMB'].items()): A.paste(sculpt(draw(30,28,f),{a:H(b) for a,b in p.items()},.1),128+i%8*32,112)
+    import buttons as BB
+    for i,k in enumerate(BB.BOSS): A.paste(BB.pic(k,BB.BOSS).up(),128+i%8*32,112)
     A.img().save('out/vitals.png')
     ns=list(THEMES); im=Image.new('RGB',(4*304,3*216),'#5f86bd'); LQ=Image.open('out/liquids.png'); VT=Image.open('out/vitals.png')
     for i,n in enumerate(['blossom','gold','crystal','storybook','ocean','amethyst','honey','ember','night','dragon','superior','meadow']):

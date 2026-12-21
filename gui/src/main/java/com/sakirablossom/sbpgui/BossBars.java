@@ -22,7 +22,7 @@ public final class BossBars {
 
 	private static final long OPENS = 650, CLOSES = 900;
 	/** Remembers a bar a little longer than the game does, so it can close nicely. */
-	private static final class Trail { float shown, last; long hitAt, since, gone; int fill, color; Component name; }
+	private static final class Trail { float shown, last; long hitAt, since, gone; int fill, color; Component name; boolean boss; }
 	private static final Map<UUID, Trail> TRAILS = new HashMap<>();
 	private static long lastFrame = 0;
 
@@ -44,7 +44,7 @@ public final class BossBars {
 			Trail t = TRAILS.get(e.getId());
 			float p = Math.clamp(e.getProgress(), 0f, 1f);
 			if (t == null) { t = new Trail(); t.shown = t.last = p; t.since = now; TRAILS.put(e.getId(), t); }
-			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = e.getName();
+			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || emblem(plain) > 0 || plain.contains("\u2764"); remember(e.getName().getString());
 			if (p < t.last - .0005f) t.hitAt = now;
 			t.last = p;
 			if (p >= t.shown) t.shown = p;
@@ -70,8 +70,36 @@ public final class BossBars {
 		int cut = Math.round((w + 14) * open);
 		if (cut < 3) return;
 		g.enableScissor(x + w + 8 - cut, y - 4, x + w + 10, y + HEIGHT + 4);
-		if (isBoss(t.name.getString())) bar(g, t.name, t.fill, p, t.shown, x, y, w, now); else quest(g, t.name, t.color, p, t.shown, x, y, w, now);
+		if (t.boss && isBoss(t.name.getString())) bar(g, t.name, t.fill, p, t.shown, x, y, w, now); else quest(g, t.name, t.color, p, t.shown, x, y, w, now);
 		g.disableScissor();
+	}
+
+	/** Hypixel fills some names up with blanks, which would make the text tiny. One blank is enough. */
+	private static Component tidy(Component name) {
+		net.minecraft.network.chat.MutableComponent out = Component.empty();
+		boolean[] gap = {true};
+		StringBuilder waiting = new StringBuilder();
+		name.visit((style, s) -> {
+			StringBuilder b = new StringBuilder();
+			for (int c : s.codePoints().toArray()) {
+				boolean blank = Character.isWhitespace(c) || Character.isSpaceChar(c) || c == 0x2800 || c == 0x3164 || Character.getType(c) == Character.FORMAT || Character.getType(c) == Character.CONTROL;
+				if (blank) { if (!gap[0]) { gap[0] = true; waiting.append(' '); } continue; }
+				b.append(waiting); waiting.setLength(0);
+				b.appendCodePoint(c); gap[0] = false;
+			}
+			if (!b.isEmpty()) out.append(Component.literal(b.toString()).withStyle(style));
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		return out;
+	}
+
+	private static final java.util.LinkedHashSet<String> LAST = new java.util.LinkedHashSet<>();
+	private static void remember(String s) { if (LAST.add(s) && LAST.size() > 12) LAST.removeFirst(); }
+	/** For /sbpgui bars: the last texts exactly as they came, unusual characters as numbers. */
+	static java.util.List<String> last() {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		for (String s : LAST) { StringBuilder b = new StringBuilder(); for (char c : s.toCharArray()) b.append(c >= 32 && c < 127 ? String.valueOf(c) : String.format("\\u%04X", (int) c)); out.add(b.toString()); }
+		return out;
 	}
 
 	/** Hypixel also uses boss bars for objectives, events and timers. Those have a word with a colon, or name an event. */
@@ -87,8 +115,8 @@ public final class BossBars {
 		// big percentage on the left
 		String pct = p >= 1 ? "100%" : p < .1f ? String.format(java.util.Locale.ROOT, "%.1f%%", p * 100) : Math.round(p * 100) + "%";
 		int nw = font.width(name);
-		// Notices (always full) with a long text don't need the percentage.
-		boolean notice = p >= 1 && nw > w - 26 - font.width(pct) * 2;
+		// Notices are always full, so they don't need the percentage.
+		boolean notice = p >= 1;
 		int pw = notice ? 0 : font.width(pct) * 2;
 		g.pose().pushMatrix();
 		g.pose().translate(x + 8, y);
