@@ -39,7 +39,7 @@ public final class HudView {
 		shift(VanillaHudElements.AIR_BAR, 10);
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
 		// Potion effects sit where the bars are now.
-		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT, 22);
+		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT + 8, 26);
 	}
 
 	private static void hide(Identifier id) {
@@ -131,13 +131,13 @@ public final class HudView {
 		hpShown = glide(hpShown, s.healthPart(mc)); mpShown = glide(mpShown, s.manaPart());
 		String hp = label(s.healthNow(mc), s.maxHealth), mp = label(s.mana, s.maxMana);
 		if (c.style == Bars.Style.HEARTS) {
-			// Terraria's classic places: the number on top, two rows of hearts below, the mana in a column at the edge
-			int step = Bars.step(seg), col = g.guiWidth() - 20, x = col - 5 - 10 * step;
-			boolean health = s.knowsHealth() && (c.numbers || in(x, 0, 10 * step, 44, mouseX, mouseY)), mana = s.knowsMana() && (c.numbers || in(col - 2, 0, 22, 146, mouseX, mouseY));
-			Bars.hearts(g, x, 14, step, GuiMod.look(), hpShown);
-			Bars.drops(g, col, 4, 14, true, GuiMod.manaLook(), mpShown);
-			if (health) outlined(g, mc, "Life: " + hp, x + 5 * step - mc.font.width("Life: " + hp) / 2, 4);
-			if (mana) outlined(g, mc, "Mana: " + mp, col - 6 - mc.font.width("Mana: " + mp), 47);
+			// the places Terraria uses: the number on top, two rows of hearts below, the mana in a column at the edge
+			int col = g.guiWidth() - 25, x = col - 183;
+			boolean health = s.knowsHealth() && (c.numbers || in(x, 0, 180, 50, mouseX, mouseY)), mana = s.knowsMana() && (c.numbers || in(col, 0, 25, 172, mouseX, mouseY));
+			Bars.hearts(g, x, 10, GuiMod.look(), hpShown);
+			Bars.drops(g, col, 1, GuiMod.manaLook(), mpShown);
+			if (health) outlined(g, mc, "Life: " + hp, x + 85 - mc.font.width("Life: " + hp) / 2, 3);
+			if (mana) outlined(g, mc, "Mana: " + mp, col - 6 - mc.font.width("Mana: " + mp), 52);
 			return;
 		}
 		int x = g.guiWidth() - Bars.width(seg) - 6, y = 3;

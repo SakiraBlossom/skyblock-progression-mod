@@ -102,7 +102,7 @@ public final class MenuShots implements FabricClientGameTest {
 			world.getServer().runCommand("/give @a wheat 12"); world.getServer().runCommand("/give @a diamond 3"); world.getServer().runCommand("/clear @a lapis_lazuli 5");
 			context.waitTicks(12);
 			context.takeScreenshot("b0-hud");
-			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.HEARTS; }); context.waitTicks(5); context.takeScreenshot("b0-hud-hearts");
+			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.HEARTS; }); context.waitTicks(130); context.takeScreenshot("b0-hud-hearts");
 			context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); context.waitForScreen(BagScreen.class); context.waitTicks(5); context.takeScreenshot("b0-bag-hearts");
 			context.setScreen(() -> null); menu(context, world, "Your Skills", MenuShots::skills); context.takeScreenshot("b0-skills-hearts"); close(context);
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.FRAMED; });

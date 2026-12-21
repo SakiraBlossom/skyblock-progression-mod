@@ -193,6 +193,13 @@ public enum Skin {
 		int w = Math.min(210, right - left);
 		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
 	}
+	/** Metal frame with 2 x 10 heart sockets (184 x 46), or 10 drop sockets below each other (24 x 176). The sockets get a dark shade of rgb. */
+	void sockets(GuiGraphicsExtractor g, int x, int y, boolean drops, int rgb) {
+		Identifier t = file("hearts_" + name().toLowerCase(java.util.Locale.ROOT));
+		int dark = 0xF0000000 | mix(rgb, 0x120A16, .74f), w = drops ? 24 : 184, h = drops ? 176 : 46;
+		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, drops ? 456 : 0, drops ? 0 : 100, w, h, w * 2, h * 2, 512, 352, dark);
+		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, drops ? 400 : 0, 0, w, h, w * 2, h * 2, 512, 352);
+	}
 	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 0 = beating, 1 = whole, then smaller and smaller down to 7; every size is its own drawing. */
 	static void heart(GuiGraphicsExtractor g, int x, int y, int look, int size, float alpha) { g.blit(RenderPipelines.GUI_TEXTURED, HEARTS, x, y, size * 44, look * 44, 22, 22, 44, 44, 352, 528, Math.round(alpha * 255) << 24 | 0xFFFFFF); }
 	/** Small versions (9 x 9) of a few icons. False if there is none. */

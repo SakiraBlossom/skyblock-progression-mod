@@ -118,6 +118,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
 			context.takeScreenshot("9-mana-hearts");
+			world.getServer().runCommand("/effect give @a instant_health 1 1"); context.waitTicks(15); world.getServer().runCommand("/damage @a[limit=1] 0.5"); GuiMod.config().numbers = true;
 			bar(world, "\u00A7c1,130/2,000\u2764     \u00A7b640/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-half");
 			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-last");
 			GuiMod.pretend = false;

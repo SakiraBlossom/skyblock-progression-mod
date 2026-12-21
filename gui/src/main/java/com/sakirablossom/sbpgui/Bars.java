@@ -104,16 +104,15 @@ public final class Bars {
 		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
 	}
 
-	/** Distance between two hearts in a row; closer together when there is little room. */
-	static int step(int seg) { return Math.min(16, width(seg) / 10); }
-
-	/** Like Terraria's classic look: the heart you are losing shrinks and fades, lost ones are gone, and the last one left beats. */
-	static void hearts(GuiGraphicsExtractor g, int x, int y, int step, Look look, float part) {
-		for (int i = 0; i < 20; i++) one(g, x + i % 10 * step, y + i / 10 * 15, look.ordinal(), part * 20 - i, true);
+	/** Like Terraria's fancy look: every heart sits in its own socket. The heart you are losing shrinks and fades, and the last one left beats. */
+	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part) {
+		Skin.now().sockets(g, x, y, false, look.color);
+		for (int i = 0; i < 20; i++) one(g, x + 4 + i % 10 * 16, y + 5 + i / 10 * 17, look.ordinal(), part * 20 - i, true);
 	}
-	/** Ten drops, below each other or in a row. They empty from the end. */
-	static void drops(GuiGraphicsExtractor g, int x, int y, int step, boolean down, ManaLook look, float part) {
-		for (int i = 0; i < 10; i++) one(g, down ? x : x + i * step, down ? y + i * step : y, 6 + look.ordinal(), part * 10 - i, false);
+	/** The drops hang below each other in a frame of their own, 24 x 176. They empty from the bottom. */
+	static void drops(GuiGraphicsExtractor g, int x, int y, ManaLook look, float part) {
+		Skin.now().sockets(g, x, y, true, look.color);
+		for (int i = 0; i < 10; i++) one(g, x + 4, y + 10 + i * 15, 6 + look.ordinal(), part * 10 - i, false);
 	}
 	/** left: how much of this heart and the ones after it is still there. */
 	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, boolean beats) {
