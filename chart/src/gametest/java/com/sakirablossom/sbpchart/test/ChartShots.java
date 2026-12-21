@@ -42,7 +42,7 @@ public final class ChartShots implements FabricClientGameTest {
 			open(context, "m3:enter-the-crystal-hollows", "m3");
 			context.takeScreenshot("4-step");
 			context.runOnClient(mc -> { Skin.use(Skin.STORYBOOK); ((ChartScreen) mc.gui.screen()).show("start:library-card-librarian", null); });
-			context.getInput().setCursorPos(480, 207); context.waitTicks(1); context.getInput().pressMouse(0); context.waitTicks(4);
+			context.getInput().setCursorPos(400, 36); context.waitTicks(1); context.getInput().pressMouse(0); context.waitTicks(4);
 			context.takeScreenshot("5-quests-storybook");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.CRYSTAL); ((ChartScreen) mc.gui.screen()).show(null, null); });
 			context.waitTicks(4);
@@ -64,7 +64,7 @@ public final class ChartShots implements FabricClientGameTest {
 			context.runOnClient(mc -> ChartMod.testMap("hub", "Fisherwoman Enid", 2.6)); context.waitTicks(4); context.takeScreenshot("9-map-zoom");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.AMETHYST); ChartMod.testMap("rift", null, 1); }); context.waitTicks(4); context.takeScreenshot("9-map-rift-scale4");
 			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); Skin.use(Skin.BLOSSOM); ChartMod.open(); });
-			context.getInput().setCursorPos(1120, 440); context.waitTicks(4); context.takeScreenshot("9-peek");
+			context.getInput().setCursorPos(1160, 440); context.waitTicks(4); context.takeScreenshot("9-peek");
 			context.setScreen(() -> null);
 		}
 	}

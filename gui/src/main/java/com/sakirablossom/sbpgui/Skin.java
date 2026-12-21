@@ -66,9 +66,10 @@ public enum Skin {
 
 	public void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
-		int o = this == BLOSSOM ? 2 : this == STORYBOOK ? 3 : this == GOLD ? 2 : 1;
+		int o = 1;
 		part(g, x - o, y - o, 0, 144, 32, 32); part(g, x + w - 16 + o, y - o, 32, 144, 32, 32);
 		part(g, x - o, y + h - 16 + o, 64, 144, 32, 32); part(g, x + w - 16 + o, y + h - 16 + o, 96, 144, 32, 32);
+		if (w >= 90) part(g, x + w / 2 - 16, y + h - 8, 128, 144, 64, 24);
 	}
 
 	/** A calm panel with a thin frame, for everything around item slots. */
@@ -89,13 +90,65 @@ public enum Skin {
 		part(g, x + 6 + full, y, 56, 96, 52, 40);
 	}
 
-	void heart(GuiGraphicsExtractor g, int x, int y, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 108, 96, 12, 11, 24, 22, 256, 256, 0xFF000000 | lift(rgb)); }
-	void drop(GuiGraphicsExtractor g, int x, int y, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 136, 96, 10, 13, 20, 26, 256, 256, 0xFF000000 | lift(rgb)); }
+	private static Identifier file(String name) { return Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/" + name + ".png"); }
+	private static final Identifier VITALS = file("vitals"), SEALS = file("seals");
+	/** Part of the picture with hearts, drops, bar fillings and boss emblems; all sizes in picture pixels, alpha 0 to 1. */
+	static void vital(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h, float alpha) {
+		int al = Math.round(alpha * 255);
+		if (w > 0 && h > 0 && al > 3) g.blit(RenderPipelines.GUI_TEXTURED, VITALS, x, y, u, v, w / 2, h / 2, w, h, 512, 512, al << 24 | 0xFFFFFF);
+	}
+	/** Fills a bar (10 high) with one of the moving liquids. */
+	static void liquid(GuiGraphicsExtractor g, int x, int y, int w, int row, int shift, float alpha) {
+		int off = Math.floorMod(shift, 64);
+		for (int px = 0; px < w; ) { int n = Math.min(64 - off, w - px); vital(g, x + px, y, off * 2, row * 20, n * 2, 20, alpha); px += n; off = 0; }
+	}
+
+	// ---- boss bar: round piece, frame, pointed end, marker, tab
+	void bossMedal(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 48, 196, 52, 52); }
+	void bossFrame(GuiGraphicsExtractor g, int x, int y, int w) {
+		for (int px = 0; px < w - 20; px += 16) part(g, x + px, y, 148, 194, Math.min(16, w - 20 - px) * 2, 40);
+		part(g, x + w - 20, y, 104, 194, 40, 40);
+	}
+	void bossMarker(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 184, 198, 14, 32); }
+	void bossTab(GuiGraphicsExtractor g, int x, int y, int w) { nine(g, x, y, w, 16, 200, 196, 48, 32, 16); }
+
+	// ---- the quest book: always paper, the cover follows the theme
+	public static final int INK = 0xFF4A2B22, INK_SOFT = 0xFF8A6248;
+	public int inkAccent() { return 0xFF000000 | mix(accent & 0xFFFFFF, 0x6A1A1E, .62f); }
+	/** A branch color that can be read on paper. */
+	public static int onPaper(int rgb) { return 0xFF000000 | mix(rgb & 0xFFFFFF, 0x301418, .48f); }
+	private void book(GuiGraphicsExtractor g, int x, int y, int w, int h, int u, int v, int sw, int sh, int c) {
+		Skin me = this;
+		Identifier t = file("book_" + me.name().toLowerCase(java.util.Locale.ROOT));
+		int W = w * 2, H = h * 2, mw = sw - 2 * c, mh = sh - 2 * c;
+		for (int py = 0; py < H; ) {
+			int sv, dh;
+			if (py < c) { sv = v; dh = Math.min(c, H); } else if (py >= H - c) { sv = v + sh - c; dh = H - py; } else { sv = v + c; dh = mh > 0 ? Math.min(mh, H - c - py) : H - c - py; }
+			for (int px = 0; px < W; ) {
+				int su, dw;
+				if (px < c) { su = u; dw = c; } else if (px >= W - c) { su = u + sw - c; dw = W - px; } else { su = u + c; dw = Math.min(mw, W - c - px); }
+				g.blit(RenderPipelines.GUI_TEXTURED, t, x + px / 2, y + py / 2, su, sv, dw / 2, dh / 2, dw, dh, 256, 256);
+				px += dw;
+			}
+			py += dh;
+		}
+	}
+	/** Open book: cover, then the left page up to "mid" and the right page after it. */
+	public void openBook(GuiGraphicsExtractor g, int x, int y, int w, int h, int mid) {
+		book(g, x, y, w, h, 0, 0, 96, 96, 32);
+		book(g, x + 7, y + 5, mid - x - 7, h - 12, 96, 0, 96, 96, 32);
+		book(g, mid, y + 5, x + w - 7 - mid, h - 12, 0, 96, 96, 96, 32);
+	}
+	public void tab(GuiGraphicsExtractor g, int x, int y, int w, boolean on) { book(g, x, y, w, 20, on ? 172 : 124, 96, 48, 40, 18); }
+	public void flag(GuiGraphicsExtractor g, int x, int y, int color) { g.blit(RenderPipelines.GUI_TEXTURED, file("book_" + name().toLowerCase(java.util.Locale.ROOT)), x, y, color * 52, 222, 26, 17, 52, 34, 256, 256); }
+	/** Paper strip for a row in a list: 0 = normal, 1 = under the mouse, 2 = chosen. */
+	public void strip(GuiGraphicsExtractor g, int x, int y, int w, int h, int state) { book(g, x, y, w, h, state == 1 ? 172 : 124, state == 2 ? 180 : 140, 48, 40, 10); }
+	public void banner(GuiGraphicsExtractor g, int x, int y, int w) { book(g, x, y, w, 14, 192, 8, 64, 28, 8); }
+	/** Round setting with ornament lines, 64 x 24. */
+	public void seal(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, SEALS, x, y, ordinal() % 2 * 128, ordinal() / 2 * 48, 64, 24, 128, 48, 256, 336); }
+
 	/** Defense shield, 16 x 16. */
 	static void shield(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tips.png"), x, y, 80, 232, 16, 16, 16, 16, 256, 256); }
-
-	/** The picture is light gray, so the color needs a little more light. */
-	private static int lift(int rgb) { return mix(rgb, 0xFFFFFF, .16f); }
 
 	static int mix(int a, int b, float k) {
 		int r = 0;

@@ -58,13 +58,7 @@ public final class Bars {
 		}
 	}
 
-	private static final int[] GALAXY = {0x2F6BE8, 0x3F55E0, 0x5148D8, 0x673FD2, 0x7E3BCE, 0x9A3CCB, 0xB545C6, 0xC94FB4, 0xB545C6, 0x9A3CCB};
-	private static final int BLOOD = 0x8A1420, HOLE = 0x1C1622, WHITE = 0xFFFFFF;
-	private static final int[] RAINBOW = {0xE8435A, 0xF0782A, 0xF2BD2E, 0x8FCE4A, 0x3FC28A, 0x38BCD0, 0x3F8DF0, 0x7A6BF0, 0xB85FE0, 0xF06AB0};
-	private static final int[][] CRACK_CAP = {{9, 6}, {9, 7}, {8, 8}, {7, 9}, {8, 10}, {9, 11}, {8, 12}, {8, 13}};
-	private static final int[][] CRACK_HEART = {{4, 1}, {3, 2}, {4, 3}, {3, 4}, {4, 5}};
-	private static final String[] HEART = {".aa..aa.", "acaaaaab", "aaaaaaab", "aaaaaaab", ".aaaaab.", "..aaab..", "...ab..."};
-	private static final String[] DROP = {"...a....", "...aa...", "..caab..", ".caaaab.", ".caaaab.", ".aaaaab.", "..aabb.."};
+	private static final int HOLE = 0x140E1A, DEAD = 12;
 
 	private Bars() {}
 
@@ -85,119 +79,39 @@ public final class Bars {
 
 	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Style st, Look look, ManaLook mana, float part, float k, boolean hp, int numberWidth) {
 		part = Math.clamp(part, 0f, 1f);
-		int base = hp ? mix(look.color, BLOOD, k) : mana.color;
-		int shine = mix(WHITE, BLOOD, k);
-		int[] rainbow = hp ? look == Look.PRISMATIC ? RAINBOW : null : mana == ManaLook.COSMIC ? GALAXY : null;
 		int tier = hp ? look.ordinal() : mana.ordinal();
-		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, tier, part, k, hp, base, shine, rainbow); return; }
+		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, tier, part, k, hp); return; }
 
-		// frame
-		int full = 10 * seg, x0 = 8, x1 = x0 + full, y0 = 5, y1 = 15, h = y1 - y0;
-		px(g, ox, oy, x0, y0, full, h, HOLE);
-
-		// fill: ten segments, emptying from the left
+		// dark glass, then the liquid of this level; it empties from the left and slowly flows
+		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 5;
+		g.fill(x0, y0, x1, y0 + 10, 0xFF000000 | HOLE);
+		g.fill(x0, y0 + 7, x1, y0 + 10, 0xFF241A2E);
 		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part)));
-		for (int i = 0; i < 10; i++) {
-			int a = Math.max(fx, x1 - (i + 1) * seg), w = x1 - i * seg - a;
-			if (w <= 0) continue;
-			int c = rainbow != null ? mix(rainbow[i], BLOOD, k) : base;
-			px(g, ox, oy, a, y0, w, h, c);
-			px(g, ox, oy, a, y0 + 1, w, 2, mix(c, WHITE, .45f));
-			px(g, ox, oy, a, y1 - 2, w, 2, mix(c, 0, .32f));
-		}
-		for (int i = 1; i < 10; i++) {
-			int x = x0 + i * seg;
-			px(g, ox, oy, x, y0, 1, h, x > fx ? mix(rainbow != null ? mix(rainbow[9 - i], BLOOD, k) : base, 0, .32f) : 0x33283C);
-		}
-		if (fx < x1) px(g, ox, oy, fx, y0, 1, h, WHITE);
-		for (int i = 0; i < 10; i++) {
-			int x = x1 - (i + 1) * seg + (seg - 5) / 2;
-			boolean underNumber = numberWidth > 0 && x + 5 > middle(seg) - numberWidth / 2 - 2 && x < middle(seg) + numberWidth / 2 + 2;
-			if (x <= fx || underNumber) continue;
-			if (hp) pattern(g, ox, oy, look, x, y0, y1, k, shine);
-			else manaPattern(g, ox + x, oy + y0 + 1, mana, i);
-		}
+		int flow = (int) (System.currentTimeMillis() / 140 % 64);
+		Skin.liquid(g, fx, y0, x1 - fx, tier + (hp ? 0 : 6), fx - x0 - flow, 1);
+		if (k > 0) Skin.liquid(g, fx, y0, x1 - fx, DEAD, fx - x0, k);
+		if (numberWidth > 0) { int m = ox + middle(seg), a = Math.max(x0, m - numberWidth / 2 - 3), b = Math.min(x1, m + numberWidth / 2 + 3); g.fill(a, y0 + 1, b, y0 + 9, 0x48100814); }
+		for (int i = 1; i < 10; i++) { int x = x0 + i * seg; g.fill(x, y0, x + 1, y0 + 3, 0x70100814); g.fill(x, y0 + 8, x + 1, y0 + 10, 0x70100814); }
+		if (fx < x1 && fx > x0) { g.fill(fx, y0, fx + 1, y0 + 10, 0xFFFFFFFF); g.fill(fx + 1, y0, fx + 2, y0 + 10, 0x80FFFFFF); g.fill(fx - 1, y0 + 1, fx, y0 + 9, 0x50FFFFFF); }
 
-		// the hand-drawn frame of the theme, with the heart or drop in its round end piece
-		Skin s = Skin.now();
-		s.barFrame(g, ox, oy, full);
-		int cx = ox + x1 + 2;
-		if (hp) { s.heart(g, cx + 3, oy + 5, base); cracks(g, cx, oy, k); }
-		else s.drop(g, cx + 4, oy + 3, base);
-		if (tier >= 3) { int c = mix(WHITE, HOLE, k); px(g, cx, oy, 14, 4, 1, 4, c); px(g, cx, oy, 13, 5, 3, 1, c); }
-		if (tier >= 4) crown(g, cx, oy, mix(hp ? 0xFFD95C : 0xD8E6FF, HOLE, k * .6f));   // gold crown for health, silver for mana
-	}
-
-	private static void crown(GuiGraphicsExtractor g, int x, int y, int c) {
-		px(g, x, y, 4, -1, 10, 4, 0x2A1A22);
-		px(g, x, y, 5, 1, 8, 1, c); px(g, x, y, 5, -1, 1, 2, c); px(g, x, y, 12, -1, 1, 2, c); px(g, x, y, 8, -1, 2, 2, mix(c, WHITE, .4f)); px(g, x, y, 6, 0, 1, 1, c); px(g, x, y, 11, 0, 1, 1, c);
-	}
-
-	private static void cracks(GuiGraphicsExtractor g, int x, int y, float k) {
-		int n = (int) Math.ceil(k * CRACK_CAP.length);
-		for (int i = 0; i < n; i++) px(g, x, y, CRACK_CAP[i][0], CRACK_CAP[i][1] + 1, k > .7f && i < 6 ? 2 : 1, 1, HOLE);
-	}
-
-	/** Small pictures inside the mana bar: waves, snowflakes, moons, lightning and stars. The bar is 8 pixels high. */
-	private static void manaPattern(GuiGraphicsExtractor g, int x, int y, ManaLook look, int i) {
-		switch (look) {
-			case TIDE -> { int c = 0xBFF6F2; px(g, x, y, 0, 4, 1, 1, c); px(g, x, y, 1, 3, 2, 1, c); px(g, x, y, 3, 4, 1, 1, c); px(g, x, y, 4, 5, 2, 1, c); }
-			case FROST -> { px(g, x, y, 2, 2, 1, 5, WHITE); px(g, x, y, 0, 4, 5, 1, WHITE); px(g, x, y, 1, 3, 1, 1, WHITE); px(g, x, y, 3, 3, 1, 1, WHITE); px(g, x, y, 1, 5, 1, 1, WHITE); px(g, x, y, 3, 5, 1, 1, WHITE); }
-			case MOONLIGHT -> {
-				int c = 0xFFF3C4;
-				if (i % 2 == 0) { px(g, x, y, 1, 2, 2, 1, c); px(g, x, y, 0, 3, 2, 3, c); px(g, x, y, 1, 6, 2, 1, c); px(g, x, y, 3, 5, 1, 1, c); }
-				else { px(g, x, y, 1, 3, 1, 1, WHITE); px(g, x, y, 3, 5, 1, 1, 0xC9D0FF); }
-			}
-			case STORM -> { int c = 0xFFE96B; px(g, x, y, 2, 1, 2, 1, c); px(g, x, y, 1, 2, 2, 1, c); px(g, x, y, 0, 3, 4, 1, c); px(g, x, y, 2, 4, 1, 1, c); px(g, x, y, 1, 5, 1, 1, c); px(g, x, y, 0, 6, 1, 1, c); }
-			case COSMIC -> {
-				if (i % 2 == 0) { px(g, x, y, 2, 2, 1, 5, WHITE); px(g, x, y, 0, 4, 5, 1, WHITE); }
-				else { px(g, x, y, 0, 3, 1, 1, 0xFFD6F2); px(g, x, y, 3, 2, 1, 1, WHITE); px(g, x, y, 2, 5, 1, 1, 0xBFE0FF); px(g, x, y, 4, 5, 1, 1, WHITE); }
-			}
-			default -> {}
-		}
-	}
-
-	private static void pattern(GuiGraphicsExtractor g, int ox, int oy, Look look, int x, int y0, int y1, float k, int shine) {
-		switch (look) {
-			case EMBER -> { int c = mix(0xFFD36B, BLOOD, k); px(g, ox, oy, x, y1 - 4, 1, 3, c); px(g, ox, oy, x + 1, y1 - 6, 1, 5, c); px(g, ox, oy, x + 2, y1 - 3, 1, 2, mix(0xFFF1B8, BLOOD, k)); }
-			case HONEY -> { px(g, ox, oy, x + 3, y0 + 3, 1, 1, shine); px(g, ox, oy, x + 2, y0 + 4, 1, 2, shine); px(g, ox, oy, x + 1, y0 + 6, 1, 1, shine); }
-			case BLOSSOM -> { px(g, ox, oy, x + 1, y0 + 3, 1, 3, shine); px(g, ox, oy, x, y0 + 4, 3, 1, shine); px(g, ox, oy, x + 1, y0 + 4, 1, 1, mix(0xFFE27A, BLOOD, k)); }
-			case STARLIGHT, PRISMATIC -> { px(g, ox, oy, x + 2, y0 + 2, 1, 5, shine); px(g, ox, oy, x, y0 + 4, 5, 1, shine); }
-			default -> {}
-		}
+		// the frame of the theme, with the heart or drop of this level in its round end piece
+		Skin.now().barFrame(g, ox, oy, full);
+		int cx = x1 + 3, cy = oy + (hp ? 3 : 2);
+		Skin.vital(g, cx, cy, 128 + tier * 32, hp ? 0 : 32, 32, 32, 1);
+		if (k > 0) Skin.vital(g, cx, cy, 128 + 6 * 32, 0, 32, 32, k);
 	}
 
 	/** Classic row of ten hearts or drops, 14 pixels apart. */
-	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, int tier, float part, float k, boolean hp, int base, int shine, int[] rainbow) {
+	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, int tier, float part, float k, boolean hp) {
+		int v = hp ? 64 : 84;
 		for (int i = 0; i < 10; i++) {
 			float f = Math.clamp(part * 10 - i, 0f, 1f);
-			int x = ox + 2 + i * 14, y = oy + 5, full = (int) Math.ceil(f * 8);
-			sprite(g, x, y, hp ? HEART : DROP, 0, 8, 0x4A3F50);
+			int x = ox + 2 + i * 14, y = oy + 4, w = 2 * Math.round(f * 9);
+			Skin.vital(g, x, y, 128 + 6 * 20, v, 18, 18, 1);
 			if (f <= 0) continue;
-			sprite(g, x, y, hp ? HEART : DROP, 0, full, rainbow != null ? mix(rainbow[i], BLOOD, k) : base);
-			if (hp && f == 1 && tier > 0) px(g, x, y, 2, 2, 2, 1, shine);
-			if (f == 1 && tier >= 3 && k < .6f) { px(g, x, y, 7, -1, 1, 3, shine); px(g, x, y, 6, 0, 3, 1, shine); }
-			int n = (int) Math.ceil(k * CRACK_HEART.length);
-			for (int c = 0; c < n; c++) if (CRACK_HEART[c][0] < full) px(g, x, y, CRACK_HEART[c][0], CRACK_HEART[c][1], 1, 1, 0x2A1018);
+			Skin.vital(g, x, y, 128 + tier * 20, v, w, 18, 1);
+			Skin.vital(g, x, y, 128 + 7 * 20, v, w, 18, k);
 		}
-	}
-
-	/** Pixel picture: a = color, b = darker, c = lighter. Equal pixels in a row are drawn as one piece. */
-	private static void sprite(GuiGraphicsExtractor g, int x, int y, String[] rows, int from, int to, int color) {
-		for (int r = 0; r < rows.length; r++) {
-			String s = rows[r];
-			for (int c = from; c < Math.min(to, s.length()); ) {
-				char ch = s.charAt(c);
-				int e = c + 1;
-				while (e < Math.min(to, s.length()) && s.charAt(e) == ch) e++;
-				if (ch != '.') px(g, x, y, c, r, e - c, 1, ch == 'a' ? color : ch == 'b' ? mix(color, 0, .35f) : mix(color, WHITE, .55f));
-				c = e;
-			}
-		}
-	}
-
-	private static void px(GuiGraphicsExtractor g, int ox, int oy, int x, int y, int w, int h, int rgb) {
-		g.fill(ox + x, oy + y, ox + x + w, oy + y + h, 0xFF000000 | rgb);
 	}
 
 	static int mix(int a, int b, float k) {

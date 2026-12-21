@@ -246,9 +246,8 @@ final class ItemTip {
 		g.fillGradient(3, 3, w - 3, Math.min(h - 3, HEAD + 34), 0x48000000 | deco, deco);
 		g.fillGradient(3, Math.max(3, h - 26), w - 3, h - 3, color, 0x20000000 | color);
 		// frame: still for common items, with running light from legendary on
-		if (tier < Rarity.LEGENDARY.ordinal()) g.outline(1, 1, w - 2, h - 2, 0xFF000000 | (tier < 0 ? Skin.mix(color, 0x120D18, .35f) : color));
-		else frame(g, w, h, color, tier >= Rarity.MYTHIC.ordinal() ? Skin.mix(deco, 0xFFFFFF, .5f) : 0xFFF6D0, now);
-		if (tier >= Rarity.EPIC.ordinal()) g.outline(3, 3, w - 6, h - 6, 0x70000000 | Skin.mix(color, 0, .25f));
+		metal(g, w, h, tier < Rarity.UNCOMMON.ordinal() ? 0 : tier < Rarity.EPIC.ordinal() ? 1 : tier < Rarity.MYTHIC.ordinal() ? 2 : 3, tier < 0 ? Skin.mix(color, 0x9A90A6, .5f) : color);
+		if (tier >= Rarity.LEGENDARY.ordinal()) frame(g, w, h, color, tier >= Rarity.MYTHIC.ordinal() ? Skin.mix(deco, 0xFFFFFF, .5f) : 0xFFF6D0, now);
 		// line under the header, fading out to both sides
 		int mid = w / 2;
 		for (int i = 0; i < mid - 6; i += 4) { int al = 255 - 215 * i / mid; g.fill(mid + i, HEAD, mid + i + 4, HEAD + 1, al << 24 | color); g.fill(mid - i - 4, HEAD, mid - i, HEAD + 1, al << 24 | color); }
@@ -260,12 +259,23 @@ final class ItemTip {
 		}
 	}
 
+	private static final Identifier FRAMES = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tipframe.png");
+	/** Metal frame in the color of the rarity: 0 plain, 1 double, 2 twisted, 3 with jewels. */
+	private static void metal(GuiGraphicsExtractor g, int w, int h, int kind, int color) {
+		int x0 = -2, y0 = -2, W = w + 4, H = h + 4, c = 10, u = kind * 64, rgb = 0xFF000000 | Skin.mix(color, 0xFFFFFF, .14f);
+		for (int i = 0; i < 4; i++) edge(g, i % 2 == 0 ? x0 : x0 + W - c, i < 2 ? y0 : y0 + H - c, u + (i % 2 == 0 ? 0 : 44), i < 2 ? 0 : 44, c, c, rgb);
+		for (int x = c; x < W - c; x += 12) { int n = Math.min(12, W - c - x); edge(g, x0 + x, y0, u + 20, 0, n, 5, rgb); edge(g, x0 + x, y0 + H - 5, u + 20, 54, n, 5, rgb); }
+		for (int y = c; y < H - c; y += 12) { int n = Math.min(12, H - c - y); edge(g, x0, y0 + y, u, 20, 5, n, rgb); edge(g, x0 + W - 5, y0 + y, u + 54, 20, 5, n, rgb); }
+	}
+	private static void edge(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, FRAMES, x, y, u, v, w, h, w * 2, h * 2, 256, 64, rgb); }
+
 	private static void frame(GuiGraphicsExtractor g, int w, int h, int color, int light, long now) {
 		int fw = w - 2, fh = h - 2, all = 2 * (fw + fh);
 		double at = now / 16.0;
 		for (int p = 0; p < all; p += 4) {
 			double wave = Math.pow(Math.max(0, Math.cos((p - at) * 2 * Math.PI * 2 / all)), 10);
-			int c = 0xFF000000 | Skin.mix(color, light, (float) (.85 * wave));
+			int c = (int) (190 * wave) << 24 | light & 0xFFFFFF;
+			if (wave < .03) continue;
 			if (p < fw) g.fill(1 + p, 1, 1 + Math.min(fw, p + 4), 2, c);
 			else if (p < fw + fh) g.fill(w - 2, 1 + p - fw, w - 1, 1 + Math.min(fh, p - fw + 4), c);
 			else if (p < 2 * fw + fh) { int q = p - fw - fh; g.fill(w - 1 - Math.min(fw, q + 4), h - 2, w - 1 - q, h - 1, c); }
