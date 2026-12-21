@@ -42,3 +42,7 @@ The step rules (`src/main/resources/sbp-rules.json`) are made from the website's
 ## License
 
 MIT
+
+## Credits
+
+NPC names and positions on the map come from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT license). All frames, icons, ornaments and maps are drawn for this project.
