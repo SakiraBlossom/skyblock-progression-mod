@@ -39,6 +39,11 @@ public final class Rules {
 
 	public static final List<String> AVG_SKILLS = List.of("farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy", "taming", "carpentry");
 
+	/** Highest level per skill, same as the website's Skills tab. */
+	public static final Map<String, Integer> SKILL_CAP = Map.ofEntries(Map.entry("farming", 60), Map.entry("mining", 60), Map.entry("combat", 60), Map.entry("foraging", 57),
+		Map.entry("fishing", 50), Map.entry("enchanting", 60), Map.entry("alchemy", 50), Map.entry("taming", 60), Map.entry("hunting", 50), Map.entry("carpentry", 50),
+		Map.entry("runecrafting", 25), Map.entry("social", 25));
+
 	public static Rules load() {
 		try (InputStream in = Rules.class.getResourceAsStream("/sbp-rules.json")) {
 			Rules r = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), Rules.class);
@@ -90,6 +95,9 @@ public final class Rules {
 			for (AvgRule r : skillAvg) if (avg >= r.min) out.addAll(r.ids);
 		}
 		for (CollRule r : collRules) if (p.colls.getOrDefault(r.key, -1) >= r.min) out.addAll(r.ids);
+		// The Codex on the website: the tier or level you have now (it fills in the lower ones itself)
+		for (Coll c : collections) { int t = p.colls.getOrDefault(c.key, 0); if (t > 0 && t < c.max) out.add("col:" + c.key + ":" + t); }
+		p.skills.forEach((skill, lvl) -> { int l = Math.min(lvl, SKILL_CAP.getOrDefault(skill, 0)); if (l > 0) out.add("skill:" + skill + ":" + l); });
 		for (CollAll r : collAll) {
 			boolean all = collections.stream().filter(c -> r.cat.isEmpty() || r.cat.equals(c.cat))
 				.allMatch(c -> p.colls.getOrDefault(c.key, -1) >= c.max);

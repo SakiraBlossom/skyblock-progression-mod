@@ -155,6 +155,7 @@ public final class SbpMod implements ClientModInitializer {
 		profileId = id;
 		Store.Profile p = store.profile(id);
 		if (!p.cute.isEmpty() && cute.isEmpty()) cute = p.cute;
+		recheck(p, "levels already known");
 		if (store.debug) say(text("Profile " + (cute.isEmpty() ? id : cute) + (p.ironman ? " (Ironman)" : ""), ChatFormatting.GRAY));
 	}
 
