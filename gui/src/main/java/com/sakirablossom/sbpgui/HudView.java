@@ -128,11 +128,11 @@ public final class HudView {
 		int seg = segments(g);
 		int x = g.guiWidth() - Bars.width(seg) - 6, y = 6;
 		boolean health = s.knowsHealth() && (c.numbers || over(x, y, seg, mouseX, mouseY));
-		Bars.health(g, x, y, seg, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
+		Bars.health(g, x, y, seg, c.style, GuiMod.look(), hpShown = glide(hpShown, s.healthPart(mc)), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
 		if (health) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
 		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
 		boolean mana = s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY));
-		Bars.mana(g, x, y, seg, c.style, GuiMod.manaLook(), s.manaPart(), mana ? mc.font.width(label(s.mana, s.maxMana)) : 0);
+		Bars.mana(g, x, y, seg, c.style, GuiMod.manaLook(), mpShown = glide(mpShown, s.manaPart()), mana ? mc.font.width(label(s.mana, s.maxMana)) : 0);
 		if (mana) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
 	}
 
@@ -153,6 +153,16 @@ public final class HudView {
 	private static String label(int now, int max) { return String.format(Locale.ROOT, "%,d / %,d", now, max); }
 
 	/** On the bar for the framed styles, left of it for the hearts. */
+	private static float hpShown = 1, mpShown = 1;
+	private static long glided = 0, frame = 0;
+	/** Moves a bar softly to its new value instead of jumping. */
+	private static float glide(float from, float to) {
+		long now = System.nanoTime();
+		if (now - glided > 4_000_000L) { frame = Math.min(now - glided, 100_000_000L); glided = now; }      // the two bars share one frame
+		float next = from + (to - from) * (1 - (float) Math.exp(-frame / 110_000_000.0));
+		return Math.abs(next - to) < .0008f ? to : next;
+	}
+
 	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, int seg, Bars.Style style) {
 		int w = mc.font.width(t);
 		int tx = style == Bars.Style.HEARTS ? x + Bars.width(seg) - 140 - w - 3 : x + Bars.middle(seg) - w / 2;

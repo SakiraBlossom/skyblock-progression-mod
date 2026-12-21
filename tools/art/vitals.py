@@ -1,5 +1,6 @@
-import sys; sys.path.insert(0,'/home/claude/art2')
+import sys; sys.path.insert(0,'/home/claude/art3')
 from relief import *
+from relief import outline_,dbl
 from scipy.ndimage import binary_dilation, zoom
 def field(w,h): y,x=np.mgrid[0:h,0:w].astype(float); return x+.5,y+.5
 def lerpc(stops,k):
@@ -9,18 +10,12 @@ def lerpc(stops,k):
     return o
 def quant(c,n=14): return np.round(c/n)*n
 def forge(mask,cols,ht,s=1.1,gloss=1,p=22,cold=False,extra=0,outline=True,blur=.55,tone=0):
-    """mask, colors and heights -> picture with outline"""
-    h,w=mask.shape; m=np.pad(mask,1); hh=np.pad(ht,1); cc=np.pad(quant(np.clip(cols,0,255)),((1,1),(1,1),(0,0)))
-    t=light(hh,s,blur=blur,gloss=gloss,p=p)+tone; sil=edt(m); gy,gx=np.gradient(gf(m.astype(float),1.2)); far=(-gx*.6-gy*.6)>.10
-    if extra: t=np.where((sil>1)&(sil<=2.3)&far&(t<0),t+extra,t)
-    o=C(w+2,h+2); o.a=paint(cc,np.clip(t,-1,1),m,cold)
-    if outline:
-        for y in range(h+2):
-            for x in range(w+2):
-                if m[y,x]: continue
-                nb=[(x+i,y+j) for i,j in((1,0),(0,1),(-1,0),(0,-1)) if 0<=x+i<w+2 and 0<=y+j<h+2 and m[y+j,x+i]]
-                if nb: c=cc[nb[0][1],nb[0][0]]; o.px(x,y,mix(c*.26,SH,.32)*(1.3 if any(a>x or b>y for a,b in nb) else .8))
-    return o
+    h,w=mask.shape; h2,w2=(h+1)//2,(w+1)//2; m=np.zeros((h2*2,w2*2)); m[:h,:w]=mask; cc=np.zeros((h2*2,w2*2,3)); cc[:h,:w]=np.clip(cols,0,255); hh=np.zeros((h2*2,w2*2)); hh[:h,:w]=ht
+    B=lambda a:a.reshape(h2,2,w2,2,*a.shape[2:]); n=B(m).sum((1,3)); M=n>=2; c=(B(cc*m[...,None]).sum((1,3))/np.maximum(n,1)[...,None]); H_=B(hh*m).sum((1,3))/np.maximum(n,1)*.5
+    M=np.pad(M,1); c=np.pad(quant(c,26),((1,1),(1,1),(0,0))); H_=np.pad(H_,1); t=light(H_,1.0,blur=.45,gloss=.35*gloss,ao=.3)*.9+tone
+    o=C(w2*2+4,h2*2+4); a=paint(c,np.clip(t,-1,1),M,cold)
+    if outline: outline_(a,M,lambda x,y:c[y,x],w2+2,h2+2)
+    o.a=dbl(a); return o
 def dome(m,R): d=edt(m); return R*np.sqrt(np.clip(1-(1-np.clip(d/R,0,1))**2,0,1))
 def poly(w,h,*ps,k=8):
     im=Image.new('L',(w*k,h*k),0); d=ImageDraw.Draw(im)
@@ -119,4 +114,4 @@ if __name__=='__main__':
     P=Image.new('RGB',(7*34,68),'#2a2233')
     for j,(L,m) in enumerate(((HEARTS,HM),(DROPS,DM))):
         for i,o in enumerate([f() for f in L]+[dead(m)]): q=o.img(); P.paste(q,(i*34+1,j*34+1),q)
-    P.resize((P.width*7,P.height*7),0).save('/home/claude/t2.png')
+    P.resize((P.width*7,P.height*7),0).save('/home/claude/n2.png')

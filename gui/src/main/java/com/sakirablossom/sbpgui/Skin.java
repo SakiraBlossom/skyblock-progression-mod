@@ -107,7 +107,7 @@ public enum Skin {
 	static void land(GuiGraphicsExtractor g, String style, int x, int y, int w, boolean front, int argb) {
 		Identifier t = file("deco_" + style);
 		int u = Math.floorMod(64 - (w - 26), 256);                       // the moon ends up near the right edge
-		for (int px = 0; px < w; ) { int n = Math.min(256 - u, w - px), hh = front ? 40 : 60; g.blit(RenderPipelines.GUI_TEXTURED, t, x + px, y, u * 2, front ? 471 : 410, n, hh / 2, n * 2, hh, 512, 512, argb); px += n; u = 0; }
+		for (int px = 0; px < w; ) { int n = Math.min(256 - u, w - px), hh = front ? 40 : 60; g.blit(RenderPipelines.GUI_TEXTURED, t, x + px, y, u * 2, front ? 472 : 410, n, hh / 2, n * 2, hh, 512, 512, argb); px += n; u = 0; }
 	}
 
 	/** Little lights that run around the edge. */
@@ -158,17 +158,38 @@ public enum Skin {
 		int al = Math.round(alpha * 255);
 		if (w > 0 && h > 0 && al > 3) g.blit(RenderPipelines.GUI_TEXTURED, VITALS, x, y, u, v, w / 2, h / 2, w, h, 512, 512, al << 24 | 0xFFFFFF);
 	}
-	/** Fills a bar (10 high) with one of the moving liquids. */
-	static void liquid(GuiGraphicsExtractor g, int x, int y, int w, int row, int shift, float alpha) {
-		int off = Math.floorMod(shift, 64);
-		for (int px = 0; px < w; ) { int n = Math.min(64 - off, w - px); vital(g, x + px, y, off * 2, row * 20, n * 2, 20, alpha); px += n; off = 0; }
+	private static final Identifier LIQUIDS = file("liquids"), MINIS = file("minis");
+	/** Fills a bar (10 high) with a liquid that glides without steps. Every row repeats after 64, so any start works. */
+	static void liquid(GuiGraphicsExtractor g, int x, int y, int w, int row, float shift, float alpha) {
+		int al = Math.round(alpha * 255);
+		float u = shift % 64 + (shift % 64 < 0 ? 64 : 0);
+		if (w > 0 && al > 3) g.blit(RenderPipelines.GUI_TEXTURED, LIQUIDS, x, y, u * 2, row * 20f, w, 10, w * 2, 20, 1024, 280, al << 24 | 0xFFFFFF);
+	}
+	/** Fills with an edge that can sit between two interface pixels, so changes look smooth. */
+	static void smooth(GuiGraphicsExtractor g, float x0, float x1, int y0, int y1, int argb) {
+		if (x1 <= x0) return;
+		float s = (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+		g.pose().pushMatrix(); g.pose().scale(1 / s, 1 / s);
+		g.fill(Math.round(x0 * s), Math.round(y0 * s), Math.round(x1 * s), Math.round(y1 * s), argb);
+		g.pose().popMatrix();
+	}
+	/** Small versions (9 x 9) of a few icons. False if there is none. */
+	public static boolean mini(GuiGraphicsExtractor g, Icon i, int x, int y) {
+		int n = switch (i) { case CHECK -> 0; case LOCK -> 1; case MENU -> 2; case CLOSE -> 3; case QUESTS -> 4; case RECIPES -> 5; case TRAVEL -> 6; case CHARACTER -> 7; default -> -1; };
+		if (n >= 0) g.blit(RenderPipelines.GUI_TEXTURED, MINIS, x, y, n * 20, 0, 10, 10, 20, 20, 160, 20);
+		return n >= 0;
+	}
+	/** Size for small print: as close to 3/4 as possible while every letter pixel stays even. */
+	public static float fine() {
+		int s = (int) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+		return s >= 3 ? (float) Math.floor(s * .76) / s : .75f;
 	}
 
 	// ---- boss bar: round piece, frame, pointed end, marker, tab
 	void bossMedal(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 48, 196, 52, 52); }
 	void bossFrame(GuiGraphicsExtractor g, int x, int y, int w) {
-		for (int px = 0; px < w - 20; px += 16) part(g, x + px, y, 148, 194, Math.min(16, w - 20 - px) * 2, 40);
-		part(g, x + w - 20, y, 104, 194, 40, 40);
+		part(g, x, y, 104, 194, 40, 40);
+		for (int px = 20; px < w; px += 16) part(g, x + px, y, 148, 194, Math.min(16, w - px) * 2, 40);
 	}
 	void bossMarker(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 184, 198, 14, 32); }
 	void bossTab(GuiGraphicsExtractor g, int x, int y, int w) { nine(g, x, y, w, 16, 200, 196, 48, 32, 16); }

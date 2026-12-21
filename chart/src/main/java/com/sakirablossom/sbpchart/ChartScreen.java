@@ -212,12 +212,13 @@ public final class ChartScreen extends Screen {
 	private void small(GuiGraphicsExtractor g, String s, int x, int y, int c) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
-		g.pose().scale(.75f, .75f);
+		g.pose().scale(Skin.fine(), Skin.fine());
 		g.text(font, s, 0, 0, c, false);
 		g.pose().popMatrix();
 	}
 	private String cut2(String s, int w) { return cut(s, w * 4 / 3); }
 	private void icon(GuiGraphicsExtractor g, Skin.Icon i, int x, int y, int size) {
+		if (size < 14 && Skin.mini(g, i, x + (size - 9) / 2, y + (size - 9) / 2)) return;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(size / 16f, size / 16f);
@@ -302,7 +303,7 @@ public final class ChartScreen extends Screen {
 		g.pose().popMatrix();
 		g.disableScissor();
 		String help = "Drag to move, scroll to zoom";
-		if (step == null && stage == null) { int w = font.width(help) * 3 / 4 + 8; g.fill(rightX + rightW - w - 10, bottom - 23, rightX + rightW - 10, bottom - 13, 0xA0140F1A); small(g, help, rightX + rightW - w - 6, bottom - 21, 0xFFF3E3C0); }
+		if (step == null && stage == null) { int w = Math.round(font.width(help) * Skin.fine()) + 8; g.fill(rightX + rightW - w - 10, bottom - 23, rightX + rightW - 10, bottom - 13, 0xA0140F1A); small(g, help, rightX + rightW - w - 6, bottom - 21, 0xFFF3E3C0); }
 	}
 
 	private ItemStack item(Data.Stage s) { return items.computeIfAbsent(s.id, i -> new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(ICONS.getOrDefault(i, "paper"))))); }
@@ -335,7 +336,7 @@ public final class ChartScreen extends Screen {
 		String n = Math.round(p * stage.steps.size()) + "/" + stage.steps.size();
 		ink(g, n, x + w - font.width(n), y0 + 10, Skin.INK);
 		int y = y0 + 21;
-		if (!stage.about.isEmpty()) for (FormattedCharSequence l : font.split(Component.literal(stage.about), w * 4 / 3)) { g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(.75f, .75f); g.text(font, l, 0, 0, Skin.INK_SOFT, false); g.pose().popMatrix(); y += 8; }
+		if (!stage.about.isEmpty()) for (FormattedCharSequence l : font.split(Component.literal(stage.about), w * 4 / 3)) { g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(Skin.fine(), Skin.fine()); g.text(font, l, 0, 0, Skin.INK_SOFT, false); g.pose().popMatrix(); y += 8; }
 		y += 3;
 		int start = y, end = bottom - 13;
 		List<Object> rows = new ArrayList<>();
@@ -365,7 +366,7 @@ public final class ChartScreen extends Screen {
 	private static void box(GuiGraphicsExtractor g, int x, int y, boolean on) {
 		g.fill(x, y, x + 10, y + 10, 0xFF8A6248);
 		g.fill(x + 1, y + 1, x + 9, y + 9, 0xFF1C1622);
-		if (on) { g.pose().pushMatrix(); g.pose().translate(x, y - 1); g.pose().scale(.68f, .68f); Skin.icon(g, Skin.Icon.CHECK, 0, 0); g.pose().popMatrix(); }
+		if (on) Skin.mini(g, Skin.Icon.CHECK, x, y);
 	}
 
 	/** "1. Do this. 2. Do that. You get: ..." becomes one line per point. */
@@ -385,7 +386,7 @@ public final class ChartScreen extends Screen {
 		int y = y0;
 		for (FormattedCharSequence l : font.split(Component.literal(step.title), w)) { g.text(font, l, x + (w - font.width(l)) / 2, y, k.inkAccent(), false); y += 10; }
 		String state = ok ? tracker ? "Done, found by the tracker" : "Done, ticked by you" : can ? "You can do this now" : "Locked: finish the steps below first";
-		small(g, state, x + (w - font.width(state) * 3 / 4) / 2, y + 1, Skin.INK_SOFT);
+		small(g, state, x + (w - Math.round(font.width(state) * Skin.fine())) / 2, y + 1, Skin.INK_SOFT);
 		y += 12;
 		int buttons = bottom - 34, start = y, end = buttons - (Guide.goal(step) != null && !ok ? 12 : 4);
 		g.enableScissor(x - 4, start, x + w + 6, end);

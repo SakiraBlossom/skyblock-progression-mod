@@ -72,7 +72,7 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/experience set @a 10 points");
 			context.waitTicks(3);
 			world.getServer().runCommand("/bossbar set test:boss value 7");
-			world.getServer().runCommand("/bossbar add test:two \"A Very Long Boss Name That Needs Much More Room\"");
+			world.getServer().runCommand("/bossbar add test:two \"Objective: Talk to the Lazy Miner\"");
 			world.getServer().runCommand("/bossbar set test:two players @a");
 			world.getServer().runCommand("/bossbar set test:two color yellow");
 			world.getServer().runCommand("/bossbar set test:two value 100");

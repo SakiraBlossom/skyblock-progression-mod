@@ -1,5 +1,5 @@
 """book textures, one per theme (256 x 256), and the item box frames"""
-import sys; sys.path.insert(0,'/home/claude/art2')
+import sys; sys.path.insert(0,'/home/claude/art3')
 from themes import *
 PA,PB,PC,PD=H('f3e3c0'),H('e6cfa2'),H('cfae7c'),H('a97f55')
 def paper(name,right,n=96):
@@ -134,17 +134,17 @@ def book(c,B,name,x,y,w,h,mid,S=None):
     """preview, coordinates in picture pixels"""
     N9=lambda *a:c.alpha_composite(nine(B,*a[2:]),(a[0],a[1])); N9(x,y,w,h,0,0,96,96,32); p=14; lw=mid-x-p; rw=x+w-p-mid; N9(x+p,y+10,lw,h-24,96,0,96,96,32); N9(mid,y+10,rw,h-24,0,96,96,96,32)
 if __name__=='__main__':
-    for n in THEMES: atlasb(n).img().save(f'/home/claude/art2/out/book_{n}.png'); 
+    for n in THEMES: atlasb(n).img().save(f'/home/claude/art3/out/book_{n}.png'); 
     S=C(256,48*7)
     for i,n in enumerate(THEMES): S.paste(seal(n),i%2*128,i//2*48)
-    S.img().save('/home/claude/art2/out/seals.png'); tipframes().img().save('/home/claude/art2/out/tipframe.png')
+    S.img().save('/home/claude/art3/out/seals.png'); tipframes().img().save('/home/claude/art3/out/tipframe.png')
     P=Image.new('RGB',(1000,640),'#33303f')
     for i,n in enumerate(('blossom','night')):
-        B=Image.open(f'/home/claude/art2/out/book_{n}.png'); c=Image.new('RGBA',(490,330)); 
+        B=Image.open(f'/home/claude/art3/out/book_{n}.png'); c=Image.new('RGBA',(490,330)); 
         for j in range(3): c.alpha_composite(nine(B,90,40,172 if j==0 else 124,96,48,40,16),(40+j*94,2))
         book(c,B,n,10,30,440,290,230)
         for j in range(4): c.alpha_composite(B.crop((j*52,222,j*52+52,256)),(434,70+j*44))
         for j in range(4): q=(124,180) if j==1 else (172,140) if j==2 else (124,140); c.alpha_composite(nine(B,160,40,*q,48,40,10),(48,90+j*46))
-        c.alpha_composite(nine(B,130,28,192,8,64,28,8),(64,54)); s=Image.open('/home/claude/art2/out/seals.png'); k=list(THEMES).index(n); c.alpha_composite(s.crop((k%2*128,k//2*48,k%2*128+128,k//2*48+48)),(272,54)); P.paste(c,(i*500+5,5),c)
-    t=Image.open('/home/claude/art2/out/tipframe.png'); P.paste(t,(20,400),t)
-    P.crop((0,0,1000,480)).resize((2000,960),0).save('/home/claude/t7.png')
+        c.alpha_composite(nine(B,130,28,192,8,64,28,8),(64,54)); s=Image.open('/home/claude/art3/out/seals.png'); k=list(THEMES).index(n); c.alpha_composite(s.crop((k%2*128,k//2*48,k%2*128+128,k//2*48+48)),(272,54)); P.paste(c,(i*500+5,5),c)
+    t=Image.open('/home/claude/art3/out/tipframe.png'); P.paste(t,(20,400),t)
+    P.crop((0,0,1000,480)).resize((2000,960),0).save('/home/claude/n7.png')

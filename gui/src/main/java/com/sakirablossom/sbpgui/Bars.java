@@ -86,13 +86,14 @@ public final class Bars {
 		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 5;
 		g.fill(x0, y0, x1, y0 + 10, 0xFF000000 | HOLE);
 		g.fill(x0, y0 + 7, x1, y0 + 10, 0xFF241A2E);
-		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part)));
-		int flow = (int) (System.currentTimeMillis() / 140 % 64);
-		Skin.liquid(g, fx, y0, x1 - fx, tier + (hp ? 0 : 6), fx - x0 - flow, 1);
-		if (k > 0) Skin.liquid(g, fx, y0, x1 - fx, DEAD, fx - x0, k);
-		if (numberWidth > 0) { int m = ox + middle(seg), a = Math.max(x0, m - numberWidth / 2 - 3), b = Math.min(x1, m + numberWidth / 2 + 3); g.fill(a, y0 + 1, b, y0 + 9, 0x48100814); }
-		for (int i = 1; i < 10; i++) { int x = x0 + i * seg; g.fill(x, y0, x + 1, y0 + 3, 0x70100814); g.fill(x, y0 + 8, x + 1, y0 + 10, 0x70100814); }
-		if (fx < x1 && fx > x0) { g.fill(fx, y0, fx + 1, y0 + 10, 0xFFFFFFFF); g.fill(fx + 1, y0, fx + 2, y0 + 10, 0x80FFFFFF); g.fill(fx - 1, y0 + 1, fx, y0 + 9, 0x50FFFFFF); }
+		float fx = x1 - full * part, time = System.currentTimeMillis() % 6_400_000 / 220f;
+		if (part > 0) {
+			Skin.liquid(g, x0, y0, full, tier + (hp ? 0 : 6), -time, 1);
+			if (k > 0) Skin.liquid(g, x0, y0, full, DEAD, 0, k);
+			Skin.smooth(g, x0, fx, y0, y0 + 10, 0xFF000000 | HOLE);
+			Skin.smooth(g, x0, fx, y0 + 7, y0 + 10, 0xFF241A2E);
+			if (fx > x0 + .5f) Skin.smooth(g, fx, fx + 1, y0, y0 + 10, 0xE0FFFFFF);
+		}
 
 		// the frame of the theme, with the heart or drop of this level in its round end piece
 		Skin.now().barFrame(g, ox, oy, full);

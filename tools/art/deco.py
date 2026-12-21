@@ -1,6 +1,6 @@
 """Ornaments that grow out of frames. 17 styles, 3 sizes. One 512 x 512 picture per style.
    corners 96x96 (frame corner sits at 40,40): sizes in rows, TL TR BL BR in columns; crowns 160x72 (frame edge at y 52); feet 160x48 (edge at y 14); sprigs"""
-import sys; sys.path.insert(0,'/home/claude/art2')
+import sys; sys.path.insert(0,'/home/claude/art3')
 from relief import *
 from vitals import lerpc,quant,mixh,forge
 import vitals as V
@@ -15,11 +15,11 @@ class Art:
     def put(s,m,cols,R=4,grad=None,rough=0,extra=.3,gloss=1,sc=1.0,add=None,cold=False):
         """cols: list of colors along grad (0..1 field) or one color"""
         if not m.any(): return
-        ys,xs=np.nonzero(m); y0,y1,x0,x1=max(0,ys.min()-1),min(s.h,ys.max()+2),max(0,xs.min()-1),min(s.w,xs.max()+2); q=m[y0:y1,x0:x1]
+        ys,xs=np.nonzero(m); y0,y1,x0,x1=max(0,ys.min()-1)//2*2,min(s.h,ys.max()+2),max(0,xs.min()-1)//2*2,min(s.w,xs.max()+2); q=m[y0:y1,x0:x1]
         c=np.broadcast_to(H(cols),q.shape+(3,)).copy() if isinstance(cols,str) else lerpc(list(zip(np.linspace(0,1,len(cols)),cols)),(grad if grad is not None else (s.X+s.Y)/(s.w+s.h))[y0:y1,x0:x1])
         d=edt(np.pad(q,1))[1:-1,1:-1]; ht=R*np.sqrt(np.clip(1-(1-np.clip(d/R,0,1))**2,0,1))
         if add is not None: ht=ht+add[y0:y1,x0:x1]
-        s.o.paste(forge(q,c,ht,s=sc,extra=extra,gloss=gloss,cold=cold),x0-1,y0-1)
+        s.o.paste(forge(q,c,ht,s=sc,extra=extra,gloss=gloss,cold=cold),x0-2,y0-2)
     def along(s,x,y,a,L):                              # 0..1 from base to tip
         (bx,by),(tx,ty)=s.T([(x,y),(x+math.cos(a)*L,y+math.sin(a)*L)]); vx,vy=tx-bx,ty-by; return np.clip(((s.X-bx)*vx+(s.Y-by)*vy)/(vx*vx+vy*vy),0,1)
     def ribbon(s,pts,w0,w1,cols,R=3,grad=None,mid=None,**k):
@@ -38,7 +38,7 @@ def curve(x,y,a,L,bend=0,n=14):
     p=[(x,y)]
     for i in range(n): a+=bend/n; x+=math.cos(a)*L/n; y+=math.sin(a)*L/n; p.append((x,y))
     return p
-def leaf(A,x,y,a,L,w,cols): p=curve(x,y,a,L,.35); A.ribbon(p,.6,.4,cols,2.2,A.along(x,y,a,L),mid=w,extra=.2)
+def leaf(A,x,y,a,L,w,cols): p=curve(x,y,a,L*1.15,.35); A.ribbon(p,.8,.6,cols,3,A.along(x,y,a,L),mid=max(5,w*1.7),extra=0)
 def blossom(A,x,y,r,c=('ffe0ee','ff8fc0','d8427f'),mid='ffd84a'):
     for i in range(5): a=i*TAU/5-math.pi/2+.2; A.ball(x+math.cos(a)*r*.62,y+math.sin(a)*r*.62,r*.52,list(c),extra=.1)
     A.ball(x,y,max(1.2,r*.30),mid)
@@ -50,7 +50,7 @@ def shard(A,x,y,a,L,w,cols):                           # crystal with a light an
 def flame_(A,x,y,a,L,w,b=.8):
     for k,cs,q in((1,['7e1420','c42a18','f2641c'],1),(.72,['f2641c','ffa024','ffd24a'],.66),(.42,['ffd24a','fff2a8','ffffff'],.36)): A.ribbon(curve(x,y,a,L*k,b),w*.55*q,.3,cs,3,A.along(x,y,a,L*k),mid=w*.8*q,extra=.1,gloss=.5)
 def horn(A,x,y,a,L,w,b,cols=('4a1220','8a2a3a','d8c8a8','fff6e0')):
-    p=curve(x,y,a,L,b,18); n=len(p); (bx,by),=A.T([(x,y)]); r=np.hypot(A.X-bx,A.Y-by); A.ribbon(p,w,.4,list(cols),w*.6,A.along(x,y,a+b*.45,L*.92),add=.8*np.sin(r*1.7)*(r<L*.7),extra=.3)
+    p=curve(x,y,a,L,b,18); n=len(p); (bx,by),=A.T([(x,y)]); r=np.hypot(A.X-bx,A.Y-by); A.ribbon(p,w,.4,list(cols),w*.6,A.along(x,y,a+b*.45,L*.92),extra=.3)
 def feather(A,x,y,a,L,w,cols):
     p=curve(x,y,a,L,.25); A.ribbon(p,w*.45,.8,list(cols),2.4,A.along(x,y,a,L),mid=w*.6,extra=.2); 
     for q in p[2:-3]: A.dot(q[0],q[1],mixh(cols[0],cols[-1],.35))
@@ -62,14 +62,14 @@ def curl(A,x,y,a,L,w,cols,s_=1):                        # metal scroll that roll
     for i in range(17): aa+=tt; tt*=1.055; st*=.95; X_+=math.cos(aa)*st; Y_+=math.sin(aa)*st; p.append((X_,Y_))
     A.ribbon(p,w,max(1.1,w*.45),list(cols),w*.6,A.along(x,y,a,L),extra=.3); A.ball(X_,Y_,max(1.4,w*.42),[cols[-1],cols[1]])
 def wheat(A,x,y,a,L,b=.5):
-    p=curve(x,y,a,L,b,12); A.ribbon(p,1.8,1,['8a6420','c89a34'],1.2,extra=0)
-    for i in range(4,13):
+    p=curve(x,y,a,L,b,12); A.ribbon(p,3,2.4,['8a6420','c89a34'],1.2,extra=0)
+    for i in(5,8,11):
         q=p[i]; aa=a+b*i/12
-        for s_ in(-1,1): leaf(A,q[0],q[1],aa+s_*.65,L*.19,3.2,['b8781c','f0c040','fff0a0'])
-    leaf(A,p[-1][0],p[-1][1],a+b,L*.2,3,['f0c040','fff0a0'])
+        for s_ in(-1,1): leaf(A,q[0],q[1],aa+s_*.65,L*.30,5,['b8781c','f0c040','fff0a0'])
+    leaf(A,p[-1][0],p[-1][1],a+b,L*.32,5,['f0c040','fff0a0'])
 def coral(A,x,y,a,L,w,cols,rng,dep=0):
     p=curve(x,y,a,L*.55,rng.uniform(-.35,.35),7); A.ribbon(p,w,w*.7,cols,w*.6,A.along(x,y,a,L),extra=.3)
-    if dep<2:
+    if dep<1:
         for s_ in(-1,1): coral(A,p[-1][0],p[-1][1],a+s_*rng.uniform(.4,.65),L*.58,w*.74,cols,rng,dep+1)
     else: A.ball(p[-1][0],p[-1][1],w*.6,[cols[-1],cols[1]])
 def legs(A,x,y,a,L,w,s_=1): p=curve(x,y,a-.55*s_,L*.55,0,5)+curve(*curve(x,y,a-.55*s_,L*.55,0,5)[-1],a+.75*s_,L*.6,.2*s_,6)[1:]; A.ribbon(p,w,.6,['7a5a78','4a3450','2a1c30'],w*.6,A.along(x,y,a,L),extra=.5); q=p[5]; A.ball(q[0],q[1],w*.62,['a884a8','4a3450'])
@@ -90,27 +90,27 @@ def skull_(A,x,y,r,cols=('fffaf0','e4d8bc','a08c70'),e='ff6a4a'):
 def star4(A,x,y,r,cols=('ffffff','ffe9a0','e8a830')): A.put(A.ras([[(x+math.cos(i*TAU/8-math.pi/2)*(r if i%2==0 else r*.34),y+math.sin(i*TAU/8-math.pi/2)*(r if i%2==0 else r*.34)) for i in range(8)]]),list(cols),r*.4,np.hypot(A.X-A.T([(x,y)])[0][0],A.Y-A.T([(x,y)])[0][1])/r,extra=.2)
 GOLD=('6a4010','c88a24','ffe08a'); SILV=('4a4c60','a0a6be','ffffff')
 # every style: sprig(A,x,y,angle,length,rng,side) and heart(A,x,y,r)
-def s_flower(A,x,y,a,L,r,s): p=curve(x,y,a,L,.5*s,10); A.ribbon(p,3,1.2,['5a3428','9a6446'],2); leaf(A,*p[4],a+.9,L*.32,4,['3f8a4a','a2e07c']); leaf(A,*p[6],a-.7,L*.30,4,['4f9a4a','b4ec84']); blossom(A,*p[-1],max(3,L*.20))
-def s_gold(A,x,y,a,L,r,s): leaf(A,x,y,a-.5*s,L*.5,5,list(GOLD)); curl(A,x,y,a,L,max(2.4,L*.12),GOLD,s)
-def s_gem(A,x,y,a,L,r,s): shard(A,x,y,a,L,max(4,L*.30),['ffffff','1f7f8f','5fd8d8','d8fffa'])
-def s_book(A,x,y,a,L,r,s): leaf(A,x,y,a+.45*s,L*.7,6,['7a2430','c8453f','ff9a78']); leaf(A,x,y,a-.35*s,L*.6,5,['2f6a68','5ab8b0']); curl(A,x,y,a,L*.95,max(2.2,L*.10),GOLD,s)
+def s_flower(A,x,y,a,L,r,s): p=curve(x,y,a,L,.5*s,10); A.ribbon(p,3.5,2.4,['5a3428','9a6446'],2); leaf(A,*p[4],a+.9,L*.32,4,['3f8a4a','a2e07c']); blossom(A,*p[-1],max(5.5,L*.27))
+def s_gold(A,x,y,a,L,r,s): leaf(A,x,y,a-.5*s,L*.5,5,list(GOLD)); curl(A,x,y,a,L,max(4,L*.15),GOLD,s)
+def s_gem(A,x,y,a,L,r,s): shard(A,x,y,a,L,max(6,L*.42),['ffffff','1f7f8f','5fd8d8','d8fffa'])
+def s_book(A,x,y,a,L,r,s): leaf(A,x,y,a+.45*s,L*.7,6,['7a2430','c8453f','ff9a78']); curl(A,x,y,a,L*.95,max(4,L*.14),GOLD,s)
 def s_leaf(A,x,y,a,L,r,s):
     p=curve(x,y,a,L,.9*s,12); A.ribbon(p,3,1,['3a5a24','7ab84a'],2)
-    for i in(3,5,7,9): leaf(A,*p[i],a+.9*s*i/12+(.95 if i%4==1 else -.95),L*.36,5.5,['2f7a34','5fbf48','d0f59a'])
+    for i in(4,8): leaf(A,*p[i],a+.9*s*i/12+(.95 if i==4 else -.95),L*.5,5.5,['2f7a34','5fbf48','d0f59a'])
     leaf(A,*p[-1],a+.9*s,L*.34,5,['5fbf48','d0f59a'])
-def s_sea(A,x,y,a,L,r,s): coral(A,x,y,a,L*.95,max(2.6,L*.11),r.choice((['b8404a','f0706a','ffc4a8'],['c8587a','ff8fae','ffe0e4'],['c86a2a','ffa050','ffe0a8'])),r)
-def s_ice(A,x,y,a,L,r,s): shard(A,x,y,a,L,max(3.4,L*.20),['ffffff','4a94cc','9fd8f6','f6fdff'])
-def s_rift(A,x,y,a,L,r,s): shard(A,x,y,a,L,max(4,L*.28),['ffd8ff','4a1a98','9a4cf0','f0a8ff']); 
+def s_sea(A,x,y,a,L,r,s): coral(A,x,y,a,L*1.15,max(4,L*.17),r.choice((['b8404a','f0706a','ffc4a8'],['c8587a','ff8fae','ffe0e4'],['c86a2a','ffa050','ffe0a8'])),r)
+def s_ice(A,x,y,a,L,r,s): shard(A,x,y,a,L,max(5.5,L*.32),['ffffff','4a94cc','9fd8f6','f6fdff'])
+def s_rift(A,x,y,a,L,r,s): shard(A,x,y,a,L,max(6,L*.40),['ffd8ff','4a1a98','9a4cf0','f0a8ff']); 
 def s_farm(A,x,y,a,L,r,s): wheat(A,x,y,a,L*.92,.5*s)
 def s_flame(A,x,y,a,L,r,s): flame_(A,x,y,a,L,max(5,L*.34),.7*s)
 def s_night(A,x,y,a,L,r,s):
-    p=curve(x,y,a,L,-.6*s,10); A.ribbon(p,3,1.2,['2a2648','6a68a8'],2); blossom(A,*p[-1],max(3,L*.17),('ffe8f8','ff9edb','b04ca0'),'fff0b0'); blossom(A,*p[6],max(2.4,L*.12),('fff0fa','f0a8e8','8a4cb0'),'fff0b0'); A.spark(p[8][0]+4,p[8][1]-5,'c9d0ff',1)
-def s_dragon(A,x,y,a,L,r,s): horn(A,x,y,a,L,max(4.5,L*.24),.75*s)
-def s_wing(A,x,y,a,L,r,s): feather(A,x,y,a,L,max(5,L*.28),('d8b050','fff4d0','ffffff'))
-def s_wither(A,x,y,a,L,r,s): horn(A,x,y,a,L,max(4,L*.20),-.8*s,('14161e','3a4050','6a7488','b8c8dc')); 
-def s_ender(A,x,y,a,L,r,s): tent(A,x,y,a,L,max(3.6,L*.17),s)
-def s_spider(A,x,y,a,L,r,s): legs(A,x,y,a,L*1.05,max(3,L*.13),s)
-def s_undead(A,x,y,a,L,r,s): bone(A,x,y,a,L*.92,max(4.4,L*.20))
+    p=curve(x,y,a,L,-.6*s,10); A.ribbon(p,3.5,2.4,['2a2648','6a68a8'],2); blossom(A,*p[-1],max(5.5,L*.25),('ffe8f8','ff9edb','b04ca0'),'fff0b0'); blossom(A,*p[5],max(4.5,L*.17),('fff0fa','f0a8e8','8a4cb0'),'fff0b0'); A.spark(p[8][0]+4,p[8][1]-5,'c9d0ff',1)
+def s_dragon(A,x,y,a,L,r,s): horn(A,x,y,a,L,max(7,L*.32),.75*s)
+def s_wing(A,x,y,a,L,r,s): feather(A,x,y,a,L,max(8,L*.36),('d8b050','fff4d0','ffffff'))
+def s_wither(A,x,y,a,L,r,s): horn(A,x,y,a,L,max(6,L*.28),-.8*s,('14161e','3a4050','6a7488','b8c8dc')); 
+def s_ender(A,x,y,a,L,r,s): tent(A,x,y,a,L,max(5,L*.20),s)
+def s_spider(A,x,y,a,L,r,s): legs(A,x,y,a,L*1.05,max(4,L*.15),s)
+def s_undead(A,x,y,a,L,r,s): bone(A,x,y,a,L*.92,max(6.5,L*.26))
 def h_moon(A,x,y,r):
     (cx,cy),=A.T([(x,y)]); q=1.0; m=((A.X-cx)**2+(A.Y-cy)**2<=r*r)&~((A.X-cx-r*.5)**2+(A.Y-cy+r*.35)**2<=(r*.78)**2); A.put(m,['fffbe0','f4dc98','c89a58'],r*.5,np.hypot(A.X-cx+r*.6,A.Y-cy)/(r*1.6),extra=.3); star4(A,x+(r*.42 if not A.fx else -r*.42),y-r*.32 if not A.fy else y+r*.32,r*.55,('ffffff','ffc0ec','e060b8'))
 def h_shell(A,x,y,r):
@@ -132,8 +132,8 @@ gem_=lambda *c: (lambda A,x,y,r: jewel(A,x,y,r,list(c)))
 STY=dict(flower=(s_flower,h_flower),gold=(s_gold,gem_('ffb0b8','e8203f','7a0a24')),gem=(s_gem,lambda A,x,y,r:jewel(A,x,y,r,['ffffff','5ff0e0','1f7f8f'],('ffffff','b8e8ec','4a8a98'))),book=(s_book,gem_('c0fff0','3f9f98','1a4a50')),leaf=(s_leaf,h_clover),sea=(s_sea,h_shell),ice=(s_ice,h_ice),rift=(s_rift,lambda A,x,y,r:jewel(A,x,y,r,['ffe0ff','e05cf0','5a1aa8'],('f4e4ff','b088e0','4a2a88'))),farm=(s_farm,h_comb),flame=(s_flame,h_flame),night=(s_night,h_moon),dragon=(s_dragon,h_dragon),wing=(s_wing,h_star),wither=(s_wither,lambda A,x,y,r:skull_(A,x,y,r,('a8b0c4','5a6274','262a38'),'7ff0ff')),ender=(s_ender,lambda A,x,y,r:eye(A,x,y,r,['ffd0ff','d060ff','6a1fb8'])),spider=(s_spider,h_spider),undead=(s_undead,lambda A,x,y,r:skull_(A,x,y,r)))
 def web(A,x,y,R_,a0,a1,n=5):
     for i in range(n): 
-        a=a0+(a1-a0)*i/(n-1); p=curve(x,y,a,R_,0,20); [A.dot(*q,'d8d2e4') for q in p]; [A.dot(q[0]+math.cos(a)*.6,q[1]+math.sin(a)*.6,'b8b0c8') for q in p]
-    for r in np.linspace(R_*.28,R_*.92,4):
+        a=a0+(a1-a0)*i/(n-1); p=curve(x,y,a,R_,0,20); [A.dot(*q,'d8d2e4') for q in p]; 
+    for r in (R_*.5,R_*.92):
         for i in range(n-1):
             b0,b1=a0+(a1-a0)*i/(n-1),a0+(a1-a0)*(i+1)/(n-1); P0,P1=(x+math.cos(b0)*r,y+math.sin(b0)*r),(x+math.cos(b1)*r,y+math.sin(b1)*r); m=(x+math.cos((b0+b1)/2)*r*.86,y+math.sin((b0+b1)/2)*r*.86)
             for t in np.linspace(0,1,24): u=1-t; A.dot(u*u*P0[0]+2*u*t*m[0]+t*t*P1[0],u*u*P0[1]+2*u*t*m[1]+t*t*P1[1],'c4bcd4')
@@ -143,12 +143,12 @@ def membrane(A,x,y,a,L,s,cols=('4a0a1c','a01f34','ff7a5a')):   # dragon wing: bo
     (bx,by),=A.T([(x,y)]); A.put(A.ras(ps),list(cols),3,np.hypot(A.X-bx,A.Y-by)/L,add=.6*np.sin(np.arctan2(A.Y-by,A.X-bx)*22),extra=.2)
     for q,l in zip(an,Ls): A.ribbon(curve(x,y,q,l,.05*s),max(2.4,L*.09),.8,['f0d8a8','a8705a','5a1a24'],2,extra=.2)
 def wingfan(A,x,y,a,L,s,cols=('d8b050','fff4d0','ffffff'),n=6):
-    for ring,(k,m) in enumerate(((1,n),(.68,n-1),(.42,n-2))):
-        for i in range(m): t=i/max(1,m-1); feather(A,x,y,a+s*(-.62+1.25*t),L*k*(1-.42*t),max(4.5,L*.17),cols)
+    for ring,(k,m) in enumerate(((1,n-2),(.62,max(2,n-3)))):
+        for i in range(m): t=i/max(1,m-1); feather(A,x,y,a+s*(-.62+1.25*t),L*k*(1-.42*t),max(8,L*.24),cols)
 def corner(st,lv,fx,fy):
     A=Art(96,96,fx,fy); sp,ht=STY[st]; r=random.Random(hash(st)%1000 if False else sum(map(ord,st))*7+lv); c=40; up=math.pi*1.25
     # canvas: frame corner at (40,40); outward is up and left
-    n,L,edge=((3,17,0),(5,27,2),(7,37,3))[lv]
+    n,L,edge=((2,18,0),(3,29,1),(5,38,2))[lv]
     if lv==0 and st in('gold','book'): n=2
     if st=='spider' and lv>=1: web(A,c+4,c+4,22+lv*10,math.pi*.97,math.pi*1.53,5+lv)
     if st=='dragon' and lv>=1: membrane(A,c,c,up,L*1.12,1)
@@ -161,15 +161,15 @@ def corner(st,lv,fx,fy):
         if st=='dragon' and lv>=1 and ab<.5: continue
         sp(A,c+2+max(0,t)*7,c+2+max(0,-t)*7,up+t*(.95 if n>3 else .75),L*(1-.36*ab)*r.uniform(.94,1.06),r,1 if t>=0 else -1)
     for i in range(edge):                              # runners along both edges, getting smaller
-        q=16+i*13; l=L*(.55-.12*i); sp(A,c+q,c+1,-math.pi/2+.55,l,r,1); sp(A,c+1,c+q,math.pi-.55,l,r,-1)
+        q=20+i*17; l=L*(.58-.14*i); sp(A,c+q,c+1,-math.pi/2+.55,l,r,1); sp(A,c+1,c+q,math.pi-.55,l,r,-1)
     ht(A,c+3,c+3,(7,9,11.5)[lv]); 
     if lv==2:
         for a,b in((c+27,c-1),(c-1,c+27)): ht(A,a,b,4.4) if st not in('flame','sea') else None
-    if st in('rift','night','wing','gem','ice') and lv: [A.spark(c-r.uniform(6,30),c-r.uniform(6,30),{'rift':'ff9cf8','night':'ffd6f2'}.get(st,'ffffff'),2 if i%2 else 1) for i in range(2+lv*2)]
-    if st=='flame' and lv: [A.dot(c-r.uniform(4,34),c-r.uniform(4,34),r.choice(('ffd24a','ff8a2a','fff2a8'))) for i in range(6+lv*4)]
+    if st in('rift','night','wing','gem','ice') and lv: [A.spark(c-r.uniform(6,30),c-r.uniform(6,30),{'rift':'ff9cf8','night':'ffd6f2'}.get(st,'ffffff'),2 if i%2 else 1) for i in range(1+lv)]
+    if st=='flame' and lv: [A.dot(c-r.uniform(4,34),c-r.uniform(4,34),r.choice(('ffd24a','ff8a2a','fff2a8'))) for i in range(2+lv*2)]
     return A.o
 def crown(st,lv,down=False):
-    h=48 if down else 72; A=Art(160,h,False,down); sp,ht=STY[st]; r=random.Random(sum(map(ord,st))*3+lv+(9 if down else 0)); cx,cy=80,(h-14 if down else 52); k=.68 if down else 1; n,L=((2,20),(3,30),(5,42))[lv]; L*=k
+    h=48 if down else 72; A=Art(160,h,False,down); sp,ht=STY[st]; r=random.Random(sum(map(ord,st))*3+lv+(9 if down else 0)); cx,cy=80,(h-14 if down else 52); k=.68 if down else 1; n,L=((1,21),(2,31),(3,43))[lv]; L*=k
     if st=='spider' and lv: web(A,cx,cy+2,L*.95,math.pi*1.08,math.pi*1.92,6+lv)
     for s in(-1,1):
         if st=='dragon' and lv: membrane(A,cx+s*7,cy,-math.pi/2+s*.95,L*1.25,s)
@@ -178,22 +178,22 @@ def crown(st,lv,down=False):
             t=(i+.6)/n
             if st=='wing' and lv: continue
             if st=='dragon' and lv and i>1: continue
-            sp(A,cx+s*(5+i*(9 if lv<2 else 10)),cy+1,-math.pi/2+s*(.30+t*.85),L*(1.02-.46*t),r,s)
-        for i in range(lv+1): q=L*.8+13*i+8; sp(A,cx+s*q,cy+1,-math.pi/2+s*1.0,L*(.42-.07*i),r,s) if q<70 else None
+            sp(A,cx+s*(6+i*(14 if lv<2 else 17)),cy+1,-math.pi/2+s*(.30+t*.85),L*(1.02-.46*t),r,s)
+        for i in range(min(lv,1)): q=L*.8+18*i+14; sp(A,cx+s*q,cy+1,-math.pi/2+s*1.0,L*(.42-.07*i),r,s) if q<70 else None
     if lv and st in('gem','ice','rift'): sp(A,cx,cy+2,-math.pi/2,L*1.08,r,1)
     if lv and st in('flower','leaf','night','farm','sea','flame'): sp(A,cx-5,cy,-math.pi/2-.16,L*.95,r,-1); sp(A,cx+5,cy,-math.pi/2+.16,L*.95,r,1)
     if st=='farm' and lv and not down: [drip(A,cx+x,cy+3,6+abs(x)%7,4) for x in(-34,-21,21,34)]
     ht(A,cx,cy-(3 if not down else 0),(7,9.5,12.5)[lv]*(.85 if down else 1)); 
     if lv==2: [ht(A,cx+s*24,cy+1,5) for s in(-1,1) if st not in('flame','sea')]
-    if st in('rift','night','wing','gem','ice') and lv: [A.spark(cx+r.uniform(-60,60),cy-r.uniform(10,40)*k,'ffffff',2 if i%2 else 1) for i in range(3+lv*2)]
+    if st in('rift','night','wing','gem','ice') and lv: [A.spark(cx+r.uniform(-60,60),cy-r.uniform(10,40)*k,'ffffff',2 if i%2 else 1) for i in range(2+lv)]
     return A.o
 def side(st,left):                                  # 40 x 80, frame edge at x=26 (left version)
     A=Art(40,80,not left,False); sp,ht=STY[st]; r=random.Random(sum(map(ord,st))+5)
-    for s in(-1,1): sp(A,27,40+s*20,math.pi+s*.75,17,r,s); sp(A,27,40+s*10,math.pi+s*.42,24,r,s)
+    for s in(-1,1): sp(A,27,40+s*12,math.pi+s*.6,24,r,s)
     ht(A,26,40,6.5); return A.o
 def bud(st,down):                                   # 56 x 32 for long edges, frame edge at y=24 (top version)
     A=Art(56,32,False,down); sp,ht=STY[st]; r=random.Random(sum(map(ord,st))+8)
-    for s in(-1,1): sp(A,28+s*12,25,-math.pi/2+s*.85,14,r,s); sp(A,28+s*5,25,-math.pi/2+s*.35,20,r,s)
+    for s in(-1,1): sp(A,28+s*7,25,-math.pi/2+s*.55,19,r,s)
     ht(A,28,24,5); return A.o
 def sheet(st):
     S=C(512,512)
@@ -207,8 +207,8 @@ def land(st):
     """512 x 60 landscape that repeats sideways, and its 512 x 40 front layer"""
     a,b,c,d,e=[H(q) for q in PAL[st]]; kd=KIND_S[st]; r=random.Random(sum(map(ord,st))); w,h=512,60; o=C(w,h); X_=np.arange(w); P=TAU/w; BY=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
     for y in range(h):
-        for x in range(w): k=min(1,(y/(h-6))**1.25)*7; q=int(k)+(1 if (k-int(k))*16>BY[y%4][x%4] else 0); o.px(x,y,mix(a,b,min(1,q/7)))
-    for _ in range(70): x,y=r.randrange(w),r.randrange(0,40); o.px(x,y,mix(a,e,r.uniform(.25,.8)))
+        for x in range(w): k=min(1,(y/(h-6))**1.25)*7; q=round(k); o.px(x,y,mix(a,b,min(1,q/7)))
+    for _ in range(20): x,y=r.randrange(w),r.randrange(0,40); o.px(x,y,mix(a,e,r.uniform(.25,.8)))
     for _ in range(7): x,y=r.randrange(w),r.randrange(4,30); [o.px((x+i)%w,y+j,mix(b,e,.8 if i==j==0 else .4)) for i,j in((0,0),(1,0),(-1,0),(0,1),(0,-1))]
     sx=128
     for off in(0,):                                 # moon or sun, twice
@@ -221,7 +221,7 @@ def land(st):
     def fillc(H_,col,top,tgt=o,hh=h):
         for x in range(w):
             y0=int(max(0,H_[x])); 
-            for y in range(y0,hh): z=y-y0; tgt.px(x,y,top if z==0 else mix(top,col,.6) if z==1 else mix(col,d,min(.75,z/26)) if (x*7+y*13)%11 else mix(col,top,.18))
+            for y in range(y0,hh): z=y-y0; tgt.px(x,y,top if z==0 else mix(top,col,.6) if z==1 else mix(col,d,min(.75,z/26)))
     def feats(H_,col,lit,scale,n,tgt=o,hh=h):
         for i in range(n):
             x0=int((i+r.uniform(.1,.9))*w/n); g=int(H_[x0%w]); s=scale*r.uniform(.7,1.25)
@@ -275,12 +275,12 @@ def land(st):
     h1=base(5,40,(2,5,9)); far=mix(c,b,.45); feats(h1,far,mix(far,e,.30),.75,14); fillc(h1,far,mix(far,e,.3)); h2=base(4,50,(3,7,11)); feats(h2,c,mix(c,e,.42),1.0,9); fillc(h2,c,mix(c,e,.42))
     for x in range(w):
         for y in range(h-9,h): 
-            if (y-(h-9))*16/9>BY[y%4][x%4]: o.px(x,y,mix(o.a[y,x,:3],K,.35))
+            if y>h-4: o.px(x,y,mix(c,K,.45))
     f=C(w,40); h3=base(3,30,(2,6,13)); feats(h3,mix(c,d,.35),mix(c,e,.35),1.15,11,f,40) if kd not in('cave','islands') else None; fillc(h3,mix(c,d,.4),mix(c,e,.38),f,40); return o,f
-def full(st): S=sheet(st); a,b=land(st); S.paste(a,0,410); S.paste(b,0,471); return S
-def job(st): full(st).img().save(f'/home/claude/art2/out/deco_{st}.png'); return st
+def full(st): S=sheet(st); a,b=land(st); S.paste(a,0,410); S.paste(b,0,472); return S
+def job(st): full(st).img().save(f'/home/claude/art3/out/deco_{st}.png'); return st
 def demo(st,lv,base=None,w=230,h=130):
-    D=Image.open(f'/home/claude/art2/out/deco_{st}.png'); c=Image.new('RGBA',(w+90,h+80)); x,y=45,46; c.paste((26,20,34,255),(x,y,x+w,y+h)); 
+    D=Image.open(f'/home/claude/art3/out/deco_{st}.png'); c=Image.new('RGBA',(w+90,h+80)); x,y=45,46; c.paste((26,20,34,255),(x,y,x+w,y+h)); 
     if base: 
         from themes import nine; c.alpha_composite(nine(base,w,h,0,0,96,96,24),(x,y))
     if lv==2:
@@ -295,7 +295,7 @@ if __name__=='__main__':
     P=Image.new('RGB',(3*324,17*214),'#6f8fb8')
     for i,st in enumerate(STY):
         for lv in range(3): q=demo(st,lv); P.paste(q,(lv*324,i*214),q)
-    P.save('/home/claude/t9.png')
+    P.save('/home/claude/n9.png')
     Z=Image.new('RGB',(1040,17*62),'#1a1420')
-    for i,st in enumerate(STY): q=Image.open(f'/home/claude/art2/out/deco_{st}.png'); Z.paste(q.crop((0,410,512,470)),(0,i*62)); z=q.crop((0,471,512,511)); Z.paste(z,(520,i*62+20),z)
-    Z.save('/home/claude/t10.png'); P.crop((0,0,972,9*214)).save('/home/claude/t9a.png'); P.crop((0,9*214,972,17*214)).save('/home/claude/t9b.png')
+    for i,st in enumerate(STY): q=Image.open(f'/home/claude/art3/out/deco_{st}.png'); Z.paste(q.crop((0,410,512,470)),(0,i*62)); z=q.crop((0,471,512,511)); Z.paste(z,(520,i*62+20),z)
+    Z.save('/home/claude/n10.png'); P.crop((0,0,972,9*214)).save('/home/claude/n9a.png'); P.crop((0,9*214,972,17*214)).save('/home/claude/n9b.png')

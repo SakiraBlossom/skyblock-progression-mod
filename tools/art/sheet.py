@@ -107,4 +107,4 @@ if __name__=='__main__':
     A.img().save('out/vitals.png'); star().img().save('out/star.png')
     im=A.img(); P_=Image.new('RGB',(400,264),'#33303f'); q=im.crop((0,0,400,264)); P_.paste(q,(0,0),q); s=Image.open('out/star.png')
     for i,f in enumerate((0,9,17,24)): q=s.crop((f%5*80,f//5*80,f%5*80+80,f//5*80+80)); P_.paste(q,(130+i*66 if False else 134+i*66,160 if i%2 else 160),q)
-    P_.resize((1600,1056),0).save('/home/claude/t4.png')
+    P_.resize((1600,1056),0).save('/home/claude/n4.png')

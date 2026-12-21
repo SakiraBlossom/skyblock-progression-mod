@@ -1,11 +1,11 @@
-import sys; sys.path.insert(0,'/home/claude/art2')
+import sys; sys.path.insert(0,'/home/claude/art3')
 from relief import *
 import relief
 src=open('/home/claude/art/icons.py').read().replace('from art import *','').split("if __name__")[0]; exec(src)
 Pn.update(q=H('b5486f'),i=H('2f62c4'),u=H('6a3fc4'),z=H('f7f2ff'),j=H('3f8f3c'),a=H('8d6f3a'),e=H('7f8a9c'),x=H('ffb347'))
 def grain_(shape,G):
     y,x=np.mgrid[0:shape[0],0:shape[1]]; wood=np.isin(G,['w','d','s']); return np.where(wood,.45*np.sin(y*1.9+np.sin(x*.45)*1.3),0)
-def I(fn): return sculpt(draw(30,30,fn),Pn,.10,tex=grain_)
+def I(fn): return sculpt(draw(30,30,fn),Pn,.10,tex=None)
 def cl(d,p,c,w): d.line(p,fill=O(c),width=w,joint='curve')
 ICONS.update(
  storage=f((R,2,12,27,27,'w'),(Y,[(2,12),(2,7),(5,3),(24,3),(27,7),(27,12)],'w'),(R,1,12,28,14,'g'),(R,5,3,7,27,'a'),(R,22,3,24,27,'a'),(R,5,8,7,9,'g'),(R,22,8,24,9,'g'),(R,5,20,7,21,'g'),(R,22,20,24,21,'g'),(R,2,25,27,27,'d'),(R,11,10,18,19,'g'),(E,13,12,16,15,'k'),(R,14,14,15,17,'k')),
@@ -49,4 +49,4 @@ q=A.img(); a_=q.crop((0,0,256,256));
 for i in range(17): z=a_.crop((i%8*32,i//8*32,i%8*32+32,i//8*32+32)); P_.paste(z,(i%9*36+3,i//9*34+112),z)
 for i in range(12):
     z=np.array(a_.crop((i%4*64,96+i//4*32,i%4*64+64,128+i//4*32))).astype(float); col=[H(c) for c in('ffb01f','b04cf0','5b7cff','ff6be8','5be8ff')][i%5]; z[...,:3]*=col/255; z=Image.fromarray(z.astype('uint8'),'RGBA'); P_.paste(z,(i%5*65+3,i//5*34+182),z)
-z=a_.crop((0,232,256,248)); P_.paste(z,(4,290),z); z=a_.crop((0,192,80,232)); P_.paste(z,(200,250),z); P_.resize((1650,1650),0).save('/home/claude/t5.png')
+z=a_.crop((0,232,256,248)); P_.paste(z,(4,290),z); z=a_.crop((0,192,80,232)); P_.paste(z,(200,250),z); P_.resize((1650,1650),0).save('/home/claude/n5.png')

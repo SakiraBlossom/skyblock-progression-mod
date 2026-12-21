@@ -5,7 +5,7 @@ from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as gf, 
 def H(h): h=h.lstrip('#'); return np.array([int(h[i:i+2],16) for i in(0,2,4)],float)
 def mix(a,b,k): return a*(1-k)+b*k
 W=np.array([255,255,255.]); K=np.zeros(3); SH=np.array([34,10,58.]); HI=np.array([255,246,206.])
-STEPS=np.array([-1,-.72,-.48,-.24,0,.22,.44,.68,1])
+STEPS=np.array([-.95,-.5,0,.42,.9])
 def ramp(c,cold=False):
     """nine tones: shadows go to violet, lights to warm white (or cool white)"""
     hi=np.array([236,255,255.]) if cold else HI; out=[]
@@ -37,9 +37,10 @@ def paint(cols,t,mask,cold=False,jit=0,rng=None):
 class C:
     def __init__(s,w,h): s.w,s.h=w,h; s.a=np.zeros((h,w,4))
     def px(s,x,y,c,al=255):
-        x,y=int(x),int(y)
-        if 0<=x<s.w and 0<=y<s.h: s.a[y,x,:3]=np.clip(c,0,255); s.a[y,x,3]=al
+        x,y=int(x)//2*2,int(y)//2*2
+        if 0<=x<s.w and 0<=y<s.h: s.a[y:y+2,x:x+2,:3]=np.clip(c,0,255); s.a[y:y+2,x:x+2,3]=al
     def paste(s,o,x,y):
+        x,y=int(x)//2*2,int(y)//2*2
         for j in range(o.h):
             for i in range(o.w):
                 if o.a[j,i,3]>0 and 0<=x+i<s.w and 0<=y+j<s.h: s.a[y+j,x+i]=o.a[j,i]
@@ -51,27 +52,31 @@ def flip(o,h=False,v=False):
     n.a=a.copy(); return n
 def draw(w,h,fn):
     im=Image.new('L',(w,h),0); fn(ImageDraw.Draw(im)); a=np.array(im); return [''.join('.' if v==0 else chr(v) for v in r) for r in a]
-def sculpt(rows,pal,grad=.14,R=5,s=1.15,flat='',gloss=1,tex=None,cold=False,bounce=True):
-    """letters -> relief. flat: letters that are engraved (sink in) instead of standing out."""
-    h,w=len(rows),len(rows[0]); G=np.full((h+2,w+2),'.',dtype='<U1'); G[1:-1,1:-1]=[list(r) for r in rows]; M=G!='.'; ht=np.zeros(M.shape); cols=np.zeros(M.shape+(3,))
-    rd=lambda d,r: r*np.sqrt(np.clip(1-(1-np.clip(d/r,0,1))**2,0,1))
-    sil=edt(M); ht+=rd(sil,R)*.62*M
-    for ch in set(G[M]):
-        m=G==ch; cols[m]=pal[ch]; d=edt(m)
-        ht+=(rd(d,max(1.5,R*.55))*.62)*m*(-.75 if ch in flat else 1)
-    if tex is not None: ht+=tex(M.shape,G)*M
-    t=light(ht,s,gloss=gloss); yy=np.linspace(1,-1,h+2)[:,None]; t=t+yy*grad
-    # drop shadow of one part on the next (down right)
-    for y in range(1,h+1):
-        for x in range(1,w+1):
-            if M[y,x] and M[y-1,x-1] and G[y,x]!=G[y-1,x-1] and ht[y-1,x-1]>ht[y,x]+.25: t[y,x]-=.26
-    if bounce:                                 # reflected light just inside the far edge, like a gem
-        inn=(sil>1)&(sil<=2.3); 
-        gy,gx=np.gradient(gf(M.astype(float),1.2)); far=(-gx*.6-gy*.6)>.10; t=np.where(inn&far&(t<-.1),t+.42,t)
-    a=paint(cols,np.clip(t,-1,1),M,cold); o=C(w+2,h+2); o.a=a
-    for y in range(h+2):                       # outline takes the color of what it surrounds; a bit lighter on the lit side
-        for x in range(w+2):
-            if M[y,x]: continue
-            nb=[(x+i,y+j) for i,j in((1,0),(0,1),(-1,0),(0,-1)) if 0<=x+i<w+2 and 0<=y+j<h+2 and M[y+j,x+i]]
-            if nb: c=pal[G[nb[0][1],nb[0][0]]]; lit=any(nx>x or ny>y for nx,ny in nb); o.px(x,y,mix(c*.24,SH,.34)*(1.25 if lit else .8))
+def half_letters(rows):
+    """2 x 2 letters -> 1: the most common one, small marks win over big areas"""
+    h,w=len(rows),len(rows[0]); G=np.full((h+h%2,w+w%2),'.',dtype='<U1'); G[:h,:w]=[list(r) for r in rows]; from collections import Counter
+    tot=Counter(G.ravel()); H_,W_=G.shape; o=np.full((H_//2,W_//2),'.',dtype='<U1')
+    for y in range(H_//2):
+        for x in range(W_//2):
+            c=Counter(G[2*y:2*y+2,2*x:2*x+2].ravel()); 
+            if c['.']>2: continue
+            del c['.']; o[y,x]=max(c,key=lambda k:(c[k]+(.9 if tot[k]<30 else 0),-tot[k]))
     return o
+def dbl(a): return a.repeat(2,0).repeat(2,1)
+def outline_(o,M,col,W_,H_):
+    for y in range(H_):
+        for x in range(W_):
+            if M[y,x]: continue
+            nb=[(x+i,y+j) for i,j in((1,0),(0,1),(-1,0),(0,-1)) if 0<=x+i<W_ and 0<=y+j<H_ and M[y+j,x+i]]
+            if nb: c=np.clip(col(*nb[0]),0,255); o[y,x,:3]=mix(c*.24,SH,.34); o[y,x,3]=255
+def sculpt(rows,pal,grad=.14,R=5,s=1.15,flat='',gloss=1,tex=None,cold=False,bounce=True):
+    h0,w0=len(rows),len(rows[0]); a_,b_=max(4,w0-2),max(4,h0-2); rows=[''.join(rows[int((y+.5)*h0/b_)][int((x+.5)*w0/a_)] for x in range(a_)) for y in range(b_)]
+    g=half_letters(rows); h,w=g.shape; G=np.full((h+2,w+2),'.',dtype='<U1'); G[1:-1,1:-1]=g; M=G!='.'; cols=np.zeros(M.shape+(3,)); sil=edt(M); R=max(1.6,R*.5)
+    ht=R*np.sqrt(np.clip(1-(1-np.clip(sil/R,0,1))**2,0,1))*.8*M
+    for ch in set(G[M]):
+        m=G==ch; cols[m]=pal[ch]
+        if m.sum()>14 and ch not in flat: d=edt(m); ht+=np.clip(d,0,1.5)*.35*m
+    t=light(ht,1.0,blur=.45,gloss=0,ao=.4)*.95+np.linspace(1,-1,h+2)[:,None]*(grad+.08)
+    for ch in set(G[M]):
+        if (G==ch).sum()<=14: t[G==ch]*=.35            # small marks stay one clean color
+    a=paint(cols,np.clip(t,-1,1),M,cold); outline_(a,M,lambda x,y:pal[G[y,x]],w+2,h+2); o=C(2*w+4,2*h+4); o.a=dbl(a); return o

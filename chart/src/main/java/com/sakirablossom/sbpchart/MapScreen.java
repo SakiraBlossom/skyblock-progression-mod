@@ -131,7 +131,7 @@ public final class MapScreen extends Screen {
 	private void small(GuiGraphicsExtractor g, String t, double mid, double y, int c) {
 		g.pose().pushMatrix();
 		g.pose().translate((float) mid, (float) y);
-		g.pose().scale(.75f, .75f);
+		g.pose().scale(Skin.fine(), Skin.fine());
 		outlined(g, t, -font.width(t) / 2, 0, c);
 		g.pose().popMatrix();
 	}
@@ -248,7 +248,7 @@ public final class MapScreen extends Screen {
 				boolean hot = my >= Math.max(y, y0) && my < Math.min(y + row - 1, y1) && mx >= 14 && mx < LIST - 3;
 				k.button(g, 14, y, LIST - 17, row - 1, hot);
 				g.text(font, cut(f.p().name(), LIST - 30), 20, y + 3, k.text, k.dark);
-				g.pose().pushMatrix(); g.pose().translate(20, y + 12); g.pose().scale(.75f, .75f); g.text(font, f.i().name, 0, 0, k.soft, false); g.pose().popMatrix();
+				g.pose().pushMatrix(); g.pose().translate(20, y + 12); g.pose().scale(Skin.fine(), Skin.fine()); g.text(font, f.i().name, 0, 0, k.soft, false); g.pose().popMatrix();
 				hits.add(new Hit(14, Math.max(y, y0), LIST - 17, Math.min(y + row - 1, y1) - Math.max(y, y0), () -> { go(f.i()); picked = f.p(); cx = f.i().u(f.p().x()); cy = f.i().v(f.p().z()); zoom = 1.8; }));
 			}
 			y += row;
@@ -288,7 +288,7 @@ public final class MapScreen extends Screen {
 		g.text(font, t, x + (w - font.width(t)) / 2, by + 6, k.text, k.dark);
 		hits.add(new Hit(x + 9, by, w - 18, 20, () -> { if (there) Guide.stop(); else { Guide.go(picked.name(), isl.area, picked.x(), picked.y(), picked.z()); Sounds.track(); } }));
 		boolean xh = mx >= x + w - 22 && mx < x + w - 6 && my >= y + 5 && my < y + 21;
-		g.pose().pushMatrix(); g.pose().translate(x + w - 20, y + (xh ? 6 : 7)); g.pose().scale(.75f, .75f); Skin.icon(g, Skin.Icon.CLOSE, 0, 0); g.pose().popMatrix();
+		Skin.mini(g, Skin.Icon.CLOSE, x + w - 19, y + (xh ? 7 : 8));
 		hits.add(new Hit(x + w - 22, y + 5, 16, 16, () -> picked = null));
 	}
 

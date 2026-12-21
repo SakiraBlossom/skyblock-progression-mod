@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/art2')
+import sys; sys.path.insert(0,'/home/claude/art3')
 import vitals as V
 from vitals import *
 src=open('/home/claude/art/art.py').read(); ns={}; exec(src[src.index('THEMES={'):src.index('def KIND')],dict(H=H,dict=dict),ns); THEMES=ns['THEMES']
@@ -238,8 +238,8 @@ def preview(name,a,heart=0,hp=.7):
     c.alpha_composite(nine(a,118,34,96,48,48,40,8),(28,138)); c.alpha_composite(nine(a,118,34,144,48,48,40,8),(152,138)); b=a.crop((0,96,108,136)); c.alpha_composite(b.crop((0,0,40,40)),(8,2)); [c.alpha_composite(b.crop((40,0,56,40)),(48+16*z,2)) for z in range(9)]; c.alpha_composite(b.crop((56,0,108,40)),(192,2)); h=V.HEARTS[heart]().img(); c.alpha_composite(h,(202,6)); return c
 if __name__=='__main__':
     import os; from multiprocessing import Pool
-    def job(n): a=atlas(n).img(); a.save(f'/home/claude/art2/out/{n}.png'); return n
+    def job(n): a=atlas(n).img(); a.save(f'/home/claude/art3/out/{n}.png'); return n
     with Pool(2) as p: p.map(job,list(THEMES))
     ns_=list(THEMES); P=Image.new('RGB',(4*304,4*216),'#5f86bd')
-    for i,n in enumerate(ns_): q=preview(n,Image.open(f'/home/claude/art2/out/{n}.png'),i%6); P.paste(q,(i%4*304,i//4*216),q)
-    P.resize((P.width*2,P.height*2),0).save('/home/claude/t3.png'); Q=Image.new('RGB',(912,3*216),'#5f86bd'); [Q.paste(P.crop((x,y,x+304,y+216)),(i%3*304,i//3*216)) for i,(x,y) in enumerate([(j%4*304,j//4*216) for j in(3,7,8,9,10,11,12,0,2)])]; Q.resize((1824,1296),0).save('/home/claude/t3a.png')
+    for i,n in enumerate(ns_): q=preview(n,Image.open(f'/home/claude/art3/out/{n}.png'),i%6); P.paste(q,(i%4*304,i//4*216),q)
+    P.resize((P.width*2,P.height*2),0).save('/home/claude/n3.png'); Q=Image.new('RGB',(912,3*216),'#5f86bd'); [Q.paste(P.crop((x,y,x+304,y+216)),(i%3*304,i//3*216)) for i,(x,y) in enumerate([(j%4*304,j//4*216) for j in(3,7,8,9,10,11,12,0,2)])]; Q.resize((1824,1296),0).save('/home/claude/n3a.png')
