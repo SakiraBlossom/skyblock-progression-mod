@@ -65,6 +65,9 @@ public final class ChartShots implements FabricClientGameTest {
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.AMETHYST); ChartMod.testMap("rift", null, 1); }); context.waitTicks(4); context.takeScreenshot("9-map-rift-scale4");
 			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); Skin.use(Skin.BLOSSOM); ChartMod.open(); });
 			context.getInput().setCursorPos(1160, 440); context.waitTicks(4); context.takeScreenshot("9-peek");
+			context.getInput().holdMouse(0); context.waitTicks(1); for (int i = 1; i <= 6; i++) { context.getInput().setCursorPos(1160 + i * 15, 440 + i * 8); context.waitTicks(1); } context.getInput().releaseMouse(0); context.waitTicks(3);
+			context.takeScreenshot("9-after-drag");
+			context.getInput().pressMouse(0); context.waitTicks(4); context.takeScreenshot("9-after-click");
 			context.setScreen(() -> null);
 		}
 	}

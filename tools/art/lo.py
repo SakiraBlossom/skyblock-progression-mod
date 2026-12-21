@@ -79,7 +79,6 @@ def plate(name):
         for i in range(3): [o.p(X(4+j),13+i-1,q['O']) for j in range(i,3)]
     for y in range(13):
         for x in range(4,28): ed=y in(0,12) or x in(4,27); o.p(x,y,q['O'] if ed else q['W'] if y==1 else q['k'] if y==11 else q['m'] if x in(5,26) else mix(cl[2],cl[3],.5) if y==2 else mix(cl[2],cl[1],.45) if y>8 else cl[2])
-    for x in(6,23): o.art(["GgO","gqO"][:2],dict(q,O=cl[2]),x,5)
     return o.up()
 def medal(name,n,hole='20162a'):
     q=pal(name); n//=2; o=P(n,n); R=n/2; y,x=np.mgrid[0:n,0:n]; r=np.hypot(x+.5-R,y+.5-R); a=np.arctan2(y+.5-R,x+.5-R); L=-np.sin(a+math.pi/4); b=2 if n<24 else 4

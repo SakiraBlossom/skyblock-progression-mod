@@ -301,14 +301,28 @@ public final class MapScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
 		if (search.isFocused() && !search.isMouseOver(e.x(), e.y())) { search.setFocused(false); setFocused(null); }
 		if (super.mouseClicked(e, doubled)) return true;
-		for (Hit h : hits.reversed()) if (h.has(e.x(), e.y())) { h.click().run(); return true; }
+		pressed = null; moved = 0;
+		for (Hit h : hits.reversed()) if (h.has(e.x(), e.y())) { if (e.x() > mapX()) { pressed = h; break; } h.click().run(); return true; }
 		return dragging = e.x() > mapX();
 	}
-	@Override public boolean mouseReleased(MouseButtonEvent e) { dragging = false; return super.mouseReleased(e); }
+	@Override
+	public boolean mouseReleased(MouseButtonEvent e) {
+		Hit h = pressed;
+		pressed = null; dragging = false;
+		if (h != null && moved < 4 && h.has(e.x(), e.y())) { h.click().run(); return true; }
+		return super.mouseReleased(e);
+	}
+	/** What you pressed on. It only counts when you let go without dragging. */
+	private Hit pressed;
+	private double moved;
+
+
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
 		if (!dragging) return super.mouseDragged(e, dx, dy);
+		moved += Math.abs(dx) + Math.abs(dy);
+		if (pressed != null && moved < 4) return true;
 		cx = Math.clamp(cx - dx / size(), 0, 1); cy = Math.clamp(cy - dy / size(), 0, 1);
 		return true;
 	}

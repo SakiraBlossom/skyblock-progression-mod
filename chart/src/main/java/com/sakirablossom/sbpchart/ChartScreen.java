@@ -448,21 +448,33 @@ public final class ChartScreen extends Screen {
 
 	// ---------- mouse and keys ----------
 
+	/** What you pressed on. It only counts when you let go without dragging. */
+	private Hit pressed;
+	private double moved;
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
 		if (search.isFocused() && !search.isMouseOver(e.x(), e.y())) { search.setFocused(false); setFocused(null); }
 		if (super.mouseClicked(e, doubled)) return true;
-		for (Hit h : hits.reversed()) if (h.has(e.x(), e.y())) { net.minecraft.client.gui.components.AbstractWidget.playButtonClickSound(minecraft.getSoundManager()); h.click().run(); return true; }
-		dragging = e.x() > mid && e.x() < right && !covered(e.x());
-		return dragging;
+		boolean tree = e.x() > mid && e.x() < right && !covered(e.x());
+		pressed = null; moved = 0;
+		for (Hit h : hits.reversed()) if (h.has(e.x(), e.y())) { if (tree) { pressed = h; break; } net.minecraft.client.gui.components.AbstractWidget.playButtonClickSound(minecraft.getSoundManager()); h.click().run(); return true; }
+		return dragging = tree;
 	}
 
 	@Override
-	public boolean mouseReleased(MouseButtonEvent e) { dragging = false; return super.mouseReleased(e); }
+	public boolean mouseReleased(MouseButtonEvent e) {
+		Hit h = pressed;
+		pressed = null; dragging = false;
+		if (h != null && moved < 4 && h.has(e.x(), e.y())) { net.minecraft.client.gui.components.AbstractWidget.playButtonClickSound(minecraft.getSoundManager()); h.click().run(); return true; }
+		return super.mouseReleased(e);
+	}
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
 		if (!dragging) return super.mouseDragged(e, dx, dy);
+		moved += Math.abs(dx) + Math.abs(dy);
+		if (pressed != null && moved < 4) return true;                   // a tiny wobble is still a click
 		panX += (float) dx; panY += (float) dy;
 		return true;
 	}
