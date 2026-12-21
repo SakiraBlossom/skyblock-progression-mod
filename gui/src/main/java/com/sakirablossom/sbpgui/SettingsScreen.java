@@ -27,8 +27,9 @@ public final class SettingsScreen extends Screen {
 		button(r, y + 44, half, () -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
 		button(x, y + 66, 34, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5), "Below this much health, your heart and its bar start to crack.");
 		button(x + w - 34, y + 66, 34, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5), "Below this much health, your heart and its bar start to crack.");
-		button(x, y + 88, w, () -> "Heart design: " + (c.keepBestLook ? "best one I unlocked" : "fits my max health now"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
-			"More max health and mana give you new heart and drop designs. Choose if you keep the best one you ever unlocked, or if it changes back when you wear weaker gear.");
+		button(x, y + 88, half, () -> "Designs: " + (c.keepBestLook ? "Best" : "Current"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
+			"More max health and mana give you new heart and drop designs. Best: you keep the best one you ever unlocked. Current: it changes back when you wear weaker gear.");
+		button(r, y + 88, half, () -> "Sidebar: " + (c.sidebar ? "Shown" : "Hidden"), () -> c.sidebar = !c.sidebar, "Hypixel's own list at the right edge. It also shows the date, slayer quests, events and dungeon info.");
 		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
 		button(r, y + 110, half, () -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
 		button(x, y + 132, half, () -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");

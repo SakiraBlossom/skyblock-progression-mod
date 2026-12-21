@@ -34,7 +34,7 @@ public final class HudView {
 		for (Identifier id : new Identifier[]{VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP,
 			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL}) hide(id);
 		try { hide(Identifier.withDefaultNamespace("info_bar_foreground")); } catch (RuntimeException e) { /* only exists since 26.3 */ }
-		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, old -> (g, t) -> { if (!GuiMod.active() || !bagOpen()) old.extractRenderState(g, t); });
+		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, old -> (g, t) -> { if (!GuiMod.active() || GuiMod.config().sidebar && !bagOpen()) old.extractRenderState(g, t); });
 		// The hotbar left the bottom, so what sat on top of it moves down.
 		shift(VanillaHudElements.AIR_BAR, 10);
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
@@ -68,7 +68,7 @@ public final class HudView {
 			// The slot in your hand lifts up. Nothing is scaled, so every pixel keeps its size.
 			g.pose().pushMatrix();
 			grow[i] += ((i == selected ? 1 : 0) - grow[i]) * .3f;
-			g.pose().translate(0, -Math.round(grow[i] * 2));
+			g.pose().translate(0, -Math.round(grow[i]));
 			Skin.now().bigSlot(g, x, SLOTS_Y, i == selected);
 			number(g, i, x, SLOTS_Y);
 			if (!st.isEmpty()) {

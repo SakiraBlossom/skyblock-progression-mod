@@ -3,6 +3,7 @@ package com.sakirablossom.sbpgui.test;
 import com.sakirablossom.sbpgui.BagScreen;
 import com.sakirablossom.sbpgui.Bars;
 import com.sakirablossom.sbpgui.GuiMod;
+import com.sakirablossom.sbpgui.Pets;
 import com.sakirablossom.sbpgui.MenuScreen;
 import com.sakirablossom.sbpgui.SettingsScreen;
 import com.sakirablossom.sbpgui.Side;
@@ -43,6 +44,11 @@ public final class MenuShots implements FabricClientGameTest {
 		});
 		context.waitForScreen(MenuScreen.class);
 		context.waitTicks(8);
+	}
+
+	private static void pet(ClientGameTestContext context, String name, String icon) {
+		String now = context.computeOnClient(mc -> Pets.name + "|" + BuiltInRegistries.ITEM.getKey(Side.pet.getItem()).getPath());
+		if (!now.equals(name + "|" + icon)) throw new AssertionError("Pet should be " + name + "|" + icon + " but is " + now);
 	}
 
 	private static void close(ClientGameTestContext context) { context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4); }
@@ -102,6 +108,17 @@ public final class MenuShots implements FabricClientGameTest {
 			world.getServer().runCommand("/give @a wheat 12"); world.getServer().runCommand("/give @a diamond 3"); world.getServer().runCommand("/clear @a lapis_lazuli 5");
 			context.waitTicks(12);
 			context.takeScreenshot("b0-hud");
+			// the pet that is out: from the pets menu, from messages, from the player list, and after a restart
+			menu(context, world, "(1/2) Pets", c -> { c.setItem(10, item("honeycomb", "\u00A77[Lvl 42] \u00A76Bee", "\u00A77Farming Pet", "", "\u00A7eLeft-click to summon!")); c.setItem(11, item("rabbit_foot", "\u00A77[Lvl 27] \u00A75Rabbit", "\u00A77Farming Pet", "", "\u00A7cClick to despawn!")); c.setItem(12, item("wheat", "\u00A77[Lvl 100] \u00A7dElephant \u00A76\u2726", "", "\u00A7eLeft-click to summon!")); });
+			context.takeScreenshot("b0-pets"); close(context);
+			pet(context, "[Lvl 27] Rabbit", "rabbit_foot");
+			context.runOnClient(mc -> Pets.chat("\u00A7aYou summoned your \u00A7r\u00A76Bee\u00A7r\u00A7a!")); pet(context, "Bee", "honeycomb");
+			context.runOnClient(mc -> Pets.chat("\u00A7cAutopet \u00A7eequipped your \u00A77[Lvl 100] \u00A7dElephant\u00A7e! \u00A7a\u00A7lVIEW RULE")); pet(context, "Elephant", "wheat");
+			context.runOnClient(mc -> Pets.chat("\u00A7aYou despawned your \u00A7r\u00A7dElephant\u00A7r\u00A7a!")); pet(context, "", "air");
+			context.runOnClient(mc -> { Pets.testReload(); Pets.line(" \u00A7r\u00A77[Lvl 43] \u00A76Bee"); }); pet(context, "[Lvl 43] Bee", "honeycomb");
+			context.runOnClient(mc -> Pets.line(" [Lvl 9] Wolf")); pet(context, "[Lvl 9] Wolf", "air");
+			context.runOnClient(mc -> { Pets.chat("You summoned your Bee!"); GuiMod.config().sidebar = false; });
+			context.takeScreenshot("b0-no-sidebar");
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.HEARTS; }); context.waitTicks(130); context.takeScreenshot("b0-hud-hearts");
 			context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); context.waitForScreen(BagScreen.class); context.waitTicks(5); context.takeScreenshot("b0-bag-hearts");
 			context.setScreen(() -> null); menu(context, world, "Your Skills", MenuShots::skills); context.takeScreenshot("b0-skills-hearts"); close(context);

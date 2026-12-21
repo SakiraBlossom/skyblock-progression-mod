@@ -60,9 +60,10 @@ public final class Side {
 
 	/** Remembers what an open menu shows. Only looks, never clicks. */
 	static void readMenu(String title, ChestMenu menu) {
+		Pets.menu(title, menu);
 		if (title.contains("Equipment") && title.contains("Stats") && menu.getRowCount() >= 5) {
 			for (int i = 0; i < 4; i++) EQUIPMENT[i] = real(menu.getSlot(10 + i * 9).getItem());
-			if (menu.getRowCount() == 6) pet = real(menu.getSlot(47).getItem());
+			if (menu.getRowCount() == 6) Pets.equipped(real(menu.getSlot(47).getItem()));
 			sawEquipment = true;
 		}
 		if (title.contains("Bank")) for (var slot : menu.slots) {

@@ -59,7 +59,7 @@ public final class GuiMod implements ClientModInitializer {
 		Identifier early = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "early");
 		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(early, Event.DEFAULT_PHASE);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(early, (message, overlay) -> {
-			if (overlay && (onSkyblock || pretend)) onActionBar(message.getString());
+			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else Pets.chat(message.getString()); }
 			return true;
 		});
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
@@ -74,7 +74,7 @@ public final class GuiMod implements ClientModInitializer {
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
-			if (tick % 10 == 0 && active()) Side.read(mc);
+			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.list(mc); }
 			if (tick % 5 == 0) Pickups.look(mc);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);

@@ -18,6 +18,8 @@ public final class Config {
 	public Skin skin = Skin.WOOD;
 	/** List of items you just picked up, under the hotbar. */
 	public boolean pickups = true;
+	/** Hypixel's own list at the right edge. Its place, coins and objective are in our box. */
+	public boolean sidebar = false;
 	/** How the step you follow shows while you play. */
 	public enum Quest {
 		BOX("Box"), BAR("Bar"), OFF("Off");
