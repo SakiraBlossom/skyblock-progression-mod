@@ -56,13 +56,9 @@ public final class SettingsScreen extends Screen {
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
 		boolean hearts = c.style == Bars.Style.HEARTS;
-		if (hearts) {
-			Bars.hearts(g, mid - 88, top + 18, shown, part);
-		} else {
-			Bars.health(g, bx, top + 13, seg, shown, part, c.fadeStart, 0);
-			Bars.mana(g, bx, top + 39, seg, manaShown(), .9f, 0);
-		}
-		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 68, k.soft, k.dark);
+		if (hearts) Bars.hearts(g, mid - 90, top + 18, shown, part, manaShown(), .85f);
+		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
+		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
 		center(g, hearts ? "Cracks: bars only" : "Cracks start at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
 	}
 

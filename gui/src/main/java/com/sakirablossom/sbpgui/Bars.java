@@ -104,16 +104,21 @@ public final class Bars {
 		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
 	}
 
-	/** Like Terraria's fancy look: every heart sits in its own socket. The heart you are losing shrinks and fades, and the last one left beats. */
-	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part) {
-		Skin.now().sockets(g, x, y, false, look.color);
-		for (int i = 0; i < 20; i++) one(g, x + 4 + i % 10 * 16, y + 5 + i / 10 * 17, look.ordinal(), part * 20 - i, true);
+	/** A row of ten hearts and a row of ten drops, each in its own socket. What you are losing shrinks and fades, and the last heart left beats. */
+	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
+		Skin.now().sockets(g, x, y, look.color, mana.color);
+		for (int i = 0; i < 10; i++) one(g, x + 4 + i * 16, y + 5, look.ordinal(), part * 10 - i, true);
+		for (int i = 0; i < 10; i++) one(g, x + 14 + i * 15, y + 22, 6 + mana.ordinal(), manaPart * 10 - i, false);
 	}
-	/** The drops hang below each other in a frame of their own, 24 x 176. They empty from the bottom. */
-	static void drops(GuiGraphicsExtractor g, int x, int y, ManaLook look, float part) {
-		Skin.now().sockets(g, x, y, true, look.color);
-		for (int i = 0; i < 10; i++) one(g, x + 4, y + 10 + i * 15, 6 + look.ordinal(), part * 10 - i, false);
+	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
+	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
+		int cx = x + 18 + 10 * seg, cy = y + 13;
+		Skin.now().joint(g, cx, cy, false);
+		health(g, x, y, seg, look, part, fadeStart, 0);
+		mana(g, x + 10 * (seg - small(seg)), y + 24, small(seg), mana, manaPart, 0);
+		Skin.now().joint(g, cx, cy, true);
 	}
+	static int small(int seg) { return Math.round(seg * .75f); }
 	/** left: how much of this heart and the ones after it is still there. */
 	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, boolean beats) {
 		if (left <= .02f) return;
