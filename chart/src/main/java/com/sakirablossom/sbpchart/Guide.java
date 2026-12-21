@@ -64,6 +64,22 @@ final class Guide {
 					out.add(new Spot(i.name, i.area, new double[]{num(n.get(1)), num(n.get(2)), num(n.get(3))}));
 				}
 			}
+			// nobody to talk to: then the part of the island that the quest names. Only where it is, not how high: the trail takes your own height.
+			if (out.isEmpty() && s.place != null) {
+				String hay = text + " " + (s.group == null ? "" : s.group);
+				for (MapScreen.Island i : MapScreen.all()) {
+					if (!on(s, i.area) || i.zones == null) continue;
+					int best = 0;
+					for (List<Object> z : i.zones) {
+						String name = String.valueOf(z.getFirst());
+						if (name.length() <= best || !Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(name) + "(?![\\p{L}\\p{N}])").matcher(hay).find()) continue;
+						best = name.length();
+						out.clear();
+						out.add(new Spot(i.name, i.area, new double[]{num(z.get(1)), Double.NaN, num(z.get(2))}));
+					}
+					if (!out.isEmpty()) break;
+				}
+			}
 			// the same person can stand on several islands; the quest says which one it means
 			if (out.size() > 1 && out.stream().anyMatch(p -> on(s, p.area()))) out.removeIf(p -> !on(s, p.area()));
 			return out;
@@ -107,6 +123,7 @@ final class Guide {
 			boolean mapped = target != null && target.area().equals(area);
 			Spot spot = here(s, area);
 			double[] g = mapped ? target.at() : spot == null ? null : spot.at();
+			if (g != null && Double.isNaN(g[1])) g = new double[]{g[0], mc.player.getY(), g[2]};      // a part of the island: we only know where, not how high
 			if (mapped && mc.player.distanceToSqr(g[0], g[1], g[2]) < 16) { stop(); Sounds.done(); return; }
 			path = g == null ? List.of() : find(mc.level, mc.player.blockPosition(), BlockPos.containing(g[0], g[1], g[2]));
 		}

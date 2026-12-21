@@ -206,9 +206,9 @@ public final class Dungeon {
 		for (Mate m : team) {
 			if (y + 10 > low) return;
 			String v = m.dead ? "DEAD" : m.health.isEmpty() ? "" : m.health + "\u2764", tag = m.kind.isEmpty() ? "" : m.kind.substring(0, 1);
-			int room = 96 - 20 - f.width(v) - 4;
+			int room = 150 - 20 - f.width(v) - 6;
 			String name = f.width(m.name) <= room ? m.name : f.plainSubstrByWidth(m.name, room - 4) + "..";
-			int x = right - Math.max(96, 20 + f.width(name) + 4 + f.width(v));
+			int x = right - Math.max(96, 20 + f.width(name) + 6 + f.width(v));
 			head(g, face(mc, m.name), x, y, 0xFF000000 | KINDS.getOrDefault(m.kind, 0x8C8494));
 			if (m.dead) g.fill(x, y, x + 8, y + 8, 0xB0140E1A);
 			g.text(f, tag, x + 12, y, 0xFF000000 | KINDS.getOrDefault(m.kind, 0xBFB6C8), true);
