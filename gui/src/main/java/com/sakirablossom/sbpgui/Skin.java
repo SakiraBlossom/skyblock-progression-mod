@@ -162,19 +162,28 @@ public enum Skin {
 	static void shadow(GuiGraphicsExtractor g, int x, int y, int u, int v) { g.blit(RenderPipelines.GUI_TEXTURED, VITALS, x, y, u, v, 16, 16, 32, 32, 512, 512, 0xE0302838); }
 
 	private static final Identifier LIQUIDS = file("liquids"), MINIS = file("minis");
-	/** Fills a bar (10 high) with a liquid that glides without steps. Every row repeats after 64, so any start works. */
+	/** Fills a bar (10 high) with a liquid that flows in whole pixels. Every row repeats after 64, so any start works. */
 	static void liquid(GuiGraphicsExtractor g, int x, int y, int w, int row, float shift, float alpha) {
 		int al = Math.round(alpha * 255);
-		float u = shift % 64 + (shift % 64 < 0 ? 64 : 0);
+		int u = Math.floorMod((int) Math.floor(shift), 64);
 		if (w > 0 && al > 3) g.blit(RenderPipelines.GUI_TEXTURED, LIQUIDS, x, y, u * 2, row * 20f, w, 10, w * 2, 20, 1024, 280, al << 24 | 0xFFFFFF);
 	}
-	/** Fills with an edge that can sit between two interface pixels, so changes look smooth. */
-	static void smooth(GuiGraphicsExtractor g, float x0, float x1, int y0, int y1, int argb) {
-		if (x1 <= x0) return;
-		float s = (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
-		g.pose().pushMatrix(); g.pose().scale(1 / s, 1 / s);
-		g.fill(Math.round(x0 * s), Math.round(y0 * s), Math.round(x1 * s), Math.round(y1 * s), argb);
-		g.pose().popMatrix();
+	/** Fills in whole interface pixels, so everything stays on the grid. */
+	static void grid(GuiGraphicsExtractor g, float x0, float x1, int y0, int y1, int argb) {
+		int a = Math.round(x0), b = Math.round(x1);
+		if (b > a) g.fill(a, y0, b, y1, argb);
+	}
+
+	private static final Identifier CRACKS = file("cracks"), HEART_CRACKS = file("heartcracks");
+	/** How broken: -1 = whole, then 16 steps. Cracks grow first, then shard after shard goes dark. */
+	static int broken(float k) { return k <= 0 ? -1 : Math.min(15, (int) (k * 16)); }
+	/** Cracks over the filled part of a bar. They belong to the glass, so they don't move with the liquid. "right" is the end where the bar is held. */
+	static void cracks(GuiGraphicsExtractor g, int left, int right, int y, int step) {
+		int w = Math.min(210, right - left);
+		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
+	}
+	static void heartCracks(GuiGraphicsExtractor g, int x, int y, int look, int w, int step) {
+		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, HEART_CRACKS, x, y, look * 32, step * 32, w / 2, 16, w, 32, 192, 512);
 	}
 	/** Small versions (9 x 9) of a few icons. False if there is none. */
 	public static boolean mini(GuiGraphicsExtractor g, Icon i, int x, int y) {

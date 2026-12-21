@@ -58,7 +58,7 @@ public final class Bars {
 		}
 	}
 
-	private static final int HOLE = 0x140E1A, DEAD = 12;
+	private static final int HOLE = 0x140E1A;
 
 	private Bars() {}
 
@@ -86,20 +86,21 @@ public final class Bars {
 		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 5;
 		g.fill(x0, y0, x1, y0 + 10, 0xFF000000 | HOLE);
 		g.fill(x0, y0 + 7, x1, y0 + 10, 0xFF241A2E);
-		float fx = x1 - full * part, time = System.currentTimeMillis() % 6_400_000 / 220f;
+		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part))), step = Skin.broken(k);
+		float time = System.currentTimeMillis() % 6_400_000 / 160f;
 		if (part > 0) {
 			Skin.liquid(g, x0, y0, full, tier + (hp ? 0 : 6), -time, 1);
-			if (k > 0) Skin.liquid(g, x0, y0, full, DEAD, 0, k);
-			Skin.smooth(g, x0, fx, y0, y0 + 10, 0xFF000000 | HOLE);
-			Skin.smooth(g, x0, fx, y0 + 7, y0 + 10, 0xFF241A2E);
-			if (fx > x0 + .5f) Skin.smooth(g, fx, fx + 1, y0, y0 + 10, 0xE0FFFFFF);
+			Skin.cracks(g, fx, x1, y0, step);
+			g.fill(x0, y0, fx, y0 + 10, 0xFF000000 | HOLE);
+			g.fill(x0, y0 + 7, fx, y0 + 10, 0xFF241A2E);
+			if (fx > x0) g.fill(fx, y0, fx + 1, y0 + 10, 0xFFFFFFFF);
 		}
 
 		// the frame of the theme, with the heart or drop of this level in its round end piece
 		Skin.now().barFrame(g, ox, oy, full);
 		int cx = x1 + 3, cy = oy + (hp ? 3 : 2);
 		Skin.vital(g, cx, cy, 128 + tier * 32, hp ? 0 : 32, 32, 32, 1);
-		if (k > 0) Skin.vital(g, cx, cy, 128 + 6 * 32, hp ? 0 : 32, 32, 32, k);
+		if (hp) Skin.heartCracks(g, cx, cy, tier, 32, step);
 	}
 
 	/** Distance between two hearts in the row; closer together when there is little room. */
@@ -112,7 +113,7 @@ public final class Bars {
 			int x = ox + i * step, y = oy + (hp ? 3 : 2), u = 128 + tier * 32, v = hp ? 0 : 32, w = f <= 0 ? 0 : f >= 1 ? 32 : 4 + 2 * Math.round(f * 12);
 			Skin.shadow(g, x, y, u, v);
 			Skin.vital(g, x, y, u, v, w, 32, 1);
-			if (k > 0) Skin.vital(g, x, y, 128 + 6 * 32, v, w, 32, k);
+			if (hp) Skin.heartCracks(g, x, y, tier, w, Skin.broken(k));
 		}
 	}
 

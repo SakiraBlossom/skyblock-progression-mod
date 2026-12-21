@@ -158,12 +158,12 @@ public final class BossBars {
 		fill(g, l, by, r, by + 10, DARK);
 		if (p > 0) {
 			Skin.liquid(g, l, by, r - l, fill, -time, 1);
-			if (low) Skin.liquid(g, l, by, r - l, 1, -time, .35f + .65f * pulse);          // glowing when it is nearly beaten
+			Skin.cracks(g, Math.round(a), r, by, Skin.broken((.5f - p) / .45f));             // breaks more and more below half
 		}
-		Skin.smooth(g, l, b, by, by + 10, 0xFF000000 | DARK); Skin.smooth(g, l, b, by + 7, by + 10, 0xFF2A1220);
-		Skin.smooth(g, b, a, by, by + 10, 0xFFE8503C); Skin.smooth(g, b, a, by + 1, by + 2, 0xFFFFB08A); Skin.smooth(g, b, a, by + 8, by + 10, 0xFF9A2430);
+		Skin.grid(g, l, b, by, by + 10, 0xFF000000 | DARK); Skin.grid(g, l, b, by + 7, by + 10, 0xFF2A1220);
+		Skin.grid(g, b, a, by, by + 10, 0xFFE8503C); Skin.grid(g, b, a, by + 1, by + 2, 0xFFFFB08A); Skin.grid(g, b, a, by + 8, by + 10, 0xFF9A2430);
 		k.bossFrame(g, x, fy, w - 26);
-		if (p > 0 && p < 1) { float gs = (float) Minecraft.getInstance().getWindow().getGuiScale(); g.pose().pushMatrix(); g.pose().translate(Math.round((a - 4) * gs) / gs, 0); k.bossMarker(g, 0, fy + 2); g.pose().popMatrix(); }
+		if (p > 0 && p < 1) { k.bossMarker(g, Math.round(a) - 4, fy + 2); }
 		k.bossMedal(g, x + w - 28, fy - 3);
 		Skin.vital(g, x + w - 21, fy + 2, 128 + emblem(name.getString()) * 32, 112, 32, 32, 1);
 	}

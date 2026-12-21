@@ -25,8 +25,8 @@ public final class SettingsScreen extends Screen {
 		button(r, y + 22, half, () -> "Length: " + c.length.label, () -> c.length = c.length.next());
 		button(x, y + 44, half, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
 		button(r, y + 44, half, () -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
-		button(x, y + 66, 34, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5), "Below this much health, your hearts slowly turn dark.");
-		button(x + w - 34, y + 66, 34, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5), "Below this much health, your hearts slowly turn dark.");
+		button(x, y + 66, 34, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5), "Below this much health, your heart and its bar start to crack.");
+		button(x + w - 34, y + 66, 34, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5), "Below this much health, your heart and its bar start to crack.");
 		button(x, y + 88, w, () -> "Heart design: " + (c.keepBestLook ? "best one I unlocked" : "fits my max health now"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
 			"More max health and mana give you new heart and drop designs. Choose if you keep the best one you ever unlocked, or if it changes back when you wear weaker gear.");
 		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
@@ -58,7 +58,7 @@ public final class SettingsScreen extends Screen {
 		Bars.health(g, bx, top + 18, seg, c.style, shown, part, c.fadeStart, 0);
 		Bars.mana(g, bx, top + 40, seg, c.style, manaShown(), .9f, 0);
 		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 68, k.soft, k.dark);
-		center(g, "Low health look from " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
+		center(g, "Cracks start at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }
