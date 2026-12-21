@@ -23,6 +23,9 @@ public final class Side {
 	public static ItemStack pet = ItemStack.EMPTY;
 	public static boolean sawEquipment = false;
 
+	/** In a dungeon run right now? */
+	public static boolean dungeon = false;
+
 	private Side() {}
 
 	static List<String> lines(Minecraft mc) {
@@ -56,6 +59,7 @@ public final class Side {
 			if (s.startsWith("Objective") && i + 1 < all.size()) newGoal = all.get(i + 1);
 		}
 		goal = newGoal;
+		dungeon = all.stream().anyMatch(l -> l.contains("The Catacombs") || l.startsWith("Cleared: ") || l.startsWith("Dungeon Cleared: "));
 	}
 
 	/** Remembers what an open menu shows. Only looks, never clicks. */

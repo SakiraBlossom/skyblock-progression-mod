@@ -85,6 +85,13 @@ public final class GuiMod implements ClientModInitializer {
 				.executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })
 				.then(ClientCommands.literal("on").executes(c -> { config.enabled = true; config.save(); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("bars").executes(c -> { if (Minecraft.getInstance().player != null) { for (String s : BossBars.last()) Minecraft.getInstance().player.sendSystemMessage(Component.literal(s)); if (BossBars.last().isEmpty()) Minecraft.getInstance().player.sendSystemMessage(Component.literal("No bars seen yet.")); } return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("bars").executes(c -> {
+					var me = Minecraft.getInstance().player;
+					if (me == null) return Command.SINGLE_SUCCESS;
+					me.sendSystemMessage(Component.literal(BossBars.last().isEmpty() ? "No bars seen yet." : "Bars seen since the game started:"));
+					for (String s : BossBars.last()) me.sendSystemMessage(Component.literal(s));
+					return Command.SINGLE_SUCCESS;
+				}))
 				.then(ClientCommands.literal("off").executes(c -> { config.enabled = false; config.save(); return Command.SINGLE_SUCCESS; }))
 		));
 		LOG.info("[Skyblock Progression GUI] ready");

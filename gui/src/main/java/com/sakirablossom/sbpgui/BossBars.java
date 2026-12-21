@@ -40,11 +40,13 @@ public final class BossBars {
 		for (BossEvent e : events) {
 			String plain = e.getName().getString().replaceAll("\u00A7.", "").trim();
 			if (plain.startsWith("Objective: ")) { GoalBox.hypixel(plain.substring(11)); if (GoalBox.shown()) { TRAILS.remove(e.getId()); continue; } }
-			alive.add(e.getId());
-			Trail t = TRAILS.get(e.getId());
+			remember(e.getName().getString());
 			float p = Math.clamp(e.getProgress(), 0f, 1f);
+			Trail t = TRAILS.get(e.getId());
+			if (pointless(plain, p) && (t == null || !t.boss)) { TRAILS.remove(e.getId()); continue; }
+			alive.add(e.getId());
 			if (t == null) { t = new Trail(); t.shown = t.last = p; t.since = now; TRAILS.put(e.getId(), t); }
-			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || emblem(plain) > 0 || plain.contains("\u2764"); remember(e.getName().getString());
+			t.gone = 0; t.fill = filling(e.getColor()); t.color = color(e.getColor()); t.name = tidy(e.getName()); t.boss |= p < .999f || known(plain);
 			if (p < t.last - .0005f) t.hitAt = now;
 			t.last = p;
 			if (p >= t.shown) t.shown = p;
@@ -74,6 +76,22 @@ public final class BossBars {
 		g.disableScissor();
 	}
 
+	/** Names of bosses we know, even while they still have all their health. */
+	private static boolean known(String n) { return emblem(n) > 0 || n.contains("\u2764") || n.toLowerCase(java.util.Locale.ROOT).matches(".*\\b(watcher|priest|warden|king|queen|emperor|duke|outlaw|bladesoul|corleone|jawbus|thunder|goblin|boss)\\b.*"); }
+
+	/** In dungeons Hypixel keeps a full bar on the screen that is no boss: empty, with the name of a player, or with something unknown. */
+	private static boolean pointless(String name, float p) {
+		String n = tidy(Component.literal(name)).getString();
+		if (n.isEmpty()) return true;
+		if (p < .999f) return false;
+		var net = Minecraft.getInstance().getConnection();
+		if (net != null && n.length() >= 3 && n.indexOf(' ') < 0) for (var q : net.getListedOnlinePlayers()) {
+			if (q.getProfile().name().toLowerCase(java.util.Locale.ROOT).startsWith(n.toLowerCase(java.util.Locale.ROOT))) return true;
+			if (q.getTabListDisplayName() != null && q.getTabListDisplayName().getString().replaceAll("\u00A7.", "").toLowerCase(java.util.Locale.ROOT).contains(" " + n.toLowerCase(java.util.Locale.ROOT))) return true;
+		}
+		return Side.dungeon && !known(n);
+	}
+
 	/** Hypixel fills some names up with blanks, which would make the text tiny. One blank is enough. */
 	private static Component tidy(Component name) {
 		net.minecraft.network.chat.MutableComponent out = Component.empty();
@@ -94,13 +112,14 @@ public final class BossBars {
 	}
 
 	private static final java.util.LinkedHashSet<String> LAST = new java.util.LinkedHashSet<>();
-	private static void remember(String s) { if (LAST.add(s) && LAST.size() > 12) LAST.removeFirst(); }
+	private static void remember(String s) { if (LAST.add(s)) GuiMod.LOG.info("Bar at the top: {}", escape(s)); if (LAST.size() > 30) LAST.removeFirst(); }
 	/** For /sbpgui bars: the last texts exactly as they came, unusual characters as numbers. */
 	static java.util.List<String> last() {
 		java.util.List<String> out = new java.util.ArrayList<>();
-		for (String s : LAST) { StringBuilder b = new StringBuilder(); for (char c : s.toCharArray()) b.append(c >= 32 && c < 127 ? String.valueOf(c) : String.format("\\u%04X", (int) c)); out.add(b.toString()); }
+		for (String s : LAST) out.add(escape(s));
 		return out;
 	}
+	private static String escape(String s) { StringBuilder b = new StringBuilder(); for (char c : s.toCharArray()) b.append(c >= 32 && c < 127 ? String.valueOf(c) : String.format("[%04X]", (int) c)); return b.toString(); }
 
 	/** Hypixel also uses boss bars for objectives, events and timers. Those have a word with a colon, or name an event. */
 	private static boolean isBoss(String n) { return !n.replaceAll("\u00A7.", "").matches("(?is).*(:|objective|quest|event|passive|active in|starts in|ends in|festival|contest).*"); }
@@ -156,7 +175,7 @@ public final class BossBars {
 	/** Emblem that fits the boss, by words in its name. */
 	private static int emblem(String n) {
 		n = n.toLowerCase(java.util.Locale.ROOT);
-		String[] words = {"zombie|revenant|ghoul|crypt|golem", "skelet|bonzo|scarf|professor|thorn|livid|sadan|lord|headless|bone", "wither|necron|storm|goldor|maxor", "dragon|drake", "spider|tarantula|brood|arachne", "ender|void|endstone", "blaze|inferno|demon|magma|ashfang|kuudra|vanquisher|flame"};
+		String[] words = {"zombie|revenant|ghoul|crypt|golem", "skelet|bonzo|scarf|professor|thorn|livid|sadan|lord|headless|bone", "wither|necron|storm|goldor|maxor", "dragon|drake", "spider|tarantula|brood|arachne", "ender|void|endstone|watcher", "blaze|inferno|demon|magma|ashfang|kuudra|vanquisher|flame"};
 		for (int i = 0; i < words.length; i++) for (String w : words[i].split("\\|")) if (n.contains(w)) return i + 1;
 		return 0;
 	}
