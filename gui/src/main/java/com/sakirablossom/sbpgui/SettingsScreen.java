@@ -55,8 +55,8 @@ public final class SettingsScreen extends Screen {
 		// The preview slowly loses and regains health, so the fade is easy to see.
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
-		Bars.health(g, bx, top + 18, seg, c.style, shown, part, c.fadeStart, 0);
-		Bars.mana(g, bx, top + 40, seg, c.style, manaShown(), .9f, 0);
+		Bars.health(g, bx, top + 13, seg, c.style, shown, part, c.fadeStart, 0);
+		Bars.mana(g, bx, top + 39, seg, c.style, manaShown(), .9f, 0);
 		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 68, k.soft, k.dark);
 		center(g, "Cracks start at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
 	}

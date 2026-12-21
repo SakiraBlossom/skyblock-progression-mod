@@ -22,7 +22,7 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 	void build() {
 		boolean body = GuiMod.config().character;
 		int inside = body ? 104 : 46, w = Math.max(70, inside), bagEnd = 284, mid = Math.max(width / 2, bagEnd + w / 2);
-		int x = mid - w / 2, lowest = x + w > width - 132 ? height - 90 - 118 : height - 124, y0 = Math.max(54, Math.min(height / 2 - 59, lowest));
+		int x = mid - w / 2, lowest = x + w > width - 132 ? height - 90 - 118 : height - 124, y0 = Math.max(57, Math.min(height / 2 - 59, lowest));
 		gear = new Box(x, y0, w, 118);
 		boxes.add(gear);
 		left = mid - inside / 2; right = left + inside - 22; row = mid - 35; below = y0 + 96;

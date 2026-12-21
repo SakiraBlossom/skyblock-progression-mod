@@ -16,7 +16,7 @@ import java.util.Locale;
 public final class HudView {
 	static final int LEFT = 8, SLOTS_Y = 6;
 	private static final int SLOT = 22, GAP = 2, NAME_Y = SLOTS_Y + SLOT + 4;
-	private static final int BARS_HEIGHT = 8 + 2 * Bars.HEIGHT + 2;
+	private static final int BARS_HEIGHT = 5 + 2 * Bars.HEIGHT;
 	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;
 
 	static final int HOTBAR_END = LEFT + 9 * SLOT + 8 * GAP + 4;
@@ -119,18 +119,18 @@ public final class HudView {
 	}
 
 	private static void drawBars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
-		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)), 50))) bars(g, mc, mouseX, mouseY);
+		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)), 56))) bars(g, mc, mouseX, mouseY);
 	}
 
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
 		int seg = segments(g);
-		int x = g.guiWidth() - Bars.width(seg) - 6, y = 6;
+		int x = g.guiWidth() - Bars.width(seg) - 6, y = 3;
 		boolean health = s.knowsHealth() && (c.numbers || over(x, y, seg, mouseX, mouseY));
 		Bars.health(g, x, y, seg, c.style, GuiMod.look(), hpShown = glide(hpShown, s.healthPart(mc)), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
 		if (health) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
-		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
+		y += c.style == Bars.Style.HEARTS ? 20 : Bars.HEIGHT;
 		boolean mana = s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY));
 		Bars.mana(g, x, y, seg, c.style, GuiMod.manaLook(), mpShown = glide(mpShown, s.manaPart()), mana ? mc.font.width(label(s.mana, s.maxMana)) : 0);
 		if (mana) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
@@ -166,7 +166,8 @@ public final class HudView {
 	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, int seg, Bars.Style style) {
 		int w = mc.font.width(t);
 		int tx = style == Bars.Style.HEARTS ? x + Bars.width(seg) - 10 * Bars.step(seg) - w - 4 : x + Bars.middle(seg) - w / 2;
-		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(mc.font, t, tx + dx, y + 6 + dy, 0xFF10282D, false);
-		g.text(mc.font, t, tx, y + 6, 0xFFFFFFFF, false);
+		y += style == Bars.Style.HEARTS ? 6 : 9;
+		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(mc.font, t, tx + dx, y + dy, 0xFF10282D, false);
+		g.text(mc.font, t, tx, y, 0xFFFFFFFF, false);
 	}
 }

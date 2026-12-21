@@ -147,10 +147,20 @@ public enum Skin {
 
 	/** Frame around a health or mana bar whose filled part starts 8 to the right and is "full" wide. */
 	void barFrame(GuiGraphicsExtractor g, int x, int y, int full) {
-		part(g, x, y, 0, 96, 40, 40);
-		for (int px = 20; px < 6 + full; px += 8) part(g, x + px, y, 40, 96, Math.min(8, 6 + full - px) * 2, 40);
-		part(g, x + 6 + full, y, 56, 96, 52, 40);
+		int u = ordinal() % 2 * 108, v = ordinal() / 2 * 52;
+		frame(g, x, y, u, v, 20);
+		for (int px = 20; px < 6 + full; px += 8) frame(g, x + px, y, u + 40, v, Math.min(8, 6 + full - px));
+		frame(g, x + 6 + full, y, u + 56, v, 26);
 	}
+	private static void frame(GuiGraphicsExtractor g, int x, int y, int u, int v, int w) { g.blit(RenderPipelines.GUI_TEXTURED, BAR_FRAMES, x, y, u, v, w, 26, w * 2, 52, 256, 512); }
+
+	private static final Identifier BAR_FRAMES = file("barframes"), ORBS = file("orbs"), ORB_CRACKS = file("orbcracks");
+	/** The round window: the liquid of level "look" (0-5 health, 6-11 mana) that ran into it, 20 x 20. */
+	static void orb(GuiGraphicsExtractor g, int x, int y, int look, boolean empty) { g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, 80 + look / 6 * 40, 20, 20, 40, 40, 256, 160, empty ? 0xFF3A3040 : -1); }
+	/** The big heart or drop that floats in it. */
+	static void gem(GuiGraphicsExtractor g, int x, int y, int look) { g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, look / 6 * 40, 20, 20, 40, 40, 256, 160); }
+	/** Cracks over a heart (0-5) or over the round window (6). */
+	static void orbCracks(GuiGraphicsExtractor g, int x, int y, int col, int step) { if (step >= 0) g.blit(RenderPipelines.GUI_TEXTURED, ORB_CRACKS, x, y, col * 40, step * 40, 20, 20, 40, 40, 280, 640); }
 
 	private static Identifier file(String name) { return Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/" + name + ".png"); }
 	private static final Identifier VITALS = file("vitals"), SEALS = file("seals");

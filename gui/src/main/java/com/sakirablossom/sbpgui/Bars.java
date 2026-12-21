@@ -2,9 +2,9 @@ package com.sakirablossom.sbpgui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Draws the health and mana bars pixel by pixel (own art, no texture files). A bar is 20 high; its width follows the length setting. */
+/** Draws the health and mana bars pixel by pixel (own art, no texture files). A bar is 26 high; its width follows the length setting. */
 public final class Bars {
-	public static final int HEIGHT = 20;
+	public static final int HEIGHT = 26;
 
 	/** Bar length: ten segments of this many pixels. */
 	public enum Length {
@@ -16,8 +16,8 @@ public final class Bars {
 	}
 
 	/** Segment size that still fits into the given width. */
-	public static int fit(Length l, int room) { return Math.clamp((room - 30) / 10, 11, l.seg); }
-	public static int width(int seg) { return 30 + 10 * seg; }
+	public static int fit(Length l, int room) { return Math.clamp((room - 32) / 10, 11, l.seg); }
+	public static int width(int seg) { return 32 + 10 * seg; }
 	/** Middle of the filled part, where the number goes. */
 	public static int middle(int seg) { return 8 + 5 * seg; }
 
@@ -83,24 +83,26 @@ public final class Bars {
 		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 10 * step(seg), oy, step(seg), tier, part, k, hp); return; }
 
 		// dark glass, then the liquid of this level; it empties from the left and slowly flows
-		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 5;
-		g.fill(x0, y0, x1, y0 + 10, 0xFF000000 | HOLE);
+		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 8;
+		g.fill(x0, y0, x1 + 4, y0 + 10, 0xFF000000 | HOLE);
 		g.fill(x0, y0 + 7, x1, y0 + 10, 0xFF241A2E);
 		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part))), step = Skin.broken(k);
 		float time = System.currentTimeMillis() % 6_400_000 / 160f;
 		if (part > 0) {
-			Skin.liquid(g, x0, y0, full, tier + (hp ? 0 : 6), -time, 1);
+			Skin.liquid(g, x0, y0, full + 4, tier + (hp ? 0 : 6), -time, 1);
 			Skin.cracks(g, fx, x1, y0, step);
 			g.fill(x0, y0, fx, y0 + 10, 0xFF000000 | HOLE);
 			g.fill(x0, y0 + 7, fx, y0 + 10, 0xFF241A2E);
 			if (fx > x0) g.fill(fx, y0, fx + 1, y0 + 10, 0xFFFFFFFF);
 		}
 
-		// the frame of the theme, with the heart or drop of this level in its round end piece
+		// the liquid runs into the round window at the end, and the heart or drop of this level floats in it
+		int all = tier + (hp ? 0 : 6), cy = oy + (hp ? 4 : 3);
+		Skin.orb(g, x1, oy + 3, all, part <= 0);
+		if (hp) Skin.orbCracks(g, x1, oy + 3, 6, step);
 		Skin.now().barFrame(g, ox, oy, full);
-		int cx = x1 + 3, cy = oy + (hp ? 3 : 2);
-		Skin.vital(g, cx, cy, 128 + tier * 32, hp ? 0 : 32, 32, 32, 1);
-		if (hp) Skin.heartCracks(g, cx, cy, tier, 32, step);
+		Skin.gem(g, x1, cy, all);
+		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
 	}
 
 	/** Distance between two hearts in the row; closer together when there is little room. */
