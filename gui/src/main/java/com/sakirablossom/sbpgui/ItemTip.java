@@ -23,7 +23,7 @@ final class ItemTip {
 	private static final Identifier TEX = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tips.png");
 	private static final int LINE = 10, HEAD = 29, PAD = 10;
 	/** Room for the art outside the box, from "no rarity" to divine. */
-	private static final int[] TOPS = {4, 5, 6, 13, 16, 22, 27, 27}, SIDES = {4, 5, 5, 11, 15, 20, 20, 20}, BOTTOMS = {4, 5, 6, 11, 14, 19, 20, 20};
+	private static final int[] TOPS = {4, 5, 6, 13, 20, 26, 31, 31}, SIDES = {4, 5, 5, 11, 15, 20, 20, 20}, BOTTOMS = {4, 5, 6, 11, 14, 19, 20, 20};
 	/** Art style of every family, see deco_*.png. */
 	private static final String[] STYLE = {"gold", "gold", "wing", "dragon", "wither", "ender", "spider", "undead", "flame", "ice", "sea", "farm", "leaf", "gem", "gold", "rift", "flower"};
 	private static final Pattern STAT = Pattern.compile("^([A-Z][A-Za-z' ]{2,24}): ([+-]?[\\d,.]+[%kKmM]?s?)(?: .*)?$");
@@ -165,7 +165,7 @@ final class ItemTip {
 
 		final int TOP = TOPS[tier + 1], SIDE = SIDES[tier + 1], BOTTOM = BOTTOMS[tier + 1];
 		String style = STYLE[fam.ordinal()];
-		int sw = g.guiWidth() - 8 - 2 * SIDE, sh = g.guiHeight() - 8 - TOP - BOTTOM;
+		int sw = g.guiWidth() - 8 - 2 * SIDE, inset = tier >= Rarity.EPIC.ordinal() ? 4 : 0, sh = g.guiHeight() - 8 - TOP - BOTTOM - inset;
 		int want = Math.max(tier >= Rarity.EPIC.ordinal() ? 150 : 110, Math.max(font.width(text.getFirst()), font.width(under)) + 26);
 		for (Component c : body) want = Math.max(want, font.width(c) + 12);
 		float scale = 1;
@@ -195,7 +195,7 @@ final class ItemTip {
 			h = HEAD + 26 + room;
 		} else scroll = 0;
 
-		int w = inner + 2 * PAD, rw = (int) Math.ceil(w * scale), rh = (int) Math.ceil(h * scale);
+		int w = inner + 2 * PAD, rw = (int) Math.ceil(w * scale), rh = (int) Math.ceil(h * scale) + inset;
 		int x = mx + 14 + SIDE + rw <= g.guiWidth() - 4 - SIDE ? mx + 14 + SIDE : mx - 14 - SIDE - rw;
 		x = Math.clamp(x, 4 + SIDE, Math.max(4 + SIDE, g.guiWidth() - 4 - SIDE - rw));
 		int y = Math.clamp(my - 14, 4 + TOP, Math.max(4 + TOP, g.guiHeight() - 4 - BOTTOM - rh));
@@ -203,8 +203,9 @@ final class ItemTip {
 		g.nextStratum();
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
-		box(g, rw, rh, Math.round(HEAD * scale), tier, color, deco, style);
+		box(g, rw, rh, Math.round(HEAD * scale) + inset, tier, color, deco, style);
 		g.pose().pushMatrix();
+		g.pose().translate(0, inset);                                    // room for the ornament in the middle
 		g.pose().scale(scale, scale);
 
 		// header: item in its rarity slot, name, kind
@@ -310,9 +311,11 @@ final class ItemTip {
 		}
 		if (tier >= 2) {                                                 // rare and better: the art of the family grows out of the box
 			int e = tier - 2;
+			Skin.lift = 4;
 			Skin.garnish(g, style, 0, 0, w, h, new int[]{0, 1, 2, 2, 2}[e], new int[]{-1, 0, 1, 2, 2}[e], new int[]{-1, 0, 1, 2, 2}[e], e >= 2, e >= 3);
+			Skin.lift = 0;
 			if (e >= 3) Skin.glints(g, 0, 0, w, h, color);
 		}
-		if (tier >= Rarity.EPIC.ordinal()) part(g, w / 2 - 16, -11, kind.ordinal() % 4 * 64, 96 + kind.ordinal() / 4 * 32, 64, 32, false, false, metal);
+		if (tier >= Rarity.EPIC.ordinal()) part(g, w / 2 - 16, -14, kind.ordinal() % 4 * 64, 96 + kind.ordinal() / 4 * 32, 64, 32, false, false, metal);
 	}
 }

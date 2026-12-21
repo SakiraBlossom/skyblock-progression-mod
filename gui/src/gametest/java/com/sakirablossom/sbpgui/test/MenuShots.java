@@ -123,7 +123,7 @@ public final class MenuShots implements FabricClientGameTest {
 				String[] big = new String[60];
 				for (int i = 0; i < 59; i++) big[i] = "\u00A77Line " + (i + 1) + " of a very long description that also has quite wide lines in it";
 				big[59] = "\u00A76\u00A7lLEGENDARY CHESTPLATE";
-				c.setItem(53, item("golden_chestplate", "\u00A76A Long Item Name To Make It Harder", big));
+				c.setItem(53, item("golden_chestplate", "\u00A76Auspicious Divan's Drill With A Long Name", big));
 			});
 			int[] at = context.computeOnClient(mc -> { var s = ((MenuScreen) mc.gui.screen()).getMenu(); return new int[]{s.getSlot(22).x + 8, s.getSlot(22).y + 8, s.getSlot(53).x + 8, s.getSlot(53).y + 8}; });
 			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(3); context.takeScreenshot("d1-rarities");

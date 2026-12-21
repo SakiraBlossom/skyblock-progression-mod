@@ -85,6 +85,7 @@ public enum Skin {
 	/**
 	 * Art that grows out of a frame. Sizes: -1 = none, 0 = small, 1 = medium, 2 = large; the pictures are in deco_(style).png.
 	 */
+	static int lift = 0;                                                  // moves the middle piece up, so it doesn't cover text
 	static void garnish(GuiGraphicsExtractor g, String style, int x, int y, int w, int h, int corner, int crown, int foot, boolean sides, boolean buds) {
 		Identifier t = file("deco_" + style);
 		if (buds) for (int s = 0; s < 2; s++) {                          // small pieces between the corners and the middle
@@ -97,7 +98,7 @@ public enum Skin {
 		}
 		int wide = w >= 134 ? 2 : w >= 112 ? 1 : w >= 84 ? 0 : -1;
 		int a = Math.min(crown, wide), b = Math.min(foot, wide);
-		if (a >= 0) deco(g, t, x + w / 2 - 40, y - 25, a * 160, 288, 160, 72);
+		if (a >= 0) deco(g, t, x + w / 2 - 40, y - 25 - lift, a * 160, 288, 160, 72);
 		if (b >= 0) deco(g, t, x + w / 2 - 40, y + h - 7, b * 160, 360, 160, 48);
 		if (corner >= 0) for (int i = 0; i < 4; i++) deco(g, t, i % 2 == 0 ? x - 19 : x + w - 29, i < 2 ? y - 19 : y + h - 29, i * 96, corner * 96, 96, 96);
 	}
