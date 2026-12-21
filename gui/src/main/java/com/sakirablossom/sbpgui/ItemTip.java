@@ -2,19 +2,60 @@ package com.sakirablossom.sbpgui;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Our item description box: icon, name and rarity on top, the text below. It always fits on the screen:
- * long lines wrap, the box moves away from the edges, big texts get smaller, and very long ones scroll with the mouse wheel.
+ * Our item description box. The crest on top shows what kind of item it is, the corners belong to its family (dragon, ender, sea ...),
+ * and every rarity adds something: corners, a crest, a second crest, side pieces, a moving frame, sparkles.
+ * Inside, stats get icons, and abilities and enchantments get their own sections. The box, ornaments included, never leaves the screen.
  */
 final class ItemTip {
-	private static final int LINE = 10, HEAD = 27, PAD = 8;
+	private static final Identifier TEX = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tips.png");
+	private static final int LINE = 10, HEAD = 29, PAD = 10, TOP = 12, SIDE = 5, BOTTOM = 7;
+	private static final Pattern STAT = Pattern.compile("^([A-Z][A-Za-z' ]{2,24}): ([+-]?[\\d,.]+[%kKmM]?s?)(?: .*)?$");
+	private static final Pattern ENCHANTS = Pattern.compile("^[A-Z][A-Za-z' -]{2,28} (?:[IVX]{1,5}|\\d{1,2})(?:,.*)?$");
+
+	/** Order of the crests in tips.png. */
+	private enum Kind {
+		PLAIN(""), SWORD("SWORD|LONGSWORD|DAGGER|DEPLOYABLE"), BOW("BOW|ARROW"), STAFF("WAND|STAFF"), ARMOR("HELMET|CHESTPLATE|LEGGINGS|BOOTS"), CHARM("ACCESSORY|HATCESSORY|NECKLACE|CLOAK|BELT|GLOVES|BRACELET"),
+		TOOL("PICKAXE|DRILL|AXE|SHOVEL|HOE|GAUNTLET|SHEARS|CHISEL|VACUUM"), PET("PET ITEM"), POTION("POTION|CONSUMABLE"), BOOK("ENCHANTED BOOK|BOOK"), ROD("FISHING ROD|FISHING WEAPON"), CUBE("MINION|BLOCK|FURNITURE");
+		final Pattern words;
+		Kind(String w) { words = w.isEmpty() ? null : Pattern.compile("\\b(?:" + w + ")\\b"); }
+	}
+
+	/** Order of the corners in tips.png; the first three have no family and take the rarity's color. */
+	private enum Family {
+		TIP(0, ""), FILIGREE(0, ""), WING(0, ""),
+		DRAGON(0xC98A3A, "Dragon|Aurora|Superior|Drake|Wise Blood"), WITHER(0x7D8696, "Wither|Hyperion|Valkyrie|Scylla|Astraea|Necron|Storm|Goldor|Maxor|Necromancer|Skeleton Master"), ENDER(0xA05CF0, "End|Ender|Void|Enderman|Judgement|Juju|Terminator|Atomsplit|Gyrokinetic"),
+		SPIDER(0xC9C4D2, "Spider|Tarantula|Arachne|Silk|Scorpion|Recluse|Mosquito|Fang"), UNDEAD(0xA8C080, "Zombie|Revenant|Undead|Reaper|Bone|Skeleton|Ghoul|Rotten|Axe of the Shredded"), FLAME(0xFF7A2E, "Fire|Flame|Blaze|Inferno|Lava|Magma|Crimson|Ember|Kuudra|Fervor|Hollow|Volcan|Pyro|Ragnarock"),
+		ICE(0x8FD6FF, "Ice|Frost|Frozen|Glacite|Snow|Yeti|Glacial|Cold|Winter|Jerry"), SEA(0x4FC4D6, "Sea|Fish|Sponge|Shark|Water|Prismarine|Angler|Diver|Squid|Guardian|Sinker|Trophy|Aqua|Bait|Coral"),
+		FARM(0xF0C64A, "Farm|Wheat|Carrot|Potato|Melon|Pumpkin|Cactus|Cocoa|Mushroom|Sugar|Nether Wart|Harvest|Crop|Garden|Rancher|Squash|Fermento|Cropie|Hoe"), LEAF(0x7FC865, "Oak|Birch|Spruce|Jungle|Acacia|Wood|Forest|Treecapitator|Leaf|Park|Galatea|Fig|Mangrove|Sapling|Log"),
+		GEM(0x4AD0B0, "Mithril|Titanium|Gemstone|Ruby|Jade|Amber|Topaz|Jasper|Opal|Sapphire|Amethyst|Diamond|Emerald|Lapis|Divan|Drill|Miner|Goblin|Dwarven|Sorrow|Crystal"), COIN(0xF2B92E, "Midas|Gold|Coin|Treasure|Golden|Money|Scarf|Talisman of Coins"),
+		RIFT(0xC04CF0, "Rift|Vampire|Mote|Timecharm|Blood|Wizard|Berberis|Anti|Living Metal"), FLOWER(0xFF9EC4, "Flower|Rose|Petal|Blossom|Spring|Heart|Love|Bunny|Rabbit|Chocolate|Fairy");
+		final int color;
+		final Pattern words;
+		Family(int color, String w) { this.color = color; words = w.isEmpty() ? null : Pattern.compile("\\b(?:" + w + ")\\w{0,2}\\b"); }
+	}
+
+	/** Stat name -> icon in tips.png. */
+	private static final String[][] ICONS = {{"Damage", "Gear Score", "Breaking Power"}, {"Strength", "Ferocity"}, {"Crit Chance"}, {"Crit Damage"}, {"Health", "Vitality", "Health Regen", "Mending"}, {"Defense", "True Defense"}, {"Speed", "Bonus Attack Speed", "Attack Speed"},
+		{"Intelligence", "Ability Damage", "Mana Cost", "Mana Regen", "Overflow"}, {"Sea Creature Chance", "Fishing Speed", "Trophy Fish Chance"}, {"Magic Find", "Pet Luck"}, {"Mining Speed", "Pristine", "Sweep"}, {"Mining Fortune", "Farming Fortune", "Foraging Fortune", "Mining Spread"}, {"Heat Resistance", "Cold Resistance", "Soulflow Cost"},
+		{"Coins", "Cost", "Price", "Sell Price"}, {"Mining Wisdom", "Combat Wisdom", "Farming Wisdom", "Fishing Wisdom", "Foraging Wisdom", "Cooldown", "Rift Time"}};
+
+	private static final int NONE = 0, CARD = 1, MAGIC = 2;
+	/** One line inside the box. part: 1 = first line of a section, 2 = last, 3 = both. */
+	private record Row(FormattedCharSequence left, FormattedCharSequence right, int icon, int icon2, int section, int part, int height) {}
+
 	private ItemStack stack = ItemStack.EMPTY, scrolled = ItemStack.EMPTY;
 	private List<Component> text = List.of();
 	private int mx, my, scroll = 0, hidden = 0;
@@ -24,97 +65,227 @@ final class ItemTip {
 	boolean canScroll() { return !stack.isEmpty() && hidden > 0; }
 	void scroll(double by) { scroll = Math.clamp(scroll - (int) Math.signum(by) * 2, 0, hidden); }
 
+	private static String plain(Component c) { return c.getString().replaceAll("\u00A7.", ""); }
+	private static int icon(String stat) { for (int i = 0; i < ICONS.length; i++) for (String s : ICONS[i]) if (s.equals(stat)) return i; return 15; }
+
+	// ---------- text into sections ----------
+
+	private static List<Row> rows(Font font, List<Component> body, int inner) {
+		List<Row> out = new ArrayList<>();
+		List<Component> group = new ArrayList<>();
+		for (int i = 0; i <= body.size(); i++) {
+			boolean end = i == body.size(), blank = !end && plain(body.get(i)).isBlank();
+			// an ability starts its own section even without an empty line before it
+			boolean ability = !end && !blank && !group.isEmpty() && plain(body.get(i)).matches("(?:Ability|Item Ability|Full Set Bonus|Tiered Bonus|Piece Bonus): .*");
+			if ((end || blank || ability) && !group.isEmpty()) {
+				if (!out.isEmpty()) out.add(new Row(null, null, -1, -1, NONE, 0, 4));
+				section(font, group, inner, out);
+				group.clear();
+			}
+			if (!end && !blank) group.add(body.get(i));
+		}
+		return out;
+	}
+
+	private static void section(Font font, List<Component> g, int inner, List<Row> out) {
+		String first = plain(g.getFirst()).trim();
+		boolean stats = g.stream().allMatch(c -> STAT.matcher(plain(c).trim()).matches());
+		if (stats) {
+			boolean two = g.size() >= 4 && g.stream().allMatch(c -> font.width(c) <= inner / 2 - 14);
+			int half = two ? (g.size() + 1) / 2 : g.size();
+			for (int i = 0; i < half; i++) {
+				Component r = two && i + half < g.size() ? g.get(i + half) : null;
+				List<FormattedCharSequence> l = font.split(g.get(i), inner - 12);
+				out.add(new Row(l.getFirst(), r == null ? null : r.getVisualOrderText(), iconOf(g.get(i)), r == null ? -1 : iconOf(r), NONE, 0, LINE + 1));
+				for (int n = 1; n < l.size(); n++) out.add(new Row(l.get(n), null, -2, -1, NONE, 0, LINE));
+			}
+			return;
+		}
+		int kind = first.matches("(?:Ability|Item Ability|Full Set Bonus|Tiered Bonus|Piece Bonus): .*") ? CARD : ENCHANTS.matcher(first).matches() ? MAGIC : NONE;
+		List<Row> mine = new ArrayList<>();
+		int w = kind == NONE ? inner : inner - 10;
+		for (Component c : g) {
+			Matcher m = STAT.matcher(plain(c).trim());
+			int ic = kind == CARD && m.matches() && icon(m.group(1)) != 15 ? icon(m.group(1)) : -1;
+			for (FormattedCharSequence l : font.split(c, ic >= 0 ? w - 12 : w)) { mine.add(new Row(l, null, ic, -1, kind, 0, LINE)); if (ic >= 0) ic = -2; }
+		}
+		for (int i = 0; i < mine.size(); i++) {
+			Row r = mine.get(i);
+			int part = kind == NONE ? 0 : (i == 0 ? 1 : 0) | (i == mine.size() - 1 ? 2 : 0);
+			out.add(new Row(r.left(), null, r.icon(), -1, kind, part, r.height() + (part == 0 ? 0 : part == 3 ? 6 : 3)));
+		}
+	}
+
+	private static int iconOf(Component c) { Matcher m = STAT.matcher(plain(c).trim()); return m.matches() ? icon(m.group(1)) : 15; }
+
+	// ---------- what the item is ----------
+
+	private Kind kind(String type, String name) {
+		if (name.startsWith("[Lvl ")) return Kind.PET;
+		if (name.contains("Minion")) return Kind.CUBE;
+		for (Kind k : Kind.values()) if (k.words != null && (k.words.matcher(type).find() || (k == Kind.BOOK || k == Kind.POTION) && name.toUpperCase(Locale.ROOT).contains(k.name()))) return k;
+		return Kind.PLAIN;
+	}
+
+	private Family family(String name, Rarity r) {
+		for (Family f : Family.values()) if (f.words != null && f.words.matcher(name).find()) return f;
+		return r == null || r.ordinal() < Rarity.RARE.ordinal() ? Family.TIP : r.ordinal() < Rarity.LEGENDARY.ordinal() ? Family.FILIGREE : Family.WING;
+	}
+
+	/** "LEGENDARY DUNGEON SWORD" -> "DUNGEON SWORD". */
+	private String type() {
+		for (Component c : text.reversed()) {
+			String s = plain(c).trim();
+			Rarity r = Rarity.of(List.of(s));
+			if (r != null) return s.replaceAll("^\\S (?=[A-Z]{4})|(?<=[A-Z]) \\S$", "").replace(r.name().replace('_', ' '), "").trim();
+		}
+		return "";
+	}
+
+	// ---------- drawing ----------
+
 	void draw(GuiGraphicsExtractor g, Font font) {
 		if (stack.isEmpty() || text.isEmpty()) return;
 		if (!ItemStack.isSameItemSameComponents(stack, scrolled)) { scrolled = stack.copy(); scroll = 0; }
-		Skin k = Skin.now();
 		Rarity r = Items.rarity(stack);
-		int sw = g.guiWidth() - 8, sh = g.guiHeight() - 8;
+		int tier = r == null ? -1 : Math.min(r.ordinal(), 6);
+		String name = Items.name(stack), type = type();
+		Kind kind = kind(type, name);
+		Family fam = family(name, r);
+		int color = r == null ? Skin.now().accent & 0xFFFFFF : r.color, deco = fam.color == 0 ? color : fam.color;
 
-		// the rarity line moves into the header
 		List<Component> body = new ArrayList<>(text.subList(1, text.size()));
 		if (r != null) for (int i = body.size() - 1; i >= 0; i--) if (Rarity.of(List.of(plain(body.get(i)))) != null) { body.remove(i); break; }
 		while (!body.isEmpty() && plain(body.getLast()).isBlank()) body.removeLast();
-		while (!body.isEmpty() && plain(body.getFirst()).isBlank()) body.removeFirst();
+		String under = r == null ? "" : r.label + (type.isEmpty() ? "" : " " + type.toLowerCase(Locale.ROOT));
 
-		String kind = kind();
-		int want = font.width(text.getFirst()) + 24;
-		if (!kind.isEmpty()) want = Math.max(want, font.width(kind) + 24);
-		for (Component c : body) want = Math.max(want, font.width(c));
-		// Try a normal box, then a wider one, then smaller text.
+		int sw = g.guiWidth() - 8 - 2 * SIDE, sh = g.guiHeight() - 8 - TOP - BOTTOM;
+		int want = Math.max(tier >= Rarity.EPIC.ordinal() ? 150 : 110, Math.max(font.width(text.getFirst()), font.width(under)) + 26);
+		for (Component c : body) want = Math.max(want, font.width(c) + 12);
 		float scale = 1;
 		int inner = 0, h = 0;
-		List<FormattedCharSequence> lines = List.of();
+		List<Row> rows = List.of();
 		for (float[] t : new float[][]{{230, 1}, {320, 1}, {320, .8f}, {420, .7f}}) {
 			scale = t[1];
 			inner = Math.max(90, Math.min(Math.min(want, (int) t[0]), (int) (sw / scale) - 2 * PAD));
-			lines = new ArrayList<>();
-			for (Component c : body) { if (plain(c).isBlank()) lines.add(FormattedCharSequence.EMPTY); else lines.addAll(font.split(c, inner)); }
-			h = HEAD + PAD + lines.size() * LINE + (lines.isEmpty() ? 1 : 7);
+			rows = rows(font, body, inner);
+			h = HEAD + (rows.isEmpty() ? 6 : 6 + rows.stream().mapToInt(Row::height).sum() + 8);
 			if (h * scale <= sh) break;
 		}
-		// Still too long? Show a part of it and scroll.
-		int room = Math.max(3, (int) ((sh / scale - HEAD - PAD - 7 - LINE) / LINE));
-		hidden = h * scale > sh ? Math.max(0, lines.size() - room) : 0;
-		scroll = Math.clamp(scroll, 0, hidden);
-		int from = scroll, to = hidden > 0 ? Math.min(lines.size(), from + room) : lines.size();
-		if (hidden > 0) h = HEAD + PAD + 7 + (room + 1) * LINE;
+		// Still too long? Show what fits and scroll with the mouse wheel.
+		int room = (int) (sh / scale) - HEAD - 26, to = rows.size();
+		hidden = 0;
+		if (h * scale > sh) {
+			int sum = 0;
+			hidden = rows.size();
+			for (int i = rows.size() - 1; i >= 0 && sum + rows.get(i).height() <= room; i--) { sum += rows.get(i).height(); hidden = i; }
+			scroll = Math.clamp(scroll, 0, hidden);
+			sum = 0;
+			to = scroll;
+			while (to < rows.size() && sum + rows.get(to).height() <= room) sum += rows.get(to++).height();
+			h = HEAD + 26 + room;
+		} else scroll = 0;
 
-		List<FormattedCharSequence> title = font.split(text.getFirst(), inner - 22);
 		int w = inner + 2 * PAD, rw = (int) Math.ceil(w * scale), rh = (int) Math.ceil(h * scale);
-		int x = mx + 12 + rw <= g.guiWidth() - 4 ? mx + 12 : mx - 12 - rw;
-		x = Math.clamp(x, 4, Math.max(4, g.guiWidth() - 4 - rw));
-		int y = Math.clamp(my - 14, 4, Math.max(4, g.guiHeight() - 4 - rh));
+		int x = mx + 14 + SIDE + rw <= g.guiWidth() - 4 - SIDE ? mx + 14 + SIDE : mx - 14 - SIDE - rw;
+		x = Math.clamp(x, 4 + SIDE, Math.max(4 + SIDE, g.guiWidth() - 4 - SIDE - rw));
+		int y = Math.clamp(my - 14, 4 + TOP, Math.max(4 + TOP, g.guiHeight() - 4 - BOTTOM - rh));
 
 		g.nextStratum();
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
-		int edge = r == null ? k.accent : 0xFF000000 | r.color, dark = 0xFF000000 | Skin.mix(edge & 0xFFFFFF, 0x120E18, .72f);
-		int in2 = 0xF6000000 | Skin.mix(edge & 0xFFFFFF, 0x140F1A, .93f);
-		// box: dark outline, colored frame, calm inside
-		g.fill(1, -1, w - 1, h + 1, 0xFF0C0910); g.fill(-1, 1, w + 1, h - 1, 0xFF0C0910); g.fill(0, 0, w, h, 0xFF0C0910);
-		g.fill(1, 1, w - 1, h - 1, edge);
-		g.fill(2, 2, w - 2, h - 2, dark);
-		g.fill(3, 3, w - 3, h - 3, in2);
-		g.fillGradient(3, 3, w - 3, HEAD + 1, 0xC0000000 | Skin.mix(edge & 0xFFFFFF, 0x140F1A, .45f), 0x60000000 | Skin.mix(edge & 0xFFFFFF, 0x140F1A, .75f));
-		g.fill(3, HEAD + 1, w - 3, HEAD + 2, edge);
-		int gem = 0xFF000000 | Skin.mix(edge & 0xFFFFFF, 0xFFFFFF, .55f);
-		if (r != null) for (int[] c : new int[][]{{0, 0}, {w - 1, 0}, {0, h - 1}, {w - 1, h - 1}}) {
-			int s = r.ordinal() >= Rarity.LEGENDARY.ordinal() ? 2 : r.ordinal() >= Rarity.RARE.ordinal() ? 1 : 0;
-			for (int d = -s; d <= s; d++) g.fill(c[0] - (s - Math.abs(d)), c[1] + d, c[0] + 1 + (s - Math.abs(d)), c[1] + d + 1, gem);
-		}
-		// header
-		g.fill(6, 6, 24, 24, 0x80000000);
-		if (r != null) r.slot(g, 7, 7);
-		g.item(stack, 7, 7);
-		boolean two = !kind.isEmpty();
-		g.text(font, title.getFirst(), 29, two ? 6 : 11, 0xFFFFFFFF, true);
-		if (two) g.text(font, kind, 29, 16, r == null ? 0xFFB9AFC4 : 0xFF000000 | Skin.mix(r.color, 0xFFFFFF, .25f), false);
-		// text
-		int ty = HEAD + 7;
-		for (int i = from; i < to; i++, ty += LINE) g.text(font, lines.get(i), PAD, ty, 0xFFFFFFFF, true);
+		box(g, w, h, tier, color, deco);
+
+		// header: item in its rarity slot, name, kind
+		g.fill(8, 7, 26, 25, 0x90000000);
+		if (r != null) r.slot(g, 9, 8);
+		g.item(stack, 9, 8);
+		boolean two = !under.isEmpty();
+		g.text(font, font.split(text.getFirst(), inner - 22).getFirst(), 31, two ? 7 : 12, 0xFFFFFFFF, true);
+		if (two) g.text(font, under, 31, 18, 0xFF000000 | Skin.mix(color, 0xFFFFFF, .3f), false);
+
+		int ty = HEAD + 6;
+		for (int i = scroll; i < to; i++) { row(g, font, rows.get(i), ty, w, inner, deco); ty += rows.get(i).height(); }
 		if (hidden > 0) {
-			String t = scroll < hidden ? "Scroll for more" : "End";
-			g.text(font, t, (w - font.width(t)) / 2, h - 11, 0xFFB9AFC4, false);
-			int track = h - HEAD - 8, bar = Math.max(8, track * (to - from) / lines.size());
-			g.fill(w - 5, HEAD + 4, w - 4, HEAD + 4 + track, 0x50FFFFFF);
-			g.fill(w - 5, HEAD + 4 + (track - bar) * scroll / hidden, w - 4, HEAD + 4 + (track - bar) * scroll / hidden + bar, edge);
+			String t = scroll < hidden ? "Scroll for more" : "That's all";
+			g.text(font, t, (w - font.width(t)) / 2, h - 14, 0xFFB9AFC4, false);
+			int track = h - HEAD - 12, bar = Math.max(8, track * (to - scroll) / rows.size());
+			g.fill(w - 6, HEAD + 5, w - 5, HEAD + 5 + track, 0x50FFFFFF);
+			g.fill(w - 6, HEAD + 5 + (track - bar) * scroll / hidden, w - 5, HEAD + 5 + (track - bar) * scroll / hidden + bar, 0xFF000000 | color);
 		}
+		ornaments(g, w, h, tier, color, kind, fam);
 		g.pose().popMatrix();
 	}
 
-	/** "Legendary sword" for the second header line. */
-	private String kind() {
-		for (Component c : text.reversed()) {
-			String s = plain(c).trim();
-			Rarity r = Rarity.of(List.of(s));
-			if (r == null) continue;
-			String rest = s.replaceAll("^\\S (?=[A-Z]{4})|(?<=[A-Z]) \\S$", "").replace(r.name().replace('_', ' '), "").trim().toLowerCase(java.util.Locale.ROOT);
-			return r.label + (rest.isEmpty() ? "" : " " + rest);
+	private static void row(GuiGraphicsExtractor g, Font font, Row r, int y, int w, int inner, int deco) {
+		if (r.section() != NONE) {
+			int c = r.section() == CARD ? Skin.mix(deco, 0xFFFFFF, .15f) : 0x8F6BF0;
+			int a = y - ((r.part() & 1) != 0 ? 0 : 1), b = y + r.height();
+			g.fill(PAD - 3, a, w - PAD + 3, b, 0xFF000000 | Skin.mix(c, 0x0E0A14, .86f));
+			g.fill(PAD - 3, a, PAD - 1, b, 0xFF000000 | c);
+			if ((r.part() & 1) != 0) { g.fill(PAD - 1, a, w - PAD + 3, a + 1, 0x60000000 | c); if (r.section() == CARD) g.fillGradient(PAD - 1, a + 1, w - PAD + 3, a + 12, 0x50000000 | c, 0x00000000 | c); }
+			if ((r.part() & 2) != 0) g.fill(PAD - 1, b - 1, w - PAD + 3, b, 0x60000000 | c);
 		}
-		return "";
+		if (r.left() == null) return;
+		int ty = y + ((r.part() & 1) != 0 ? 3 : 1), tx = PAD + (r.section() == NONE ? 0 : 4);
+		if (r.icon() >= 0) stat(g, r.icon(), tx, ty);
+		g.text(font, r.left(), r.icon() == -1 ? tx : tx + 12, ty, 0xFFFFFFFF, true);
+		if (r.right() != null) { stat(g, r.icon2(), tx + inner / 2, ty); g.text(font, r.right(), tx + inner / 2 + 12, ty, 0xFFFFFFFF, true); }
 	}
 
-	private static String plain(Component c) { return c.getString().replaceAll("\u00A7.", ""); }
+	private static void stat(GuiGraphicsExtractor g, int i, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, TEX, x, y, i * 16, 232, 8, 8, 16, 16, 256, 256); }
+
+	private static void box(GuiGraphicsExtractor g, int w, int h, int tier, int color, int deco) {
+		long now = System.currentTimeMillis();
+		// soft glow around the best items
+		if (tier >= Rarity.MYTHIC.ordinal()) { int al = 40 + (int) (22 * Math.sin(now / 380.0)); g.outline(-3, -3, w + 6, h + 6, al << 24 | color); g.outline(-2, -2, w + 4, h + 4, al * 2 << 24 | color); }
+		g.fill(1, -1, w - 1, h + 1, 0xFF0B0810); g.fill(-1, 1, w + 1, h - 1, 0xFF0B0810); g.fill(0, 0, w, h, 0xFF0B0810);
+		int in = 0xF8000000 | Skin.mix(color, 0x120D18, .93f);
+		g.fill(1, 1, w - 1, h - 1, in);
+		g.fillGradient(3, 3, w - 3, Math.min(h - 3, HEAD + 34), 0x48000000 | deco, deco);
+		g.fillGradient(3, Math.max(3, h - 26), w - 3, h - 3, color, 0x20000000 | color);
+		// frame: still for common items, with running light from legendary on
+		if (tier < Rarity.LEGENDARY.ordinal()) g.outline(1, 1, w - 2, h - 2, 0xFF000000 | (tier < 0 ? Skin.mix(color, 0x120D18, .35f) : color));
+		else frame(g, w, h, color, tier >= Rarity.MYTHIC.ordinal() ? Skin.mix(deco, 0xFFFFFF, .5f) : 0xFFF6D0, now);
+		if (tier >= Rarity.EPIC.ordinal()) g.outline(3, 3, w - 6, h - 6, 0x70000000 | Skin.mix(color, 0, .25f));
+		// line under the header, fading out to both sides
+		int mid = w / 2;
+		for (int i = 0; i < mid - 6; i += 4) { int al = 255 - 215 * i / mid; g.fill(mid + i, HEAD, mid + i + 4, HEAD + 1, al << 24 | color); g.fill(mid - i - 4, HEAD, mid - i, HEAD + 1, al << 24 | color); }
+		if (tier >= Rarity.MYTHIC.ordinal()) for (int i = 0; i < 12; i++) {         // slow rising sparkles
+			double t = (now / 5200.0 + i * .618) % 1, k = Math.sin(t * Math.PI);
+			int px = 6 + (int) ((i * 73 + 17) % Math.max(1, w - 12) + 3 * Math.sin(now / 600.0 + i)), py = (int) (h - 6 - t * (h - 12)), c = (int) (150 * k) << 24 | (i % 3 == 0 ? 0xFFFFFF : Skin.mix(color, 0xFFFFFF, .4f));
+			g.fill(px, py, px + 1, py + 1, c);
+			if (i % 4 == 0) { int s = (int) (70 * k) << 24 | 0xFFFFFF; g.fill(px - 1, py, px, py + 1, s); g.fill(px + 1, py, px + 2, py + 1, s); g.fill(px, py - 1, px + 1, py, s); g.fill(px, py + 1, px + 1, py + 2, s); }
+		}
+	}
+
+	private static void frame(GuiGraphicsExtractor g, int w, int h, int color, int light, long now) {
+		int fw = w - 2, fh = h - 2, all = 2 * (fw + fh);
+		double at = now / 16.0;
+		for (int p = 0; p < all; p += 4) {
+			double wave = Math.pow(Math.max(0, Math.cos((p - at) * 2 * Math.PI * 2 / all)), 10);
+			int c = 0xFF000000 | Skin.mix(color, light, (float) (.85 * wave));
+			if (p < fw) g.fill(1 + p, 1, 1 + Math.min(fw, p + 4), 2, c);
+			else if (p < fw + fh) g.fill(w - 2, 1 + p - fw, w - 1, 1 + Math.min(fh, p - fw + 4), c);
+			else if (p < 2 * fw + fh) { int q = p - fw - fh; g.fill(w - 1 - Math.min(fw, q + 4), h - 2, w - 1 - q, h - 1, c); }
+			else { int q = p - 2 * fw - fh; g.fill(1, h - 1 - Math.min(fh, q + 4), 2, h - 1 - q, c); }
+		}
+	}
+
+	private static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h, boolean fx, boolean fy, int rgb) {
+		g.blit(RenderPipelines.GUI_TEXTURED, TEX, x, y, fx ? u + w : u, fy ? v + h : v, w / 2, h / 2, fx ? -w : w, fy ? -h : h, 256, 256, 0xFF000000 | rgb);
+	}
+
+	private static void ornaments(GuiGraphicsExtractor g, int w, int h, int tier, int color, Kind kind, Family f) {
+		int metal = Skin.mix(color, 0xFFFFFF, .18f), tint = f.color == 0 ? metal : 0xFFFFFF, u = f.ordinal() % 8 * 32, v = f.ordinal() / 8 * 32, o = f == Family.TIP ? 2 : 4;
+		if (tier >= 0) {
+			part(g, -o, -o, u, v, 32, 32, false, false, tint);
+			part(g, w - 16 + o, h - 16 + o, u, v, 32, 32, true, true, tint);
+			if (tier >= 1) { part(g, w - 16 + o, -o, u, v, 32, 32, true, false, tint); part(g, -o, h - 16 + o, u, v, 32, 32, false, true, tint); }
+		}
+		if (tier >= Rarity.EPIC.ordinal()) part(g, w / 2 - 16, -11, kind.ordinal() % 4 * 64, 96 + kind.ordinal() / 4 * 32, 64, 32, false, false, metal);
+		if (tier >= Rarity.LEGENDARY.ordinal()) part(g, w / 2 - 16, h - 4, 0, 192, 64, 16, false, false, metal);
+		if (tier >= Rarity.MYTHIC.ordinal() && h > 80) { part(g, -2, h / 2 - 10, 64, 192, 12, 40, false, false, metal); part(g, w - 4, h / 2 - 10, 64, 192, 12, 40, true, false, metal); }
+	}
 }

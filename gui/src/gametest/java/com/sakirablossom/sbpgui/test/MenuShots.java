@@ -128,6 +128,22 @@ public final class MenuShots implements FabricClientGameTest {
 			context.getInput().setCursorPos(at[2] * 3, at[3] * 3); context.waitTicks(3); context.takeScreenshot("d2-long");
 			context.getInput().scroll(-3); context.waitTicks(3); context.takeScreenshot("d3-long-scrolled");
 			close(context);
+			// description boxes for made-up items of different kinds and families
+			String[][] it = {
+				{"golden_hoe", "\u00A7fRookie Wheat Hoe", "\u00A77Farming Fortune: \u00A7a+5", "", "\u00A7f\u00A7lCOMMON HOE"},
+				{"iron_sword", "\u00A7aSpider Test Sword", "\u00A77Damage: \u00A7c+30", "\u00A77Strength: \u00A7c+20", "\u00A77Crit Chance: \u00A7c+5%", "\u00A77Crit Damage: \u00A7c+25%", "", "\u00A7a\u00A7lUNCOMMON SWORD"},
+				{"fishing_rod", "\u00A79Rod of the Sea", "\u00A77Damage: \u00A7c+60", "\u00A77Fishing Speed: \u00A7a+40", "\u00A77Sea Creature Chance: \u00A7c+2%", "", "\u00A79Angler V, Lure VI, Magnet VI", "\u00A79Spiked Hook V", "", "\u00A79\u00A7lRARE FISHING ROD"},
+				{"diamond_pickaxe", "\u00A75Titanium Test Pickaxe", "\u00A77Breaking Power: \u00A7a6", "\u00A77Damage: \u00A7c+55", "\u00A77Mining Speed: \u00A7a+310", "\u00A77Mining Fortune: \u00A7a+45", "", "\u00A76Ability: Speed Burst \u00A7e\u00A7lRIGHT CLICK", "\u00A77Grants extra Mining Speed for", "\u00A7a15s\u00A77.", "\u00A78Cooldown: \u00A7a120s", "", "\u00A75\u00A7lEPIC PICKAXE"},
+				{"diamond_sword", "\u00A76Sword of the Test End", "\u00A77Gear Score: \u00A7d420", "\u00A77Damage: \u00A7c+150", "\u00A77Strength: \u00A7c+110", "\u00A77Crit Damage: \u00A7c+50%", "\u00A77Intelligence: \u00A7a+80", "", "\u00A79Critical VI, Cubism V, First Strike IV", "\u00A79Giant Killer VI, Looting IV, Sharpness VI", "", "\u00A76Ability: Test Jump \u00A7e\u00A7lRIGHT CLICK", "\u00A77Moves you \u00A7a8 blocks \u00A77ahead and", "\u00A77gives \u00A7a+50 Speed \u00A77for \u00A7a3 seconds\u00A77.", "\u00A78Mana Cost: \u00A7350", "", "\u00A78This item can be reforged!", "\u00A76\u00A7lLEGENDARY SWORD"},
+				{"golden_chestplate", "\u00A7dSuperior Test Dragon Chestplate", "\u00A77Gear Score: \u00A7d780", "\u00A77Health: \u00A7a+210", "\u00A77Defense: \u00A7a+170", "\u00A77Speed: \u00A7a+3", "\u00A77Strength: \u00A7c+10", "\u00A77Crit Chance: \u00A7c+2%", "\u00A77Magic Find: \u00A7b+4", "\u00A77Intelligence: \u00A7a+25", "", "\u00A79Growth VI, Protection VI, Rejuvenate V", "", "\u00A76Full Set Bonus: Test Blood (0/4)", "\u00A77Most of your stats are increased", "\u00A77by \u00A7a5% \u00A77while you wear all four pieces.", "", "\u00A7d\u00A7lMYTHIC DUNGEON CHESTPLATE"},
+				{"player_head", "\u00A77[Lvl 100] \u00A7bTest Fairy", "\u00A78Combat Pet", "", "\u00A77Magic Find: \u00A7b+15", "\u00A77Speed: \u00A7a+20", "", "\u00A76Kind Heart", "\u00A77Heals people near you a little", "\u00A77every few seconds.", "", "\u00A7b\u00A7lDIVINE"}};
+			menu(context, world, "Backpack (1/18)", c -> { for (int i = 0; i < 54; i++) c.setItem(i, i < it.length ? item(it[i][0], it[i][1], java.util.Arrays.copyOfRange(it[i], 2, it[i].length)) : ItemStack.EMPTY); });
+			for (int i = 0; i < it.length; i++) {
+				final int n = i;
+				int[] q = context.computeOnClient(mc -> { var s = ((MenuScreen) mc.gui.screen()).getMenu().getSlot(n); return new int[]{s.x + 8, s.y + 8}; });
+				context.getInput().setCursorPos(q[0] * 3, q[1] * 3); context.waitTicks(4); context.takeScreenshot("e" + i + "-tip");
+			}
+			close(context);
 			menu(context, world, "Mining Collections", MenuShots::collection);
 			context.getInput().setCursorPos(700, 400); context.waitTicks(3);
 			context.takeScreenshot("b5-collection"); close(context);
