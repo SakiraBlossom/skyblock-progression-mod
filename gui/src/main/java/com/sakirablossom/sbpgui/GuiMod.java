@@ -44,6 +44,11 @@ public final class GuiMod implements ClientModInitializer {
 		return Bars.Look.of(config.keepBestLook ? Math.max(config.bestMaxHealth, STATS.maxHealth) : STATS.maxHealth);
 	}
 
+	/** The look that belongs to your maximum mana. */
+	public static Bars.ManaLook manaLook() {
+		return Bars.ManaLook.of(config.keepBestLook ? Math.max(config.bestMaxMana, STATS.maxMana) : STATS.maxMana);
+	}
+
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
@@ -83,7 +88,9 @@ public final class GuiMod implements ClientModInitializer {
 
 	public static void onActionBar(String text) {
 		STATS.read(text);
-		if (STATS.maxHealth > config.bestMaxHealth && !pretend) { config.bestMaxHealth = STATS.maxHealth; config.save(); }
+		if (pretend) return;
+		if (STATS.maxHealth > config.bestMaxHealth) { config.bestMaxHealth = STATS.maxHealth; config.save(); }
+		if (STATS.maxMana > config.bestMaxMana) { config.bestMaxMana = STATS.maxMana; config.save(); }
 	}
 
 	/** On Hypixel with a sidebar titled SKYBLOCK. */

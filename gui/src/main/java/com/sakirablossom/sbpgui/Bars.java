@@ -47,7 +47,23 @@ public final class Bars {
 		}
 	}
 
-	private static final int MANA = 0x3F8DF0, BLOOD = 0x8A1420, HOLE = 0x1C1622, WHITE = 0xFFFFFF;
+	/** Looks that come with more maximum mana. */
+	public enum ManaLook {
+		DROP("Drop", 0, 0x3F8DF0), TIDE("Tide", 500, 0x22B8C4), FROST("Frost", 1000, 0x8FD0F5),
+		MOONLIGHT("Moonlight", 2500, 0x5661DE), STORM("Storm", 5000, 0x8A4DF0), COSMIC("Cosmic", 10000, 0x5B3FD6);
+		public final String label;
+		public final int from;
+		final int color;
+		ManaLook(String label, int from, int color) { this.label = label; this.from = from; this.color = color; }
+		public static ManaLook of(int maxMana) {
+			ManaLook best = DROP;
+			for (ManaLook l : values()) if (maxMana >= l.from) best = l;
+			return best;
+		}
+	}
+
+	private static final int[] GALAXY = {0x2F6BE8, 0x3F55E0, 0x5148D8, 0x673FD2, 0x7E3BCE, 0x9A3CCB, 0xB545C6, 0xC94FB4, 0xB545C6, 0x9A3CCB};
+	private static final int BLOOD = 0x8A1420, HOLE = 0x1C1622, WHITE = 0xFFFFFF;
 	private static final int[] RAINBOW = {0xE8435A, 0xF0782A, 0xF2BD2E, 0x8FCE4A, 0x3FC28A, 0x38BCD0, 0x3F8DF0, 0x7A6BF0, 0xB85FE0, 0xF06AB0};
 	private static final int[][] CRACK_CAP = {{9, 6}, {9, 7}, {8, 8}, {7, 9}, {8, 10}, {9, 11}, {8, 12}, {8, 13}};
 	private static final int[][] CRACK_HEART = {{4, 1}, {3, 2}, {4, 3}, {3, 4}, {4, 5}};
@@ -66,19 +82,20 @@ public final class Bars {
 
 	/** numberWidth: how wide the number on the bar is, so stars and flames keep that spot free (0 = no number). */
 	public static void health(GuiGraphicsExtractor g, int x, int y, int seg, Style style, Look look, float part, int fadeStart, int numberWidth) {
-		draw(g, x, y, seg, style, look, part, drain(part, fadeStart), true, numberWidth);
+		draw(g, x, y, seg, style, look, ManaLook.DROP, part, drain(part, fadeStart), true, numberWidth);
 	}
 
-	public static void mana(GuiGraphicsExtractor g, int x, int y, int seg, Style style, float part) {
-		draw(g, x, y, seg, style, Look.ROSE, part, 0, false, 0);
+	public static void mana(GuiGraphicsExtractor g, int x, int y, int seg, Style style, ManaLook look, float part, int numberWidth) {
+		draw(g, x, y, seg, style, Look.ROSE, look, part, 0, false, numberWidth);
 	}
 
-	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Style st, Look look, float part, float k, boolean hp, int numberWidth) {
+	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Style st, Look look, ManaLook mana, float part, float k, boolean hp, int numberWidth) {
 		part = Math.clamp(part, 0f, 1f);
-		int base = hp ? mix(look.color, BLOOD, k) : MANA;
+		int base = hp ? mix(look.color, BLOOD, k) : mana.color;
 		int shine = mix(WHITE, BLOOD, k);
-		boolean rainbow = hp && look == Look.PRISMATIC;
-		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, look, part, k, hp, base, shine, rainbow); return; }
+		int[] rainbow = hp ? look == Look.PRISMATIC ? RAINBOW : null : mana == ManaLook.COSMIC ? GALAXY : null;
+		int tier = hp ? look.ordinal() : mana.ordinal();
+		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, tier, part, k, hp, base, shine, rainbow); return; }
 
 		// frame
 		int full = 10 * seg, x0 = 8, x1 = x0 + full, y0 = hp ? 5 : 6, y1 = hp ? 15 : 14, h = y1 - y0;
@@ -92,20 +109,22 @@ public final class Bars {
 		for (int i = 0; i < 10; i++) {
 			int a = Math.max(fx, x1 - (i + 1) * seg), w = x1 - i * seg - a;
 			if (w <= 0) continue;
-			int c = rainbow ? mix(RAINBOW[i], BLOOD, k) : base;
+			int c = rainbow != null ? mix(rainbow[i], BLOOD, k) : base;
 			px(g, ox, oy, a, y0, w, h, c);
 			px(g, ox, oy, a, y0 + 1, w, 2, mix(c, WHITE, .45f));
 			px(g, ox, oy, a, y1 - 2, w, 2, mix(c, 0, .32f));
 		}
 		for (int i = 1; i < 10; i++) {
 			int x = x0 + i * seg;
-			px(g, ox, oy, x, y0, 1, h, x > fx ? mix(rainbow ? mix(RAINBOW[9 - i], BLOOD, k) : base, 0, .32f) : 0x33283C);
+			px(g, ox, oy, x, y0, 1, h, x > fx ? mix(rainbow != null ? mix(rainbow[9 - i], BLOOD, k) : base, 0, .32f) : 0x33283C);
 		}
 		if (fx < x1) px(g, ox, oy, fx, y0, 1, h, WHITE);
-		if (hp) for (int i = 0; i < 10; i++) {
+		for (int i = 0; i < 10; i++) {
 			int x = x1 - (i + 1) * seg + (seg - 5) / 2;
 			boolean underNumber = numberWidth > 0 && x + 5 > middle(seg) - numberWidth / 2 - 2 && x < middle(seg) + numberWidth / 2 + 2;
-			if (x > fx && !underNumber) pattern(g, ox, oy, look, x, y0, y1, k, shine);
+			if (x <= fx || underNumber) continue;
+			if (hp) pattern(g, ox, oy, look, x, y0, y1, k, shine);
+			else manaPattern(g, ox + x, oy + y0, mana, i);
 		}
 
 		// decoration
@@ -125,29 +144,52 @@ public final class Bars {
 			}
 			default -> {}
 		}
-		cap(g, ox + x1 + 2, oy, st, look, base, k, hp);
+		cap(g, ox + x1 + 2, oy, st, tier, base, k, hp);
 	}
 
 	/** Decorations keep their place when the bar gets longer. */
 	private static int spot(int x, int seg) { return 8 + (x - 8) * seg / 11; }
 
 	/** The round end piece with the heart or drop. */
-	private static void cap(GuiGraphicsExtractor g, int x, int y, Style st, Look look, int base, float k, boolean hp) {
+	private static void cap(GuiGraphicsExtractor g, int x, int y, Style st, int tier, int base, float k, boolean hp) {
 		px(g, x, y, 3, 0, 12, 20, st.dark); px(g, x, y, 1, 1, 16, 18, st.dark); px(g, x, y, -1, 3, 20, 14, st.dark);
 		px(g, x, y, 4, 1, 10, 18, st.mid); px(g, x, y, 2, 2, 14, 16, st.mid); px(g, x, y, 0, 4, 18, 12, st.mid);
 		px(g, x, y, 4, 1, 10, 1, st.light); px(g, x, y, 2, 2, 2, 1, st.light);
 		px(g, x, y, 4, 3, 10, 14, HOLE); px(g, x, y, 3, 4, 12, 12, HOLE); px(g, x, y, 2, 5, 14, 10, HOLE);
-		if (!hp) { sprite(g, x + 5, y + 4, CAP_DROP, 0, 9, base); return; }
+		if (hp) capHeart(g, x, y, base, k);
+		else sprite(g, x + 5, y + 4, CAP_DROP, 0, 9, base);
+		if (tier >= 3) { int c = mix(WHITE, HOLE, k); px(g, x, y, 13, 3, 1, 4, c); px(g, x, y, 12, 4, 3, 1, c); }
+		if (tier >= 4) {
+			int c = mix(hp ? 0xFFE08A : 0xD8E6FF, st.mid, k);   // gold crown for health, silver for mana
+			px(g, x, y, 5, 2, 8, 1, c); px(g, x, y, 5, 0, 1, 2, c); px(g, x, y, 12, 0, 1, 2, c); px(g, x, y, 8, 0, 2, 2, c); px(g, x, y, 6, 1, 1, 1, c); px(g, x, y, 11, 1, 1, 1, c);
+		}
+	}
+
+	private static void capHeart(GuiGraphicsExtractor g, int x, int y, int base, float k) {
 		sprite(g, x + 5, y + 6, CAP_HEART, 0, 9, base);
 		px(g, x, y, 6, 7, 2, 2, mix(base, WHITE, .45f));
 		int d = mix(base, 0, .32f);
 		px(g, x, y, 13, 7, 1, 4, d); px(g, x, y, 12, 11, 1, 1, d); px(g, x, y, 11, 12, 1, 1, d); px(g, x, y, 10, 13, 1, 1, d);
 		int n = (int) Math.ceil(k * CRACK_CAP.length);
 		for (int i = 0; i < n; i++) px(g, x, y, CRACK_CAP[i][0], CRACK_CAP[i][1] + 1, k > .7f && i < 6 ? 2 : 1, 1, HOLE);
-		if (look.ordinal() >= 3) { int c = mix(WHITE, HOLE, k); px(g, x, y, 13, 3, 1, 4, c); px(g, x, y, 12, 4, 3, 1, c); }
-		if (look.ordinal() >= 4) {
-			int c = mix(0xFFE08A, st.mid, k);
-			px(g, x, y, 5, 2, 8, 1, c); px(g, x, y, 5, 0, 1, 2, c); px(g, x, y, 12, 0, 1, 2, c); px(g, x, y, 8, 0, 2, 2, c); px(g, x, y, 6, 1, 1, 1, c); px(g, x, y, 11, 1, 1, 1, c);
+	}
+
+	/** Small pictures inside the mana bar: waves, snowflakes, moons, lightning and stars. The bar is 8 pixels high. */
+	private static void manaPattern(GuiGraphicsExtractor g, int x, int y, ManaLook look, int i) {
+		switch (look) {
+			case TIDE -> { int c = 0xBFF6F2; px(g, x, y, 0, 4, 1, 1, c); px(g, x, y, 1, 3, 2, 1, c); px(g, x, y, 3, 4, 1, 1, c); px(g, x, y, 4, 5, 2, 1, c); }
+			case FROST -> { px(g, x, y, 2, 2, 1, 5, WHITE); px(g, x, y, 0, 4, 5, 1, WHITE); px(g, x, y, 1, 3, 1, 1, WHITE); px(g, x, y, 3, 3, 1, 1, WHITE); px(g, x, y, 1, 5, 1, 1, WHITE); px(g, x, y, 3, 5, 1, 1, WHITE); }
+			case MOONLIGHT -> {
+				int c = 0xFFF3C4;
+				if (i % 2 == 0) { px(g, x, y, 1, 2, 2, 1, c); px(g, x, y, 0, 3, 2, 3, c); px(g, x, y, 1, 6, 2, 1, c); px(g, x, y, 3, 5, 1, 1, c); }
+				else { px(g, x, y, 1, 3, 1, 1, WHITE); px(g, x, y, 3, 5, 1, 1, 0xC9D0FF); }
+			}
+			case STORM -> { int c = 0xFFE96B; px(g, x, y, 2, 1, 2, 1, c); px(g, x, y, 1, 2, 2, 1, c); px(g, x, y, 0, 3, 4, 1, c); px(g, x, y, 2, 4, 1, 1, c); px(g, x, y, 1, 5, 1, 1, c); px(g, x, y, 0, 6, 1, 1, c); }
+			case COSMIC -> {
+				if (i % 2 == 0) { px(g, x, y, 2, 2, 1, 5, WHITE); px(g, x, y, 0, 4, 5, 1, WHITE); }
+				else { px(g, x, y, 0, 3, 1, 1, 0xFFD6F2); px(g, x, y, 3, 2, 1, 1, WHITE); px(g, x, y, 2, 5, 1, 1, 0xBFE0FF); px(g, x, y, 4, 5, 1, 1, WHITE); }
+			}
+			default -> {}
 		}
 	}
 
@@ -162,16 +204,15 @@ public final class Bars {
 	}
 
 	/** Classic row of ten hearts or drops, 14 pixels apart. */
-	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, Look look, float part, float k, boolean hp, int base, int shine, boolean rainbow) {
+	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, int tier, float part, float k, boolean hp, int base, int shine, int[] rainbow) {
 		for (int i = 0; i < 10; i++) {
 			float f = Math.clamp(part * 10 - i, 0f, 1f);
 			int x = ox + 2 + i * 14, y = oy + 5, full = (int) Math.ceil(f * 8);
 			sprite(g, x, y, hp ? HEART : DROP, 0, 8, 0x4A3F50);
 			if (f <= 0) continue;
-			sprite(g, x, y, hp ? HEART : DROP, 0, full, rainbow ? mix(RAINBOW[i], BLOOD, k) : base);
-			if (!hp) continue;
-			if (f == 1 && look.ordinal() > 0) px(g, x, y, 2, 2, 2, 1, shine);
-			if (f == 1 && look.ordinal() >= 3 && k < .6f) { px(g, x, y, 7, -1, 1, 3, shine); px(g, x, y, 6, 0, 3, 1, shine); }
+			sprite(g, x, y, hp ? HEART : DROP, 0, full, rainbow != null ? mix(rainbow[i], BLOOD, k) : base);
+			if (hp && f == 1 && tier > 0) px(g, x, y, 2, 2, 2, 1, shine);
+			if (f == 1 && tier >= 3 && k < .6f) { px(g, x, y, 7, -1, 1, 3, shine); px(g, x, y, 6, 0, 3, 1, shine); }
 			int n = (int) Math.ceil(k * CRACK_HEART.length);
 			for (int c = 0; c < n; c++) if (CRACK_HEART[c][0] < full) px(g, x, y, CRACK_HEART[c][0], CRACK_HEART[c][1], 1, 1, 0x2A1018);
 		}

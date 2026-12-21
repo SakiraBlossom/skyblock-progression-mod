@@ -104,6 +104,18 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("8-inventory-hover");
 			context.setScreen(() -> null);
+			// every mana look
+			String[] max = {"300", "600", "1,200", "3,000", "6,000", "12,000"};
+			for (int i = 0; i < max.length; i++) {
+				final int n = i;
+				bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b" + max[i] + "/" + max[i] + "\u270E Mana");
+				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; GuiMod.config().style = Bars.Style.values()[1 + n % 3]; });
+				context.waitTicks(5);
+				context.takeScreenshot("9-mana-" + i);
+			}
+			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
+			context.waitTicks(2);
+			context.takeScreenshot("9-mana-hearts");
 			GuiMod.pretend = false;
 		}
 	}

@@ -22,11 +22,14 @@ public final class SettingsScreen extends Screen {
 		button(x + W / 2 + 2, y + 24, W / 2 - 2, () -> "Length: " + c.length.label, () -> c.length = c.length.next());
 		button(x, y + 48, 40, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5));
 		button(x + W - 40, y + 48, 40, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5));
-		button(x, y + 72, W, () -> "Look: " + (c.keepBestLook ? "keep the best I reached" : "follow my max health"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); });
-		button(x, y + 96, W, () -> "Preview: " + shown.label + " (" + (shown.from == 0 ? "start" : String.format("%,d+ health", shown.from)) + ")",
+		button(x, y + 72, W, () -> "Look: " + (c.keepBestLook ? "keep the best I reached" : "follow my stats now"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); });
+		button(x, y + 96, W, () -> "Preview: " + shown.label + " + " + manaShown().label,
 			() -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length]);
 		button(x, y + 122, W, () -> "Done", this::onClose);
 	}
+
+	/** The preview shows the health and mana looks of the same rank together. */
+	private Bars.ManaLook manaShown() { return Bars.ManaLook.values()[shown.ordinal()]; }
 
 	private void button(int x, int y, int w, java.util.function.Supplier<String> label, Runnable click) {
 		addRenderableWidget(Button.builder(Component.literal(label.get()), b -> { click.run(); b.setMessage(Component.literal(label.get())); }).bounds(x, y, w, 20).build());
@@ -43,7 +46,7 @@ public final class SettingsScreen extends Screen {
 		part = .04f + .96f * part;
 		int seg = Bars.fit(c.length, width - 20), bx = mid - Bars.width(seg) / 2;
 		Bars.health(g, bx, top - 70, seg, c.style, shown, part, c.fadeStart, 0);
-		Bars.mana(g, bx, top - 48, seg, c.style, .9f);
+		Bars.mana(g, bx, top - 48, seg, c.style, manaShown(), .9f, 0);
 		g.centeredText(font, "Preview at " + Math.round(part * 100) + "% health", mid, top - 22, 0xFFD8F1F0);
 		g.centeredText(font, "Fade starts at " + c.fadeStart + "%", mid, top + 54, 0xFFFFFFFF);
 	}

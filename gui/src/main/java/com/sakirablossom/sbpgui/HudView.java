@@ -109,8 +109,9 @@ public final class HudView {
 		Bars.health(g, x, y, seg, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
 		if (health) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
 		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
-		Bars.mana(g, x, y, seg, c.style, s.manaPart());
-		if (s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY))) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
+		boolean mana = s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY));
+		Bars.mana(g, x, y, seg, c.style, GuiMod.manaLook(), s.manaPart(), mana ? mc.font.width(label(s.mana, s.maxMana)) : 0);
+		if (mana) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
 	}
 
 	private static boolean over(int x, int y, int seg, int mouseX, int mouseY) {

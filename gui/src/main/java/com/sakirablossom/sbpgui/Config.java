@@ -22,6 +22,7 @@ public final class Config {
 	/** true: keep the best look ever reached. false: follow the maximum health of right now. */
 	public boolean keepBestLook = true;
 	public int bestMaxHealth = 0;
+	public int bestMaxMana = 0;
 
 	public static Config load() {
 		try {
