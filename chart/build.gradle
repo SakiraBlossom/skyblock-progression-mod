@@ -63,6 +63,7 @@ jar {
 	}
 }
 
+def guiJar = rootProject.project(":gui").tasks.named("jar")
 dependencies {
-	gametestImplementation files(project(":gui").tasks.named("jar").flatMap { it.archiveFile })
+	gametestImplementation files(guiJar.flatMap { it.archiveFile })
 }
