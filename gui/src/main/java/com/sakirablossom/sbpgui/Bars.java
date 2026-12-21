@@ -80,7 +80,7 @@ public final class Bars {
 	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Style st, Look look, ManaLook mana, float part, float k, boolean hp, int numberWidth) {
 		part = Math.clamp(part, 0f, 1f);
 		int tier = hp ? look.ordinal() : mana.ordinal();
-		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, tier, part, k, hp); return; }
+		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 10 * step(seg), oy, step(seg), tier, part, k, hp); return; }
 
 		// dark glass, then the liquid of this level; it empties from the left and slowly flows
 		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 5;
@@ -99,19 +99,20 @@ public final class Bars {
 		Skin.now().barFrame(g, ox, oy, full);
 		int cx = x1 + 3, cy = oy + (hp ? 3 : 2);
 		Skin.vital(g, cx, cy, 128 + tier * 32, hp ? 0 : 32, 32, 32, 1);
-		if (k > 0) Skin.vital(g, cx, cy, 128 + 6 * 32, 0, 32, 32, k);
+		if (k > 0) Skin.vital(g, cx, cy, 128 + 6 * 32, hp ? 0 : 32, 32, 32, k);
 	}
 
-	/** Classic row of ten hearts or drops, 14 pixels apart. */
-	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, int tier, float part, float k, boolean hp) {
-		int v = hp ? 64 : 84;
+	/** Distance between two hearts in the row; closer together when there is little room. */
+	static int step(int seg) { return Math.min(16, width(seg) / 10); }
+
+	/** Row of ten big hearts or drops in the design of your level. Empty ones stay as dark shapes. */
+	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, int step, int tier, float part, float k, boolean hp) {
 		for (int i = 0; i < 10; i++) {
 			float f = Math.clamp(part * 10 - i, 0f, 1f);
-			int x = ox + 2 + i * 14, y = oy + 4, w = 2 * Math.round(f * 9);
-			Skin.vital(g, x, y, 128 + 6 * 20, v, 18, 18, 1);
-			if (f <= 0) continue;
-			Skin.vital(g, x, y, 128 + tier * 20, v, w, 18, 1);
-			Skin.vital(g, x, y, 128 + 7 * 20, v, w, 18, k);
+			int x = ox + i * step, y = oy + (hp ? 3 : 2), u = 128 + tier * 32, v = hp ? 0 : 32, w = f <= 0 ? 0 : f >= 1 ? 32 : 4 + 2 * Math.round(f * 12);
+			Skin.shadow(g, x, y, u, v);
+			Skin.vital(g, x, y, u, v, w, 32, 1);
+			if (k > 0) Skin.vital(g, x, y, 128 + 6 * 32, v, w, 32, k);
 		}
 	}
 

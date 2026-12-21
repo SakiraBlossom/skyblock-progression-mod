@@ -158,6 +158,9 @@ public enum Skin {
 		int al = Math.round(alpha * 255);
 		if (w > 0 && h > 0 && al > 3) g.blit(RenderPipelines.GUI_TEXTURED, VITALS, x, y, u, v, w / 2, h / 2, w, h, 512, 512, al << 24 | 0xFFFFFF);
 	}
+	/** The same picture as a dark shape, for an empty heart or drop. */
+	static void shadow(GuiGraphicsExtractor g, int x, int y, int u, int v) { g.blit(RenderPipelines.GUI_TEXTURED, VITALS, x, y, u, v, 16, 16, 32, 32, 512, 512, 0xE0302838); }
+
 	private static final Identifier LIQUIDS = file("liquids"), MINIS = file("minis");
 	/** Fills a bar (10 high) with a liquid that glides without steps. Every row repeats after 64, so any start works. */
 	static void liquid(GuiGraphicsExtractor g, int x, int y, int w, int row, float shift, float alpha) {

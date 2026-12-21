@@ -23,19 +23,25 @@ public final class SettingsScreen extends Screen {
 		button(r, y, half, () -> "Themes...", () -> minecraft.gui.setScreen(new ThemeScreen(this)));
 		button(x, y + 22, half, () -> "Bars: " + c.style.label, () -> c.style = c.style.next());
 		button(r, y + 22, half, () -> "Length: " + c.length.label, () -> c.length = c.length.next());
-		button(x, y + 44, half, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers);
-		button(r, y + 44, half, () -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character);
-		button(x, y + 66, 34, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5));
-		button(x + w - 34, y + 66, 34, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5));
-		button(x, y + 88, w, () -> "Look: " + (c.keepBestLook ? "keep the best I reached" : "follow my stats now"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); });
-		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups);
-		button(r, y + 110, half, () -> "Show: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length]);
+		button(x, y + 44, half, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
+		button(r, y + 44, half, () -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
+		button(x, y + 66, 34, () -> "-5%", () -> c.fadeStart = Math.max(10, c.fadeStart - 5), "Below this much health, your hearts slowly turn dark.");
+		button(x + w - 34, y + 66, 34, () -> "+5%", () -> c.fadeStart = Math.min(90, c.fadeStart + 5), "Below this much health, your hearts slowly turn dark.");
+		button(x, y + 88, w, () -> "Heart design: " + (c.keepBestLook ? "best one I unlocked" : "fits my max health now"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
+			"More max health and mana give you new heart and drop designs. Choose if you keep the best one you ever unlocked, or if it changes back when you wear weaker gear.");
+		button(x, y + 110, half, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
+		button(r, y + 110, half, () -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
 		button(x, y + 132, w, () -> "Done", this::onClose);
 	}
 
 	/** The preview shows the health and mana looks of the same rank together. */
 	private Bars.ManaLook manaShown() { return Bars.ManaLook.values()[shown.ordinal()]; }
 
+	private void button(int x, int y, int w, Supplier<String> label, Runnable click, String help) {
+		SkinButton b = new SkinButton(x, y, w, 20, label, click);
+		b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(help)));
+		addRenderableWidget(b);
+	}
 	private void button(int x, int y, int w, Supplier<String> label, Runnable click) { addRenderableWidget(new SkinButton(x, y, w, 20, label, click)); }
 
 	@Override
