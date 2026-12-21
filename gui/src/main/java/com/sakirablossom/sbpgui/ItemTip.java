@@ -23,7 +23,7 @@ final class ItemTip {
 	private static final Identifier TEX = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/tips.png");
 	private static final int LINE = 10, HEAD = 29, PAD = 10;
 	/** Room for the art outside the box, from "no rarity" to divine. */
-	private static final int[] TOPS = {4, 5, 6, 6, 6, 15, 15, 15}, SIDES = {4, 5, 5, 5, 5, 5, 6, 6}, BOTTOMS = {4, 5, 6, 6, 6, 6, 6, 6};
+	private static final int[] TOPS = {4, 5, 6, 13, 20, 26, 31, 31}, SIDES = {4, 5, 5, 11, 15, 15, 15, 15}, BOTTOMS = {4, 5, 6, 11, 14, 19, 20, 20};
 	/** Art style of every family, see deco_*.png. */
 	private static final String[] STYLE = {"gold", "gold", "wing", "dragon", "wither", "ender", "spider", "undead", "flame", "ice", "sea", "farm", "leaf", "gem", "gold", "rift", "flower"};
 	private static final Pattern STAT = Pattern.compile("^([A-Z][A-Za-z' ]{2,24}): ([+-]?[\\d,.]+[%kKmM]?s?)(?: .*)?$");
@@ -347,12 +347,20 @@ final class ItemTip {
 
 	private static void ornaments(GuiGraphicsExtractor g, int w, int h, int tier, int color, Kind kind, Family f, String style) {
 		int metal = Skin.mix(color, 0xFFFFFF, .18f), tint = f.color == 0 ? metal : 0xFFFFFF, u = f.ordinal() % 8 * 32, v = f.ordinal() / 8 * 32, o = f == Family.TIP ? 2 : 4;
-		// clean: a small piece in each corner, the same shape for every rarity, only its color and how many change
-		if (tier >= 0) {
+		if (tier == 0 || tier == 1) {                                    // common and uncommon: small corners
 			part(g, -o, -o, u, v, 32, 32, false, false, tint);
 			part(g, w - 16 + o, h - 16 + o, u, v, 32, 32, true, true, tint);
+			if (tier == 1) { part(g, w - 16 + o, -o, u, v, 32, 32, true, false, tint); part(g, -o, h - 16 + o, u, v, 32, 32, false, true, tint); }
 		}
-		if (tier >= 1) { part(g, w - 16 + o, -o, u, v, 32, 32, true, false, tint); part(g, -o, h - 16 + o, u, v, 32, 32, false, true, tint); }
+		if (tier >= 2) {
+			// rare and better: the art of the family grows out of the corners, the top and the bottom.
+			// Only these few big pieces, with room between them, so each one can be seen for what it is.
+			int e = tier - 2;
+			Skin.lift = 4;
+			Skin.garnish(g, style, 0, 0, w, h, new int[]{0, 1, 2, 2, 2}[e], new int[]{-1, 0, 1, 2, 2}[e], new int[]{-1, 0, 1, 2, 2}[e], false, false);
+			Skin.lift = 0;
+			if (e >= 3) Skin.glints(g, 0, 0, w, h, color);
+		}
 		if (tier >= Rarity.EPIC.ordinal()) part(g, w / 2 - 16, -14, kind.ordinal() % 4 * 64, 96 + kind.ordinal() / 4 * 32, 64, 32, false, false, metal);
 	}
 }
