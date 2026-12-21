@@ -60,7 +60,7 @@ public final class HudView {
 		if (mc.player == null) return;
 		Inventory inv = mc.player.getInventory();
 		int selected = inv.getSelectedSlot();
-		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
+		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
 
 		for (int i = 0; i < 9; i++) {
 			int x = LEFT + i * (SLOT + GAP);
@@ -74,7 +74,7 @@ public final class HudView {
 		name(g, mc, inv.getItem(selected), selected);
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
-		XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
+		XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
 	}
 
 	/** Name of the item in your hand: shows when it changes, then fades away. */

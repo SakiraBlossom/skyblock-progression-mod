@@ -1,0 +1,64 @@
+package com.sakirablossom.sbpchart;
+
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.Command;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Skyblock Progression Chart: the chart from the website as an in-game quest book. It only shows things and never sends anything. */
+public final class ChartMod implements ClientModInitializer {
+	static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-chart");
+	private static Data data;
+	private static Progress progress;
+	private static boolean openSoon = false;
+	private static int tick = 0;
+
+	static Data data() { if (data == null) data = Data.load(); return data; }
+	static Progress progress() { if (progress == null) progress = new Progress(data()); return progress; }
+
+	@Override
+	public void onInitializeClient() {
+		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-chart", "main"));
+		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.open", InputConstants.KEY_J, keys));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (key.consumeClick()) openSoon = true;
+			if (openSoon) { openSoon = false; open(); }
+			if (++tick % 100 == 0 && mc.level != null) progress().refresh();
+		});
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
+			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })));
+	}
+
+	/** Uses the theme picked in the GUI mod, if that is installed. */
+	private static void theme() {
+		try {
+			Path f = FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression-gui.json");
+			if (Files.exists(f)) Skin.use(Skin.valueOf(JsonParser.parseString(Files.readString(f)).getAsJsonObject().get("skin").getAsString()));
+		} catch (Exception e) { /* no theme picked yet: Blossom */ }
+	}
+
+	// ---------- what other Skyblock Progression mods can ask for ----------
+
+	public static void open() { theme(); progress().refresh(); Minecraft.getInstance().gui.setScreen(new ChartScreen()); }
+	/** 0 = Novice ... 9 = Superior. */
+	public static Object rank() { return progress().rank(); }
+	/** The tracked step, or the first one that is open. */
+	public static Object next() {
+		Data.Step s = data().byId.get(progress().tracked());
+		if (s == null && !progress().next().isEmpty()) s = progress().next().getFirst();
+		return s == null ? "Everything done!" : s.title;
+	}
+}

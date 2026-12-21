@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression-chart-test",
+	"version": "1.0.0",
+	"name": "Skyblock Progression Chart test",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.sakirablossom.sbpchart.test.ChartShots"
+		]
+	}
+}

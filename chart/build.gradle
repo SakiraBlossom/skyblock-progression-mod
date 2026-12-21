@@ -1,0 +1,61 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Starts the real game in CI and takes screenshots of the chart: ./gradlew :chart:runClientGameTest
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "skyblock-progression-chart-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+// The themes are drawn once, in the GUI mod. The chart uses the same pictures and the same drawing code.
+def themeCode = tasks.register("themeCode", Copy) {
+	from(rootProject.file("gui/src/main/java/com/sakirablossom/sbpgui")) { include "Skin.java", "SkinButton.java" }
+	into layout.buildDirectory.dir("themes/com/sakirablossom/sbpchart")
+	filter { it.replace("sbpgui", "sbpchart").replace("skyblock-progression-gui", "skyblock-progression-chart") }
+}
+sourceSets.main.java.srcDir themeCode.map { layout.buildDirectory.dir("themes").get() }
+processResources {
+	from(rootProject.file("gui/src/main/resources/assets/skyblock-progression-gui/textures")) { into "assets/skyblock-progression-chart/textures" }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from(rootProject.file("LICENSE")) {
+		rename { "${it}_skyblock-progression-chart" }
+	}
+}

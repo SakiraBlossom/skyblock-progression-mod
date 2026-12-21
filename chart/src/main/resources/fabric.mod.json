@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression-chart",
+	"version": "${version}",
+	"name": "Skyblock Progression Chart",
+	"description": "The Skyblock Progression chart inside the game: your next steps, NPC quests and the whole tree. Only shows information. Fan-made, not affiliated with Hypixel or Mojang.",
+	"authors": [
+		"SakiraBlossom"
+	],
+	"contact": {
+		"homepage": "https://skyblockprogression.com",
+		"sources": "https://github.com/SakiraBlossom/skyblock-progression-mod"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.sakirablossom.sbpchart.ChartMod"
+		],
+		"skyblock-progression:questbook": [
+			"com.sakirablossom.sbpchart.ChartMod::open"
+		],
+		"skyblock-progression:rank": [
+			"com.sakirablossom.sbpchart.ChartMod::rank"
+		],
+		"skyblock-progression:next": [
+			"com.sakirablossom.sbpchart.ChartMod::next"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": ">=26.2 <26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
