@@ -46,11 +46,12 @@ final class GoalBox {
 		k.soft(g, x, y, w, h);
 		int room = w - 14;
 		if (!right.isEmpty()) {
-			room -= f.width(right) + 19;
+			room -= f.width(right) + 16;
 			g.text(f, right, x + w - 7 - f.width(right), y + 6, k.text, k.dark);
 			g.pose().pushMatrix();
-			g.pose().translate(x + w - 22 - f.width(right), y + 4);
-			Skin.icon(g, Skin.Icon.COIN, -2, -2);
+			g.pose().translate(x + w - 19 - f.width(right), y + 5);      // the coin is as tall as the letters
+			g.pose().scale(.625f, .625f);
+			Skin.icon(g, Skin.Icon.COIN, 0, 0);
 			g.pose().popMatrix();
 		}
 		g.text(f, cut(f, Side.area.isEmpty() ? "SkyBlock" : Side.area, room), x + 7, y + 6, k.text, k.dark);
