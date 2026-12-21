@@ -124,6 +124,7 @@ public final class HudView {
 	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, int seg, Bars.Style style) {
 		int w = mc.font.width(t);
 		int tx = style == Bars.Style.HEARTS ? x + Bars.width(seg) - 140 - w - 3 : x + Bars.middle(seg) - w / 2;
-		g.text(mc.font, t, tx, y + 6, 0xFFFFFFFF, true);
+		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(mc.font, t, tx + dx, y + 6 + dy, 0xFF10282D, false);
+		g.text(mc.font, t, tx, y + 6, 0xFFFFFFFF, false);
 	}
 }
