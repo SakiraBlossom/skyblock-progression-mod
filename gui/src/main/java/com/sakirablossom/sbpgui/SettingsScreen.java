@@ -20,7 +20,7 @@ public final class SettingsScreen extends Screen {
 		left = width / 2 - W / 2; top = Math.max(10, height / 2 - H / 2);
 		int x = left + 12, w = W - 24, half = w / 2 - 2, r = x + half + 4, y = top + 90;
 		button(x, y, half, () -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled);
-		button(r, y, half, () -> "Theme: " + c.skin.label, () -> c.skin = c.skin.next());
+		button(r, y, half, () -> "Themes...", () -> minecraft.gui.setScreen(new ThemeScreen(this)));
 		button(x, y + 22, half, () -> "Bars: " + c.style.label, () -> c.style = c.style.next());
 		button(r, y + 22, half, () -> "Length: " + c.length.label, () -> c.length = c.length.next());
 		button(x, y + 44, half, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers);
@@ -44,14 +44,14 @@ public final class SettingsScreen extends Screen {
 		k.panel(g, left, top, W, H - 14);
 		k.plate(g, width / 2 - 60, top - 5, 120);
 		int mid = width / 2;
-		g.text(font, title, mid - font.width(title) / 2, top - 1, 0xFFFFFFFF, false);
+		g.text(font, title, mid - font.width(title) / 2, top - 1, k.ribbonText(), false);
 		// The preview slowly loses and regains health, so the fade is easy to see.
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
 		Bars.health(g, bx, top + 18, seg, c.style, shown, part, c.fadeStart, 0);
 		Bars.mana(g, bx, top + 40, seg, c.style, manaShown(), .9f, 0);
-		center(g, "Preview at " + Math.round(part * 100) + "% health: " + shown.label + " and " + manaShown().label, mid, top + 68, k.soft, k.dark);
-		center(g, "Low health fade starts at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
+		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 68, k.soft, k.dark);
+		center(g, "Low health look from " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }

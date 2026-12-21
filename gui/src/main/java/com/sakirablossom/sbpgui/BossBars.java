@@ -29,6 +29,7 @@ public final class BossBars {
 		long now = System.currentTimeMillis();
 		float dt = Math.min(.1f, (now - lastFrame) / 1000f);
 		lastFrame = now;
+		if (HudView.bagOpen()) return;                 // the quick buttons are there now
 		if (events.isEmpty()) { TRAILS.clear(); return; }
 
 		Set<UUID> alive = new HashSet<>();

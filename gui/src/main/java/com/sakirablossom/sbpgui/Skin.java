@@ -6,10 +6,20 @@ import net.minecraft.resources.Identifier;
 
 /** The hand-drawn themes. Pictures have two pixels per GUI pixel, so all sizes in the files are double. */
 public enum Skin {
-	BLOSSOM("Blossom", 0xFFF1E4, 0xE8B9C8, 0xFF9EC4, true),
-	GOLD("Gold", 0xFFF3CF, 0xD8BD7A, 0xFFD15C, true),
-	CRYSTAL("Crystal", 0xE9FFFB, 0x9ED6D8, 0x7FF0E4, true),
-	STORYBOOK("Storybook", 0x4A2B33, 0x8A5F4D, 0xC8453F, false);
+	BLOSSOM("Blossom", 0xFFF1E4, 0xE8B9C8, 0xFF9EC4, true, 0),
+	GOLD("Gold", 0xFFF3CF, 0xD8BD7A, 0xFFD15C, true, 0),
+	CRYSTAL("Crystal", 0xE9FFFB, 0x9ED6D8, 0x7FF0E4, true, 0),
+	STORYBOOK("Storybook", 0x4A2B33, 0x8A5F4D, 0xC8453F, false, 0),
+	// Unlocked with your rank on the chart, one per rank.
+	MEADOW("Meadow", 0xF4FFE6, 0xBCD9A0, 0xC8F07A, true, 1),
+	OCEAN("Ocean", 0xEBF5FF, 0xA3C2EE, 0x7FC4FF, true, 2),
+	FROST("Frost", 0xF5FCFF, 0xB5D6EA, 0xC6F1FF, true, 3),
+	AMETHYST("Amethyst", 0xF8EFFF, 0xCBABEC, 0xD79CFF, true, 4),
+	HONEY("Honey", 0xFFF6DC, 0xE6C27D, 0xFFC93C, true, 5),
+	EMBER("Ember", 0xFFF0E6, 0xE0A08A, 0xFF8A4A, true, 6),
+	NIGHT("Blossom Night", 0xF3F0FF, 0xB4B2E2, 0xFF9EDB, true, 7),
+	DRAGON("Dragon", 0xFFEEF0, 0xD99AA4, 0xFF5A68, true, 8),
+	SUPERIOR("Starlight", 0xFFFDF2, 0xE0D6B8, 0xFFE98A, true, 9);
 
 	/** Same order as in icons.png. */
 	public enum Icon { STORAGE, ACCESSORY, SACKS, QUIVER, POTION, FISHING, CRAFTING, QUESTS, COLLECTIONS, SKILLS, RECIPES, PETS, WARDROBE, TRAVEL, CALENDAR, TRADES, MENU, COIN, BANK, CHARACTER, CLOSE, VANILLA, CHECK, LOCK }
@@ -19,14 +29,18 @@ public enum Skin {
 	/** Text colors on this theme's panels. */
 	public final int text, soft, accent;
 	public final boolean dark;
+	/** Rank on the chart that unlocks this theme: 0 = free, 1 = Apprentice ... 9 = Superior. */
+	public final int rank;
 	private final Identifier tex;
 
-	Skin(String label, int text, int soft, int accent, boolean dark) {
-		this.label = label; this.text = 0xFF000000 | text; this.soft = 0xFF000000 | soft; this.accent = 0xFF000000 | accent; this.dark = dark;
+	Skin(String label, int text, int soft, int accent, boolean dark, int rank) {
+		this.label = label; this.text = 0xFF000000 | text; this.soft = 0xFF000000 | soft; this.accent = 0xFF000000 | accent; this.dark = dark; this.rank = rank;
 		tex = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/" + name().toLowerCase(java.util.Locale.ROOT) + ".png");
 	}
 
-	public static Skin now() { return GuiMod.config().skin; }
+	private static Skin current = BLOSSOM;
+	public static Skin now() { return current; }
+	public static void use(Skin s) { current = s; }
 	public Skin next() { return values()[(ordinal() + 1) % values().length]; }
 
 	/** Draws a part of the theme picture; x and y in GUI pixels, the rest in picture pixels. */
@@ -75,7 +89,16 @@ public enum Skin {
 	void heart(GuiGraphicsExtractor g, int x, int y, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 108, 96, 12, 11, 24, 22, 256, 256, 0xFF000000 | lift(rgb)); }
 	void drop(GuiGraphicsExtractor g, int x, int y, int rgb) { g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 136, 96, 10, 13, 20, 26, 256, 256, 0xFF000000 | lift(rgb)); }
 	/** The picture is light gray, so the color needs a little more light. */
-	private static int lift(int rgb) { return Bars.mix(rgb, 0xFFFFFF, .16f); }
+	private static int lift(int rgb) { return mix(rgb, 0xFFFFFF, .16f); }
+
+	static int mix(int a, int b, float k) {
+		int r = 0;
+		for (int s = 0; s <= 16; s += 8) r |= Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s;
+		return r;
+	}
+
+	/** Ribbon text: dark on the two light ribbons. */
+	public int ribbonText() { return this == FROST || this == SUPERIOR ? 0xFF2B3350 : 0xFFFFFFFF; }
 
 	public static void icon(GuiGraphicsExtractor g, Icon i, int x, int y) {
 		g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, i.ordinal() % 8 * 32, i.ordinal() / 8 * 32, 16, 16, 32, 32, 256, 128);

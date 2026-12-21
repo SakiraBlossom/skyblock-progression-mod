@@ -27,8 +27,9 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 		buildBag();
 		int y = BAG_Y + BAG_H + 4;
 		addRenderableWidget(new SkinButton(8, y, 22, Skin.Icon.CRAFTING, "Crafting", () -> Screens.open("craft")).asSlot());
-		addRenderableWidget(new SkinButton(8, y + 24, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
-		addRenderableWidget(new SkinButton(gear.x() - 24, 55, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
+		// The free places under the pet: themes and settings, and the character on or off.
+		addRenderableWidget(new SkinButton(cols, gear.y() + 56, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
+		addRenderableWidget(new SkinButton(cols, gear.y() + 80, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
 			() -> { GuiMod.config().character = !body; GuiMod.config().save(); rebuildWidgets(); }).asSlot());
 		buildQuick();
 		placeBag();

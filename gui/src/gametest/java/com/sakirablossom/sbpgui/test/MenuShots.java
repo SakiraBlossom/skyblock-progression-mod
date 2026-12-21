@@ -92,16 +92,16 @@ public final class MenuShots implements FabricClientGameTest {
 				"/team add o", "/team modify o prefix \"Objective\"", "/team join o lineO", "/scoreboard players set lineO sb 7",
 				"/team add q", "/team modify q prefix \"Talk to the Lumberjack\"", "/team join q lineQ", "/scoreboard players set lineQ sb 6"}) world.getServer().runCommand(c);
 			GuiMod.pretend = true;
-			context.waitTicks(30);
+			context.waitTicks(260);
 			world.getServer().runOnServer(s -> s.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,410/2,600\u2764     \u00A7b1,100/1,240\u270E Mana"), true));
 			context.runOnClient(mc -> {
-				var c = GuiMod.config(); c.style = Bars.Style.FRAMED; c.length = Bars.Length.NORMAL; c.numbers = true; c.character = false; c.skin = Skin.BLOSSOM;
+				var c = GuiMod.config(); c.style = Bars.Style.FRAMED; c.length = Bars.Length.NORMAL; c.numbers = true; c.character = false; Skin.use(Skin.BLOSSOM);
 				Side.bank = "1.2M"; Side.sawEquipment = true; Side.pet = item("lapis_ore", "\u00A76Lapis Pet"); Side.EQUIPMENT[0] = item("gold_ingot", "\u00A75Necklace"); Side.EQUIPMENT[2] = item("leather", "\u00A79Belt");
 			});
 			context.waitTicks(20);
 			context.takeScreenshot("b0-hud");
-			for (Skin s : Skin.values()) {
-				context.runOnClient(mc -> { GuiMod.config().skin = s; GuiMod.config().character = s == Skin.GOLD || s == Skin.STORYBOOK; mc.gui.setScreen(new InventoryScreen(mc.player)); });
+			for (Skin s : new Skin[]{Skin.BLOSSOM, Skin.GOLD, Skin.CRYSTAL, Skin.STORYBOOK}) {
+				context.runOnClient(mc -> { Skin.use(s); GuiMod.config().character = s == Skin.GOLD || s == Skin.STORYBOOK; mc.gui.setScreen(new InventoryScreen(mc.player)); });
 				context.waitForScreen(BagScreen.class);
 				context.waitTicks(5);
 				context.takeScreenshot("b1-bag-" + s.label.toLowerCase());
@@ -111,7 +111,7 @@ public final class MenuShots implements FabricClientGameTest {
 				menu(context, world, "SkyBlock Menu", MenuShots::sbmenu); context.takeScreenshot("b3-menu-" + s.label.toLowerCase()); close(context);
 				menu(context, world, "Craft Item", MenuShots::crafting); context.takeScreenshot("b4-crafting-" + s.label.toLowerCase()); close(context);
 			}
-			context.runOnClient(mc -> GuiMod.config().skin = Skin.BLOSSOM);
+			context.runOnClient(mc -> Skin.use(Skin.BLOSSOM));
 			menu(context, world, "Mining Collections", MenuShots::collection);
 			context.getInput().setCursorPos(700, 400); context.waitTicks(3);
 			context.takeScreenshot("b5-collection"); close(context);
@@ -135,6 +135,14 @@ public final class MenuShots implements FabricClientGameTest {
 				menu(context, world, t.equals("skills") ? "Your Skills" : t.equals("menu") ? "SkyBlock Menu" : t.equals("crafting") ? "Craft Item" : "Mining Collections", c -> { switch (t) { case "skills" -> skills(c); case "menu" -> sbmenu(c); case "crafting" -> crafting(c); default -> collection(c); } });
 				context.takeScreenshot("b8-scale4-" + t); close(context);
 			}
+			for (Skin s : Skin.values()) if (s.rank > 0) {
+				context.runOnClient(mc -> { Skin.use(s); mc.gui.setScreen(new InventoryScreen(mc.player)); });
+				context.waitTicks(4); context.takeScreenshot("c1-rank" + s.rank); context.setScreen(() -> null); context.waitTicks(2);
+			}
+			context.runOnClient(mc -> Skin.use(Skin.BLOSSOM));
+			com.sakirablossom.sbpgui.Ranks.pretend = 5;
+			context.setScreen(() -> new com.sakirablossom.sbpgui.ThemeScreen(null)); context.getInput().setCursorPos(1300, 880); context.waitTicks(4); context.takeScreenshot("c2-themes"); context.setScreen(() -> null);
+			com.sakirablossom.sbpgui.Ranks.pretend = -1;
 			context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-scale4"); context.setScreen(() -> null);
 			// Turned off: the normal inventory comes back.
 			context.runOnClient(mc -> { GuiMod.config().enabled = false; mc.gui.setScreen(new InventoryScreen(mc.player)); });

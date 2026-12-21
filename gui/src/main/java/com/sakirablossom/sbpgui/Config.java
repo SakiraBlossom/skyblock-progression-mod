@@ -26,6 +26,8 @@ public final class Config {
 	public boolean keepBestLook = true;
 	public int bestMaxHealth = 0;
 	public int bestMaxMana = 0;
+	/** Best rank reached on the chart (0 = Novice ... 9 = Superior); unlocks themes. */
+	public int bestRank = 0;
 
 	public static Config load() {
 		try {
@@ -36,6 +38,7 @@ public final class Config {
 					if (c.skin == null) c.skin = Skin.BLOSSOM;
 					if (c.length == null) c.length = Bars.Length.NORMAL;
 					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
+					if (c.skin.rank > c.bestRank) c.skin = Skin.BLOSSOM;
 					return c;
 				}
 			}

@@ -140,8 +140,9 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		int x = b.x() + (b.w() - w) / 2, y = b.y() - 5;
 		Skin.now().plate(g, x, y, w);
 		int tx = b.x() + (b.w() - font.width(s)) / 2;
-		g.text(font, s, tx + 1, y + 5, 0x90000000, false);
-		g.text(font, s, tx, y + 4, 0xFFFFFFFF, false);
+		int c = Skin.now().ribbonText();
+		if (c == 0xFFFFFFFF) g.text(font, s, tx + 1, y + 5, 0x90000000, false);
+		g.text(font, s, tx, y + 4, c, false);
 	}
 
 	// ---------- the bag at the top left: hotbar, 27 slots, bag buttons and coins ----------

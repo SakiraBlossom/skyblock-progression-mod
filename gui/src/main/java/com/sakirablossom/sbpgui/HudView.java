@@ -34,6 +34,7 @@ public final class HudView {
 		for (Identifier id : new Identifier[]{VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP,
 			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL}) hide(id);
 		try { hide(Identifier.withDefaultNamespace("info_bar_foreground")); } catch (RuntimeException e) { /* only exists since 26.3 */ }
+		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, old -> (g, t) -> { if (!GuiMod.active() || !bagOpen()) old.extractRenderState(g, t); });
 		// The hotbar left the bottom, so what sat on top of it moves down.
 		shift(VanillaHudElements.AIR_BAR, 10);
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
@@ -108,11 +109,14 @@ public final class HudView {
 		if (mana) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
 	}
 
+	static boolean bagOpen() {
+		var s = Minecraft.getInstance().gui.screen();
+		return s instanceof BagScreen || s instanceof MenuScreen m && m.showsBag();
+	}
+
 	/** With the bag open there is less room next to it. */
 	private static int segments(GuiGraphicsExtractor g) {
-		var s = Minecraft.getInstance().gui.screen();
-		boolean bag = s instanceof BagScreen || s instanceof MenuScreen m && m.showsBag();
-		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bag ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 14);
+		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bagOpen() ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 14);
 	}
 
 	private static boolean over(int x, int y, int seg, int mouseX, int mouseY) {

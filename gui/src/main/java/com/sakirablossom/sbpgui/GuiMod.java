@@ -52,6 +52,7 @@ public final class GuiMod implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
+		Skin.use(config.skin);
 		HudView.register();
 
 		// Read the text above the hotbar before other mods change it, then take out what the bars show.

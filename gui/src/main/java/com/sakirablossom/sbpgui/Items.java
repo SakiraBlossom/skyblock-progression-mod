@@ -18,6 +18,7 @@ final class Items {
 	private static final Pattern PERCENT = Pattern.compile("([\\d.]+)%");
 	/** Minecraft's color codes 0-f. */
 	private static final int[] CLASSIC = {0, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
+	private static final Pattern RARITY = Pattern.compile("\\b(?:UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SUPREME|SPECIAL)\\b");
 	private record Info(int glow, float progress) {}
 	private static final Map<ItemStack, Info> CACHE = new IdentityHashMap<>();
 
@@ -42,8 +43,15 @@ final class Items {
 		return CACHE.computeIfAbsent(st, s -> {
 			float p = -1;
 			for (String l : lore(s)) if (l.contains("Progress")) { Matcher m = PERCENT.matcher(l); if (m.find()) { try { p = Math.clamp(Float.parseFloat(m.group(1)) / 100f, 0f, 1f); } catch (NumberFormatException e) { /* not a number */ } break; } }
-			return new Info(color(s.getHoverName()), p);
+			return new Info(rarity(s) ? color(s.getHoverName()) : -1, p);
 		});
+	}
+
+	/** Real items end with their rarity; menu buttons don't. */
+	private static boolean rarity(ItemStack st) {
+		List<String> l = lore(st);
+		for (int i = l.size() - 1; i >= 0; i--) if (!l.get(i).isBlank()) return RARITY.matcher(l.get(i)).find();
+		return false;
 	}
 
 	/** Color of the item's name (its rarity), or -1. */
