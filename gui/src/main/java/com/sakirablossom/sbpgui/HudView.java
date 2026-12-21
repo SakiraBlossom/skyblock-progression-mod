@@ -98,16 +98,17 @@ public final class HudView {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
 		int x = g.guiWidth() - Bars.WIDTH - 6, y = 6;
-		Bars.health(g, x, y, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart);
-		if (s.knowsHealth()) number(g, mc, s.healthNow(mc), s.maxHealth, x, y, c.style);
+		Bars.health(g, x, y, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, s.knowsHealth() ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
+		if (s.knowsHealth()) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, c.style);
 		y += Bars.HEIGHT + (c.style == Bars.Style.HEARTS ? 0 : 2);
 		Bars.mana(g, x, y, c.style, s.manaPart());
-		if (s.knowsMana()) number(g, mc, s.mana, s.maxMana, x, y, c.style);
+		if (s.knowsMana()) number(g, mc, label(s.mana, s.maxMana), x, y, c.style);
 	}
 
+	private static String label(int now, int max) { return String.format(Locale.ROOT, "%,d / %,d", now, max); }
+
 	/** On the bar for the framed styles, left of it for the hearts. */
-	static void number(GuiGraphicsExtractor g, Minecraft mc, int now, int max, int x, int y, Bars.Style style) {
-		String t = String.format(Locale.ROOT, "%,d / %,d", now, max);
+	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, Bars.Style style) {
 		int w = mc.font.width(t);
 		int tx = style == Bars.Style.HEARTS ? x - w - 3 : x + 63 - w / 2;
 		g.text(mc.font, t, tx, y + 6, 0xFFFFFFFF, true);

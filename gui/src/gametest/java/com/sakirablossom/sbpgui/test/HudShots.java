@@ -20,6 +20,8 @@ public final class HudShots implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.guiScale().set(3));
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getServer().runCommand("/gamemode survival @a");
+			world.getServer().runCommand("/difficulty hard");
+			world.getServer().runCommand("/gamerule natural_health_regeneration false");
 			world.getServer().runCommand("/item replace entity @a hotbar.0 with diamond_sword");
 			world.getServer().runCommand("/item replace entity @a hotbar.1 with iron_pickaxe[damage=100]");
 			world.getServer().runCommand("/item replace entity @a hotbar.2 with golden_apple 16");
@@ -33,7 +35,9 @@ public final class HudShots implements FabricClientGameTest {
 			GuiMod.pretend = true;
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.player.getInventory().setSelectedSlot(1); });
 			bar(world, "\u00A7c310/310\uE010     \u00A7a40\uE008 Defense     \u00A7b126/140\uE003 Mana");
-			context.waitTicks(10);
+			context.waitTicks(130);
+			bar(world, "\u00A7c310/310\uE010     \u00A7a40\uE008 Defense     \u00A7b126/140\uE003 Mana");
+			context.waitTicks(5);
 			context.takeScreenshot("1-blossom-full");
 			String kept = context.computeOnClient(mc -> GuiMod.STATS.health + "/" + GuiMod.STATS.maxHealth + " " + GuiMod.STATS.mana + "/" + GuiMod.STATS.maxMana);
 			if (!kept.equals("310/310 126/140")) throw new AssertionError("Read from the action bar: " + kept);
@@ -47,6 +51,8 @@ public final class HudShots implements FabricClientGameTest {
 
 			world.getServer().runCommand("/damage @a 7");
 			context.waitTicks(20);
+			float hearts = context.computeOnClient(mc -> mc.player.getHealth());
+			if (hearts != 4f) throw new AssertionError("Health after damage: " + hearts);
 			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.GOLD);
 			context.waitTicks(5);

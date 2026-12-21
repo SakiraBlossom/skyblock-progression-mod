@@ -40,10 +40,10 @@ public final class SettingsScreen extends Screen {
 		float part = .5f + .5f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		part = .04f + .96f * part;
 		int bx = mid - Bars.WIDTH / 2;
-		Bars.health(g, bx, top - 70, c.style, shown, part, c.fadeStart);
+		Bars.health(g, bx, top - 70, c.style, shown, part, c.fadeStart, 0);
 		Bars.mana(g, bx, top - 48, c.style, .9f);
 		g.centeredText(font, "Preview at " + Math.round(part * 100) + "% health", mid, top - 22, 0xFFD8F1F0);
-		g.centeredText(font, "Low health fade starts at " + c.fadeStart + "%", mid, top + 54, 0xFFFFFFFF);
+		g.centeredText(font, "Fade starts at " + c.fadeStart + "%", mid, top + 54, 0xFFFFFFFF);
 	}
 
 	@Override

@@ -49,15 +49,16 @@ public final class Bars {
 		return Math.clamp((start - part) / (start * .85f), 0f, 1f);
 	}
 
-	public static void health(GuiGraphicsExtractor g, int x, int y, Style style, Look look, float part, int fadeStart) {
-		draw(g, x, y, style, look, part, drain(part, fadeStart), true);
+	/** numberWidth: how wide the number on the bar is, so stars and flames keep that spot free (0 = no number). */
+	public static void health(GuiGraphicsExtractor g, int x, int y, Style style, Look look, float part, int fadeStart, int numberWidth) {
+		draw(g, x, y, style, look, part, drain(part, fadeStart), true, numberWidth);
 	}
 
 	public static void mana(GuiGraphicsExtractor g, int x, int y, Style style, float part) {
-		draw(g, x, y, style, Look.ROSE, part, 0, false);
+		draw(g, x, y, style, Look.ROSE, part, 0, false, 0);
 	}
 
-	private static void draw(GuiGraphicsExtractor g, int ox, int oy, Style st, Look look, float part, float k, boolean hp) {
+	private static void draw(GuiGraphicsExtractor g, int ox, int oy, Style st, Look look, float part, float k, boolean hp, int numberWidth) {
 		part = Math.clamp(part, 0f, 1f);
 		int base = hp ? mix(look.color, BLOOD, k) : MANA;
 		int shine = mix(WHITE, BLOOD, k);
@@ -88,7 +89,8 @@ public final class Bars {
 		if (fx < x1) px(g, ox, oy, fx, y0, 1, h, WHITE);
 		if (hp) for (int i = 0; i < 10; i++) {
 			int x = x1 - (i + 1) * 11 + 3;
-			if (x > fx) pattern(g, ox, oy, look, x, y0, y1, k, shine);
+			boolean underNumber = numberWidth > 0 && x + 5 > 63 - numberWidth / 2 - 2 && x < 63 + numberWidth / 2 + 2;
+			if (x > fx && !underNumber) pattern(g, ox, oy, look, x, y0, y1, k, shine);
 		}
 
 		// decoration
