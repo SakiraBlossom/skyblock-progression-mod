@@ -1,0 +1,94 @@
+package com.sakirablossom.sbpgui;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+/** The inventory on SkyBlock: bag under the hotbar, gear under the bars, quick buttons at the bottom right. */
+public final class BagScreen extends SbScreen<InventoryMenu> {
+	private static final String[] GEAR = {"Necklace", "Cloak", "Belt", "Gloves"}, ARMOR = {"Helmet", "Chestplate", "Leggings", "Boots"};
+	private Box gear;
+	private int cols;                                  // x of the pet column
+
+	BagScreen(Player player) { super(player.inventoryMenu, player.getInventory(), Component.literal("Inventory")); }
+
+	@Override
+	void build() {
+		boolean body = GuiMod.config().character;
+		int w = 88 + (body ? 58 : 0);
+		gear = new Box(width - w - 2, 53, w, 112);
+		boxes.add(gear);
+		cols = gear.x() + 9 + (body ? 58 : 0);
+		buildBag();
+		int y = BAG_Y + BAG_H + 4;
+		addRenderableWidget(new SkinButton(8, y, 22, Skin.Icon.CRAFTING, "Crafting", () -> Screens.open("craft")).asSlot());
+		addRenderableWidget(new SkinButton(8, y + 24, 22, Skin.Icon.VANILLA, "GUI settings (or back to the normal look)", () -> minecraft.gui.setScreen(new SettingsScreen())).asSlot());
+		addRenderableWidget(new SkinButton(gear.x() - 24, 55, 22, Skin.Icon.CHARACTER, body ? "Hide my character" : "Show my character",
+			() -> { GuiMod.config().character = !body; GuiMod.config().save(); rebuildWidgets(); }).asSlot());
+		buildQuick();
+		placeBag();
+		for (Slot s : menu.slots) {
+			if (s.container instanceof Inventory && s.getContainerSlot() < 36) continue;
+			if (s.container instanceof Inventory && s.getContainerSlot() < 40) put(s, cols + 48 + 3, gear.y() + 8 + (39 - s.getContainerSlot()) * 24 + 3);
+			else away(s);                              // the small crafting grid and the off hand do nothing on SkyBlock
+		}
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+		Skin k = Skin.now();
+		drawBag(g);
+		panel(g, gear);
+		if (GuiMod.config().character) {
+			int x = gear.x() + 9, y = gear.y() + 9;
+			g.fill(x, y, x + 52, y + 94, 0xFF000000 | Bars.mix(k.soft, 0, .6f));
+			g.fillGradient(x + 1, y + 1, x + 51, y + 93, 0xFF2B3A55, 0xFF191521);
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 1, y + 1, x + 51, y + 93, 38, .0625f, mx, my, minecraft.player);
+		}
+		for (int i = 0; i < 4; i++) {
+			int y = gear.y() + 8 + i * 24;
+			k.bigSlot(g, cols + 24, y, false);
+			k.bigSlot(g, cols + 48, y, false);
+			show(g, Side.EQUIPMENT[i], cols + 24, y, Skin.Icon.ACCESSORY);
+		}
+		k.bigSlot(g, cols, gear.y() + 8, true);
+		show(g, Side.pet, cols, gear.y() + 8, Skin.Icon.PETS);
+		drawQuick(g);
+	}
+
+	private void show(GuiGraphicsExtractor g, ItemStack st, int x, int y, Skin.Icon empty) {
+		if (st.isEmpty()) { Skin.icon(g, empty, x + 3, y + 3); g.fill(x + 3, y + 3, x + 19, y + 19, 0x9A000000 | (Skin.now().dark ? 0x1C1622 : 0xD9BD8E)); return; }
+		Items.glow(g, st, x + 3, y + 3);
+		g.item(st, x + 3, y + 3);
+		g.itemDecorations(font, st, x + 3, y + 3);
+	}
+
+	@Override
+	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
+		super.extractTooltip(g, mx, my);
+		bagTips(g, mx, my);
+		if (over(cols, gear.y() + 8, 22, 22, mx, my)) tip(g, Side.pet, "Pet", mx, my);
+		for (int i = 0; i < 4; i++) {
+			int y = gear.y() + 8 + i * 24;
+			if (over(cols + 24, y, 22, 22, mx, my)) tip(g, Side.EQUIPMENT[i], GEAR[i], mx, my);
+			else if (over(cols + 48, y, 22, 22, mx, my) && (hoveredSlot == null || !hoveredSlot.hasItem())) g.setTooltipForNextFrame(font, Component.literal(ARMOR[i]), mx, my);
+		}
+	}
+
+	private void tip(GuiGraphicsExtractor g, ItemStack st, String name, int mx, int my) {
+		if (!st.isEmpty()) g.setTooltipForNextFrame(font, st, mx, my);
+		else g.setTooltipForNextFrame(font, Component.literal(name + (Side.sawEquipment ? "" : " (click to open, then it shows here)")), mx, my);
+	}
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubled) {
+		if (over(cols, gear.y() + 8, 22, 22, e.x(), e.y())) { Screens.open("pets"); return true; }
+		if (over(cols + 24, gear.y() + 8, 22, 94, e.x(), e.y())) { Screens.open("equipment"); return true; }
+		return super.mouseClicked(e, doubled);
+	}
+}

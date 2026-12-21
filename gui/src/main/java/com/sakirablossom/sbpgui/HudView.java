@@ -14,9 +14,12 @@ import java.util.Locale;
 
 /** The new HUD: hotbar at the top left, bars at the top right. Everything is drawn from what the game already shows. */
 public final class HudView {
-	private static final int SLOT = 22, GAP = 2, LEFT = 8, SLOTS_Y = 6, NAME_Y = SLOTS_Y + SLOT + 4;
+	static final int LEFT = 8, SLOTS_Y = 6;
+	private static final int SLOT = 22, GAP = 2, NAME_Y = SLOTS_Y + SLOT + 4;
 	private static final int BARS_HEIGHT = 8 + 2 * Bars.HEIGHT + 2;
 	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;
+
+	static final int HOTBAR_END = LEFT + 9 * SLOT + 8 * GAP + 4;
 
 	private static String lastKey = "";
 	private static long nameSince = 0;
@@ -56,10 +59,11 @@ public final class HudView {
 		if (mc.player == null) return;
 		Inventory inv = mc.player.getInventory();
 		int selected = inv.getSelectedSlot();
+		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
 
 		for (int i = 0; i < 9; i++) {
 			int x = LEFT + i * (SLOT + GAP);
-			slot(g, x, SLOTS_Y, i == selected);
+			Skin.now().bigSlot(g, x, SLOTS_Y, i == selected);
 			ItemStack st = inv.getItem(i);
 			if (!st.isEmpty()) {
 				g.item(st, x + 3, SLOTS_Y + 3);
@@ -70,16 +74,6 @@ public final class HudView {
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
 		XpStar.draw(g, 6, g.guiHeight() - XpStar.SIZE - 1, mc.player.experienceProgress, mc.player.experienceLevel);
-	}
-
-	private static void slot(GuiGraphicsExtractor g, int x, int y, boolean on) {
-		int edge = on ? 0xFFFFD36B : 0xFF4C9298, fill = on ? 0xE63A7580 : 0xD91D4A54;
-		g.fill(x + 1, y, x + SLOT - 1, y + SLOT, edge);
-		g.fill(x, y + 1, x + SLOT, y + SLOT - 1, edge);
-		g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0xFF10282D);
-		g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, fill);
-		g.fill(x + 1, y + 1, x + SLOT - 1, y + 2, 0x26FFFFFF);
-		g.fill(x + 1, y + SLOT - 3, x + SLOT - 1, y + SLOT - 1, 0x38000000);
 	}
 
 	/** Name of the item in your hand: shows when it changes, then fades away. */
@@ -97,13 +91,13 @@ public final class HudView {
 	/** With the inventory or another menu open, the bars are drawn on top of it, so you can point at them. */
 	private static void overMenu(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
-		if (GuiMod.active() && mc.player != null) bars(g, mc, mouseX, mouseY);
+		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)), 50))) bars(g, mc, mouseX, mouseY);
 	}
 
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
-		int seg = Bars.fit(c.length, g.guiWidth() - (LEFT + 9 * SLOT + 8 * GAP) - 14);
+		int seg = segments(g);
 		int x = g.guiWidth() - Bars.width(seg) - 6, y = 6;
 		boolean health = s.knowsHealth() && (c.numbers || over(x, y, seg, mouseX, mouseY));
 		Bars.health(g, x, y, seg, c.style, GuiMod.look(), s.healthPart(mc), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
@@ -112,6 +106,13 @@ public final class HudView {
 		boolean mana = s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY));
 		Bars.mana(g, x, y, seg, c.style, GuiMod.manaLook(), s.manaPart(), mana ? mc.font.width(label(s.mana, s.maxMana)) : 0);
 		if (mana) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
+	}
+
+	/** With the bag open there is less room next to it. */
+	private static int segments(GuiGraphicsExtractor g) {
+		var s = Minecraft.getInstance().gui.screen();
+		boolean bag = s instanceof BagScreen || s instanceof MenuScreen m && m.showsBag();
+		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bag ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 14);
 	}
 
 	private static boolean over(int x, int y, int seg, int mouseX, int mouseY) {

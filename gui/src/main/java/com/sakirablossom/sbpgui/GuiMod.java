@@ -24,7 +24,7 @@ import java.util.Locale;
 
 /**
  * Skyblock Progression GUI: a new look for the hotbar, health and mana on Hypixel SkyBlock.
- * It only changes how things look. It never clicks, moves or sends anything.
+ * It changes how things look. Its menu buttons send one command per click (like typing /pets), never anything by themselves.
  */
 public final class GuiMod implements ClientModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-gui");
@@ -73,6 +73,7 @@ public final class GuiMod implements ClientModInitializer {
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
+			if (tick % 10 == 0 && active()) Side.read(mc);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());

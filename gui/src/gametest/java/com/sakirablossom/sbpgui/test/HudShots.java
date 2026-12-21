@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.sakirablossom.sbpgui.Bars;
 import com.sakirablossom.sbpgui.GuiMod;
 import com.sakirablossom.sbpgui.SettingsScreen;
+import com.sakirablossom.sbpgui.Skin;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -40,7 +41,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot("0-vanilla");
 
 			GuiMod.pretend = true;
-			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.player.getInventory().setSelectedSlot(1); });
+			context.runOnClient(mc -> { GuiMod.config().skin = Skin.BLOSSOM; GuiMod.config().style = Bars.Style.FRAMED; mc.player.getInventory().setSelectedSlot(1); });
 			bar(world, "\u00A7c310/310\uE010     \u00A7a40\uE008 Defense     \u00A7b126/140\uE003 Mana");
 			context.waitTicks(130);
 			bar(world, "\u00A7c310/310\uE010     \u00A7a40\uE008 Defense     \u00A7b126/140\uE003 Mana");
@@ -52,7 +53,7 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/damage @a[limit=1] 9");
 			context.waitTicks(70);
 			bar(world, "\u00A7c3,410/6,200\u2764     \u00A7b1,900/2,000\u270E Mana");
-			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.CRYSTAL);
+			context.runOnClient(mc -> GuiMod.config().skin = Skin.CRYSTAL);
 			context.waitTicks(5);
 			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
 			context.waitTicks(5);
@@ -65,7 +66,7 @@ public final class HudShots implements FabricClientGameTest {
 			float hearts = context.computeOnClient(mc -> mc.player.getHealth());
 			if (hearts != 4f) throw new AssertionError("Health after damage: " + hearts);
 			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
-			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.GOLD; GuiMod.config().length = Bars.Length.LONG; });
+			context.runOnClient(mc -> { GuiMod.config().skin = Skin.GOLD; GuiMod.config().length = Bars.Length.LONG; });
 			context.waitTicks(5);
 			world.getServer().runCommand("/experience set @a 128 levels");
 			world.getServer().runCommand("/experience set @a 10 points");
@@ -84,7 +85,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("4-hearts-low");
 
-			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.options.guiScale().set(4); mc.resizeGui(); });
+			context.runOnClient(mc -> { GuiMod.config().skin = Skin.BLOSSOM; GuiMod.config().style = Bars.Style.FRAMED; mc.options.guiScale().set(4); mc.resizeGui(); });
 			context.waitTicks(5);
 			context.takeScreenshot("5-scale-4");
 			// Our key must not be used by the game itself.
@@ -109,7 +110,7 @@ public final class HudShots implements FabricClientGameTest {
 			for (int i = 0; i < max.length; i++) {
 				final int n = i;
 				bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b" + max[i] + "/" + max[i] + "\u270E Mana");
-				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; GuiMod.config().style = Bars.Style.values()[1 + n % 3]; });
+				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; GuiMod.config().skin = Skin.values()[n % 4]; GuiMod.config().style = Bars.Style.FRAMED; });
 				context.waitTicks(5);
 				context.takeScreenshot("9-mana-" + i);
 			}

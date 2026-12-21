@@ -22,13 +22,9 @@ public final class Bars {
 	public static int middle(int seg) { return 8 + 5 * seg; }
 
 	public enum Style {
-		HEARTS("Hearts", 0, 0, 0),
-		BLOSSOM("Blossom", 0x4A2C2A, 0x8A5A43, 0xB98563),
-		CRYSTAL("Crystal", 0x123640, 0x5FA9B5, 0xC9F3F0),
-		GOLD("Gold", 0x4B2D16, 0xD9992F, 0xFFE08A);
+		FRAMED("Framed"), HEARTS("Hearts");
 		public final String label;
-		final int dark, mid, light;
-		Style(String label, int dark, int mid, int light) { this.label = label; this.dark = dark; this.mid = mid; this.light = light; }
+		Style(String label) { this.label = label; }
 		public Style next() { return values()[(ordinal() + 1) % values().length]; }
 	}
 
@@ -69,8 +65,6 @@ public final class Bars {
 	private static final int[][] CRACK_HEART = {{4, 1}, {3, 2}, {4, 3}, {3, 4}, {4, 5}};
 	private static final String[] HEART = {".aa..aa.", "acaaaaab", "aaaaaaab", "aaaaaaab", ".aaaaab.", "..aaab..", "...ab..."};
 	private static final String[] DROP = {"...a....", "...aa...", "..caab..", ".caaaab.", ".caaaab.", ".aaaaab.", "..aabb.."};
-	private static final String[] CAP_HEART = {"aaa..aaa.", "aaaaaaaaa", "aaaaaaaaa", "aaaaaaaaa", "aaaaaaaaa", ".aaaaaaa.", "..aaaaa..", "...aaa...", "....a...."};
-	private static final String[] CAP_DROP = {"....a....", "....aa...", "...aaa...", "...aaaa..", "..aaaaa..", ".aaaaaab.", ".caaaaab.", ".caaaaab.", ".aaaaabb.", "..aabbb.."};
 
 	private Bars() {}
 
@@ -98,10 +92,7 @@ public final class Bars {
 		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 140, oy, tier, part, k, hp, base, shine, rainbow); return; }
 
 		// frame
-		int full = 10 * seg, x0 = 8, x1 = x0 + full, y0 = hp ? 5 : 6, y1 = hp ? 15 : 14, h = y1 - y0;
-		px(g, ox, oy, x0 - 3, y0 - 3, full + 6, h + 6, st.dark);
-		px(g, ox, oy, x0 - 2, y0 - 2, full + 4, h + 4, st.mid);
-		px(g, ox, oy, x0 - 2, y0 - 2, full + 4, 1, st.light);
+		int full = 10 * seg, x0 = 8, x1 = x0 + full, y0 = 5, y1 = 15, h = y1 - y0;
 		px(g, ox, oy, x0, y0, full, h, HOLE);
 
 		// fill: ten segments, emptying from the left
@@ -124,52 +115,25 @@ public final class Bars {
 			boolean underNumber = numberWidth > 0 && x + 5 > middle(seg) - numberWidth / 2 - 2 && x < middle(seg) + numberWidth / 2 + 2;
 			if (x <= fx || underNumber) continue;
 			if (hp) pattern(g, ox, oy, look, x, y0, y1, k, shine);
-			else manaPattern(g, ox + x, oy + y0, mana, i);
+			else manaPattern(g, ox + x, oy + y0 + 1, mana, i);
 		}
 
-		// decoration
-		switch (st) {
-			case BLOSSOM -> {
-				for (int p : new int[]{22, 58, 92}) { int x = spot(p, seg); px(g, ox, oy, x, y1 + 2, 7, 1, 0x6FBF62); px(g, ox, oy, x + 2, y1 + 3, 3, 1, 0x4F9A50); }
-				flower(g, ox + 3, oy + 1); flower(g, ox + spot(44, seg), oy); flower(g, ox + spot(80, seg), oy + y1);
-			}
-			case CRYSTAL -> {
-				px(g, ox, oy, x0 - 5, y0 - 3, 2, h + 6, st.mid); px(g, ox, oy, x0 - 7, y0 - 1, 2, h + 2, st.mid);
-				px(g, ox, oy, x0 - 8, y0 + 2, 1, h - 4, st.mid); px(g, ox, oy, x0 - 5, y0, 2, h, st.light);
-				for (int p : new int[]{36, 72}) { int x = spot(p, seg); px(g, ox, oy, x, y0 - 4, 7, 1, st.light); px(g, ox, oy, x + 1, y0 - 5, 5, 1, st.light); }
-			}
-			case GOLD -> {
-				px(g, ox, oy, x0 - 6, y0 - 3, 3, h + 6, st.mid); px(g, ox, oy, x0 - 8, y0 - 1, 2, h + 2, st.mid); px(g, ox, oy, x0 - 6, y0 + 1, 2, h - 2, st.light);
-				for (int p : new int[]{30, 62, 94}) { int x = spot(p, seg); px(g, ox, oy, x, y0 - 4, 4, 2, st.light); px(g, ox, oy, x, y1 + 2, 4, 2, st.mid); }
-			}
-			default -> {}
-		}
-		cap(g, ox + x1 + 2, oy, st, tier, base, k, hp);
+		// the hand-drawn frame of the theme, with the heart or drop in its round end piece
+		Skin s = Skin.now();
+		s.barFrame(g, ox, oy, full);
+		int cx = ox + x1 + 2;
+		if (hp) { s.heart(g, cx + 3, oy + 5, base); cracks(g, cx, oy, k); }
+		else s.drop(g, cx + 4, oy + 3, base);
+		if (tier >= 3) { int c = mix(WHITE, HOLE, k); px(g, cx, oy, 14, 4, 1, 4, c); px(g, cx, oy, 13, 5, 3, 1, c); }
+		if (tier >= 4) crown(g, cx, oy, mix(hp ? 0xFFD95C : 0xD8E6FF, HOLE, k * .6f));   // gold crown for health, silver for mana
 	}
 
-	/** Decorations keep their place when the bar gets longer. */
-	private static int spot(int x, int seg) { return 8 + (x - 8) * seg / 11; }
-
-	/** The round end piece with the heart or drop. */
-	private static void cap(GuiGraphicsExtractor g, int x, int y, Style st, int tier, int base, float k, boolean hp) {
-		px(g, x, y, 3, 0, 12, 20, st.dark); px(g, x, y, 1, 1, 16, 18, st.dark); px(g, x, y, -1, 3, 20, 14, st.dark);
-		px(g, x, y, 4, 1, 10, 18, st.mid); px(g, x, y, 2, 2, 14, 16, st.mid); px(g, x, y, 0, 4, 18, 12, st.mid);
-		px(g, x, y, 4, 1, 10, 1, st.light); px(g, x, y, 2, 2, 2, 1, st.light);
-		px(g, x, y, 4, 3, 10, 14, HOLE); px(g, x, y, 3, 4, 12, 12, HOLE); px(g, x, y, 2, 5, 14, 10, HOLE);
-		if (hp) capHeart(g, x, y, base, k);
-		else sprite(g, x + 5, y + 4, CAP_DROP, 0, 9, base);
-		if (tier >= 3) { int c = mix(WHITE, HOLE, k); px(g, x, y, 13, 3, 1, 4, c); px(g, x, y, 12, 4, 3, 1, c); }
-		if (tier >= 4) {
-			int c = mix(hp ? 0xFFE08A : 0xD8E6FF, st.mid, k);   // gold crown for health, silver for mana
-			px(g, x, y, 5, 2, 8, 1, c); px(g, x, y, 5, 0, 1, 2, c); px(g, x, y, 12, 0, 1, 2, c); px(g, x, y, 8, 0, 2, 2, c); px(g, x, y, 6, 1, 1, 1, c); px(g, x, y, 11, 1, 1, 1, c);
-		}
+	private static void crown(GuiGraphicsExtractor g, int x, int y, int c) {
+		px(g, x, y, 4, -1, 10, 4, 0x2A1A22);
+		px(g, x, y, 5, 1, 8, 1, c); px(g, x, y, 5, -1, 1, 2, c); px(g, x, y, 12, -1, 1, 2, c); px(g, x, y, 8, -1, 2, 2, mix(c, WHITE, .4f)); px(g, x, y, 6, 0, 1, 1, c); px(g, x, y, 11, 0, 1, 1, c);
 	}
 
-	private static void capHeart(GuiGraphicsExtractor g, int x, int y, int base, float k) {
-		sprite(g, x + 5, y + 6, CAP_HEART, 0, 9, base);
-		px(g, x, y, 6, 7, 2, 2, mix(base, WHITE, .45f));
-		int d = mix(base, 0, .32f);
-		px(g, x, y, 13, 7, 1, 4, d); px(g, x, y, 12, 11, 1, 1, d); px(g, x, y, 11, 12, 1, 1, d); px(g, x, y, 10, 13, 1, 1, d);
+	private static void cracks(GuiGraphicsExtractor g, int x, int y, float k) {
 		int n = (int) Math.ceil(k * CRACK_CAP.length);
 		for (int i = 0; i < n; i++) px(g, x, y, CRACK_CAP[i][0], CRACK_CAP[i][1] + 1, k > .7f && i < 6 ? 2 : 1, 1, HOLE);
 	}
@@ -216,12 +180,6 @@ public final class Bars {
 			int n = (int) Math.ceil(k * CRACK_HEART.length);
 			for (int c = 0; c < n; c++) if (CRACK_HEART[c][0] < full) px(g, x, y, CRACK_HEART[c][0], CRACK_HEART[c][1], 1, 1, 0x2A1018);
 		}
-	}
-
-	private static void flower(GuiGraphicsExtractor g, int x, int y) {
-		int p = 0xFF9EC4;
-		px(g, x, y, 1, 0, 2, 2, p); px(g, x, y, 4, 0, 2, 2, p); px(g, x, y, 1, 3, 2, 2, p); px(g, x, y, 4, 3, 2, 2, p); px(g, x, y, 2, 1, 3, 3, p);
-		px(g, x, y, 3, 2, 1, 1, 0xFFE27A);
 	}
 
 	/** Pixel picture: a = color, b = darker, c = lighter. Equal pixels in a row are drawn as one piece. */

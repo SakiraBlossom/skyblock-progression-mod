@@ -1,0 +1,26 @@
+package com.sakirablossom.sbpgui;
+
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+
+import java.util.function.Supplier;
+
+/** Bridge to the chart mod, which brings the quest book. Works without it too. */
+final class QuestBook {
+	private QuestBook() {}
+
+	static void open() {
+		var found = FabricLoader.getInstance().getEntrypoints("skyblock-progression:questbook", Runnable.class);
+		if (!found.isEmpty()) { found.getFirst().run(); return; }
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) mc.player.sendSystemMessage(Component.literal("The quest book comes with the Skyblock Progression Chart mod."));
+	}
+
+	/** Name of your next step, if the chart mod is there. */
+	@SuppressWarnings("unchecked")
+	static String next() {
+		var found = FabricLoader.getInstance().getEntrypoints("skyblock-progression:next", Supplier.class);
+		return found.isEmpty() ? "No goal right now" : String.valueOf(((Supplier<Object>) found.getFirst()).get());
+	}
+}

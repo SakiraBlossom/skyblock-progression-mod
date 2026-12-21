@@ -13,7 +13,10 @@ public final class Config {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression-gui.json");
 
 	public boolean enabled = true;
-	public Bars.Style style = Bars.Style.BLOSSOM;
+	public Skin skin = Skin.BLOSSOM;
+	/** Show your character in the inventory. */
+	public boolean character = false;
+	public Bars.Style style = Bars.Style.FRAMED;
 	public Bars.Length length = Bars.Length.NORMAL;
 	/** false: the health and mana numbers only show while you point at a bar with a menu open. */
 	public boolean numbers = true;
@@ -29,7 +32,8 @@ public final class Config {
 			if (Files.exists(FILE)) {
 				Config c = GSON.fromJson(Files.readString(FILE), Config.class);
 				if (c != null) {
-					if (c.style == null) c.style = Bars.Style.BLOSSOM;
+					if (c.style == null) c.style = Bars.Style.FRAMED;   // also for settings from older versions
+					if (c.skin == null) c.skin = Skin.BLOSSOM;
 					if (c.length == null) c.length = Bars.Length.NORMAL;
 					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
 					return c;
