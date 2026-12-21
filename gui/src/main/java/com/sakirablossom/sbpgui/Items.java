@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 /** Small helpers for items: names, descriptions, rarity color and progress. */
 final class Items {
 	private static final Pattern PERCENT = Pattern.compile("([\\d.]+)%");
+	/** Minecraft's color codes 0-f. */
+	private static final int[] CLASSIC = {0, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
 	private record Info(int glow, float progress) {}
 	private static final Map<ItemStack, Info> CACHE = new IdentityHashMap<>();
 
@@ -49,8 +51,7 @@ final class Items {
 		if (c.getStyle().getColor() != null) return c.getStyle().getColor().getValue();
 		for (Component s : c.getSiblings()) { int k = color(s); if (k >= 0) return k; }
 		Matcher m = Pattern.compile("\u00A7([0-9a-f])").matcher(c.getString());
-		if (m.find()) { var f = net.minecraft.ChatFormatting.getByCode(m.group(1).charAt(0)); if (f != null && f.getColor() != null) return f.getColor(); }
-		return -1;
+		return m.find() ? CLASSIC[Integer.parseInt(m.group(1), 16)] : -1;
 	}
 
 	/** Soft light in the item's rarity color behind it. White and gray names get none. */
