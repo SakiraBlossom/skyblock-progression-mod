@@ -245,6 +245,7 @@ public enum Skin {
 	public int ribbonText() { return this == FROST || this == SUPERIOR ? 0xFF2B3350 : 0xFFFFFFFF; }
 
 	public static void icon(GuiGraphicsExtractor g, Icon i, int x, int y) {
+		if (i == Icon.CRAFTING) { g.item(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE), x, y); return; }      // the game's own block
 		g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, i.ordinal() % 8 * 32, i.ordinal() / 8 * 32, 16, 16, 32, 32, 256, 128);
 	}
 }
