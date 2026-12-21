@@ -4,16 +4,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.component.ResolvableProfile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -118,22 +123,47 @@ final class Compass {
 		return out;
 	}
 
-	/** The whole name and the head to three letters, from the player list. */
+	/**
+	 * The full name and the head of a teammate, looked up again every second because skins load late. The head comes from, in this order:
+	 * the player list under the real name, the row of the player list that starts with the name, the game's own lookup for player heads
+	 * by name (the same as for a head item), and else one of Minecraft's default heads.
+	 */
 	private static void who(Minecraft mc, Mark m, long now) {
-		if (m.face != null && m.full != null || now - m.looked < 1000 || mc.getConnection() == null || !m.text.matches("\\w{2,3}")) return;
+		if (m.face != null && now - m.looked < 1000 || mc.getConnection() == null || !m.text.matches("\\w{2,3}")) return;
 		m.looked = now;
-		String key = m.text.toLowerCase(Locale.ROOT);
-		m.full = NAMES.get(key); m.face = FACES.get(key);
-		String me = mc.player.getGameProfile().name();
-		Pattern word = Pattern.compile("(?<!\\w)(" + Pattern.quote(m.text) + "\\w*)");
+		String key = m.text.toLowerCase(Locale.ROOT), me = mc.player.getGameProfile().name();
+		Pattern word = Pattern.compile("(?<!\\w)(" + Pattern.quote(m.text) + "\\w*)"), row = Pattern.compile("^\\W*(?:\\[[^\\]]*\\]\\W*)*(" + Pattern.quote(m.text) + "\\w*)");
+		String real = null, told = null;
+		PlayerSkin skin = null, icon = null;
 		for (var p : mc.getConnection().getOnlinePlayers()) {
 			String n = p.getProfile().name();
-			if (n.matches("\\w+") && n.startsWith(m.text) && (!n.equals(me) || GuiMod.pretend)) { m.full = n; m.face = p.getSkin().body().texturePath(); }
-			else if (m.full == null && p.getTabListDisplayName() != null) { Matcher f = word.matcher(p.getTabListDisplayName().getString().replaceAll("\u00A7.", "")); if (f.find() && f.group(1).length() > 3 && !f.group(1).equals(me)) m.full = f.group(1); }
+			if (n.matches("\\w+") && n.startsWith(m.text) && (!n.equals(me) || GuiMod.pretend)) { real = n; skin = p.getSkin(); continue; }
+			if (p.getTabListDisplayName() == null) continue;
+			String shown = p.getTabListDisplayName().getString().replaceAll("\u00A7.", "");
+			Matcher f = row.matcher(shown);
+			if (f.find() && f.group(1).length() >= 3 && !f.group(1).equals(me)) { told = f.group(1); icon = p.getSkin(); }
+			else if (told == null && (f = word.matcher(shown)).find() && f.group(1).length() > 3 && !f.group(1).equals(me)) told = f.group(1);
 		}
+		m.full = real != null ? real : told != null ? told : NAMES.get(key);
 		if (m.full != null) NAMES.put(key, m.full);
-		if (m.face != null) FACES.put(key, m.face);
+		if (skin == null && m.full != null && m.full.length() >= 3) {
+			PlayerSkin found = mc.playerSkinRenderCache().getOrDefault(ResolvableProfile.createUnresolved(m.full)).playerSkin();
+			if (!plain(found)) skin = found;
+		}
+		if (skin == null && icon != null && !plain(icon)) skin = icon;
+		if (skin != null && !plain(skin)) FACES.put(key, skin.body().texturePath());
+		Identifier known = FACES.get(key);
+		m.face = known != null ? known : DefaultPlayerSkin.get(UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8))).body().texturePath();
 	}
+
+	/** One of the skins that come with the game: the real one has not loaded yet, or there is none. */
+	private static boolean plain(PlayerSkin s) { return s.body().texturePath().getPath().startsWith("textures/entity/player/"); }
+
+	static void name(String first, String full) { NAMES.put(first.toLowerCase(Locale.ROOT), full); }
+
+	/** For the test: whether this teammate has a head of their own. */
+	static boolean head(String first) { return FACES.containsKey(first.toLowerCase(Locale.ROOT)); }
+
 
 	private static final String[] WINDS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"}, LETTERS = {"S", "", "W", "", "N", "", "E", ""};
 	/** Half width and height of the line just outside of the ring, and of the middle of the band where the marks sit. */
@@ -196,7 +226,7 @@ final class Compass {
 			if (m.face != null) {
 				g.blit(RenderPipelines.GUI_TEXTURED, m.face, mx - 4, my - 4, 8, 8, 8, 8, 8, 8, 64, 64);
 				g.blit(RenderPipelines.GUI_TEXTURED, m.face, mx - 4, my - 4, 40, 8, 8, 8, 8, 8, 64, 64);
-			} else { g.fill(mx - 4, my - 4, mx + 4, my + 4, 0xFF1C1622); g.text(mc.font, m.text.substring(0, 1), mx - 2, my - 4, color, false); }
+			}
 			if (side) g.fill(mx - 5, my - 5, mx + 5, my + 5, 0x70140E1A);
 			// the name stands outside of the ring, on the side where the head is
 			String name = m.full == null ? m.text : m.full;

@@ -124,11 +124,12 @@ public final class HudShots implements FabricClientGameTest {
 			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); for (int i = 0; i < 12; i++) { context.waitTicks(3); context.takeScreenshot("9-wave-" + i); } context.takeScreenshot("9-hearts-last");
 			// Hypixel's dungeon compass: a long line of blanks with short names in it, sent again and again while you turn
 			for (String c : new String[]{"remove test:two", "remove test:boss", "add test:friend \"x\"", "set test:friend value 100", "set test:friend color yellow", "set test:friend players @a"}) world.getServer().runCommand("/bossbar " + c);
+			context.runOnClient(mc -> BossBars.testName("Not", "Notch"));      // known by name only, not in the player list
 			for (int i = 0; i <= 14; i++) {
 				int turn = i * 9;                            // 150 degrees over 44 blanks
 				world.getServer().runCommand("/tp @a[limit=1] ~ ~ ~ " + turn + " 0");
 				StringBuilder line = new StringBuilder(" ".repeat(44));
-				int[] who = {40, 75, 110}; String[] name = {"Bas", "Pla", "\u2666"};
+				int[] who = {40, 75, 110}; String[] name = {"Not", "Pla", "\u2666"};
 				for (int n = 0; n < 3; n++) { int at = Math.clamp(Math.round((.5f + (who[n] - turn) / 150f) * 44), 0, 41); line.replace(at, at + name[n].length(), name[n]); }
 				world.getServer().runCommand("/bossbar set test:friend name {\"text\":\"" + line + "\",\"color\":\"green\"}");
 				context.waitTicks(4);
@@ -136,6 +137,7 @@ public final class HudShots implements FabricClientGameTest {
 			}
 			float span = context.computeOnClient(mc -> BossBars.testSpan());
 			if (span < 125 || span > 175) throw new AssertionError("The compass should have learned about 150 degrees, but it is " + span);
+			System.out.println("HEAD by name: " + context.computeOnClient(mc -> BossBars.testHead("Not")));
 			// the other half of the circle: north-west to south
 			for (int t : new int[]{179, -135, -90, -30}) {
 				world.getServer().runCommand("/tp @a[limit=1] ~ ~ ~ " + t + " 0");

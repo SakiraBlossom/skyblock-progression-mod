@@ -28,6 +28,8 @@ public final class BossBars {
 
 	private BossBars() {}
 	/** For the automatic tests: how many degrees the compass covers. */
+	public static void testName(String first, String full) { Compass.name(first, full); }
+	public static boolean testHead(String first) { return Compass.head(first); }
 	public static float testSpan() { return Compass.span(); }
 
 	/** A boss is there: its bar takes the place of the quest box. */
