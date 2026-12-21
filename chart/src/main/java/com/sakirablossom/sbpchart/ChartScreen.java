@@ -45,7 +45,8 @@ public final class ChartScreen extends Screen {
 	private int listScroll = 0, sideScroll = 0, listMax = 0, sideMax = 0;
 	private float zoom = 1, panX = 0, panY = 0;
 	private boolean placed = false, dragging = false;
-	private Data.Stage stage;
+	private Data.Stage stage, peek;
+	private int peekReady = 0;
 	private Data.Step step;
 
 	public ChartScreen() { super(Component.literal("Quest book")); }
@@ -62,9 +63,10 @@ public final class ChartScreen extends Screen {
 		search.setValue(text);
 		search.setResponder(s -> listScroll = 0);
 		addRenderableWidget(search);
-		int half = (leftW - 22) / 2;
-		addRenderableWidget(new SkinButton(15, top + 47, half - 1, 19, () -> (quests ? "" : "> ") + "Next steps", () -> { quests = false; listScroll = 0; }));
-		addRenderableWidget(new SkinButton(15 + half + 1, top + 47, half - 1, 19, () -> (quests ? "> " : "") + "NPC quests", () -> { quests = true; listScroll = 0; }));
+		int half = (leftW - 22 - 21) / 2;
+		addRenderableWidget(new SkinButton(leftW - 27 + 3, top + 46, 20, Skin.Icon.TRAVEL, "Map", () -> minecraft.gui.setScreen(new MapScreen(this, ""))));
+		addRenderableWidget(new SkinButton(15, top + 47, half - 1, 19, () -> (quests ? "" : "> ") + "Next", () -> { quests = false; listScroll = 0; }));
+		addRenderableWidget(new SkinButton(15 + half + 1, top + 47, half - 1, 19, () -> (quests ? "> " : "") + "Quests", () -> { quests = true; listScroll = 0; }));
 		if (!placed) { placed = true; zoom = width < 560 ? .7f : .8f; panX = 14; panY = 24; }
 	}
 
@@ -79,9 +81,27 @@ public final class ChartScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
 		g.fillGradient(0, 0, width, height, 0xB0100C16, 0xD0100C16);
 		hits.clear();
+		peek = null;
 		tree(g, mx, my);
 		left(g, mx, my);
 		if (step != null || stage != null) side(g, mx, my);
+		if (peek != null) peek(g, mx, my);
+	}
+
+	/** A quick look at a stage: what it is and what you can do there next. */
+	private void peek(GuiGraphicsExtractor g, int mx, int my) {
+		Skin k = Skin.now();
+		List<Data.Step> next = new ArrayList<>();
+		for (Data.Step s : peek.steps) if (next.size() < 5 && !pro.done.contains(s.id) && !s.optional && pro.open(s)) next.add(s);
+		int w = 186, h = 40 + Math.max(1, next.size()) * 11 + (peekReady > 5 ? 11 : 0), x = Math.min(mx + 10, width - w - 5), y = Math.clamp(my + 10, 5, height - h - 5);
+		g.nextStratum();
+		k.soft(g, x, y, w, h);
+		text(g, cut(peek.name, w - 20), x + 10, y + 8, k.accent);
+		small(g, Math.round(pro.part(peek) * 100) + "% done, " + data.branch.get(peek.branch).name, x + 10, y + 19, k.soft);
+		int yy = y + 30;
+		if (next.isEmpty()) text(g, pro.part(peek) >= 1 ? "All done!" : "Still locked", x + 10, yy, k.text);
+		for (Data.Step s : next) { text(g, cut("! " + s.title, w - 20), x + 10, yy, k.text); yy += 11; }
+		if (peekReady > 5) text(g, "and " + (peekReady - 5) + " more", x + 10, yy, k.soft);
 	}
 
 	private void text(GuiGraphicsExtractor g, String s, int x, int y, int c) { g.text(font, s, x, y, c, Skin.now().dark); }
@@ -245,6 +265,9 @@ public final class ChartScreen extends Screen {
 				g.text(font, cut(s.title, COL - 34), x + 26, y + 14, k.text, k.dark);
 				small(g, Math.round(p * s.steps.size()) + " of " + s.steps.size(), x + 26, y + 25, k.soft);
 				bar(g, x + 26, y + 32, COL - 36, p, b.rgb());
+				int ready = 0; for (Data.Step st : s.steps) if (!st.optional && !pro.done.contains(st.id) && pro.open(st)) ready++;
+				if (ready > 0 && p < 1) { g.fill(x - 3, y + 8, x + 3, y + 18, 0xFF221428); g.fill(x - 2, y + 9, x + 2, y + 14, 0xFFFFD33D); g.fill(x - 2, y + 15, x + 2, y + 17, 0xFFFFD33D); g.fill(x - 2, y + 9, x, y + 14, 0xFFFFEE9A); }
+				if (hot) { peek = s; peekReady = ready; }
 				if (in) hits.add(new Hit((int) hx, (int) hy, (int) ((COL - 6) * zoom), (int) (40 * zoom), () -> { stage = s; step = null; sideScroll = 0; }));
 			}
 		}

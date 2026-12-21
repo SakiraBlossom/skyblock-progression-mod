@@ -39,7 +39,14 @@ final class Guide {
 		return m.find() ? new double[]{Double.parseDouble(m.group(1)), Double.parseDouble(m.group(2)), Double.parseDouble(m.group(3))} : null;
 	}
 
-	private static String area(Minecraft mc) {
+	/** Someone picked on the map page; goes before the tracked step until you arrive. */
+	private record Target(String name, String area, double[] at) {}
+	private static Target target;
+	static void go(String name, String area, double x, double y, double z) { target = new Target(name, area, new double[]{x, y, z}); tick = 0; }
+	static void stop() { target = null; path = List.of(); tick = 0; }
+	static boolean going(String name) { return target != null && target.name().equals(name); }
+
+	static String area(Minecraft mc) {
 		if (!pretend.isEmpty()) return pretend;
 		if (mc.getConnection() == null) return "";
 		for (var p : mc.getConnection().getListedOnlinePlayers()) {
@@ -51,16 +58,19 @@ final class Guide {
 	}
 
 	/** Is the step on the island we are on? */
-	private static boolean here(Data.Step s, String area) {
+	static boolean on(Data.Step s, String area) {
 		String words = AREAS.get(area);
 		return words != null && Pattern.compile("\\b(?:" + words + ")\\b").matcher((s.place == null ? "" : s.place) + " " + s.note).find();
 	}
 
 	static void tick(Minecraft mc, Data.Step s) {
-		if (mc.level == null || mc.player == null || mc.isPaused() || s == null) { path = List.of(); return; }
+		if (mc.level == null || mc.player == null || mc.isPaused() || s == null && target == null) { path = List.of(); return; }
 		if (tick++ % 30 == 0) {
-			double[] g = goal(s);
-			path = g == null || !here(s, area(mc)) ? List.of() : find(mc.level, mc.player.blockPosition(), BlockPos.containing(g[0], g[1], g[2]));
+			String area = area(mc);
+			boolean mapped = target != null && target.area().equals(area);
+			double[] g = mapped ? target.at() : goal(s);
+			if (mapped && mc.player.distanceToSqr(g[0], g[1], g[2]) < 16) { stop(); Sounds.done(); return; }
+			path = g == null || !mapped && !on(s, area) ? List.of() : find(mc.level, mc.player.blockPosition(), BlockPos.containing(g[0], g[1], g[2]));
 		}
 		if (path.size() < 4) return;
 		// a sparkle runs along the way and drops petals behind it

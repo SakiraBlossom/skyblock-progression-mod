@@ -35,7 +35,9 @@ public final class ChartMod implements ClientModInitializer {
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-chart", "main"));
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.open", InputConstants.KEY_J, keys));
+		KeyMapping map = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map", InputConstants.KEY_M, keys));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (map.consumeClick()) { theme(); progress().refresh(); mc.gui.setScreen(new MapScreen(null, "")); Sounds.open(); }
 			while (key.consumeClick()) openSoon = true;
 			if (openSoon) { openSoon = false; open(); }
 			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
@@ -69,6 +71,8 @@ public final class ChartMod implements ClientModInitializer {
 	public static void open() { theme(); progress().refresh(); Minecraft.getInstance().gui.setScreen(new ChartScreen()); Sounds.open(); }
 	/** For the automatic screenshots: track a step and act as if we were on that island. */
 	public static void testGuide(String step, String area) { if (!progress().tracked().equals(step)) progress().track(step); Guide.pretend = area; }
+	public static void testMap(String island, String npc, double zoom) { MapScreen m = new MapScreen(null, island); Minecraft.getInstance().gui.setScreen(m); if (npc != null) m.show(npc, zoom); }
+	public static void testArea(String area) { Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */
 	public static Object rank() { return progress().rank(); }
 	/** The tracked step, or the first one that is open. */
