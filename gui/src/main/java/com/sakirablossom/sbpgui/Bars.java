@@ -104,11 +104,11 @@ public final class Bars {
 		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
 	}
 
-	/** A row of ten hearts and a row of ten drops, each in a holder of its own. What you are losing shrinks and fades, and the last heart left beats. */
+	/** A row of ten hearts and a row of ten drops, each in a holder of its own. What you are losing shrinks and fades. */
 	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
 		Skin.now().sockets(g, x, y, look.color, mana.color);
-		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, true);
-		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 24, 6 + mana.ordinal(), manaPart * 10 - i, false);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, i);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 24, 6 + mana.ordinal(), manaPart * 10 - i, -1);
 	}
 	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
 	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
@@ -119,13 +119,12 @@ public final class Bars {
 		Skin.now().joint(g, cx, cy, true);
 	}
 	static int small(int seg) { return Math.round(seg * .75f); }
-	/** left: how much of this heart and the ones after it is still there. */
-	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, boolean beats) {
+	/** left: how much of this heart and the ones after it is still there. The heartbeat runs through the row like a wave. */
+	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, int beat) {
 		if (left <= .02f) return;
 		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
-		boolean last = beats && left <= 1.0001f;
-		if (last && System.currentTimeMillis() % 900 < 260) size = Math.max(0, size - 1);
-		Skin.heart(g, x - 3, y - 3 + (beats || size < 1 ? 0 : size - 1), look, size, left >= .98f ? 1 : .45f + .55f * left);
+		boolean big = beat >= 0 && Math.floorMod(System.currentTimeMillis() - beat * 80L, 1800L) < 200;
+		Skin.heart(g, x - 3, y - 3 + (beat >= 0 ? 0 : size - 1), look, size, big, left >= .98f ? 1 : .45f + .55f * left);
 	}
 
 	static int mix(int a, int b, float k) {

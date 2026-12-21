@@ -2,7 +2,7 @@
 import onepiece
 from onepiece import *
 Q=np.array(Image.open('out/hearts20.png').convert('RGBA'))
-def sil(row): return Q[row*44:row*44+44:2,44:88:2,3]>0              # whole heart / drop, 22 x 22, one pixel per interface pixel
+def sil(row): return Q[row*44:row*44+44:2,0:44:2,3]>0              # whole heart / drop, 22 x 22, one pixel per interface pixel
 HS,DS=sil(0),sil(6)
 OX,OY=4,5; HP,VP=16,17; DP=15
 END=['....OOO.....', '...OWWMO....', '..OWOOOMO...', '..OMO..OMO..', '...OWO.OMO..', '....O..OMO..', 'OOOOOOOMMOO.', 'WWWWMMMMOWMO', 'OOOOGgOOOOMO', '...OGgqO.OMO', '...OgqqO.OmO', 'OOOOgqOOOOmO', 'MMMMmmmmOMmO', 'OOOOOOOmmOO.', '....O..OmO..', '...OMO.OmO..', '..OmO..OmO..', '..OMOOOmO...', '...OMMmO....', '....OOO.....']
@@ -28,7 +28,7 @@ def frame(name):
     ty,tx=np.nonzero(t); y0,y1=ty.min(),ty.max(); Y,X=np.mgrid[0:CH,0:CW]+.5; rim=y0+6; t&=Y>rim                 # a scoop only holds the lower half
     out=(X>=a-3)&(X<b+4)&(Y>rim)&(Y<rim+5)
     for i in range(10): out|=(np.hypot(X-(OX+i*HP+8),(Y-(y1-3.6)))<=8.1)&(Y>rim)
-    r=rail(q,out,t,[(OX+i*HP+d,rim+2,(d+1)%2) for i in range(1,10) for d in(-1,0)]); k=(r.a[...,3]>0)&(Y>rim); k&=~t; e.a[k]=r.a[k]
+    r=rail(q,out,t,[]); k=(r.a[...,3]>0)&(Y>rim); k&=~t; e.a[k]=r.a[k]
     for x in(a-6,b+3): e.art([".OO.","OGgO","OgqO",".OO."],q,x,rim)
     return e,m|t
 def hollow(m):       # grey, the game colors it like the heart
@@ -78,7 +78,7 @@ if __name__=='__main__':
         yy=76; SP=OY+17; t.alpha_composite(tint(h2(im,(0,100,368,100+SP*2)),H(cols[lo_])*.26+H('1a0c18')*.4),(20,yy)); t.alpha_composite(tint(h2(im,(0,100+SP*2,368,200)),(24,28,66)),(20,yy+SP)); t.alpha_composite(h2(im,(0,0,368,100)),(20,yy))
         for h_ in range(10):
             for p,row,X_,Y_ in((6.4-h_,lo_,OX+h_*HP,OY),(7.6-h_,6+lo_,OX+h_*HP,OY+VP)):
-                if p>0: s_=1 if p>=1 else 7-int(p*6); t.alpha_composite(h2(g,(s_*44,row*44,s_*44+44,row*44+44)),(20+X_-3,yy+Y_-3+(s_-1 if row>5 else 0)))
+                if p>0: s_=0 if p>=1 else 6-int(p*6); t.alpha_composite(h2(g,(s_*44,row*44,s_*44+44,row*44+44)),(20+X_-3,yy+Y_-3+(s_ if row>5 else 0)))
         S.paste(t,(i%3*250,i//3*195),t)
     S=S.resize((2250,1170),0); S.save('/home/claude/n18.png')
 

@@ -60,7 +60,7 @@ public final class HudView {
 		if (mc.player == null) return;
 		Inventory inv = mc.player.getInventory();
 		int selected = inv.getSelectedSlot();
-		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 2, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
+		if (mc.gui.screen() instanceof SbScreen<?>) { XpStar.draw(g, mc.player.experienceProgress, mc.player.experienceLevel); if (!(mc.gui.screen() instanceof BagScreen)) bars(g, mc, -1, -1); return; }
 
 		for (int i = 0; i < 9; i++) {
 			int x = LEFT + i * (SLOT + GAP);
@@ -84,7 +84,7 @@ public final class HudView {
 		Pickups.draw(g, mc);
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.
-		XpStar.draw(g, 1, g.guiHeight() - XpStar.SIZE - 2, mc.player.experienceProgress, mc.player.experienceLevel);
+		XpStar.draw(g, mc.player.experienceProgress, mc.player.experienceLevel);
 	}
 
 	private static final float[] grow = new float[9];
