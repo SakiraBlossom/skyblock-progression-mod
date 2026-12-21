@@ -77,7 +77,7 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/bossbar set test:two color yellow");
 			world.getServer().runCommand("/bossbar set test:two value 100");
 			context.waitTicks(40);
-			context.takeScreenshot("3-gold-prismatic-low");
+			context.takeScreenshot("3-gold-prismatic-low"); for (int i = 0; i < 4; i++) { context.waitTicks(3); context.takeScreenshot("3-flow-" + i); }
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
 			world.getServer().runCommand("/experience set @a 9 levels");

@@ -49,7 +49,7 @@ public final class HudView {
 	private static void shift(Identifier id, int down) {
 		HudElementRegistry.replaceElement(id, old -> (g, t) -> {
 			g.pose().pushMatrix();
-			if (GuiMod.active()) g.pose().translate(0, GuiMod.config().style == Bars.Style.HEARTS && down == BARS_HEIGHT ? 52 : down);
+			if (GuiMod.active()) g.pose().translate(0, GuiMod.config().style == Bars.Style.HEARTS && down == BARS_HEIGHT ? 50 : down);
 			old.extractRenderState(g, t);
 			g.pose().popMatrix();
 		});
@@ -132,7 +132,7 @@ public final class HudView {
 			int x = g.guiWidth() - 187, y = 2;
 			Bars.hearts(g, x, y, GuiMod.look(), hpShown, GuiMod.manaLook(), mpShown);
 			if (s.knowsHealth() && (c.numbers || in(x, y, 184, 21, mouseX, mouseY))) outlined(g, mc, hp, x - 2 - mc.font.width(hp), y + 7);
-			if (s.knowsMana() && (c.numbers || in(x, y + 21, 184, 27, mouseX, mouseY))) outlined(g, mc, mp, x - 2 - mc.font.width(mp), y + 29);
+			if (s.knowsMana() && (c.numbers || in(x, y + 21, 184, 27, mouseX, mouseY))) outlined(g, mc, mp, x - 2 - mc.font.width(mp), y + 28);
 			return;
 		}
 		int x = g.guiWidth() - Bars.width(seg) - 11, y = 6, small = Bars.small(seg), mx = x + 10 * (seg - small), my = y + 24;

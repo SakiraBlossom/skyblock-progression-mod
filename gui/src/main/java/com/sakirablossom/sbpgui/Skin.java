@@ -155,8 +155,8 @@ public enum Skin {
 	private static void frame(GuiGraphicsExtractor g, int x, int y, int u, int v, int w) { g.blit(RenderPipelines.GUI_TEXTURED, BAR_FRAMES, x, y, u, v, w, 26, w * 2, 52, 256, 512); }
 
 	private static final Identifier BAR_FRAMES = file("barframes"), ORBS = file("orbs"), ORB_CRACKS = file("orbcracks");
-	/** The round window: the liquid of level "look" (0-5 health, 6-11 mana) that ran into it, 20 x 20. */
-	static void orb(GuiGraphicsExtractor g, int x, int y, int look, boolean empty) { g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, 80 + look / 6 * 40, 20, 20, 40, 40, 256, 160, empty ? 0xFF3A3040 : -1); }
+	/** The round window, 20 x 20: the liquid of level "look" (0-5 health, 6-11 mana) flows on into it. at = the place in the liquid where the bar ends, so both always fit together. */
+	static void orb(GuiGraphicsExtractor g, int x, int y, int look, int at, boolean empty) { g.blit(RenderPipelines.GUI_TEXTURED, file("orbflow"), x, y, Math.floorMod(at, 64) * 40, look * 40, 20, 20, 40, 40, 2560, 480, empty ? 0xFF3A3040 : -1); }
 	/** The big heart or drop that floats in it. */
 	static void gem(GuiGraphicsExtractor g, int x, int y, int look) { g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, look / 6 * 40, 20, 20, 40, 40, 256, 160); }
 	/** Cracks over a heart (0-5) or over the round window (6). */
@@ -193,7 +193,7 @@ public enum Skin {
 		int w = Math.min(210, right - left);
 		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
 	}
-	/** Two holders, one above the other: a chain of ten heart sockets and a tray with ten drop shaped windows; 184 x 50. The sockets get a dark shade of the two colors. */
+	/** Two holders, one above the other: a chain of ten heart sockets and a rail with ten scoops for the drops; 184 x 50. The sockets get a dark shade of the two colors. */
 	void sockets(GuiGraphicsExtractor g, int x, int y, int heart, int drop) {
 		Identifier t = file("hearts_" + name().toLowerCase(java.util.Locale.ROOT));
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 100, 184, 21, 368, 42, 368, 200, 0xF0000000 | mix(heart, 0x120A16, .74f));

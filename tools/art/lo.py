@@ -129,6 +129,14 @@ def boss(name):
         s=(15-y)//2; 
         for x in range(s,24-s): d=min(x-s,23-s-x); t.p(x,y,q['O'] if d==0 or y==0 else q['W'] if y==1 else q['M' if x<12 else 'm'] if d==1 else cl)
     A.paste(t.up(),152,4); return A
+MARKS=True
+def facets(x,y,deep=8):                                  # light through crystal; also works above and below the bar, for the round window
+    st=['ff8fd2','c78bff','8a8cff','62b8ff','62ecea','8fd0ff','b08cff','f08cf0']; u=(x+y*.8)%64; n=int(u//8)%8; v=u%8; yy=y%10; up=yy<9.5-v*1.25; b=mix(H(st[n]),H(st[(n+1)%8]),.0 if up else .5)
+    c=mix(b,W,.34) if up and yy<6 else b if up else mix(b,H('4a2aa8'),.34)
+    if y>=deep: c=mix(c,H('3a1c8c'),.38)
+    if y==1 and deep==8: c=mix(c,W,.55)
+    if int(abs(yy-(9.5-v*1.25))*2)==0 and 1<yy<8: c=mix(b,W,.7)
+    return c
 def fills():
     """13 + 1 liquids, 64 x 10 each: calm light on top, dark foot, and a few big marks"""
     col=dict(r=('8e1433','c42242','e63a55','ff7c88'),e=('7a1a1a','b8301a','e2561c','ffa53a'),h=('a85e0c','d88a14','f4b52a','ffe27a'),b=('a83a78','d85a98','f57fb4','ffc0da'),s=('2e1a80','5a34c4','8a5cf0','c4a0ff'),p=None,w=('1a3ca0','2a62d0','4a90f4','96ccff'),t=('0c5a78','1488a0','2ab8c0','9af0e4'),f=('3c78b8','6aaee0','a4dcf8','ffffff'),m=('1a1e60','30389c','4c58cc','8a98f0'),v=('341880','5c2cc0','8648ee','c49cff'),c=('140c48','2c1f90','5432b8','a85ad8'),d=('220a16','40101e','5c1a28','843444'),g=('2c6a24','459a30','68c040','b4f078')); out=[]; rb=['e8435a','f0782a','f2bd2e','8fce4a','3fc28a','38bcd0','3f8df0','7a6bf0','b85fe0','f06ab0']
@@ -140,22 +148,15 @@ def fills():
             wv=round(1.1*math.sin(x*TAU_/64*2)+.6*math.sin(x*TAU_/64*3+1))
             for y in range(10): o.p(x,y,c4[3] if y==1 else c4[2] if y<5+wv else c4[1] if y<8 else c4[0]); 
             o.p(x,0,mix(c4[3],c4[2],.45))
-        A_=lambda rows,pl,xs,y: [o.art(rows,{k:H(z) for k,z in pl.items()},x if x+len(rows[0])<=64 else x-64,y) or (o.art(rows,{k:H(z) for k,z in pl.items()},x-64,y) if x+len(rows[0])>64 else None) for x in xs]
+        A_=(lambda *z:None) if not MARKS else lambda rows,pl,xs,y: [o.art(rows,{k:H(z) for k,z in pl.items()},x if x+len(rows[0])<=64 else x-64,y) or (o.art(rows,{k:H(z) for k,z in pl.items()},x-64,y) if x+len(rows[0])>64 else None) for x in xs]
         if key in 'rwg': A_([".a.","a.a",".a."],dict(a=mixh(C_[3],'ffffff',.3)),(8,40),3); A_(["a"],dict(a='ffffff'),(23,55),4); A_(["aa","aa"],dict(a=C_[3]),(30,),5)
         if key=='e': A_(["..a...",".aba..","abbcba",".abba.","..a..."],dict(a='ffa53a',b='ffd860',c='fff6c0'),(5,27,48),3); A_(["ab.",".ab"],dict(a='ffa53a',b='ffd860'),(17,40),6)
         if key=='h': A_([".aa.","a..a","a..a",".aa."],dict(a='b8700e'),range(2,64,8),3); A_(["aa.","aa.","a.."],dict(a='fff0a8'),(12,45),1)
         if key=='b': A_([".a.a.","aabaa",".bcb.","aabaa",".a.a."],dict(a='ffe6f0',b='ffc2da',c='ffd84a'),(7,39),3); A_(["ab","b."],dict(a='ffe6f0',b='ffc2da'),(22,28,54),4)
         if key in 'sc': A_(["..a..","..a..","aabaa","..a..","..a.."],dict(a='f4e6ff' if key!='p' else 'ffffff',b='ffffff'),(9,41),3); A_(["a"],dict(a='ffffff'),(3,20,26,33,52,58),5 if key!='c' else 4)
         if key=='p':                                    # light through crystal: slanted facets, soft hues that run into each other
-            st=['ff8fd2','c78bff','8a8cff','62b8ff','62ecea','8fd0ff','b08cff','f08cf0']
             for x in range(64):
-                for y in range(10):
-                    u=(x+y*.8)%64; n=int(u//8); v=u%8; w=y+.0; up=w<9.5-v*1.25; b=mix(H(st[n]),H(st[(n+1)%8]),.0 if up else .5)
-                    c=mix(b,W,.34) if up and y<6 else b if up else mix(b,H('4a2aa8'),.34)
-                    if y>=8: c=mix(c,H('3a1c8c'),.38)
-                    if y==1: c=mix(c,W,.55)
-                    if int(abs(w-(9.5-v*1.25))*2)==0 and 1<y<8: c=mix(b,W,.7)
-                    o.p(x,y,c)
+                for y in range(10): o.p(x,y,facets(x,y))
             A_(["..a..",".bab.","aaaaa",".bab.","..a.."],dict(a='ffffff',b='ffe9fb'),(12,44),3); A_(["a"],dict(a='ffffff'),(3,25,34,57),6)
         if key=='c': A_([".aab.","abbcb",".cc.."],dict(a='ff9ade',b='d066e0',c='8a48d0'),(18,50),5)
         if key=='t': A_(["..aaa...",".ab.ba..","ab...b.a","........"],dict(a='e8fffa',b='9af0e4'),range(0,64,16),3)

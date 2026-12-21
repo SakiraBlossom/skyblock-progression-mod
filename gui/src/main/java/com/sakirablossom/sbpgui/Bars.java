@@ -83,12 +83,12 @@ public final class Bars {
 
 		// dark glass, then the liquid of this level; it empties from the left and slowly flows
 		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 8;
-		g.fill(x0, y0, x1 + 4, y0 + 10, 0xFF000000 | HOLE);
+		g.fill(x0, y0, x1, y0 + 10, 0xFF000000 | HOLE);
 		g.fill(x0, y0 + 7, x1, y0 + 10, 0xFF241A2E);
 		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part))), step = Skin.broken(k);
 		float time = System.currentTimeMillis() % 6_400_000 / 160f;
 		if (part > 0) {
-			Skin.liquid(g, x0, y0, full + 4, tier + (hp ? 0 : 6), -time, 1);
+			Skin.liquid(g, x0, y0, full, tier + (hp ? 0 : 6), -time, 1);
 			Skin.cracks(g, fx, x1, y0, step);
 			g.fill(x0, y0, fx, y0 + 10, 0xFF000000 | HOLE);
 			g.fill(x0, y0 + 7, fx, y0 + 10, 0xFF241A2E);
@@ -97,7 +97,7 @@ public final class Bars {
 
 		// the liquid runs into the round window at the end, and the heart or drop of this level floats in it
 		int all = tier + (hp ? 0 : 6), cy = oy + (hp ? 4 : 3);
-		Skin.orb(g, x1, oy + 3, all, part <= 0);
+		Skin.orb(g, x1, oy + 3, all, full + (int) Math.floor(-time), part <= 0);
 		if (hp) Skin.orbCracks(g, x1, oy + 3, 6, step);
 		Skin.now().barFrame(g, ox, oy, full);
 		Skin.gem(g, x1, cy, all);
@@ -108,7 +108,7 @@ public final class Bars {
 	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
 		Skin.now().sockets(g, x, y, look.color, mana.color);
 		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, true);
-		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 26, 6 + mana.ordinal(), manaPart * 10 - i, false);
+		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 24, 6 + mana.ordinal(), manaPart * 10 - i, false);
 	}
 	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
 	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
@@ -125,7 +125,7 @@ public final class Bars {
 		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
 		boolean last = beats && left <= 1.0001f;
 		if (last && System.currentTimeMillis() % 900 < 260) size = Math.max(0, size - 1);
-		Skin.heart(g, x - 3, y - 3, look, size, left >= .98f ? 1 : .45f + .55f * left);
+		Skin.heart(g, x - 3, y - 3 + (beats || size < 1 ? 0 : size - 1), look, size, left >= .98f ? 1 : .45f + .55f * left);
 	}
 
 	static int mix(int a, int b, float k) {
