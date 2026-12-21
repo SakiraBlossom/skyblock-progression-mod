@@ -63,7 +63,7 @@ public final class GuiMod implements ClientModInitializer {
 		});
 
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-gui", "main"));
-		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.settings", InputConstants.Type.KEYSYM, InputConstants.KEY_O, keys));
+		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, keys));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }

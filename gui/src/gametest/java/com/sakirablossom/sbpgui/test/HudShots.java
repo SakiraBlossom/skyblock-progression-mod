@@ -87,7 +87,10 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> { GuiMod.config().style = Bars.Style.BLOSSOM; mc.options.guiScale().set(4); mc.resizeGui(); });
 			context.waitTicks(5);
 			context.takeScreenshot("5-scale-4");
-			context.getInput().pressKey(InputConstants.KEY_O);
+			// Our key must not be used by the game itself.
+			String keys = context.computeOnClient(mc -> java.util.Arrays.stream(mc.options.keyMappings).map(k -> k.getName() + "=" + k.saveString()).collect(java.util.stream.Collectors.joining(" ")));
+			System.out.println("ALL KEYS " + keys);
+			context.getInput().pressKey(InputConstants.KEY_H);
 			context.waitForScreen(SettingsScreen.class);
 			context.waitTicks(5);
 			context.takeScreenshot("6-settings");
