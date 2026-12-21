@@ -361,6 +361,6 @@ final class ItemTip {
 			Skin.lift = 0;
 			if (e >= 3) Skin.glints(g, 0, 0, w, h, color);
 		}
-		if (tier >= Rarity.EPIC.ordinal()) part(g, w / 2 - 16, -14, kind.ordinal() % 4 * 64, 96 + kind.ordinal() / 4 * 32, 64, 32, false, false, metal);
+		// the crown of the family stands alone at the top middle: no second emblem on top of it
 	}
 }
