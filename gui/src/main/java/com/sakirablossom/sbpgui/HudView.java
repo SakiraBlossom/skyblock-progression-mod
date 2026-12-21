@@ -39,17 +39,19 @@ public final class HudView {
 		shift(VanillaHudElements.AIR_BAR, 10);
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
 		// Potion effects sit where the bars are now.
-		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT);
+		shift(VanillaHudElements.MOB_EFFECTS, BARS_HEIGHT, 22);
 	}
 
 	private static void hide(Identifier id) {
 		HudElementRegistry.replaceElement(id, old -> (g, t) -> { if (!GuiMod.active()) old.extractRenderState(g, t); });
 	}
 
-	private static void shift(Identifier id, int down) {
+	private static void shift(Identifier id, int down) { shift(id, down, 0); }
+	/** left: extra step to the side while the drops stand in a column at the edge. */
+	private static void shift(Identifier id, int down, int left) {
 		HudElementRegistry.replaceElement(id, old -> (g, t) -> {
 			g.pose().pushMatrix();
-			if (GuiMod.active()) g.pose().translate(0, down);
+			if (GuiMod.active()) g.pose().translate(GuiMod.config().style == Bars.Style.HEARTS ? -left : 0, down);
 			old.extractRenderState(g, t);
 			g.pose().popMatrix();
 		});
@@ -126,14 +128,26 @@ public final class HudView {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
 		int seg = segments(g);
+		hpShown = glide(hpShown, s.healthPart(mc)); mpShown = glide(mpShown, s.manaPart());
+		String hp = label(s.healthNow(mc), s.maxHealth), mp = label(s.mana, s.maxMana);
+		if (c.style == Bars.Style.HEARTS) {
+			// Terraria's classic places: the number on top, two rows of hearts below, the mana in a column at the edge
+			int step = Bars.step(seg), col = g.guiWidth() - 20, x = col - 5 - 10 * step;
+			boolean health = s.knowsHealth() && (c.numbers || in(x, 0, 10 * step, 44, mouseX, mouseY)), mana = s.knowsMana() && (c.numbers || in(col - 2, 0, 22, 146, mouseX, mouseY));
+			Bars.hearts(g, x, 14, step, GuiMod.look(), hpShown);
+			Bars.drops(g, col, 4, 14, true, GuiMod.manaLook(), mpShown);
+			if (health) outlined(g, mc, "Life: " + hp, x + 5 * step - mc.font.width("Life: " + hp) / 2, 4);
+			if (mana) outlined(g, mc, "Mana: " + mp, col - 6 - mc.font.width("Mana: " + mp), 47);
+			return;
+		}
 		int x = g.guiWidth() - Bars.width(seg) - 6, y = 3;
-		boolean health = s.knowsHealth() && (c.numbers || over(x, y, seg, mouseX, mouseY));
-		Bars.health(g, x, y, seg, c.style, GuiMod.look(), hpShown = glide(hpShown, s.healthPart(mc)), c.fadeStart, health ? mc.font.width(label(s.healthNow(mc), s.maxHealth)) : 0);
-		if (health) number(g, mc, label(s.healthNow(mc), s.maxHealth), x, y, seg, c.style);
-		y += c.style == Bars.Style.HEARTS ? 20 : Bars.HEIGHT;
-		boolean mana = s.knowsMana() && (c.numbers || over(x, y, seg, mouseX, mouseY));
-		Bars.mana(g, x, y, seg, c.style, GuiMod.manaLook(), mpShown = glide(mpShown, s.manaPart()), mana ? mc.font.width(label(s.mana, s.maxMana)) : 0);
-		if (mana) number(g, mc, label(s.mana, s.maxMana), x, y, seg, c.style);
+		boolean health = s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), Bars.HEIGHT, mouseX, mouseY));
+		Bars.health(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, health ? mc.font.width(hp) : 0);
+		if (health) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
+		y += Bars.HEIGHT;
+		boolean mana = s.knowsMana() && (c.numbers || in(x, y, Bars.width(seg), Bars.HEIGHT, mouseX, mouseY));
+		Bars.mana(g, x, y, seg, GuiMod.manaLook(), mpShown, mana ? mc.font.width(mp) : 0);
+		if (mana) outlined(g, mc, mp, x + Bars.middle(seg) - mc.font.width(mp) / 2, y + 9);
 	}
 
 	static boolean bagOpen() {
@@ -146,13 +160,10 @@ public final class HudView {
 		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bagOpen() ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 14);
 	}
 
-	private static boolean over(int x, int y, int seg, int mouseX, int mouseY) {
-		return mouseX >= x && mouseX < x + Bars.width(seg) && mouseY >= y && mouseY < y + Bars.HEIGHT;
-	}
+	private static boolean in(int x, int y, int w, int h, int mouseX, int mouseY) { return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h; }
 
 	private static String label(int now, int max) { return String.format(Locale.ROOT, "%,d / %,d", now, max); }
 
-	/** On the bar for the framed styles, left of it for the hearts. */
 	private static float hpShown = 1, mpShown = 1;
 	private static long glided = 0, frame = 0;
 	/** Moves a bar softly to its new value instead of jumping. */
@@ -163,11 +174,8 @@ public final class HudView {
 		return Math.abs(next - to) < .0008f ? to : next;
 	}
 
-	private static void number(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y, int seg, Bars.Style style) {
-		int w = mc.font.width(t);
-		int tx = style == Bars.Style.HEARTS ? x + Bars.width(seg) - 10 * Bars.step(seg) - w - 4 : x + Bars.middle(seg) - w / 2;
-		y += style == Bars.Style.HEARTS ? 6 : 9;
-		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(mc.font, t, tx + dx, y + dy, 0xFF10282D, false);
-		g.text(mc.font, t, tx, y, 0xFFFFFFFF, false);
+	private static void outlined(GuiGraphicsExtractor g, Minecraft mc, String t, int x, int y) {
+		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.text(mc.font, t, x + dx, y + dy, 0xFF10282D, false);
+		g.text(mc.font, t, x, y, 0xFFFFFFFF, false);
 	}
 }

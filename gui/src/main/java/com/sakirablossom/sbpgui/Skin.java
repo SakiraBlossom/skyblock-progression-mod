@@ -185,7 +185,7 @@ public enum Skin {
 		if (b > a) g.fill(a, y0, b, y1, argb);
 	}
 
-	private static final Identifier CRACKS = file("cracks"), HEART_CRACKS = file("heartcracks");
+	private static final Identifier CRACKS = file("cracks"), HEARTS = file("hearts20");
 	/** How broken: -1 = whole, then 16 steps. Cracks grow first, then shard after shard goes dark. */
 	static int broken(float k) { return k <= 0 ? -1 : Math.min(15, (int) (k * 16)); }
 	/** Cracks over the filled part of a bar. They belong to the glass, so they don't move with the liquid. "right" is the end where the bar is held. */
@@ -193,9 +193,8 @@ public enum Skin {
 		int w = Math.min(210, right - left);
 		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
 	}
-	static void heartCracks(GuiGraphicsExtractor g, int x, int y, int look, int w, int step) {
-		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, HEART_CRACKS, x, y, look * 32, step * 32, w / 2, 16, w, 32, 192, 512);
-	}
+	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 0 = beating, 1 = whole, then smaller and smaller down to 7; every size is its own drawing. */
+	static void heart(GuiGraphicsExtractor g, int x, int y, int look, int size, float alpha) { g.blit(RenderPipelines.GUI_TEXTURED, HEARTS, x, y, size * 44, look * 44, 22, 22, 44, 44, 352, 528, Math.round(alpha * 255) << 24 | 0xFFFFFF); }
 	/** Small versions (9 x 9) of a few icons. False if there is none. */
 	public static boolean mini(GuiGraphicsExtractor g, Icon i, int x, int y) {
 		int n = switch (i) { case CHECK -> 0; case LOCK -> 1; case MENU -> 2; case CLOSE -> 3; case QUESTS -> 4; case RECIPES -> 5; case TRAVEL -> 6; case CHARACTER -> 7; default -> -1; };

@@ -69,18 +69,17 @@ public final class Bars {
 	}
 
 	/** numberWidth: how wide the number on the bar is, so stars and flames keep that spot free (0 = no number). */
-	public static void health(GuiGraphicsExtractor g, int x, int y, int seg, Style style, Look look, float part, int fadeStart, int numberWidth) {
-		draw(g, x, y, seg, style, look, ManaLook.DROP, part, drain(part, fadeStart), true, numberWidth);
+	public static void health(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, int numberWidth) {
+		draw(g, x, y, seg, look, ManaLook.DROP, part, drain(part, fadeStart), true, numberWidth);
 	}
 
-	public static void mana(GuiGraphicsExtractor g, int x, int y, int seg, Style style, ManaLook look, float part, int numberWidth) {
-		draw(g, x, y, seg, style, Look.ROSE, look, part, 0, false, numberWidth);
+	public static void mana(GuiGraphicsExtractor g, int x, int y, int seg, ManaLook look, float part, int numberWidth) {
+		draw(g, x, y, seg, Look.ROSE, look, part, 0, false, numberWidth);
 	}
 
-	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Style st, Look look, ManaLook mana, float part, float k, boolean hp, int numberWidth) {
+	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Look look, ManaLook mana, float part, float k, boolean hp, int numberWidth) {
 		part = Math.clamp(part, 0f, 1f);
 		int tier = hp ? look.ordinal() : mana.ordinal();
-		if (st == Style.HEARTS) { hearts(g, ox + width(seg) - 10 * step(seg), oy, step(seg), tier, part, k, hp); return; }
 
 		// dark glass, then the liquid of this level; it empties from the left and slowly flows
 		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 8;
@@ -105,18 +104,24 @@ public final class Bars {
 		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
 	}
 
-	/** Distance between two hearts in the row; closer together when there is little room. */
+	/** Distance between two hearts in a row; closer together when there is little room. */
 	static int step(int seg) { return Math.min(16, width(seg) / 10); }
 
-	/** Row of ten big hearts or drops in the design of your level. Empty ones stay as dark shapes. */
-	private static void hearts(GuiGraphicsExtractor g, int ox, int oy, int step, int tier, float part, float k, boolean hp) {
-		for (int i = 0; i < 10; i++) {
-			float f = Math.clamp(part * 10 - i, 0f, 1f);
-			int x = ox + i * step, y = oy + (hp ? 3 : 2), u = 128 + tier * 32, v = hp ? 0 : 32, w = f <= 0 ? 0 : f >= 1 ? 32 : 4 + 2 * Math.round(f * 12);
-			Skin.shadow(g, x, y, u, v);
-			Skin.vital(g, x, y, u, v, w, 32, 1);
-			if (hp) Skin.heartCracks(g, x, y, tier, w, Skin.broken(k));
-		}
+	/** Like Terraria's classic look: the heart you are losing shrinks and fades, lost ones are gone, and the last one left beats. */
+	static void hearts(GuiGraphicsExtractor g, int x, int y, int step, Look look, float part) {
+		for (int i = 0; i < 20; i++) one(g, x + i % 10 * step, y + i / 10 * 15, look.ordinal(), part * 20 - i, true);
+	}
+	/** Ten drops, below each other or in a row. They empty from the end. */
+	static void drops(GuiGraphicsExtractor g, int x, int y, int step, boolean down, ManaLook look, float part) {
+		for (int i = 0; i < 10; i++) one(g, down ? x : x + i * step, down ? y + i * step : y, 6 + look.ordinal(), part * 10 - i, false);
+	}
+	/** left: how much of this heart and the ones after it is still there. */
+	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, boolean beats) {
+		if (left <= .02f) return;
+		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
+		boolean last = beats && left <= 1.0001f;
+		if (last && System.currentTimeMillis() % 900 < 260) size = Math.max(0, size - 1);
+		Skin.heart(g, x - 3, y - 3, look, size, left >= .98f ? 1 : .45f + .55f * left);
 	}
 
 	static int mix(int a, int b, float k) {

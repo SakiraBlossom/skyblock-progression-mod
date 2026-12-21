@@ -145,7 +145,18 @@ def fills():
         if key=='e': A_(["..a...",".aba..","abbcba",".abba.","..a..."],dict(a='ffa53a',b='ffd860',c='fff6c0'),(5,27,48),3); A_(["ab.",".ab"],dict(a='ffa53a',b='ffd860'),(17,40),6)
         if key=='h': A_([".aa.","a..a","a..a",".aa."],dict(a='b8700e'),range(2,64,8),3); A_(["aa.","aa.","a.."],dict(a='fff0a8'),(12,45),1)
         if key=='b': A_([".a.a.","aabaa",".bcb.","aabaa",".a.a."],dict(a='ffe6f0',b='ffc2da',c='ffd84a'),(7,39),3); A_(["ab","b."],dict(a='ffe6f0',b='ffc2da'),(22,28,54),4)
-        if key in 'spc': A_(["..a..","..a..","aabaa","..a..","..a.."],dict(a='f4e6ff' if key!='p' else 'ffffff',b='ffffff'),(9,41),3); A_(["a"],dict(a='ffffff'),(3,20,26,33,52,58),5 if key!='c' else 4)
+        if key in 'sc': A_(["..a..","..a..","aabaa","..a..","..a.."],dict(a='f4e6ff' if key!='p' else 'ffffff',b='ffffff'),(9,41),3); A_(["a"],dict(a='ffffff'),(3,20,26,33,52,58),5 if key!='c' else 4)
+        if key=='p':                                    # light through crystal: slanted facets, soft hues that run into each other
+            st=['ff8fd2','c78bff','8a8cff','62b8ff','62ecea','8fd0ff','b08cff','f08cf0']
+            for x in range(64):
+                for y in range(10):
+                    u=(x+y*.8)%64; n=int(u//8); v=u%8; w=y+.0; up=w<9.5-v*1.25; b=mix(H(st[n]),H(st[(n+1)%8]),.0 if up else .5)
+                    c=mix(b,W,.34) if up and y<6 else b if up else mix(b,H('4a2aa8'),.34)
+                    if y>=8: c=mix(c,H('3a1c8c'),.38)
+                    if y==1: c=mix(c,W,.55)
+                    if int(abs(w-(9.5-v*1.25))*2)==0 and 1<y<8: c=mix(b,W,.7)
+                    o.p(x,y,c)
+            A_(["..a..",".bab.","aaaaa",".bab.","..a.."],dict(a='ffffff',b='ffe9fb'),(12,44),3); A_(["a"],dict(a='ffffff'),(3,25,34,57),6)
         if key=='c': A_([".aab.","abbcb",".cc.."],dict(a='ff9ade',b='d066e0',c='8a48d0'),(18,50),5)
         if key=='t': A_(["..aaa...",".ab.ba..","ab...b.a","........"],dict(a='e8fffa',b='9af0e4'),range(0,64,16),3)
         if key=='f': A_(["a.a.a",".aaa.","aabaa",".aaa.","a.a.a"],dict(a='ffffff',b='6ab4e8'),(8,40),3); A_(["a"],dict(a='ffffff'),(24,30,56),5)

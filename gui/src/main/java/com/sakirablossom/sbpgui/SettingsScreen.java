@@ -55,10 +55,17 @@ public final class SettingsScreen extends Screen {
 		// The preview slowly loses and regains health, so the fade is easy to see.
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
-		Bars.health(g, bx, top + 13, seg, c.style, shown, part, c.fadeStart, 0);
-		Bars.mana(g, bx, top + 39, seg, c.style, manaShown(), .9f, 0);
+		boolean hearts = c.style == Bars.Style.HEARTS;
+		if (hearts) {
+			int step = Bars.step(seg), hx = mid - 5 * step;
+			Bars.hearts(g, hx, top + 15, step, shown, part);
+			Bars.drops(g, hx, top + 47, step, false, manaShown(), .85f);
+		} else {
+			Bars.health(g, bx, top + 13, seg, shown, part, c.fadeStart, 0);
+			Bars.mana(g, bx, top + 39, seg, manaShown(), .9f, 0);
+		}
 		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 68, k.soft, k.dark);
-		center(g, "Cracks start at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
+		center(g, hearts ? "Cracks: only on the framed bars" : "Cracks start at " + c.fadeStart + "%", mid, top + 162, k.text, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }

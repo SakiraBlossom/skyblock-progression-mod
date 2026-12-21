@@ -95,6 +95,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitForScreen(SettingsScreen.class);
 			context.waitTicks(5);
 			context.takeScreenshot("6-settings");
+			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS); context.waitTicks(12); context.takeScreenshot("6-settings-hearts"); context.runOnClient(mc -> GuiMod.config().style = Bars.Style.FRAMED);
 			context.setScreen(() -> null);
 			context.runOnClient(mc -> { GuiMod.config().numbers = false; GuiMod.config().length = Bars.Length.NORMAL; mc.options.guiScale().set(3); mc.resizeGui(); });
 			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
@@ -117,6 +118,8 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
 			context.takeScreenshot("9-mana-hearts");
+			bar(world, "\u00A7c1,130/2,000\u2764     \u00A7b640/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-half");
+			bar(world, "\u00A7c90/2,000\u2764     \u00A7b1,500/1,500\u270E Mana"); context.waitTicks(40); context.takeScreenshot("9-hearts-last");
 			GuiMod.pretend = false;
 		}
 	}

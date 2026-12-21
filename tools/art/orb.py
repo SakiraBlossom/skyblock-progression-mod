@@ -20,7 +20,7 @@ def orb(i,mask):
             yy=y-5; row=min(9,max(0,yy)); c=f[row if 0<=yy<10 else (1 if yy<0 else 9),(x+34)%64,:3].copy() if 0<=yy<10 else (f[2,(x+34)%64,:3] if yy<0 else f[9,(x+34)%64,:3])
             base=f[3,60,:3]; k=(y-9.5)/10
             c=mix(ramp(base)[3],base,.35) if y<4 else base if y<9 else ramp(base)[1]*.5+base*.5 if y<14 else ramp(base)[1] if y<17 else ramp(base)[1]*.75
-            if i==5: hue=['e8435a','f0782a','f2bd2e','8fce4a','3fc28a','38bcd0','3f8df0','7a6bf0','b85fe0','f06ab0'][int((math.atan2(y-9.5,x-9.5)/TAU_+.5)*9.99)]; c=mix(H(hue),K,.12 if y<9 else .3)
+            if i==5: hue=['ff8fd2','ffc4ee','c8f0ff','62ecea','62b0ff','7c7cff','a878ff','e07cf0'][int(((math.atan2(y-9.5,x-9.5)/TAU_)+.5+1/16)*8)%8]; c=mix(H(hue),H('3a1c8c'),.10 if y<8 else .30 if y<14 else .5)
             if r>8.8 and x>6: c=mix(c,K,.35)
             d=min((math.hypot(x-a,y-b) for a,b in mask),default=9)
             if d<=1.5: c=mix(c,SH,.72)

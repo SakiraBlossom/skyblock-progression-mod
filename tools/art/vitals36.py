@@ -79,11 +79,13 @@ def h_star():
     c=lerpc([(0,'d9c2ff'),(.35,'9a6bf0'),(.7,'5a34c4'),(1,'2b1a78')],KL); h1,t=facet(HM,15,13,9,.3,3,.34,12); c=np.where(t[...,None],mix(c,H('c9a8ff'),.35),c); o=forge(HM,c,h1+dome(HM,2.5),s=1.0,extra=.6,cold=True,blur=.35)
     st=poly(N,N,[(15,5),(17,11),(23,13),(17,15),(15,22),(13,15),(7,13),(13,11)]); q=forge(st,lerpc([(0,'ffffff'),(.5,'ffe9a0'),(1,'ffb84a')],np.hypot(X-15,Y-13)/9),dome(st,3)*1.2,extra=.2); o=layer(o,q)
     [spark(o,*p) for p in((6,8,'d8c8ff',2),(26,6,'ffe9a0',2),(24,20,'c9a8ff',1),(10,22,'9ad8ff',1))]; return o
-def h_prism():
-    hue=(ang+2.6)/(2*np.pi); hue=hue%1; c=lerpc([(0,'fff38a'),(.16,'ff9a3a'),(.32,'ff3f6a'),(.46,'e03fc8'),(.6,'5a4af0'),(.74,'2fb8f0'),(.88,'4ae07a'),(1,'fff38a')],hue); h1,t=facet(HM,15,13,12,.1,3.2,.40,12); c=np.where(t[...,None],mix(c,W,.42),c); o=forge(HM,c,h1+dome(HM,2.5),s=1.0,extra=.7,blur=.35,cold=True)
-    cw=poly(N,N,[(6,1),(9,5),(12,0),(15,4),(18,0),(21,5),(24,1),(23,8),(7,8)]); b=forge(cw,lerpc([(0,'fff2b0'),(1,'e8a020')],Y/9),dome(cw,3)*1.2,extra=.2); o=layer(o,b)
-    for x,g in((10,'ff4a6a'),(16,'6af0ff'),(22,'ff4a6a')): o.px(int(x*Z),8,H(g))
-    [spark(o,*p) for p in((9,12,'fff6c0',2),(25,17,'ffc0f0',2),(17,25,'b0f0ff',1))]; return o
+def h_prism():       # a cut crystal: a bright table in the middle, eight sloping facets, each with its own calm hue
+    cx,cy=15,13; a=(np.arctan2(Y-cy,X-cx)/(2*np.pi)+.5+1/16)%1; k=(a*8).astype(int)%8
+    side=np.stack([H(z) for z in('ffb8e6','fff0fa','d8f6ff','6fe6f2','4f9cf6','6a5cf0','a24ce8','f06ac4')])[k]      # left, up-left, up, up-right, right, down-right, down, down-left
+    ro=(np.arctan2(Y-cy,X-cx)); kk=(np.floor(a*8)-.5+.5)/8*2*np.pi-np.pi; r=((X-cx)*np.cos(kk)+(Y-cy)*np.sin(kk)); t=r<4.6
+    fa=(a*8)%1; seam=((fa<.10)|(fa>.94))&~t; tb=np.where(((X-cx)+(Y-cy)<-1)[...,None],H('ffffff'),np.where(((X-cx)-(Y-cy)>1.5)[...,None],H('c8f4ff'),H('f4c4ff'))); c=np.where(t[...,None],tb,side); c=np.where(seam[...,None],mix(c,W,.45),c)
+    o=forge(HM,c,dome(HM,2.2)*.7,s=.7,extra=.3,blur=.3,gloss=.4,cold=True)
+    [spark(o,*p) for p in((25,6,'ffd6f6',2),(5,20,'c4f6ff',1.0) if 0 else (6,21,'c4f6ff',2))]; return o
 def dead(m):
     n=np.random.default_rng(3); ht=dome(m,8)*.9; c=lerpc([(0,'8a2a38'),(.5,'5a1424'),(1,'2a0a18')],KL); 
     cr=np.zeros((36,36),bool); 
