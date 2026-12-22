@@ -291,8 +291,9 @@ public final class Finders {
 				double sx = -(to.x * left.x() + to.y * left.y() + to.z * left.z()), sy = -(to.x * up.x() + to.y * up.y() + to.z * up.z()), len = Math.sqrt(sx * sx + sy * sy);
 				if (len < 1e-4) { sx = 0; sy = 1; len = 1; }
 				sx /= len; sy /= len;
-				double reach = 1 / Math.max(Math.abs(sx) / (W / 2.0 - 16), Math.abs(sy) / (H / 2.0 - 18));
-				float ex = (float) (W / 2.0 + sx * reach), ey = (float) (H / 2.0 + sy * reach);
+				double high = 36, low = H - 22, wide = W / 2.0 - 16, tall = (low - high) / 2;    // not over the hotbar and the bars at the top
+				double reach = 1 / Math.max(Math.abs(sx) / wide, Math.abs(sy) / tall);
+				float ex = (float) (W / 2.0 + sx * reach), ey = (float) ((high + low) / 2 + sy * reach);
 				marker(g, m, MarkerArt.PIN, ex, ey, 1f, true);
 				g.pose().pushMatrix();                                      // the small arrow outside the plate, pointing the way
 				g.pose().translate(ex, ey);
