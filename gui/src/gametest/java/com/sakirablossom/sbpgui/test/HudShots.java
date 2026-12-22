@@ -162,7 +162,12 @@ public final class HudShots implements FabricClientGameTest {
 			// the dungeon corner: Hypixel's map item, the team from the player list and the sidebar
 			world.getServer().runOnServer(sv -> {
 				var lv = sv.overworld();
-				var map = net.minecraft.world.item.MapItem.create(lv, 0, 0, (byte) 0, true, false);
+				var map = net.minecraft.world.item.MapItem.create(lv, 0, 0, (byte) 0, false, false);
+				// the marks Hypixel puts on its map: you as the frame mark, your living teammates as blue marks (a pixel of the map is one block here, and its middle is 0 0)
+				map.set(net.minecraft.core.component.DataComponents.MAP_DECORATIONS, net.minecraft.world.item.component.MapDecorations.EMPTY
+					.withDecoration("me", new net.minecraft.world.item.component.MapDecorations.Entry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME, -6, -6, 90f))
+					.withDecoration("mate1", new net.minecraft.world.item.component.MapDecorations.Entry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.BLUE_MARKER, 14, -26, 0f))
+					.withDecoration("mate2", new net.minecraft.world.item.component.MapDecorations.Entry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.BLUE_MARKER, -26, 14, 180f)));
 				var md = net.minecraft.world.item.MapItem.getSavedData(map, lv);
 				int[][] rooms = {{30, 30, 30}, {50, 30, 106}, {70, 30, 106}, {50, 50, 106}, {30, 50, 74}, {70, 50, 18}, {30, 70, 106}, {50, 70, 62}};
 				for (int[] rm : rooms) for (int yy = 0; yy < 16; yy++) for (int xx = 0; xx < 16; xx++) md.setColor(rm[0] + xx, rm[1] + yy, (byte) rm[2]);
@@ -175,6 +180,15 @@ public final class HudShots implements FabricClientGameTest {
 			String run = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTeam());
 			if (!run.equals("Notch:Berserk:1,234 Alex:Healer:dead Steve_VeryLong16:Archer:987 | 05m 12s | 45% | 7 (23.5%) | 3 | 2 | 3")) throw new AssertionError("The dungeon team was read wrong: " + run);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
+			// everyone's head is on the map: the two living teammates at Hypixel's marks, and you where you really stand (inside the room of your mark)
+			context.waitTicks(40);
+			String spots = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSpots());
+			System.out.println("SPOTS " + spots);
+			java.util.regex.Matcher sm = java.util.regex.Pattern.compile("^Notch:(\\d+),(\\d+) Steve_VeryLong16:(\\d+),(\\d+) Player0:(\\d+),(\\d+) exact$").matcher(spots);
+			int[] want = {78, 38, 38, 78, 58, 58}, slack = {1, 1, 1, 1, 11, 11};
+			boolean heads = sm.matches();
+			for (int q = 0; heads && q < 6; q++) heads = Math.abs(Integer.parseInt(sm.group(q + 1)) - want[q]) <= slack[q];
+			if (!heads) throw new AssertionError("The heads on the map are wrong: " + spots);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
 			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away at the Watcher");

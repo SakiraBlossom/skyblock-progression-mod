@@ -62,7 +62,7 @@ public final class SecretsShots implements FabricClientGameTest {
 					if (k != null) lv.setBlock(p.set(ax(x, z), b >> 16 & 255, az(x, z)), k.defaultBlockState(), 2);
 				}
 				// Hypixel's map: the green entrance, this room, a second room behind a door and a puzzle
-				var map = net.minecraft.world.item.MapItem.create(lv, 0, 0, (byte) 0, true, false);
+				var map = net.minecraft.world.item.MapItem.create(lv, 0, 0, (byte) 0, false, false);
 				var md = net.minecraft.world.item.MapItem.getSavedData(map, lv);
 				int[][] rooms = {{45, 5, 30}, {45, 25, 63}, {65, 25, 63}, {65, 45, 66}};
 				for (int[] rm : rooms) for (int yy = 0; yy < 16; yy++) for (int xx = 0; xx < 16; xx++) md.setColor(rm[0] + xx, rm[1] + yy, (byte) rm[2]);

@@ -42,10 +42,112 @@ public final class MenuShots implements FabricClientGameTest {
 			SimpleContainer c = new SimpleContainer(54);
 			for (int i = 0; i < 54; i++) c.setItem(i, item("black_stained_glass_pane", " "));
 			fill.accept(c);
+			board = c;
 			server.getPlayerList().getPlayers().getFirst().openMenu(new SimpleMenuProvider((id, inv, p) -> ChestMenu.sixRows(id, inv, c), Component.literal(title)));
 		});
 		context.waitForScreen(MenuScreen.class);
 		context.waitTicks(8);
+	}
+
+	// ---------- the experiments of the Experimentation Table, played by the test server ----------
+
+	/** The menu that is open, so the test server can change it like Hypixel does. */
+	private static SimpleContainer board;
+	private static final String[] NOTES = {"red", "orange", "yellow", "lime", "blue"};
+
+	private static void change(ClientGameTestContext context, TestSingleplayerContext world, int ticks, Consumer<SimpleContainer> how) {
+		world.getServer().runOnServer(server -> how.accept(board));
+		context.waitTicks(ticks);
+	}
+
+	private static ItemStack named(String id, String name, int count) { ItemStack st = item(id, name); st.setCount(count); return st; }
+
+	private static void chronomatron(SimpleContainer c) {
+		for (int i = 0; i < NOTES.length; i++) for (int row : new int[]{18, 27}) c.setItem(row + 2 + i, item(NOTES[i] + "_stained_glass", " "));
+		c.setItem(49, item("glowstone", "\u00A7aRemember the pattern!"));
+	}
+
+	/** One note lights up for a moment: its glass turns into glowing terracotta and back. */
+	private static void note(ClientGameTestContext context, TestSingleplayerContext world, String color) {
+		int col = 2 + Arrays.asList(NOTES).indexOf(color);
+		change(context, world, 5, c -> { for (int row : new int[]{18, 27}) { ItemStack st = item(color + "_terracotta", " "); st.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); c.setItem(row + col, st); } });
+		change(context, world, 4, c -> { for (int row : new int[]{18, 27}) c.setItem(row + col, item(color + "_stained_glass", " ")); });
+	}
+
+	private static void notes(ClientGameTestContext context, String want) {
+		String now = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Experiments.testState());
+		System.out.println("NOTES " + now);
+		if (!now.equals(want)) throw new AssertionError("The experiment notes should be " + want + " but are " + now);
+	}
+
+	private static void click(ClientGameTestContext context, int slot) { context.runOnClient(mc -> com.sakirablossom.sbpgui.Experiments.testClick(slot)); context.waitTicks(2); }
+
+	private static void experiments(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.getInput().setCursorPos(20, 1000);
+		// off until you switch it on
+		menu(context, world, "Chronomatron (Grand)", MenuShots::chronomatron);
+		notes(context, "off");
+		close(context);
+		context.runOnClient(mc -> GuiMod.config().experiments = true);
+
+		// Chronomatron: the notes play, then you repeat them
+		menu(context, world, "Chronomatron (Grand)", MenuShots::chronomatron);
+		String[] round = {"red", "blue", "red", "red", "lime"};
+		for (String n : round) note(context, world, n);
+		notes(context, "CHRONOMATRON|WATCH|red,blue,red,red,lime|0|sure");
+		change(context, world, 4, c -> c.setItem(49, item("clock", "\u00A7aTimer: \u00A7b5s")));
+		notes(context, "CHRONOMATRON|PLAY|red,blue,red,red,lime|0|sure");
+		context.takeScreenshot("x0-chronomatron");
+		click(context, 20); click(context, 33); click(context, 21);              // red, blue, and a wrong one that must not count
+		notes(context, "CHRONOMATRON|PLAY|red,blue,red,red,lime|2|sure");
+		context.takeScreenshot("x1-chronomatron-third-note");
+		// the next round plays everything again and one more
+		change(context, world, 4, c -> c.setItem(49, item("glowstone", "\u00A7aRemember the pattern!")));
+		for (String n : round) note(context, world, n);
+		note(context, world, "orange");
+		change(context, world, 4, c -> c.setItem(49, item("clock", "\u00A7aTimer: \u00A7b6s")));
+		notes(context, "CHRONOMATRON|PLAY|red,blue,red,red,lime,orange|0|sure");
+		// a round that doesn't fit the one before is marked as not sure
+		change(context, world, 4, c -> c.setItem(49, item("glowstone", "\u00A7aRemember the pattern!")));
+		note(context, world, "red"); note(context, world, "blue");
+		change(context, world, 4, c -> c.setItem(49, item("clock", "\u00A7aTimer: \u00A7b6s")));
+		notes(context, "CHRONOMATRON|PLAY|red,blue|0|unsure");
+		context.takeScreenshot("x2-chronomatron-not-sure");
+		close(context);
+
+		// Ultrasequencer: numbers show, hide, and you click them in order
+		int[] where = {12, 30, 19, 25, 14};
+		menu(context, world, "Ultrasequencer (Supreme)", c -> {
+			for (int i = 9; i <= 35; i++) if (i % 9 >= 1 && i % 9 <= 7) c.setItem(i, item("lime_stained_glass_pane", " "));
+			for (int i = 0; i < where.length; i++) c.setItem(where[i], named("pink_dye", "\u00A7a" + (i + 1), i + 1));
+			c.setItem(49, item("glowstone", "\u00A7aRemember the pattern!"));
+		});
+		notes(context, "ULTRASEQUENCER|WATCH|12,30,19,25,14|1");
+		context.takeScreenshot("x3-ultrasequencer-watch");
+		change(context, world, 4, c -> { for (int w : where) c.setItem(w, item("lime_stained_glass_pane", " ")); c.setItem(49, item("clock", "\u00A7aTimer: \u00A7b9s")); });
+		notes(context, "ULTRASEQUENCER|PLAY|12,30,19,25,14|1");
+		context.takeScreenshot("x4-ultrasequencer");
+		click(context, 12); click(context, 19); click(context, 30);                // 1, then 3 (too early, must not count), then 2
+		notes(context, "ULTRASEQUENCER|PLAY|12,30,19,25,14|3");
+		context.takeScreenshot("x5-ultrasequencer-third");
+		close(context);
+
+		// Superpairs: cards you turned are remembered
+		ItemStack book = item("enchanted_book", "\u00A79Sharpness VI", "\u00A77A reward."), bottle = item("experience_bottle", "\u00A7a+12k Enchanting Exp");
+		ItemStack down = item("cyan_stained_glass", "\u00A7aClick any button!"), second = item("cyan_stained_glass", "\u00A7aClick a second button!");
+		menu(context, world, "Superpairs (Supreme)", c -> { for (int i = 9; i <= 44; i++) if (i % 9 >= 1 && i % 9 <= 7) c.setItem(i, down.copy()); });
+		notes(context, "SUPERPAIRS|PLAY||0|0");
+		change(context, world, 4, c -> { c.setItem(10, book.copy()); c.setItem(20, bottle.copy()); });
+		change(context, world, 4, c -> { c.setItem(10, down.copy()); c.setItem(20, down.copy()); });
+		notes(context, "SUPERPAIRS|PLAY|10:KNOWN 20:KNOWN |2|0");
+		change(context, world, 4, c -> { c.setItem(11, book.copy()); c.setItem(12, second.copy()); });
+		notes(context, "SUPERPAIRS|PLAY|10:NOW 20:KNOWN |2|0");
+		context.takeScreenshot("x6-superpairs-partner-open");
+		change(context, world, 4, c -> { c.setItem(11, down.copy()); c.setItem(12, down.copy()); });
+		notes(context, "SUPERPAIRS|PLAY|10:PAIR1 11:PAIR1 20:KNOWN |3|1");
+		context.takeScreenshot("x7-superpairs-pair");
+		close(context);
+		context.runOnClient(mc -> GuiMod.config().experiments = false);
 	}
 
 	private static void pet(ClientGameTestContext context, String name, String icon) {
@@ -217,6 +319,8 @@ public final class MenuShots implements FabricClientGameTest {
 			menu(context, world, "Mining Collections", MenuShots::collection);
 			context.getInput().setCursorPos(700, 400); context.waitTicks(3);
 			context.takeScreenshot("b5-collection"); close(context);
+
+			experiments(context, world);
 
 			// Smaller screen, and does clicking really move items?
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); mc.gui.setScreen(new InventoryScreen(mc.player)); });

@@ -59,7 +59,7 @@ public final class Dungeon {
 	static void read(Minecraft mc) {
 		if (mc.getConnection() == null || mc.player == null) return;
 		MapItemSavedData d = data(mc);
-		if (d != null) paint(d);
+		if (d != null) { paint(d); anchor(mc, d); }
 		if (frozen) return;
 		List<PlayerInfo> all = new ArrayList<>(mc.getConnection().getListedOnlinePlayers());
 		all.sort(Comparator.comparing((PlayerInfo p) -> p.getTeam() == null ? "" : p.getTeam().getName()).thenComparing(p -> p.getProfile().name(), String.CASE_INSENSITIVE_ORDER));      // the order you see them in
@@ -68,7 +68,7 @@ public final class Dungeon {
 		feed(tab, Side.lines(mc), mc.player.getGameProfile().name());
 	}
 
-	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = ""; GHOSTS.clear(); last = null; }
+	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = ""; GHOSTS.clear(); last = null; unanchor(); }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
 	public static void chat(String text) {
@@ -127,6 +127,7 @@ public final class Dungeon {
 	private static MapItemSavedData data(Minecraft mc) {
 		ItemStack st = mc.player.getInventory().getItem(8);
 		MapId id = st.is(net.minecraft.world.item.Items.FILLED_MAP) ? st.get(DataComponents.MAP_ID) : null;
+		if (id != null && !id.equals(last)) unanchor();                   // a new run has a new map
 		if (id != null) last = id;
 		return last == null || mc.level == null ? null : MapItem.getSavedData(last, mc.level);
 	}
@@ -160,6 +161,75 @@ public final class Dungeon {
 		g.blit(RenderPipelines.GUI_TEXTURED, face, x, y, 40, 8, 8, 8, 8, 8, 64, 64);
 	}
 
+	// ---------- where you stand on the map ----------
+
+	private static final byte ENTRANCE = 30;
+	private static final Map<Long, Integer> VOTES = new HashMap<>();
+	private static final Map<String, float[]> GLIDE = new HashMap<>();
+	private static final List<String> SPOTS = new ArrayList<>();
+	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
+	private static long lastDraw = 0;
+
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); }
+
+	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
+	private static boolean grid(byte[] c) {
+		for (int y = 0; y < 112; y++) for (int x = 0; x < 112; x++) {
+			if (c[x + y * 128] != ENTRANCE || x > 0 && c[x - 1 + y * 128] == ENTRANCE || y > 0 && c[x + (y - 1) * 128] == ENTRANCE) continue;
+			int n = 0;
+			while (x + n < 128 && c[x + n + y * 128] == ENTRANCE) n++;
+			if (n == 16 || n == 18) { roomPx = n; phaseX = x % (n + 4); phaseY = y % (n + 4); return true; }
+		}
+		return false;
+	}
+
+	/**
+	 * Lines Hypixel's map up with the world, so your own head can follow you without the short wait the map has.
+	 * Rooms are 32 blocks apart, and your own mark on the map says which square you are in. The mark is a little late
+	 * when you run, so the answer it gives most often counts.
+	 */
+	private static void anchor(Minecraft mc, MapItemSavedData d) {
+		if (roomPx == 0 && !grid(d.colors)) return;
+		float[] self = null;
+		for (MapDecoration m : d.getDecorations()) if (m.type().value().equals(MapDecorationTypes.FRAME.value())) self = new float[]{m.x() / 2f + 64, m.y() / 2f + 64};
+		if (self == null) return;
+		int pitch = roomPx + 4;
+		double x = mc.player.getX(), z = mc.player.getZ();
+		int i = Math.floorDiv((int) Math.floor(x + 8.5), 32), j = Math.floorDiv((int) Math.floor(z + 8.5), 32);
+		double ex = self[0] + (i * 32 - 8 - x) * pitch / 32.0, ey = self[1] + (j * 32 - 8 - z) * pitch / 32.0;
+		int ox = phaseX + (int) Math.round((ex - phaseX) / pitch) * pitch - i * pitch, oy = phaseY + (int) Math.round((ey - phaseY) / pitch) * pitch - j * pitch;
+		int n = VOTES.merge((long) ox << 32 | oy & 0xFFFFFFFFL, 1, Integer::sum);
+		if (n > votes) { votes = n; originX = ox; originY = oy; }
+	}
+	/** Sure enough to draw you where you really stand. */
+	private static boolean exact() { return roomPx > 0 && votes >= 3; }
+
+	/** Hypixel moves the marks of your team in small jumps; this lets a head slide there instead. A big jump (a leap) is not slid. */
+	private static float[] glide(String key, float x, float y, float dt) {
+		float[] p = GLIDE.get(key);
+		if (p == null || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 24) { p = new float[]{x, y}; GLIDE.put(key, p); return p; }
+		float k = Math.min(1f, dt * 7f);
+		p[0] += (x - p[0]) * k; p[1] += (y - p[1]) * k;
+		return p;
+	}
+
+	/** One head on the map, with a small dot in front of it for the way that player looks. Places are in pixels of Hypixel's map. */
+	private static void spot(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int size, float k, String name, float mx, float my, float deg, int edge) {
+		float px = mx * k, py = my * k;
+		if (px < 0 || py < 0 || px > size || py > size) return;
+		SPOTS.add((name.isEmpty() ? "?" : name) + ":" + Math.round(mx) + "," + Math.round(my));
+		g.pose().pushMatrix();
+		g.pose().translate(x + px, y + py);
+		if (name.isEmpty()) g.fill(-2, -2, 2, 2, edge);
+		else {
+			double a = Math.toRadians(deg);
+			int tx = (int) Math.round(-Math.sin(a) * 7), ty = (int) Math.round(Math.cos(a) * 7);
+			g.fill(tx - 1, ty - 1, tx + 1, ty + 1, edge);
+			head(g, face(mc, name), -4, -4, edge);
+		}
+		g.pose().popMatrix();
+	}
+
 	/** Returns the y under the map. */
 	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y) {
 		MapItemSavedData d = data(mc);
@@ -173,33 +243,43 @@ public final class Dungeon {
 		g.pose().scale((float) n / s, (float) n / s);
 		g.blit(RenderPipelines.GUI_TEXTURED, MAP, 0, 0, 0, 0, 128, 128, 128, 128, 128, 128);
 		g.pose().popMatrix();
-		// the marks Hypixel puts on its map: you, and your teammates in the order of the player list
-		int i = 0;
-		List<Mate> alive = team.stream().filter(m -> !m.dead).toList();
-		for (MapDecoration m : d.getDecorations()) {
-			float px = (m.x() / 2f + 64) * n / s, py = (m.y() / 2f + 64) * n / s;
-			if (px < 0 || py < 0 || px > size || py > size) continue;
-			int cx = x + Math.round(px), cy = y + Math.round(py);
-			boolean self = m.type().value().equals(MapDecorationTypes.FRAME.value());
-			Mate mate = self || i >= alive.size() ? null : alive.get(i++);
-			String name = self ? me : mate == null ? "" : mate.name;
-			int edge = self ? 0xFFFFFFFF : 0xFF000000 | (mate == null ? 0x8C8494 : KINDS.getOrDefault(mate.kind, 0xBFB6C8));
-			if (name.isEmpty()) { g.fill(cx - 2, cy - 2, cx + 2, cy + 2, edge); continue; }
-			double a = Math.toRadians(m.rot() * 22.5);
-			int tx = cx + (int) Math.round(-Math.sin(a) * 7), ty = cy + (int) Math.round(Math.cos(a) * 7);
-			g.fill(tx - 1, ty - 1, tx + 1, ty + 1, edge);                  // which way they look
-			head(g, face(mc, name), cx - 4, cy - 4, edge);
-		}
-		// what an add-on knows about the rooms (how many secrets), in the top left corner of the room
+		// what an add-on knows about the rooms (how many secrets found), small, on the room. The heads come on top of it.
 		float half = Math.max(1, Math.round(s * .5f)) / (float) s;
 		for (Object[] l : Extras.labels()) {
 			float lx = ((Number) l[0]).floatValue() * n / s, ly = ((Number) l[1]).floatValue() * n / s;
 			if (lx < 0 || ly < 0 || lx > size - 3 || ly > size - 4) continue;
+			if (l.length > 4) {                                             // the add-on said how big the room is: put the text in its middle
+				float room = ((Number) l[4]).floatValue() * n / s, in = 2f * n / s;
+				lx += Math.max(0, (room - mc.font.width(String.valueOf(l[2])) * half) / 2f) - in;
+				ly += Math.max(0, (room - 7 * half) / 2f) - in;
+			}
 			g.pose().pushMatrix();
 			g.pose().translate(x + lx, y + ly);
 			g.pose().scale(half, half);
 			g.text(mc.font, String.valueOf(l[2]), 0, 0, (Integer) l[3], true);
 			g.pose().popMatrix();
+		}
+		// Where everyone is: the marks Hypixel puts on its map, you and then your team in the order of the player list.
+		// Your own head follows you exactly once the map is lined up with the world; your team stays where Hypixel's marks say.
+		int i = 0, extra = 0;
+		List<Mate> alive = team.stream().filter(m -> !m.dead).toList();
+		long now = System.nanoTime();
+		float dt = Math.clamp((now - lastDraw) / 1e9f, 0f, .1f), zoom = (float) n / s;
+		lastDraw = now;
+		boolean exact = exact();
+		SPOTS.clear();
+		for (MapDecoration m : d.getDecorations()) {
+			boolean self = m.type().value().equals(MapDecorationTypes.FRAME.value());
+			if (self && exact) continue;
+			Mate mate = self || i >= alive.size() ? null : alive.get(i++);
+			String name = self ? me : mate == null ? "" : mate.name;
+			float mx = m.x() / 2f + 64, my = m.y() / 2f + 64;
+			if (!self) { float[] p = glide(name.isEmpty() ? "#" + extra++ : name, mx, my, dt); mx = p[0]; my = p[1]; }
+			spot(g, mc, x, y, size, zoom, name, mx, my, m.rot() * 22.5f, self ? 0xFFFFFFFF : 0xFF000000 | (mate == null ? 0x8C8494 : KINDS.getOrDefault(mate.kind, 0xBFB6C8)));
+		}
+		if (exact) {
+			double pitch = roomPx + 4;
+			spot(g, mc, x, y, size, zoom, me, (float) (originX + (mc.player.getX() + 8) * pitch / 32.0), (float) (originY + (mc.player.getZ() + 8) * pitch / 32.0), mc.player.getYRot(), 0xFFFFFFFF);
 		}
 		return y + size + 7;
 	}
@@ -260,4 +340,6 @@ public final class Dungeon {
 	public static void testEnd() { frozen = false; leave(); }
 	public static String testTeam() { StringBuilder b = new StringBuilder(); for (Mate m : team) b.append(m.name).append(':').append(m.kind).append(':').append(m.dead ? "dead" : m.health).append(' '); return b.toString().trim() + " | " + time + " | " + cleared + " | " + secrets + " | " + crypts + " | " + deaths + " | " + puzzles.size(); }
 	public static boolean testMap() { return drawn; }
+	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
+	public static String testSpots() { return String.join(" ", SPOTS) + (exact() ? " exact" : ""); }
 }

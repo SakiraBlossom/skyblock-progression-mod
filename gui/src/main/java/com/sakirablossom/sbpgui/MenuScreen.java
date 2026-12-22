@@ -36,6 +36,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private Box box = new Box(0, 0, 0, 0);
 	private static final int MENU_Y = BAG_Y + BAG_H + 9;
 	private int cardsShown = -1, step = 24, base = 3;
+	/** Notes for the experiments, when this menu is one and you switched them on. */
+	private final Experiments notes;
 	/** Moves the menu down a little when the theme's art needs room above it. */
 	private int drop(int menuHeight) { return Math.clamp(height - 6 - MENU_Y - menuHeight, 0, Skin.now().reach()); }
 
@@ -47,6 +49,16 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		size = menu.getRowCount() * 9;
 		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : Gear.page(name) && size >= 45 ? Layout.GEAR : Layout.GRID;
 		quiet = layout == Layout.GEAR && Screens.asked();
+		notes = layout == Layout.GRID ? Experiments.of(name, menu) : null;
+	}
+
+	@Override
+	public void removed() { Experiments.close(notes); super.removed(); }
+
+	@Override
+	protected void extractSlot(GuiGraphicsExtractor g, Slot s, int mouseX, int mouseY) {
+		super.extractSlot(g, s, mouseX, mouseY);
+		if (notes != null && s.x != AWAY && s.index < size && !(s.container instanceof Inventory)) notes.mark(g, font, s);
 	}
 
 	/** The bars on the right may be covered by a wide menu; then they stay behind it. */
@@ -237,6 +249,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			}
 		}
 		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : layout == Layout.GEAR ? "Click gear to wear it" : name);
+		if (notes != null) notes.panel(g, font, box.x() + box.w() + 5, box.y() + 2, Math.min(132, width - box.w() - 12));
 	}
 
 	private void gears(GuiGraphicsExtractor g, int mx, int my) {
@@ -252,6 +265,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	@Override
 	protected void slotClicked(Slot s, int id, int button, net.minecraft.world.inventory.ContainerInput input) {
 		if (layout == Layout.GEAR && input == net.minecraft.world.inventory.ContainerInput.QUICK_MOVE) { input = net.minecraft.world.inventory.ContainerInput.PICKUP; button = 0; }
+		if (notes != null && s != null && s.index < size && !(s.container instanceof Inventory)) notes.clicked(s.index);
 		super.slotClicked(s, id, button, input);
 	}
 
