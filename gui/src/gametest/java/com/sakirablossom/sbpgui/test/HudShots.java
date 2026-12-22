@@ -421,7 +421,7 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("FINDERS " + found);
 			context.takeScreenshot(found.contains("| critters 5 | veilshrooms 1 | hives 1 |") ? "g3-critters" : "g3-critters-WRONG");
 			if (!found.contains("| critters 5 | veilshrooms 1 | hives 1 |")) throw new AssertionError("Five shy animals (not the red parrot), one veilshroom and one full hive, but: " + found);
-			world.getServer().runCommand("/kill @e[type=!player,distance=..20]");
+			world.getServer().runCommand("/execute at @a run kill @e[type=!player,distance=..25]"); context.waitTicks(25);
 			// the Safari: a green shulker is a hideonfloor there, and a name tag that says SPARKLING marks a sparkling critter
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testIsland("Safari"));
 			world.getServer().runCommand("/execute at @a run summon shulker ~-3 ~ ~7 {Color:13b," + still + "}");
@@ -446,7 +446,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("  LAPIS CORPSE LOOT!  ")); context.waitTicks(15);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| corpses 0 |")) throw new AssertionError("A looted corpse needs no marker, but: " + found);
-			world.getServer().runCommand("/kill @e[type=!player,distance=..20]");
+			world.getServer().runCommand("/execute at @a run kill @e[type=!player,distance=..25]"); context.waitTicks(25);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Finders.testIsland(null); GuiMod.config().findMining = false; });
 			context.runOnClient(mc -> GuiMod.config().findCritters = false);
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~-55 ~ ~-166 0 8"); context.waitTicks(15);
