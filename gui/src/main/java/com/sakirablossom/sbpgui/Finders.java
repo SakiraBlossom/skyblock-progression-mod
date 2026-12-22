@@ -4,22 +4,27 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.gizmos.GizmoProperties;
+import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,6 +48,8 @@ import org.joml.Vector3fc;
  * <ul>
  * <li>The Blaze puzzle of the dungeons: the blaze to shoot next (a blaze's head in a green frame), the one after it (a grey one) and a line between them.</li>
  * <li>The Three Weirdos puzzle of the dungeons: the chest of the one who tells the truth.</li>
+ * <li>The Tic Tac Toe puzzle: the square to take next, so you never lose.</li>
+ * <li>The Creeper Beams puzzle: a line between every two lanterns that belong together.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
@@ -214,6 +221,166 @@ public final class Finders {
 		out.add(new Mark(top(mc, weirdoChest), MarkerArt.CHEST));
 	}
 
+	// ---------- Tic Tac Toe ----------
+
+	private static BlockPos tttMove;
+	private static String ttt = "ttt none";
+	private static Map<BlockPos, Character> testPieces;
+
+	/** What stands in a frame of the board: X, O, or 0 when it is no piece. Hypixel shows a piece as a map in a frame; the color in the middle of the map tells which. */
+	private static char piece(Minecraft mc, ItemFrame f) {
+		if (testPieces != null) { Character c = testPieces.get(f.blockPosition()); return c == null ? 0 : c; }
+		ItemStack s = f.getItem();
+		if (!s.is(Items.FILLED_MAP)) return 0;
+		var id = f.getFramedMapId(s);
+		var data = id == null ? null : mc.level.getMapData(id);
+		if (data == null) return 0;
+		int mid = data.colors[8256] & 0xFF;
+		return mid == 114 ? 'X' : mid == 33 ? 'O' : 0;
+	}
+
+	private static final int[][] ROWS_OF_THREE = {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}, {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, {0, 4, 8}, {2, 4, 6}};
+	private static char winner(char[] b) {
+		for (int[] l : ROWS_OF_THREE) if (b[l[0]] != ' ' && b[l[0]] == b[l[1]] && b[l[1]] == b[l[2]]) return b[l[0]];
+		return 0;
+	}
+	/** How a board ends when both play as well as they can: 1 you (O) win, 0 a draw, -1 you lose. mine: it is your turn. */
+	private static int ending(char[] b, boolean mine) {
+		char w = winner(b);
+		if (w != 0) return w == 'O' ? 1 : -1;
+		int best = mine ? -2 : 2;
+		for (int i = 0; i < 9; i++) if (b[i] == ' ') {
+			b[i] = mine ? 'O' : 'X';
+			int e = ending(b, !mine);
+			b[i] = ' ';
+			best = mine ? Math.max(best, e) : Math.min(best, e);
+		}
+		return best == -2 || best == 2 ? 0 : best;
+	}
+	/** The square to take now (0 to 8, row by row from the top left), or -1 when the board is full. */
+	static int bestMove(char[] b) {
+		int at = -1, best = -2;
+		for (int i = 0; i < 9; i++) if (b[i] == ' ') {
+			b[i] = 'O';
+			int e = ending(b, false);
+			b[i] = ' ';
+			if (e > best) { best = e; at = i; }
+		}
+		return at;
+	}
+
+	/**
+	 * The board hangs on a wall, three by three: a square holds a piece (a frame) or is still free (a button to press).
+	 * The puzzle moves first, so it is your turn whenever an odd number of pieces is on the board.
+	 */
+	private static void ticTacToe(Minecraft mc, List<Mark> out) {
+		if (tick % 5 == 2) {
+			tttMove = null; ttt = "ttt none";
+			List<ItemFrame> frames = mc.level.getEntitiesOfClass(ItemFrame.class, mc.player.getBoundingBox().inflate(16), f -> piece(mc, f) != 0);
+			if (!frames.isEmpty()) {
+				Direction face = frames.getFirst().getDirection();
+				BlockPos first = frames.getFirst().blockPosition();
+				boolean alongX = face.getAxis() == Direction.Axis.Z;                 // frames that look along z hang on a wall that runs along x
+				Map<BlockPos, Character> squares = new HashMap<>();
+				if (face.getAxis() != Direction.Axis.Y) {
+					for (ItemFrame f : frames) {
+						BlockPos p = f.blockPosition();
+						if (f.getDirection() == face && (alongX ? p.getZ() == first.getZ() : p.getX() == first.getX()) && p.distManhattan(first) <= 4) squares.put(p, piece(mc, f));
+					}
+					for (int dy = -2; dy <= 2; dy++) for (int da = -2; da <= 2; da++) {
+						BlockPos p = alongX ? first.offset(da, dy, 0) : first.offset(0, dy, da);
+						if (!squares.containsKey(p) && mc.level.getBlockState(p).is(BlockTags.BUTTONS)) squares.put(p, ' ');
+					}
+				}
+				int lowY = Integer.MAX_VALUE, highY = Integer.MIN_VALUE, lowA = Integer.MAX_VALUE, highA = Integer.MIN_VALUE;
+				for (BlockPos p : squares.keySet()) { int a = alongX ? p.getX() : p.getZ(); lowY = Math.min(lowY, p.getY()); highY = Math.max(highY, p.getY()); lowA = Math.min(lowA, a); highA = Math.max(highA, a); }
+				if (squares.size() == 9 && highY - lowY == 2 && highA - lowA == 2) {
+					char[] board = new char[9];
+					BlockPos[] where = new BlockPos[9];
+					int pieces = 0;
+					for (Map.Entry<BlockPos, Character> e : squares.entrySet()) {
+						int i = (highY - e.getKey().getY()) * 3 + (alongX ? e.getKey().getX() : e.getKey().getZ()) - lowA;
+						board[i] = e.getValue(); where[i] = e.getKey();
+						if (e.getValue() != ' ') pieces++;
+					}
+					ttt = "ttt " + pieces;
+					if (pieces % 2 == 1 && winner(board) == 0) {
+						int move = bestMove(board);
+						if (move >= 0) { tttMove = where[move]; ttt += " move " + move / 3 + "," + move % 3; }
+					}
+				}
+			}
+		}
+		if (tttMove != null) out.add(new Mark(new Vec3(tttMove.getX() + .5, tttMove.getY() + .8, tttMove.getZ() + .5), MarkerArt.MOVE));
+	}
+
+	/** For the tests: which piece the frame at a place holds. */
+	public static void testPieces(Map<BlockPos, Character> pieces) { testPieces = pieces; }
+
+	// ---------- Creeper Beams ----------
+
+	private static final int[] BEAM_COLORS = {0xFFFF8A2A, 0xFF7CF0A0, 0xFFE08CFF, 0xFF5CE1E6};
+	private static List<BlockPos[]> beams = List.of();
+	private static String beamState = "beams none";
+
+	private static Vec3 middle(BlockPos p) { return new Vec3(p.getX() + .5, p.getY() + .5, p.getZ() + .5); }
+
+	/** How far a point is from the straight line between two others (only the piece between them counts). */
+	private static double miss(Vec3 point, Vec3 a, Vec3 b) {
+		Vec3 ab = b.subtract(a);
+		double t = Math.clamp(point.subtract(a).dot(ab) / Math.max(1e-6, ab.lengthSqr()), 0, 1);
+		return point.distanceTo(a.add(ab.scale(t)));
+	}
+
+	/**
+	 * A creeper stands in the middle of the room and sea lanterns hang around it. Two lanterns belong together when the straight line
+	 * between them goes through the creeper. A lantern that has been hit turns into prismarine; a pair of two prismarines is done.
+	 * Each open pair gets a line and two frames in a color of its own.
+	 */
+	private static void creeperBeams(Minecraft mc, boolean everywhere) {
+		if (tick % 20 == 7) {
+			beams = List.of(); beamState = "beams none";
+			Creeper creeper = null;
+			for (Creeper c : mc.level.getEntitiesOfClass(Creeper.class, mc.player.getBoundingBox().inflate(40))) if (creeper == null || c.distanceToSqr(mc.player) < creeper.distanceToSqr(mc.player)) creeper = c;
+			if (creeper != null) {
+				Vec3 mid = creeper.getBoundingBox().getCenter();
+				BlockPos o = creeper.blockPosition();
+				List<BlockPos> lanterns = new ArrayList<>();
+				for (BlockPos p : BlockPos.betweenClosed(o.offset(-15, -8, -15), o.offset(15, 12, 15))) {
+					BlockState s = mc.level.getBlockState(p);
+					if (s.is(Blocks.SEA_LANTERN) || s.is(Blocks.PRISMARINE)) lanterns.add(p.immutable());
+				}
+				if (lanterns.size() >= 2 && lanterns.size() <= 40) {
+					record Line(BlockPos a, BlockPos b, double miss) {}
+					List<Line> all = new ArrayList<>();
+					for (int i = 0; i < lanterns.size(); i++) for (int j = i + 1; j < lanterns.size(); j++) {
+						double m = miss(mid, middle(lanterns.get(i)), middle(lanterns.get(j)));
+						if (m < 1.5) all.add(new Line(lanterns.get(i), lanterns.get(j), m));
+					}
+					all.sort(Comparator.comparingDouble(Line::miss));
+					List<BlockPos[]> picked = new ArrayList<>();
+					java.util.Set<BlockPos> used = new java.util.HashSet<>();
+					for (Line l : all) {
+						if (used.contains(l.a()) || used.contains(l.b())) continue;
+						picked.add(new BlockPos[]{l.a(), l.b()}); used.add(l.a()); used.add(l.b());
+						if (picked.size() == 4) break;
+					}
+					beams = picked;
+				}
+			}
+		}
+		int open = 0;
+		for (int i = 0; i < beams.size(); i++) {
+			BlockPos a = beams.get(i)[0], b = beams.get(i)[1];
+			if (mc.level.getBlockState(a).is(Blocks.PRISMARINE) && mc.level.getBlockState(b).is(Blocks.PRISMARINE)) continue;
+			open++;
+			int color = BEAM_COLORS[i % BEAM_COLORS.length];
+			GizmoProperties[] parts = {Gizmos.line(middle(a), middle(b), color, 3f), Gizmos.cuboid(new AABB(a).inflate(.03), GizmoStyle.stroke(color, 3f)), Gizmos.cuboid(new AABB(b).inflate(.03), GizmoStyle.stroke(color, 3f))};
+			if (everywhere) for (GizmoProperties g : parts) g.setAlwaysOnTop();
+		}
+		if (!beams.isEmpty()) beamState = "beams " + open + "/" + beams.size();
+	}
+
 	/** Once per game tick: works out where the markers are. They are drawn with every picture of the game, so they stay steady while you move. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
@@ -224,7 +391,8 @@ public final class Finders {
 		List<Mark> out = new ArrayList<>();
 		Vec3[] line = null;
 
-		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); } else { puzzle = ""; weirdo = ""; weirdoChest = null; }
+		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); }
+		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; }
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
@@ -392,6 +560,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }

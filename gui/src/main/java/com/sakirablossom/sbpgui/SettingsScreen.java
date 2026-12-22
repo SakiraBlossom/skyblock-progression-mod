@@ -59,7 +59,7 @@ public final class SettingsScreen extends Screen {
 			}
 			case FINDERS -> {
 				String risk = " It only shows a marker; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
-				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. Blaze: a blaze marker in a green frame over the blaze to shoot next, a grey one over the blaze after it, and a line between them. Three Weirdos: a chest marker over the chest of the one who tells the truth." + risk);
+				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. Blaze: a blaze marker in a green frame over the blaze to shoot next, a grey one over the blaze after it, and a line between them. Three Weirdos: a chest marker over the chest of the one who tells the truth. Tic Tac Toe: a marker on the square to take next. Creeper Beams: a colored line between every two lanterns that belong together." + risk);
 				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a marker with the glowing mushroom over the mushrooms that glitter right now." + risk);
 				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a bug marker where an invisibug's sparks were seen last." + risk);
 				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a marker with the lushlilac item over lushlilacs and one with the sea lumies item over fully grown sea lumies near you." + risk);

@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * The pictures of the finders' markers. Every kind of thing that is tracked has a picture of its own, drawn by us to show what the
  * thing is: a blaze's head with its rods (bright for the one to shoot now, grey for the one after), a mushroom with rays of light,
- * a bug you can only half see with its sparks, a bush full of lilac berries, a glowing sea cucumber, a chest for the puzzle chest to open.
+ * a bug you can only half see with its sparks, a bush full of lilac berries, a glowing sea cucumber, a chest for the puzzle chest to open, a ring for your next move in Tic Tac Toe.
  * <p>
  * The same picture can be shown in two looks: on a dark plate with an arrow under it (pin), or on its own with a dark edge and a
  * small arrow (picture).
@@ -17,12 +17,12 @@ import java.util.List;
 final class MarkerArt {
 	private MarkerArt() {}
 
-	static final int BLAZE = 0, BLAZE_AFTER = 1, MUSHROOM = 2, BUG = 3, LILAC = 4, LUMIE = 5, CHEST = 6, KINDS = 7;
+	static final int BLAZE = 0, BLAZE_AFTER = 1, MUSHROOM = 2, BUG = 3, LILAC = 4, LUMIE = 5, CHEST = 6, MOVE = 7, KINDS = 8;
 	static final int PIN = 0, PICTURE = 1, LOOKS = 2;
 	static final String[] LOOK_NAMES = {"Pin", "Picture"};
 	static final int W = 13;
 	/** The color of each kind's frame and arrow. */
-	static final int[] FRAME = {0xFF57E05A, 0xFFE9E6F0, 0xFFFFE14A, 0xFF7CF0A0, 0xFFE08CFF, 0xFF5CE1E6, 0xFF57E05A};
+	static final int[] FRAME = {0xFF57E05A, 0xFFE9E6F0, 0xFFFFE14A, 0xFF7CF0A0, 0xFFE08CFF, 0xFF5CE1E6, 0xFF57E05A, 0xFF57E05A};
 
 	/** The pin. F: the frame in the kind's color. D: the dark plate. d: the dark edge of the arrow. */
 	private static final String[] PIN_ROWS = {
@@ -39,13 +39,14 @@ final class MarkerArt {
 		{".o.....ok", "..o...o..", "...o.o...", ".o.fff.o.", "o.ofefo.o", "...fff...", ".o.fff.o.", "o..o.o..o", "k...k...."},
 		{"..gglgg..", ".gpqgggl.", "ggppglggg", "glgggpqgg", "ggpqgppgk", "kgppggggk", ".kgggkgk.", "...ktk...", "...ttt..."},
 		{"......cc.", ".....ccyc", "....cyccc", "...ccccck", "..cycckk.", ".ccccck..", "ccyckk...", "ccckk....", ".kk......"},
-		{".........", ".ttttttt.", "tbbbbbbbt", "tbbbbbbbt", "tttgggttt", "tbbgygbbt", "tbbbbbbbt", "tbbbbbbbt", ".ttttttt."}};
-	private static final String[] LETTERS = {"aber", "aber", "awcsg", "ofek", "glkpqt", "cky", "tbgy"};
+		{".........", ".ttttttt.", "tbbbbbbbt", "tbbbbbbbt", "tttgggttt", "tbbgygbbt", "tbbbbbbbt", "tbbbbbbbt", ".ttttttt."},
+		{"..ooooo..", ".ohhhooo.", "oh.....oo", "oh.....oo", "oo.....oo", "oo.....oo", "oo.....oo", ".ooooooo.", "..ooooo.."}};
+	private static final String[] LETTERS = {"aber", "aber", "awcsg", "ofek", "glkpqt", "cky", "tbgy", "oh"};
 	private static final int[][] COLORS = {
 		{0xFFF2B21D, 0xFFFFE272, 0xFF5A2A0C, 0xFFFF8A2A}, {0xFF9D98AB, 0xFFD9D5E4, 0xFF3A3644, 0xFF7F7A8E},
 		{0xFFE5484D, 0xFFFFF3A0, 0xFF9B2C30, 0xFFF1E4C3, 0xFFFFE14A},
 		{0xFF7CF0A0, 0xFF2F6B4C, 0xFFEFFFF5, 0xFFFFF3A0}, {0xFF4FA83D, 0xFF8FD86A, 0xFF2F7A2E, 0xFFC77DFF, 0xFFF0D4FF, 0xFF7A5230},
-		{0xFF5FA03C, 0xFF35602A, 0xFFF4FFB0}, {0xFF6B4423, 0xFFB07A3A, 0xFFF2C94E, 0xFFFFF3A0}};
+		{0xFF5FA03C, 0xFF35602A, 0xFFF4FFB0}, {0xFF6B4423, 0xFFB07A3A, 0xFFF2C94E, 0xFFFFF3A0}, {0xFF6EB5FF, 0xFFCFE6FF}};
 	private static final int DARK = 0xF21B1622, EDGE = 0xFF17121C;
 
 	/** The color of one dot of a kind's own picture (9 by 9), or 0 where it is empty. */

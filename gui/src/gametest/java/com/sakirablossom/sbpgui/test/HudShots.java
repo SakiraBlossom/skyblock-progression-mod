@@ -333,6 +333,31 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(5);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.endsWith("| chest none")) throw new AssertionError("A solved puzzle needs no marker, but: " + found);
+			// Tic Tac Toe: a board on a wall, two X in the top row and one O. The only move that doesn't lose is the square that blocks the row
+			world.getServer().runCommand("/execute at @a run fill ~-7 ~1 ~5 ~-5 ~3 ~5 stone");
+			int[][] frames = {{-7, 3}, {-6, 3}, {-6, 2}};
+			for (int x = -7; x <= -5; x++) for (int y = 1; y <= 3; y++) {
+				boolean frame = false;
+				for (int[] f : frames) if (f[0] == x && f[1] == y) frame = true;
+				world.getServer().runCommand("/execute at @a run " + (frame ? "summon item_frame ~" + x + " ~" + y + " ~4 {Facing:2b}" : "setblock ~" + x + " ~" + y + " ~4 stone_button[face=wall,facing=north]"));
+			}
+			context.runOnClient(mc -> { var me = mc.player.blockPosition(); com.sakirablossom.sbpgui.Finders.testPieces(java.util.Map.of(me.offset(-7, 3, 4), 'X', me.offset(-6, 3, 4), 'X', me.offset(-6, 2, 4), 'O')); });
+			// Creeper Beams: a creeper with two pairs of lanterns across it and one lantern that belongs to no pair
+			world.getServer().runCommand("/execute at @a run summon creeper ~8 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
+			for (String at : new String[]{"~2 ~1 ~-8", "~14 ~1 ~-8", "~8 ~1 ~-14", "~8 ~1 ~-2", "~13 ~4 ~-5"}) world.getServer().runCommand("/execute at @a run setblock " + at + " sea_lantern");
+			context.waitTicks(45);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			if (!found.contains("| ttt 3 move 0,2 |")) throw new AssertionError("Tic Tac Toe: with two X in the top row the move must be the third square of that row, but: " + found);
+			if (!found.contains("| beams 2/2 |")) throw new AssertionError("Creeper Beams: two pairs of lanterns lie across the creeper, the fifth lantern belongs to none, but: " + found);
+			context.takeScreenshot("f7-tic-tac-toe");
+			world.getServer().runCommand("/execute at @a run setblock ~2 ~1 ~-8 prismarine"); world.getServer().runCommand("/execute at @a run setblock ~14 ~1 ~-8 prismarine");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ -135 -5"); context.waitTicks(30);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.contains("| beams 1/2 |")) throw new AssertionError("Creeper Beams: a pair that was hit (both prismarine) is done, but: " + found);
+			context.takeScreenshot("f8-creeper-beams");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 8"); world.getServer().runCommand("/kill @e[type=creeper]"); world.getServer().runCommand("/kill @e[type=item_frame]");
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testPieces(null)); context.waitTicks(10);
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });
 			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
 
