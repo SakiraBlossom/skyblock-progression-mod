@@ -10,7 +10,8 @@ import java.util.List;
  * red blood door), and which rooms nobody has been in yet (Hypixel's grey squares).
  * <p>
  * There are two looks. Stone: brick floors, raised walls lit from the top left, doorways through the walls, locked doors as a gate of bars.
- * Ink: flat colors, cut corners, a thick outline, thin paths between the rooms.
+ * Ink: like a map drawn by hand on parchment: a dark ink line that wobbles and changes its width, a thin wash of watercolor that
+ * pools at the edges, hatching on the shadow side, corridors as two ink lines, locked doors scribbled over.
  * <p>
  * It only reads the picture of the map item Hypixel gives you. Nothing is added that the picture doesn't show.
  * The small signs on top (question mark, lock, check mark) are not painted in here: the map can turn, and they must stay upright,
@@ -110,7 +111,7 @@ final class MapArt {
 			if (joinRight[n] && joinRight[n + cols] && joinDown[n] && joinDown[n + 1]) own(x + size, y + size, x + size + 4, y + size + 4, base[n]);
 		}
 
-		if (look == INK) round(5);
+		if (look == INK) round(3);
 		distances();
 		if (look == STONE) { rooms(look); for (int[] d : doors) door(look, d); }             // a doorway cuts through the wall
 		else { for (int[] d : doors) door(look, d); rooms(look); }                            // a path ends under the room's outline
@@ -157,22 +158,57 @@ final class MapArt {
 		return switch (o) { case ENTRANCE -> 0xFF3FA34D; case ROOM -> 0xFF8A5A32; case PUZZLE -> 0xFF9B5DE5; case TRAP -> 0xFFE8873A; case MINIBOSS -> 0xFFE9C64A; case FAIRY -> 0xFFF08FB6; case BLOOD -> 0xFFC8323A; default -> 0xFF414148; };
 	}
 
+	/** A number from 0 to 1 that is always the same for the same place: the unevenness of a hand and of paper. */
+	private static float grain(int x, int y) {
+		int h = x * 374761393 + y * 668265263;
+		h = (h ^ h >>> 13) * 1274126177;
+		return ((h ^ h >>> 16) & 0xFFFF) / 65535f;
+	}
+	/** The same, but changing slowly from place to place (in patches about that many dots wide). */
+	private static float drift(int x, int y, int patch) {
+		int gx = Math.floorDiv(x, patch), gy = Math.floorDiv(y, patch);
+		float fx = (x - gx * patch) / (float) patch, fy = (y - gy * patch) / (float) patch;
+		fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+		float top = grain(gx, gy) + (grain(gx + 1, gy) - grain(gx, gy)) * fx, low = grain(gx, gy + 1) + (grain(gx + 1, gy + 1) - grain(gx, gy + 1)) * fx;
+		return top + (low - top) * fy;
+	}
+	private static int blend(int a, int b, float t) {
+		t = Math.clamp(t, 0f, 1f);
+		int r = Math.round((a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * t), g = Math.round((a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * t), bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+		return 0xFF000000 | r << 16 | g << 8 | bl;
+	}
+	private static final int PAPER = 0xFFE2D2AE, INK_DARK = 0xFF2A1C12, INK_DRY = 0xFF5A4330;
+
 	private void rooms(int look) {
 		for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) {
 			int o = owner[x + y * S], d = dist[x + y * S], col;
 			if (o == 0) continue;
+			if (look == INK) { argb[x + y * S] = inked(x, y, o, d); continue; }
 			if (o == UNKNOWN) {                                        // nobody has been here: a dim plate with a dotted edge
-				boolean dash = (x + y) / 3 % 2 == 0;
-				argb[x + y * S] = look == INK ? (d <= 2 ? (dash ? 0xFFB9B4C6 : 0) : 0x30181820) : d == 1 ? (dash ? 0xFFA9A9B8 : 0x8023232C) : 0x8023232C;
+				argb[x + y * S] = d == 1 ? ((x + y) / 3 % 2 == 0 ? 0xFFA9A9B8 : 0x8023232C) : 0x8023232C;
 				continue;
 			}
-			int fill = tint(o);
-			if (look == STONE) {                                       // a dark wall, a bevel lit from the top left, a floor of flagstones
-				boolean lit = own(x, y - 4) != o || own(x - 4, y) != o, joint = y % 16 == 3 || (y / 16 % 2 == 0 ? x % 16 == 3 : x % 16 == 11);
-				col = d <= 2 ? shade(fill, -.62f) : d <= 4 ? (lit ? shade(fill, .34f) : shade(fill, -.34f)) : joint ? shade(fill, -.15f) : fill;
-			} else col = d <= 3 ? shade(fill, -.58f) : d == 4 && own(x, y - 4) != o ? shade(fill, .28f) : fill;      // flat, a thick outline in the room's own dark tone, a light line under the top edge
+			int fill = tint(o);                                        // stone: a dark wall, a bevel lit from the top left, a floor of flagstones
+			boolean lit = own(x, y - 4) != o || own(x - 4, y) != o, joint = y % 16 == 3 || (y / 16 % 2 == 0 ? x % 16 == 3 : x % 16 == 11);
+			col = d <= 2 ? shade(fill, -.62f) : d <= 4 ? (lit ? shade(fill, .34f) : shade(fill, -.34f)) : joint ? shade(fill, -.15f) : fill;
 			argb[x + y * S] = col;
 		}
+	}
+
+	/** One dot of a room drawn by hand in ink and watercolor. */
+	private int inked(int x, int y, int o, int d) {
+		float in = d - drift(x, y, 9) * 2.2f;                         // the hand strays a little from the straight edge
+		if (in <= 0) return 0;
+		float line = 2f + drift(x + 77, y + 31, 13) * 1.8f;           // and the line is not the same width everywhere
+		if (o == UNKNOWN) return in <= 1.6f && (x + y) / 4 % 2 == 0 ? 0xFFA79C88 : 0x24181820;      // nobody has been here: only pencilled in
+		if (in <= line) return grain(x / 2, y / 2) > .86f ? INK_DRY : INK_DARK;
+		int k = (int) line + 7;
+		boolean lit = own(x, y - k) != o || own(x - k, y) != o, shadow = own(x, y + k) != o || own(x + k, y) != o;
+		float wash = .50f + drift(x + 5, y + 9, 17) * .22f + (in < line + 4 ? .16f : 0) - (lit && !shadow ? .20f : 0);       // watercolor: blotchy, pooling at the line, thin where the light falls
+		int col = blend(PAPER, tint(o), wash);
+		col = blend(col, 0xFF000000, (grain(x, y) - .5f) * .05f + .025f);                                                         // paper grain
+		if (shadow && !lit && in < line + 8 && (x + y) % 5 == 0 && drift(x, y, 6) > .3f) col = blend(col, INK_DARK, .55f);       // hatching on the shadow side
+		return col;
 	}
 
 	private void door(int look, int[] d) {
@@ -188,9 +224,14 @@ final class MapArt {
 				else if (side < 2) col = shade(tint(ROOM), -.62f);
 				else if (gate) col = run % 4 < 2 ? bar : iron;
 				else col = run == 4 || run == len - 5 ? shade(floor, -.28f) : side == 2 && a < th / 2 ? shade(floor, .2f) : floor;
-			} else {                                                   // a thin path in ink; a locked one is dark iron or dark red; one to an unseen room is only dots
-				if (kind == 'U') { if (side < 2 && dash) argb[x + y * S] = 0xFFB9B4C6; continue; }
-				col = side < 2 ? 0xFF2A2230 : gate ? (kind == 'B' ? 0xFF8E1B22 : 0xFF4A4A5A) : 0xFFE0C9A0;
+			} else {                                                   // a corridor as two ink lines on paper; a locked one is scribbled over (red wash for the blood door); one to an unseen room is only pencil dashes
+				if (kind == 'U') { if (side < 2 && run / 4 % 2 == 0) argb[x + y * S] = 0xFFA79C88; continue; }
+				float edge = 1.4f + drift(x + 13, y + 57, 7) * 1.2f;
+				if (side < edge) col = grain(x / 2, y / 2) > .86f ? INK_DRY : INK_DARK;
+				else {
+					col = blend(PAPER, kind == 'B' ? tint(BLOOD) : kind == 'L' ? 0xFF6E6A78 : tint(ROOM), kind == 'N' ? .16f : .55f);
+					if (gate && ((run + a) % 4 == 0 || (run - a + 64) % 4 == 0)) col = blend(col, INK_DARK, .8f);
+				}
 			}
 			argb[x + y * S] = col;
 		}
