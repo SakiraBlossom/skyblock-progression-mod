@@ -8,6 +8,14 @@ Copyright 2021 Quantizr(_risk), licensed under the GPL-3.0. See `attribution.md`
 
 `index.txt` is a plain list of the file names and was added for this mod.
 
+For three dungeon puzzles (Quiz, Ice Path, Water Board) this mod also uses facts from Skyblocker
+(its classes `Trivia`, `IcePath`, `Waterboard` and `WaterboardOneFlow`): where the answers, the board
+and the levers are inside their rooms, which answers of the quiz are right, and how the four boards
+of the Water Board are told apart. The file `../watertimes.json` (the moments at which to pull each
+lever of the Water Board) is copied unchanged from Skyblocker
+(`src/main/resources/assets/skyblocker/dungeons/watertimes.json`), LGPL-3.0.
+The code that uses these facts (`Puzzles.java`) was written for this mod.
+
 Because of these licenses, this whole add-on mod is licensed under the GNU General Public License,
 version 3. The full text is in the file `LICENSE_skyblock-progression-secrets` in the .jar and in
 `secrets/LICENSE` in the source: https://github.com/SakiraBlossom/skyblock-progression-mod

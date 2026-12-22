@@ -40,6 +40,15 @@ public final class Dungeon {
 	private static final Pattern SIDE = Pattern.compile("^\\[(\\w)] (\\w{2,16}) (?:([\\d,.]+[kKmM]?) ?\\u2764|(DEAD))");
 	private static final Pattern PUZZLE = Pattern.compile("^(.+?): \\[(.)](?: .*)?$");
 	private static final Pattern GHOST = Pattern.compile("^\\u2620 (\\w{2,16}) .*became a ghost"), REVIVED = Pattern.compile("^\\u2763 (\\w{2,16}) was revived");
+	/** The lines about the room you are in: an add-on's own, and its hints for the room's puzzle while the puzzle helpers are on. */
+	private static List<Object[]> roomLines() {
+		List<Object[]> lines = Extras.lines(), hints = Finders.hintLines();
+		if (hints.isEmpty()) return lines;
+		List<Object[]> all = new ArrayList<>(lines);
+		all.addAll(hints);
+		return all;
+	}
+
 	private static final Map<String, Integer> KINDS = Map.of("Healer", 0xD98BFF, "Mage", 0x6FD8F2, "Berserk", 0xFF9A4D, "Archer", 0xF2C94E, "Tank", 0x6FD070);
 	private static final Map<String, String> LETTERS = Map.of("H", "Healer", "M", "Mage", "B", "Berserk", "A", "Archer", "T", "Tank");
 
@@ -638,7 +647,7 @@ public final class Dungeon {
 		if (c.dungeonMap && !BossBars.fighting) {
 			int top = y, under = map(g, mc, right, y, g.guiHeight() - 46 - y);
 			// A big map leaves no room under it: then your team and the run stand to the left of it instead.
-			int lines = team.size() * 11 + 2 + 8 * (Extras.lines().size() + 2 + puzzles.size());
+			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + puzzles.size());
 			if (under > top && c.dungeonInfo && under + lines > low) { right -= under - top - 7 + 8; y = top + 2; } else y = under;
 		}
 		if (!c.dungeonInfo) return;
@@ -657,7 +666,7 @@ public final class Dungeon {
 			y += 11;
 		}
 		if (!team.isEmpty()) y += 2;
-		for (Object[] l : Extras.lines()) y = small(g, f, String.valueOf(l[0]), right, y, (Integer) l[1], low);      // the room you are in
+		for (Object[] l : roomLines()) y = small(g, f, String.valueOf(l[0]), right, y, (Integer) l[1], low);      // the room you are in
 		y = small(g, f, join(time, cleared.isEmpty() ? "" : "Cleared " + cleared), right, y, 0xFFEDE4F4, low);
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
 		for (String[] p : puzzles) {

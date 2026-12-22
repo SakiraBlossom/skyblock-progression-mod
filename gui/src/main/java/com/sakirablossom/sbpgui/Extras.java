@@ -10,7 +10,7 @@ import java.util.function.Supplier;
  * dungeon map. The add-on names a method for each in its fabric.mod.json; this mod knows nothing else about it.
  */
 final class Extras {
-	private static Supplier<Object> marks, lines, labels;
+	private static Supplier<Object> marks, lines, labels, hints;
 
 	private Extras() {}
 
@@ -37,6 +37,14 @@ final class Extras {
 	 * A plain number is the secrets still left in that room and is drawn large; a check mark says none are left.
 	 */
 	static List<Object[]> labels() { if (testLabels != null) return testLabels; if (labels == null) labels = find("skyblock-progression:map-labels"); return get(labels); }
+	/**
+	 * Hints for a dungeon puzzle that only an add-on can work out, because it knows the room's plan. Each one starts with what it is:
+	 * "text", words, color: a line for the dungeon corner.
+	 * "mark", x, y, z, kind ("answer" or "lever"), words, color, a moment in milliseconds: a marker in the world with the words over it; until that moment a countdown is shown in their place (0: no countdown).
+	 * "line", x, y, z, x, y, z, color, whether it ends in an arrow head: a line in the world.
+	 * They are only shown while the puzzle helpers are switched on.
+	 */
+	static List<Object[]> hints() { if (hints == null) hints = find("skyblock-progression:world-hints"); return get(hints); }
 	/** Only for the tests: labels as an add-on would hand them over. */
 	static List<Object[]> testLabels;
 }

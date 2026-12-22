@@ -104,6 +104,63 @@ public final class SecretsShots implements FabricClientGameTest {
 			state = context.computeOnClient(mc -> SecretsMod.testState());
 			if (!state.endsWith("|4/4|0")) throw new AssertionError("With all secrets found nothing should be left: " + state);
 			context.takeScreenshot("2-all-found");
+
+			// The three puzzles that need the room's plan. The test stands in for the room finder: the room's first corner at a free place, not turned.
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().findPuzzles = true);
+			// Quiz: the block of answer B with its button, Oruo's question and the three answers
+			for (String c : new String[]{"fill 205 69 195 225 69 215 stone", "setblock 215 70 209 chiseled_stone_bricks", "setblock 215 70 208 stone_button[face=wall,facing=north]", "tp @a[limit=1] 215.5 70 203.5 0 5"}) world.getServer().runCommand("/" + c);
+			context.runOnClient(mc -> SecretsMod.testRoom("trivia-room", 200, 200));
+			context.waitTicks(10);
+			for (String line : new String[]{"                           What is the name of the person that upgrades pets?", "     \u24D0 Elle", "     \u24D1 Kat", "     \u24D2 Jamie"})
+				world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal(line), false));
+			context.waitTicks(20);
+			String puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			System.out.println("PUZZLES " + puzzles);
+			context.takeScreenshot("3-quiz");
+			if (!puzzles.startsWith("quiz \u24D1 Kat |") || !puzzles.endsWith("1 texts 1 marks 0 lines")) throw new AssertionError("The quiz's answer is B, Kat, with a line of text and one marker, but: " + puzzles);
+			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("[STATUE] Oruo the Omniscient: Steve answered Question #1 correctly!"), false));
+			context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			if (!puzzles.startsWith("quiz none |")) throw new AssertionError("After the answer the quiz hint must be gone, but: " + puzzles);
+
+			// Ice Path: the silverfish slides to the far row and then along it, where one block stops it in the middle
+			for (String c : new String[]{"fill 307 66 200 323 66 224 packed_ice", "setblock 313 67 224 stone", "summon silverfish 319.5 67 214.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}", "setblock 315 69 204 glass", "tp @a[limit=1] 315.5 70 204.5 0 30"})
+				world.getServer().runCommand("/" + c);
+			context.runOnClient(mc -> SecretsMod.testRoom("ice-silverfish-room", 300, 200));
+			context.waitTicks(30);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			System.out.println("PUZZLES " + puzzles);
+			context.takeScreenshot("4-ice-path");
+			if (!puzzles.contains("| fish 2 pushes |") || !puzzles.endsWith("0 texts 0 marks 2 lines")) throw new AssertionError("The silverfish needs two pushes, shown as two lines, but: " + puzzles);
+			world.getServer().runCommand("/kill @e[type=silverfish]");
+
+			// Water Board: the first of the four boards with the first three doors shut. Four levers are set first, then the water, then two more by the clock
+			for (String c : new String[]{"fill 405 60 203 425 60 222 stone", "setblock 415 59 205 stone", "setblock 415 60 205 lever[face=floor,facing=north]",
+				"setblock 420 61 210 lever[face=floor,facing=north]", "setblock 420 61 215 lever[face=floor,facing=north]", "setblock 420 61 220 lever[face=floor,facing=north]",
+				"setblock 410 61 220 lever[face=floor,facing=north]", "setblock 410 61 215 lever[face=floor,facing=north]", "setblock 410 61 210 lever[face=floor,facing=north]",
+				"setblock 416 77 226 gold_block", "setblock 414 77 227 terracotta", "setblock 415 76 226 coal_block", "setblock 416 74 227 quartz_block", "setblock 415 73 227 diamond_block", "setblock 414 68 227 emerald_block",
+				"fill 415 57 217 415 57 219 white_wool", "tp @a[limit=1] 415.5 61 222.5 180 12"}) world.getServer().runCommand("/" + c);
+			context.runOnClient(mc -> SecretsMod.testRoom("water-puzzle", 400, 200));
+			context.waitTicks(30);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			System.out.println("PUZZLES " + puzzles);
+			context.takeScreenshot("5-water-board");
+			if (!puzzles.contains("| water waiting: gold=CLICK quartz=CLICK diamond=CLICK emerald=7.9 terracotta=CLICK water=WAIT |")) throw new AssertionError("Before the water runs, four levers are to be set and the water lever waits, but: " + puzzles);
+			for (String at : new String[]{"420 61 215", "420 61 220", "410 61 220", "410 61 210"}) world.getServer().runCommand("/setblock " + at + " lever[face=floor,facing=north,powered=true]");
+			context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			if (!puzzles.contains("| water waiting: quartz=10.0 emerald=7.9 water=CLICK |")) throw new AssertionError("With the four levers set it is the water lever's turn, but: " + puzzles);
+			world.getServer().runCommand("/setblock 415 60 205 lever[face=floor,facing=north,powered=true]");
+			context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			System.out.println("PUZZLES " + puzzles);
+			context.takeScreenshot("6-water-running");
+			if (!puzzles.contains("| water running: quartz=CLICK@10.0 emerald=CLICK@7.9 |") || !puzzles.endsWith("0 texts 2 marks 0 lines")) throw new AssertionError("Once the water runs, two levers count down, but: " + puzzles);
+			world.getServer().runCommand("/fill 415 57 217 415 57 219 air");
+			context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			if (!puzzles.contains("| water solved |")) throw new AssertionError("With all doors open the Water Board is solved, but: " + puzzles);
+			context.runOnClient(mc -> { SecretsMod.testRoom(null, 0, 0); com.sakirablossom.sbpgui.GuiMod.config().findPuzzles = false; });
 			com.sakirablossom.sbpgui.GuiMod.pretend = false;
 		}
 	}

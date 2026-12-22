@@ -60,6 +60,7 @@ import org.joml.Vector3fc;
  * <li>The Teleport Maze: the pads you have used turn red, and the one pad that is left gets a marker.</li>
  * <li>Ice Fill: the walk that steps on every ice square once, with an arrow for your next step.</li>
  * <li>Boulder: the way through the boulders with the fewest pushes, and a marker on the button to press next.</li>
+ * <li>Quiz, Ice Path and Water Board, when an add-on that knows the rooms' plans hands over hints for them: the right answer, the silverfish's way, and when to pull which lever.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>The eggs of Hoppity's Hunt: the breakfast, lunch and dinner egg, each with a marker in its own color, until you have collected it.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
@@ -77,8 +78,10 @@ public final class Finders {
 	private Finders() {}
 
 	/** One find: the place its marker points at (the top of the thing), what kind of thing it is, the item to show for it (or none), and whether nothing stands in the way. */
-	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen) {
+	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due) {
 		Mark(Vec3 at, int kind) { this(at, kind, picture(kind), true); }
+		Mark(Vec3 at, int kind, ItemStack item, boolean seen) { this(at, kind, item, seen, "", 0, 0); }
+		Mark seen(boolean now) { return new Mark(at, kind, item, now, words, color, due); }
 	}
 	private static List<Mark> marks = List.of();
 	private static Vec3[] blazeLine;
@@ -715,6 +718,38 @@ public final class Finders {
 		if (everywhere) g.setAlwaysOnTop();
 	}
 
+	// ---------- hints from an add-on, for the puzzles that need the room's plan ----------
+
+	private static volatile List<Object[]> hintLines = List.of();
+	private static int hinted;
+	private static double num(Object o) { return ((Number) o).doubleValue(); }
+
+	/** The lines of text an add-on's puzzle hints add to the dungeon corner; none while the puzzle helpers are off. */
+	static List<Object[]> hintLines() { return hintLines; }
+
+	/** Draws what an add-on worked out (see Extras.hints): markers with words or a countdown over them, and lines. */
+	private static void hints(List<Mark> out, boolean everywhere) {
+		List<Object[]> texts = new ArrayList<>();
+		int n = 0;
+		for (Object[] h : Extras.hints()) {
+			try {
+				switch (String.valueOf(h[0])) {
+					case "text" -> texts.add(new Object[]{String.valueOf(h[1]), (Integer) h[2]});
+					case "mark" -> out.add(new Mark(new Vec3(num(h[1]), num(h[2]), num(h[3])), "lever".equals(h[4]) ? MarkerArt.LEVER : MarkerArt.ANSWER, null, true, String.valueOf(h[5]), (Integer) h[6], ((Number) h[7]).longValue()));
+					case "line" -> {
+						Vec3 a = new Vec3(num(h[1]), num(h[2]), num(h[3])), b = new Vec3(num(h[4]), num(h[5]), num(h[6]));
+						GizmoProperties g = Boolean.TRUE.equals(h[8]) ? Gizmos.arrow(a, b, (Integer) h[7], 5f) : Gizmos.line(a, b, (Integer) h[7], 4f);
+						if (everywhere) g.setAlwaysOnTop();
+					}
+					default -> n--;
+				}
+				n++;
+			} catch (RuntimeException e) { /* a hint from another version of the add-on: leave it out */ }
+		}
+		hinted = n;
+		hintLines = texts;
+	}
+
 	/** Once per game tick: works out where the markers are. They are drawn with every picture of the game, so they stay steady while you move. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
@@ -727,8 +762,8 @@ public final class Finders {
 
 		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); teleportMaze(mc, out, c.findEverywhere);
 			if (tick % 20 == 13) readRoom(mc);
-			iceFill(mc, c.findEverywhere); boulders(mc, out, c.findEverywhere); }
-		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padStart = padLast = null; lastPlace = null; maze = "maze none"; ices = List.of(); field = null; fieldKey = ""; iceState = "ice none"; boulderState = "boulder none"; }
+			iceFill(mc, c.findEverywhere); boulders(mc, out, c.findEverywhere); hints(out, c.findEverywhere); }
+		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padStart = padLast = null; lastPlace = null; maze = "maze none"; ices = List.of(); field = null; fieldKey = ""; iceState = "ice none"; boulderState = "boulder none"; hintLines = List.of(); hinted = 0; }
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
@@ -755,7 +790,7 @@ public final class Finders {
 		if (!c.findEverywhere) for (int i = 0; i < out.size(); i++) {      // only what you could see: nothing solid between your eyes and the thing
 			Mark m = out.get(i);
 			var hit = mc.level.clip(new ClipContext(eye, m.at(), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
-			out.set(i, new Mark(m.at(), m.kind(), m.item(), hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(m.at()) < 2.25));
+			out.set(i, m.seen(hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(m.at()) < 2.25));
 		}
 		java.util.Collections.reverse(out);                               // the far ones first, so the near ones are drawn over them
 		shown = out.size();
@@ -794,6 +829,7 @@ public final class Finders {
 			if (inView) {
 				float size = to.lengthSqr() < 64 ? 1.5f : 1f;
 				marker(g, m, look, x, y - 2 + (float) Math.sin(time + m.at().x * .7 + m.at().z * .3) * 1.5f, size, false);
+				words(g, mc, m, x, y - 2 - MarkerArt.height(look) * size - 10);
 			} else {
 				// to the side it lies on: right and down on the screen
 				double sx = -(to.x * left.x() + to.y * left.y() + to.z * left.z()), sy = -(to.x * up.x() + to.y * up.y() + to.z * up.z()), len = Math.sqrt(sx * sx + sy * sy);
@@ -803,6 +839,7 @@ public final class Finders {
 				double reach = 1 / Math.max(Math.abs(sx) / wide, Math.abs(sy) / tall);
 				float ex = (float) (W / 2.0 + sx * reach), ey = (float) ((high + low) / 2 + sy * reach);
 				marker(g, m, MarkerArt.PIN, ex, ey, 1f, true);
+				words(g, mc, m, ex, ey - 17);
 				g.pose().pushMatrix();                                      // the small arrow outside the plate, pointing the way
 				g.pose().translate(ex, ey);
 				g.pose().rotate((float) Math.atan2(sy, sx) - (float) Math.PI / 2);
@@ -817,6 +854,16 @@ public final class Finders {
 	 * One marker on the screen. In view: the whole marker in the look you chose, its lowest point at x, y.
 	 * At the edge of the screen: only the plate, its middle at x, y (the arrow that points the way is drawn by the caller).
 	 */
+	/** The words over a marker: what an add-on's hint says, or the seconds until it is that hint's turn. */
+	private static void words(GuiGraphicsExtractor g, Minecraft mc, Mark m, float x, float y) {
+		if (m.words().isEmpty() && m.due() == 0) return;
+		long left = m.due() - System.currentTimeMillis();
+		String text = m.due() != 0 && left > 0 ? String.format(java.util.Locale.ROOT, "%.1f", left / 1000.0) : m.words();
+		int color = m.due() != 0 && left > 0 ? 0xFFFFE96B : m.color(), w = mc.font.width(text);
+		g.fill((int) x - w / 2 - 2, (int) y - 1, (int) x - w / 2 + w + 2, (int) y + 9, 0xB017121C);
+		g.text(mc.font, text, (int) x - w / 2, (int) y, color, true);
+	}
+
 	private static void marker(GuiGraphicsExtractor g, Mark m, int look, float x, float y, float size, boolean plateOnly) {
 		int rows = MarkerArt.height(look);
 		boolean item = m.item() != null;
@@ -905,6 +952,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }

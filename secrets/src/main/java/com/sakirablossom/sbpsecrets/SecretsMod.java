@@ -79,6 +79,7 @@ import java.util.zip.InflaterInputStream;
  * the blocks close to you. The places of the secrets are fixed spots from those files; nothing is searched for in the world.
  * <p>
  * It draws nothing by itself except sparkles: the marks, the lines and the numbers go to the Skyblock Progression GUI mod.
+ * For three dungeon puzzles that need the room's plan (Quiz, Ice Path, Water Board) it also works out hints, see Puzzles.
  */
 public final class SecretsMod implements ClientModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-secrets");
@@ -111,7 +112,7 @@ public final class SecretsMod implements ClientModInitializer {
 	private static final class Room {
 		final Set<Long> cells; final int minI, minJ, maxI, maxJ; final String shape;
 		List<Cand> cands; final LongOpenHashSet seen = new LongOpenHashSet(); int checked; boolean failed;
-		Plan plan; Dir dir; List<Mark> marks = List.of(); int found = -1, total = -1;
+		Plan plan; Dir dir; int cx, cz; List<Mark> marks = List.of(); int found = -1, total = -1;
 		Room(Set<Long> cells, String shape) {
 			this.cells = cells; this.shape = shape;
 			int a = Integer.MAX_VALUE, b = Integer.MAX_VALUE, c = Integer.MIN_VALUE, d = Integer.MIN_VALUE;
@@ -189,22 +190,35 @@ public final class SecretsMod implements ClientModInitializer {
 	private static int size, phaseX, phaseY, originX, originY, votes, ticks;
 	private static boolean anchored, on = true;
 	private static float[] testMarker;
-	private static volatile List<Object[]> marksOut = List.of(), linesOut = List.of(), labelsOut = List.of();
+	private static volatile List<Object[]> marksOut = List.of(), linesOut = List.of(), labelsOut = List.of(), hintsOut = List.of();
+	private static String forcedRoom;
+	private static Puzzles.Turn forcedTurn;
 
 	private static void reset() {
 		ROOMS.clear(); VOTES.clear(); PLANS.clear(); current = null; size = 0; votes = 0; anchored = false; level = null;
-		marksOut = List.of(); linesOut = List.of(); labelsOut = List.of();
+		marksOut = List.of(); linesOut = List.of(); labelsOut = List.of(); hintsOut = List.of();
+		Puzzles.reset();
+	}
+
+	/** The way a room's plan lies in your world: its first corner and how it is turned. */
+	private static Puzzles.Turn turn(Dir d, int cx, int cz) {
+		return new Puzzles.Turn() {
+			@Override public BlockPos at(int x, int y, int z) { return new BlockPos(actX(d, cx, cz, x, z), y, actZ(d, cx, cz, x, z)); }
+			@Override public int planX(int x, int z) { return relX(d, cx, cz, x, z); }
+			@Override public int planZ(int x, int z) { return relZ(d, cx, cz, x, z); }
+		};
 	}
 
 	@Override
 	public void onInitializeClient() {
 		on = !Files.exists(OFF);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			try { if (level != null) Puzzles.fast(mc); } catch (RuntimeException e) { LOG.warn("Couldn't look at the levers", e); }
 			if (++ticks % 5 != 0) return;
 			try { tick(mc); } catch (RuntimeException e) { LOG.warn("Couldn't look at the room", e); reset(); }
 		});
-		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (overlay) count(message.getString()); return true; });
-		UseBlockCallback.EVENT.register((player, world, hand, hit) -> { if (world.isClientSide()) used(hit.getBlockPos()); return InteractionResult.PASS; });
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (overlay) count(message.getString()); else if (level != null) Puzzles.chat(message.getString()); return true; });
+		UseBlockCallback.EVENT.register((player, world, hand, hit) -> { if (world.isClientSide()) { used(hit.getBlockPos()); Puzzles.used(Minecraft.getInstance(), hit.getBlockPos()); } return InteractionResult.PASS; });
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(ClientCommands.literal("secrets").executes(c -> {
 			on = !on;
 			try { if (on) Files.deleteIfExists(OFF); else Files.writeString(OFF, "Dungeon secrets are switched off. Delete this file or type /secrets to switch them on again.\n"); } catch (Exception e) { LOG.warn("Couldn't save the switch", e); }
@@ -232,10 +246,11 @@ public final class SecretsMod implements ClientModInitializer {
 	private static void tick(Minecraft mc) {
 		if (!on || mc.level == null || mc.player == null || !inDungeon(mc)) { if (level != null) reset(); return; }
 		if (level != mc.level) { reset(); level = mc.level; }
+		if (forcedRoom != null) { hintsOut = Puzzles.hints(mc, forcedRoom, forcedTurn); return; }
 		ItemStack st = mc.player.getInventory().getItem(8);
 		MapId id = st.is(Items.FILLED_MAP) ? st.get(DataComponents.MAP_ID) : null;
 		MapItemSavedData map = id == null ? null : MapItem.getSavedData(id, mc.level);
-		if (map == null || size == 0 && !grid(map.colors)) { current = null; publish(mc); return; }     // no map: you are at the boss
+		if (map == null || size == 0 && !grid(map.colors)) { current = null; hintsOut = Puzzles.hints(mc, null, null); publish(mc); return; }     // no map: you are at the boss
 		int pitch = size + 4;
 		double x = mc.player.getX(), z = mc.player.getZ();
 		int i = Math.floorDiv((int) Math.floor(x + 8.5), 32), j = Math.floorDiv((int) Math.floor(z + 8.5), 32);
@@ -252,6 +267,7 @@ public final class SecretsMod implements ClientModInitializer {
 		Room r = current;
 		if (r != null && r.plan == null && !r.failed) scan(mc, r);
 		if (r != null && r.plan != null) reached(mc, r);
+		hintsOut = r != null && r.plan != null ? Puzzles.hints(mc, r.plan.id(), turn(r.dir, r.cx, r.cz)) : Puzzles.hints(mc, null, null);
 		publish(mc);
 	}
 
@@ -347,7 +363,7 @@ public final class SecretsMod implements ClientModInitializer {
 		Cand best = null, next = null;
 		for (Cand k : r.cands) { if (best == null || k.miss < best.miss) { next = best; best = k; } else if (next == null || k.miss < next.miss) next = k; }
 		if (best.miss <= 3 + r.checked / 40 && (next == null || next.miss >= best.miss + 12 + r.checked / 50)) {
-			r.plan = best.plan; r.dir = best.dir;
+			r.plan = best.plan; r.dir = best.dir; r.cx = best.cx; r.cz = best.cz;
 			List<Mark> marks = new ArrayList<>();
 			for (Secret s : best.plan.secrets()) marks.add(new Mark(s, actX(best.dir, best.cx, best.cz, s.x(), s.z()), s.y(), actZ(best.dir, best.cx, best.cz, s.x(), s.z())));
 			r.marks = marks; r.cands = null; r.seen.clear();
@@ -458,6 +474,16 @@ public final class SecretsMod implements ClientModInitializer {
 	public static Object lines() { return linesOut; }
 	/** For the dungeon map of the GUI mod: x and y on Hypixel's map, the secrets still left in that room (a check mark at none), its color and the room's width. */
 	public static Object labels() { return labelsOut; }
+	/** For the puzzle helpers of the GUI mod: texts, markers and lines for the puzzle of the room you are in (see Puzzles). */
+	public static Object hints() { return hintsOut; }
+	/** For the tests: pretend to stand in this room, with its first corner at this place and not turned. A null room ends it. */
+	public static void testRoom(String room, int cx, int cz) { forcedRoom = room; forcedTurn = room == null ? null : turn(Dir.NW, cx, cz); Puzzles.reset(); hintsOut = List.of(); }
+	/** For the tests: what the puzzles know, and how many texts, markers and lines they hand over. */
+	public static String testPuzzles() {
+		int texts = 0, marks = 0, lines = 0;
+		for (Object[] h : hintsOut) { if ("text".equals(h[0])) texts++; else if ("mark".equals(h[0])) marks++; else lines++; }
+		return Puzzles.state() + " | " + texts + " texts " + marks + " marks " + lines + " lines";
+	}
 	/** For the tests: the room line and the number on the map, as they show. */
 	public static String testShown() {
 		List<Object[]> l = linesOut, m = labelsOut;
