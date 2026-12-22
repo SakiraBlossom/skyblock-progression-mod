@@ -422,6 +422,32 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot(found.contains("| critters 5 | veilshrooms 1 | hives 1 |") ? "g3-critters" : "g3-critters-WRONG");
 			if (!found.contains("| critters 5 | veilshrooms 1 | hives 1 |")) throw new AssertionError("Five shy animals (not the red parrot), one veilshroom and one full hive, but: " + found);
 			world.getServer().runCommand("/kill @e[type=!player,distance=..20]");
+			// the Safari: a green shulker is a hideonfloor there, and a name tag that says SPARKLING marks a sparkling critter
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testIsland("Safari"));
+			world.getServer().runCommand("/execute at @a run summon shulker ~-3 ~ ~7 {Color:13b," + still + "}");
+			world.getServer().runCommand("/execute at @a run summon armor_stand ~2 ~1 ~7 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"SPARKLING Rockmite\"}");
+			// mining: an ender node (a block with five purple and five witch sparks over it), a corpse you can see and one behind a wall
+			context.runOnClient(mc -> { GuiMod.config().findMining = true; });
+			String corpse = "{NoBasePlate:1b,NoGravity:1b,equipment:{head:{id:\"minecraft:leather_helmet\",components:{\"minecraft:custom_data\":{id:\"%s\"}}}}}";
+			for (String build : new String[]{"setblock ~ ~ ~5 end_stone", "summon armor_stand ~5 ~ ~6 " + String.format(corpse, "LAPIS_ARMOR_HELMET"), "fill ~-10 ~ ~5 ~-3 ~3 ~5 stone", "summon armor_stand ~-7 ~ ~7 " + String.format(corpse, "VANGUARD_HELMET")})
+				world.getServer().runCommand("/execute at @a run " + build);
+			context.waitTicks(25);
+			context.runOnClient(mc -> {
+				com.sakirablossom.sbpgui.Finders.testIsland("The End");
+				var at = mc.player.blockPosition().offset(0, 0, 5);
+				for (int i = 0; i < 5; i++) { com.sakirablossom.sbpgui.Finders.seen(net.minecraft.core.particles.ParticleTypes.PORTAL, at.getX() + .5, at.getY() + 1.25, at.getZ() + .5); com.sakirablossom.sbpgui.Finders.seen(net.minecraft.core.particles.ParticleTypes.WITCH, at.getX() + .5, at.getY() + 1.25, at.getZ() + .5); }
+				com.sakirablossom.sbpgui.Finders.testIsland("Safari");
+			});
+			context.waitTicks(25);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			context.takeScreenshot(found.contains("| critters 2 |") && found.contains("| nodes 1 | corpses 1 |") ? "g4-safari-and-mining" : "g4-safari-and-mining-WRONG");
+			if (!found.contains("| critters 2 |") || !found.contains("| nodes 1 | corpses 1 |")) throw new AssertionError("In the Safari a hideonfloor and a sparkling critter, one ender node, and only the corpse that can be seen, but: " + found);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("  LAPIS CORPSE LOOT!  ")); context.waitTicks(15);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.contains("| corpses 0 |")) throw new AssertionError("A looted corpse needs no marker, but: " + found);
+			world.getServer().runCommand("/kill @e[type=!player,distance=..20]");
+			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Finders.testIsland(null); GuiMod.config().findMining = false; });
 			context.runOnClient(mc -> GuiMod.config().findCritters = false);
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~-55 ~ ~-166 0 8"); context.waitTicks(15);
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });

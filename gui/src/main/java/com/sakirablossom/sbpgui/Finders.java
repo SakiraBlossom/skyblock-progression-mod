@@ -66,7 +66,8 @@ import org.joml.Vector3fc;
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
  * <li>Ruby veilshrooms and full honey hives in the Torrhus Canyon.</li>
- * <li>The shy animals you hunt: hideonleaf, shellwise and coralot on Galatea, hideonsun and blue jay in the Torrhus Canyon.</li>
+ * <li>The shy animals you hunt: hideonleaf, shellwise and coralot on Galatea, hideonsun and blue jay in the Torrhus Canyon, hideonfloor and sparkling critters in the Safari.</li>
+ * <li>Mining: ender nodes in The End (blocks that let purple sparks rise) and the corpses of the Glacite Mineshafts, once you have seen them yourself.</li>
  * </ul>
  * It only uses what the server has already sent to your game: the blocks and mobs around you, their name tags and the glitter
  * you can see yourself. It never aims, clicks or sends anything, and every finder is off until you switch it on.
@@ -186,27 +187,94 @@ public final class Finders {
 		return "";
 	}
 
+	private static String islandForTest;
+	/** Are you on this island? In the tests every island counts, unless the test names one. */
+	private static boolean on(String name) { return islandForTest != null ? islandForTest.equals(name) : island.equals(name) || GuiMod.pretend; }
 	/** Hypixel calls the island Galatea; its player list may also name it by its marsh. */
-	private static boolean galatea() { return island.equals("Galatea") || island.equals("Moonglade Marsh") || GuiMod.pretend; }
-	private static boolean torrhus() { return island.equals("Torrhus Canyon") || GuiMod.pretend; }
+	private static boolean galatea() { return on("Galatea") || islandForTest == null && island.equals("Moonglade Marsh"); }
+	private static boolean torrhus() { return on("Torrhus Canyon"); }
+	/** For the tests: pretend to be on this island; null ends it. */
+	public static void testIsland(String name) { islandForTest = name; }
+
+	// ---------- mining: ender nodes and corpses ----------
+
+	private static final Map<BlockPos, int[]> NODE_SPARKS = new HashMap<>();             // a block -> purple sparks, witch sparks, and the tick the count began
+	private static final Map<BlockPos, Long> NODES = new HashMap<>();                    // an ender node -> when it was last sure
+	private static final String[] CORPSE_HELMETS = {"LAPIS_ARMOR_HELMET", "ARMOR_OF_YOG_HELMET", "MINERAL_HELMET", "VANGUARD_HELMET"}, CORPSE_NAMES = {"LAPIS", "UMBER", "TUNGSTEN", "VANGUARD"};
+	private static final Pattern CORPSE_LOOT = Pattern.compile("([A-Z]+) CORPSE LOOT!");
+	private static final Map<Integer, Integer> CORPSE_KINDS = new HashMap<>(), CORPSE_OF = new HashMap<>();
+	private static final Map<Integer, Vec3> CORPSES = new HashMap<>();
+	private static final Set<Integer> CORPSES_SEEN = new java.util.HashSet<>(), CORPSES_DONE = new java.util.HashSet<>();
+
+	/** A corpse of the Glacite Mineshafts is a stand without a name or base plate that wears the helmet of its kind. Returns the kind, -1 for anything else, -2 while it wears nothing yet. */
+	private static int corpseKind(ArmorStand a) {
+		if (a.hasCustomName() || a.isInvisible() || a.showBasePlate()) return -1;
+		ItemStack helmet = a.getItemBySlot(EquipmentSlot.HEAD);
+		if (helmet.isEmpty()) return -2;
+		String data = String.valueOf(helmet.get(DataComponents.CUSTOM_DATA));
+		for (int i = 0; i < CORPSE_HELMETS.length; i++) if (data.contains("\"" + CORPSE_HELMETS[i] + "\"")) return i;
+		return -1;
+	}
+
+	/** Corpses get their marker only once you have really seen them: nothing is shown through walls here, whatever the setting says. */
+	private static void corpses(Minecraft mc, List<Mark> out) {
+		if (tick % 10 == 6) {
+			CORPSES.clear(); CORPSE_OF.clear();
+			if (CORPSE_KINDS.size() > 4000) CORPSE_KINDS.clear();
+			Vec3 eye = mc.player.getEyePosition();
+			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(72))) {
+				Integer kind = CORPSE_KINDS.get(a.getId());
+				if (kind == null) { kind = corpseKind(a); if (kind != -2) CORPSE_KINDS.put(a.getId(), kind); }
+				if (kind < 0 || CORPSES_DONE.contains(a.getId())) continue;
+				Vec3 mid = a.getBoundingBox().getCenter();
+				if (!CORPSES_SEEN.contains(a.getId())) {
+					var hit = mc.level.clip(new ClipContext(eye, mid, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+					if (hit.getType() != HitResult.Type.MISS && hit.getLocation().distanceToSqr(mid) > 2.25) continue;
+					if (CORPSES_SEEN.size() > 500) CORPSES_SEEN.clear();
+					CORPSES_SEEN.add(a.getId());
+				}
+				CORPSES.put(a.getId(), new Vec3(a.getX(), a.getBoundingBox().maxY + .1, a.getZ()));
+				CORPSE_OF.put(a.getId(), kind);
+			}
+		}
+		for (Map.Entry<Integer, Vec3> e : CORPSES.entrySet()) out.add(new Mark(e.getValue(), MarkerArt.CORPSE_LAPIS + CORPSE_OF.get(e.getKey())));
+	}
+
+	/** "LAPIS CORPSE LOOT!": the nearest corpse of that kind is looted. */
+	private static void corpseDone(Minecraft mc, String name) {
+		int best = -1;
+		double near = 12 * 12;
+		for (Map.Entry<Integer, Vec3> e : CORPSES.entrySet()) {
+			double d = mc.player == null ? 0 : e.getValue().distanceToSqr(mc.player.position());
+			if (CORPSE_NAMES[CORPSE_OF.get(e.getKey())].equals(name) && d < near) { near = d; best = e.getKey(); }
+		}
+		if (best >= 0) { if (CORPSES_DONE.size() > 200) CORPSES_DONE.clear(); CORPSES_DONE.add(best); CORPSES.remove(best); CORPSE_OF.remove(best); }
+	}
 
 	private static int critters;
 
 	/**
 	 * The shy animals you hunt are ordinary animals of the game that Hypixel uses for them: on Galatea a green shulker is a hideonleaf,
 	 * a turtle a shellwise and an axolotl a coralot; in the Torrhus Canyon a yellow, orange or brown shulker is a hideonsun and a blue parrot a blue jay.
+	 * In the Safari a green shulker is a hideonfloor, and a critter whose name tag says SPARKLING is a sparkling one.
 	 */
 	private static void critters(Minecraft mc, List<Mark> out) {
 		critters = 0;
-		boolean galatea = galatea(), torrhus = torrhus();
-		if (!galatea && !torrhus) return;
+		boolean galatea = galatea(), torrhus = torrhus(), safari = islandForTest != null ? islandForTest.equals("Safari") : island.equals("Safari");
+		if (!galatea && !torrhus && !safari) return;
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e.distanceToSqr(mc.player) > 80 * 80) continue;
+			if (safari && e instanceof ArmorStand a && a.getCustomName() != null && a.getCustomName().getString().contains("SPARKLING")) {       // the name tag of a sparkling critter
+				out.add(new Mark(new Vec3(a.getX(), a.getY() + .3, a.getZ()), MarkerArt.SPARKLE));
+				critters++;
+				continue;
+			}
 			String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
 			int kind = -1;
 			if (type.equals("shulker")) {
 				DyeColor color = e.get(DataComponents.SHULKER_COLOR);
 				if (galatea && color == DyeColor.GREEN) kind = MarkerArt.HIDEONLEAF;
+				else if (safari && color == DyeColor.GREEN) kind = MarkerArt.HIDEONFLOOR;
 				else if (torrhus && (color == DyeColor.YELLOW || color == DyeColor.ORANGE || color == DyeColor.BROWN)) kind = MarkerArt.HIDEONSUN;
 			} else if (galatea && type.equals("turtle")) kind = MarkerArt.SHELLWISE;
 			else if (galatea && type.equals("axolotl")) kind = MarkerArt.CORALOT;
@@ -231,6 +299,17 @@ public final class Finders {
 		if (type == ParticleTypes.ENTITY_EFFECT && c.findMushrooms && (Side.area.contains("Glowing Mushroom Cave") || GuiMod.pretend)) {
 			BlockPos at = BlockPos.containing(x, y, z);
 			if (mushroom(mc.level.getBlockState(at))) MUSHROOMS.put(at, System.currentTimeMillis());
+		} else if ((type == ParticleTypes.PORTAL || type == ParticleTypes.WITCH) && c.findMining && on("The End")) {
+			// An ender node lets sparks rise from its faces, always a quarter of a block away from the face. Five of each kind within three seconds: that block is one.
+			double fx = x - Math.floor(x), fy = y - Math.floor(y), fz = z - Math.floor(z);
+			BlockPos at = fy == .25 ? BlockPos.containing(x, y - 1, z) : fy == .75 ? BlockPos.containing(x, y + 1, z) : fx == .25 ? BlockPos.containing(x - 1, y, z) : fx == .75 ? BlockPos.containing(x + 1, y, z)
+				: fz == .25 ? BlockPos.containing(x, y, z - 1) : fz == .75 ? BlockPos.containing(x, y, z + 1) : null;
+			if (at == null || mc.level.getBlockState(at).isAir()) return;
+			if (NODE_SPARKS.size() > 2000) NODE_SPARKS.clear();
+			int[] n = NODE_SPARKS.computeIfAbsent(at, k -> new int[]{0, 0, tick});
+			if (tick - n[2] > 60) { n[0] = n[1] = 0; n[2] = tick; }
+			n[type == ParticleTypes.PORTAL ? 0 : 1]++;
+			if (n[0] >= 5 && n[1] >= 5) { NODES.put(at, System.currentTimeMillis()); n[0] = n[1] = 0; n[2] = tick; }
 		} else if (type == ParticleTypes.CRIT && c.findBugs && galatea()) {
 			// An invisibug can't be seen, only its sparks. Sparks from hitting a mob or from somebody's pet are something else.
 			Vec3 at = new Vec3(x, y, z);
@@ -251,6 +330,8 @@ public final class Finders {
 			String name = egg.group(1);
 			eggDone(Minecraft.getInstance(), name.equals("Breakfast") || name.equals("Brunch") ? 0 : name.equals("Lunch") || name.startsWith("D\u00E9") ? 1 : 2);
 		}
+		Matcher loot = CORPSE_LOOT.matcher(t);
+		if (loot.find() && GuiMod.config().findMining) corpseDone(Minecraft.getInstance(), loot.group(1));
 		if (!GuiMod.config().findPuzzles) return;
 		Matcher m = WEIRDO.matcher(t);
 		if (m.matches()) { weirdo = m.group(1); weirdoSince = System.currentTimeMillis(); weirdoChest = null; }
@@ -779,6 +860,12 @@ public final class Finders {
 
 		if (c.findCritters) critters(mc, out); else critters = 0;
 
+		if (c.findMining) {
+			NODES.entrySet().removeIf(e -> now - e.getValue() > 5000 || mc.level.getBlockState(e.getKey()).isAir());
+			for (BlockPos p : NODES.keySet()) out.add(new Mark(top(mc, p), MarkerArt.ENDNODE));
+			corpses(mc, out);
+		} else { NODES.clear(); NODE_SPARKS.clear(); CORPSES.clear(); CORPSE_OF.clear(); }
+
 		if (c.findPlants && (galatea() || torrhus())) {
 			plants(mc);
 			for (Map.Entry<BlockPos, Integer> e : PLANTS.entrySet()) out.add(new Mark(top(mc, e.getKey()), e.getValue()));
@@ -952,6 +1039,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }
