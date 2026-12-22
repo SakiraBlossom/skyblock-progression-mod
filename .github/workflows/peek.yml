@@ -1,0 +1,39 @@
+# Only for looking things up: prints the names of some of the game's classes and methods for one version (pushed to the branch "peek").
+name: peek
+on:
+  push:
+    branches: [peek]
+jobs:
+  peek:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew
+      - name: get the game
+        run: ./gradlew :gui:compileJava -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -q || true
+      - name: look
+        run: |
+          J=$(find ~/.gradle/caches/fabric-loom .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -v sources | xargs ls -S | head -1)
+          echo "JAR $J"
+          find ~/.gradle/caches/fabric-loom .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20
+          echo "=== gizmo classes"; unzip -l "$J" | grep -i "gizmo" | awk '{print $4}' | head -60
+          for c in net.minecraft.gizmos.Gizmos net.minecraft.gizmos.GizmoStyle net.minecraft.gizmos.GizmoProperties net.minecraft.gizmos.GizmoCollector net.minecraft.gizmos.TextGizmo net.minecraft.client.renderer.entity.state.EntityRenderState net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket; do echo "=== $c"; javap -cp "$J" -p "$c" 2>&1 | head -80; done
+          echo "=== EntityRenderer"; javap -cp "$J" -p net.minecraft.client.renderer.entity.EntityRenderer 2>&1 | head -60
+          echo "=== Minecraft gizmo/glow"; javap -cp "$J" -p net.minecraft.client.Minecraft 2>&1 | grep -i "gizmo\|glow"
+          echo "=== Minecraft code"; javap -cp "$J" -p -c net.minecraft.client.Minecraft 2>&1 | grep -n -i -B3 -A10 "gizmo" | head -220
+          echo "=== Entity glow"; javap -cp "$J" -p net.minecraft.world.entity.Entity 2>&1 | grep -i "glow\|TeamColor"
+          echo "=== LevelRenderer gizmo"; javap -cp "$J" -p net.minecraft.client.renderer.LevelRenderer 2>&1 | grep -i "gizmo\|outline\|glow"
+          echo "=== LevelRenderer code"; javap -cp "$J" -p -c net.minecraft.client.renderer.LevelRenderer 2>&1 | grep -n -i -B3 -A8 "gizmo" | head -160
+          echo "=== GameRenderer gizmo"; javap -cp "$J" -p -c net.minecraft.client.renderer.GameRenderer 2>&1 | grep -n -i -B3 -A8 "gizmo" | head -120
+          echo "=== packet listener"; javap -cp "$J" -p net.minecraft.client.multiplayer.ClientPacketListener 2>&1 | grep -i "particle\|SetEntityData\|handleAddEntity"
+          echo "=== ClientLevel"; javap -cp "$J" -p net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -i "particle\|entitiesForRendering\|getEntities\|addEntity"
+          echo "=== misc"; for c in net.minecraft.world.entity.decoration.ArmorStand net.minecraft.world.entity.monster.Blaze net.minecraft.core.particles.ParticleTypes; do javap -cp "$J" "$c" 2>&1 | head -3; done
+          javap -cp "$J" net.minecraft.core.particles.ParticleTypes 2>&1 | grep -i "ENTITY_EFFECT\| CRIT\|HAPPY\|END_ROD"
+          echo "=== fabric rendering"; F=$(find ~/.gradle -name "fabric-rendering-v1*.jar" | grep -v sources | head -1); echo "$F"; unzip -l "$F" | awk '{print $4}' | grep "api/client/rendering" | head -60
+          for c in net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext; do echo "=== $c"; javap -cp "$F:$J" "$c" 2>&1 | head -60; done
