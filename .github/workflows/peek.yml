@@ -19,7 +19,8 @@ jobs:
         run: ./gradlew :gui:compileJava -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -q || true
       - name: look
         run: |
-          J=$(find ~/.gradle/caches/fabric-loom .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -v sources | xargs ls -S | head -1)
+          J=$(find ~/.gradle/caches/fabric-loom .gradle -name "minecraft-merged*26.2.jar" 2>/dev/null | grep -v sources | head -1)
+          [ -n "$J" ] || J=$HOME/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar
           echo "JAR $J"
           find ~/.gradle/caches/fabric-loom .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20
           echo "=== gizmo classes"; unzip -l "$J" | grep -i "gizmo" | awk '{print $4}' | head -60
