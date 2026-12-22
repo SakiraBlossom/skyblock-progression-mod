@@ -58,12 +58,12 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Rooms: " + Dungeon.LOOK_NAMES[Math.clamp(c.mapLook, 0, 2)], () -> c.mapLook = (Math.clamp(c.mapLook, 0, 2) + 1) % 3, "How the rooms and doors are drawn. Stone: brick floors, raised walls, doorways, locked doors as a gate of bars. Ink: drawn by hand on parchment, with a wobbly ink line, watercolor and hatching. As Hypixel: the map's own picture, just bigger (switch to this if something looks wrong).");
 			}
 			case FINDERS -> {
-				String risk = " It only draws a box; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
-				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. So far the Blaze puzzle: a green box around the blaze to shoot next, a white one around the blaze after it, and an arrow between them." + risk);
-				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a yellow box around the mushrooms that glitter right now." + risk);
-				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a green box where an invisibug's sparks were seen last." + risk);
-				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a pink box around lushlilacs and a blue one around fully grown sea lumies near you." + risk);
-				cell(() -> "Walls: " + (c.findWalls ? "See through" : "Hide"), () -> c.findWalls = !c.findWalls, "Hide: a box behind a wall is hidden, like the thing itself. See through: the boxes show through walls. That is closer to what Hypixel forbids, so think twice.");
+				String risk = " It only shows a marker; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
+				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. So far the Blaze puzzle: a flame marker in a green frame over the blaze to shoot next, a pale one over the blaze after it, and a line between them." + risk);
+				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a mushroom marker over the mushrooms that glitter right now." + risk);
+				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a bug marker where an invisibug's sparks were seen last." + risk);
+				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a flower marker over lushlilacs and a drop marker over fully grown sea lumies near you." + risk);
+				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls and from far away. In sight: a marker behind a wall is hidden, like the thing itself. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");

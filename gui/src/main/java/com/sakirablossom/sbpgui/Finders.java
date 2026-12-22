@@ -29,24 +29,26 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Finders: a box in the world around things that are easy to miss.
+ * Finders: a marker in the world over things that are easy to miss. Every kind of thing has its own marker: a small plate with
+ * our own picture of it and an arrow under it that points down at the thing.
  * <ul>
- * <li>The Blaze puzzle of the dungeons: the blaze to shoot next (green), the one after it (white) and an arrow between them.</li>
+ * <li>The Blaze puzzle of the dungeons: the blaze to shoot next (a flame in a green frame), the one after it (a pale flame) and a line between them.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
  * </ul>
  * It only uses what the server has already sent to your game: the blocks and mobs around you, their name tags and the glitter
  * you can see yourself. It never aims, clicks or sends anything, and every finder is off until you switch it on.
- * The boxes are drawn with the game's own drawing of boxes, so nothing new is added to the picture pipeline.
+ * The markers are drawn with the game's own drawing of flat colored pieces, so nothing new is added to the picture pipeline.
  */
 public final class Finders {
 	private Finders() {}
 
-	/** One box in the world. strong: a thicker line, for the thing to go for first. */
-	private record Box(AABB at, int color, boolean strong) {}
+	/** One find: the place its marker points at (the top of the thing) and what kind of thing it is. */
+	private record Mark(Vec3 at, int kind) {}
 
-	private static final int NEXT = 0xFF57E05A, AFTER = 0xFFFFFFFF, MUSHROOM = 0xFFFFE14A, BUG = 0xFF7CF0A0, LILAC = 0xFFE08CFF, LUMIE = 0xFF5CE1E6;
+	/** Not more markers than this at once; the nearest ones win. */
+	private static final int MOST = 24;
 	/** How long a glitter counts: a glowing mushroom glitters again and again; an invisibug moves on. */
 	private static final long MUSHROOM_STAYS = 5000, BUG_STAYS = 3000;
 	/** "[Lv15] Blaze 12,000/12,000": the number after the slash is what the puzzle goes by. */
@@ -91,55 +93,74 @@ public final class Finders {
 		}
 	}
 
-	/** Once per game tick: works out the boxes and hands them to the game to draw until the next tick. */
+	/** Once per game tick: works out the markers and hands them to the game to draw until the next tick. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
 		if (mc.level == null || mc.player == null || !GuiMod.active()) { MUSHROOMS.clear(); BUGS.clear(); PLANTS.clear(); puzzle = ""; shown = 0; return; }
 		if (tick++ % 40 == 0) island = island(mc);
 		long now = System.currentTimeMillis();
-		List<Box> out = new ArrayList<>();
-		Vec3[] arrow = null;
+		List<Mark> out = new ArrayList<>();
+		Vec3[] line = null;
 
-		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) arrow = blaze(mc, out); else puzzle = "";
+		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) line = blaze(mc, out); else puzzle = "";
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
-			for (BlockPos p : MUSHROOMS.keySet()) out.add(new Box(shape(mc, p), MUSHROOM, true));
+			for (BlockPos p : MUSHROOMS.keySet()) out.add(new Mark(top(mc, p), MarkerArt.MUSHROOM));
 		} else MUSHROOMS.clear();
 
 		if (c.findBugs) {
 			BUGS.values().removeIf(t -> now - t > BUG_STAYS);
-			for (Vec3 v : BUGS.keySet()) out.add(new Box(AABB.ofSize(v, .7, .7, .7), BUG, true));
+			for (Vec3 v : BUGS.keySet()) out.add(new Mark(v.add(0, .2, 0), MarkerArt.BUG));
 		} else BUGS.clear();
 
 		if (c.findPlants && (island.equals("Galatea") || GuiMod.pretend)) {
 			plants(mc);
-			for (Map.Entry<BlockPos, Integer> e : PLANTS.entrySet()) out.add(new Box(shape(mc, e.getKey()), e.getValue(), false));
+			for (Map.Entry<BlockPos, Integer> e : PLANTS.entrySet()) out.add(new Mark(top(mc, e.getKey()), e.getValue()));
 		} else PLANTS.clear();
 
+		Vec3 eye = mc.player.getEyePosition();
+		if (out.size() > MOST) { out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye))); out = out.subList(0, MOST); }
 		shown = out.size();
-		for (Box b : out) {
-			GizmoProperties g = Gizmos.cuboid(b.at().inflate(.03), GizmoStyle.strokeAndFill(b.color(), b.strong() ? 3.5f : 2.5f, b.color() & 0xFFFFFF | 0x38000000));
-			if (c.findWalls) g.setAlwaysOnTop();
-		}
-		if (arrow != null) {
-			GizmoProperties g = Gizmos.arrow(arrow[0], arrow[1], AFTER, 2.5f);
-			if (c.findWalls) g.setAlwaysOnTop();
+		for (Mark m : out) marker(eye, m.at(), m.kind(), now, c.findEverywhere);
+		if (line != null) {
+			GizmoProperties g = Gizmos.arrow(line[0], line[1], 0xFFE9E6F0, 2f);
+			if (c.findEverywhere) g.setAlwaysOnTop();
 		}
 	}
 
-	/** The room a block fills, or the whole block when it has no shape of its own. */
-	private static AABB shape(Minecraft mc, BlockPos p) {
+	/**
+	 * One marker: the kind's picture, upright, turned to face you, its arrow tip a little above the thing, slowly bobbing.
+	 * From far away it is drawn bigger, so it always looks about the same size on your screen.
+	 */
+	private static void marker(Vec3 eye, Vec3 at, int kind, long time, boolean everywhere) {
+		double dx = at.x - eye.x, dz = at.z - eye.z, flat = Math.sqrt(dx * dx + dz * dz);
+		if (flat < 1e-4) { dx = 0; dz = -1; flat = 1; }                // right above or below you: any side will do
+		double rx = -dz / flat, rz = dx / flat;                         // to your right when you look at it
+		double scale = Math.clamp(eye.distanceTo(at) / 12, 1, 10), dot = .05 * scale;
+		double lift = (.22 + .07 * Math.sin(time / 320.0)) * scale;
+		for (int[] r : MarkerArt.runs(kind)) {
+			double x0 = (r[0] - MarkerArt.W / 2.0) * dot, x1 = (r[1] - MarkerArt.W / 2.0) * dot, high = at.y + lift + (MarkerArt.H - r[2]) * dot, low = high - dot;
+			GizmoProperties g = Gizmos.rect(new Vec3(at.x + rx * x0, low, at.z + rz * x0), new Vec3(at.x + rx * x1, low, at.z + rz * x1),
+				new Vec3(at.x + rx * x1, high, at.z + rz * x1), new Vec3(at.x + rx * x0, high, at.z + rz * x0), GizmoStyle.fill(r[3]));
+			if (everywhere) g.setAlwaysOnTop();
+		}
+	}
+
+	/** The middle of the top of a block: where its marker points. */
+	private static Vec3 top(Minecraft mc, BlockPos p) {
 		VoxelShape s = mc.level.getBlockState(p).getShape(mc.level, p);
-		return s.isEmpty() ? new AABB(p) : s.bounds().move(p);
+		if (s.isEmpty()) return new Vec3(p.getX() + .5, p.getY() + 1, p.getZ() + .5);
+		AABB b = s.bounds();
+		return new Vec3(p.getX() + (b.minX + b.maxX) / 2, p.getY() + b.maxY, p.getZ() + (b.minZ + b.maxZ) / 2);
 	}
 
 	/**
 	 * The Blaze puzzle ("Higher or Lower"): the blazes must be shot in the order of their health. In the room where they hover above you
 	 * the weakest comes first, in the room where they are below you the strongest. Hypixel builds the two rooms at different heights,
-	 * which tells them apart. Returns the arrow from the next blaze to the one after it.
+	 * which tells them apart. Returns the line from the next blaze to the one after it.
 	 */
-	private static Vec3[] blaze(Minecraft mc, List<Box> out) {
+	private static Vec3[] blaze(Minecraft mc, List<Mark> out) {
 		record Tag(Entity stand, int health) {}
 		List<Tag> tags = new ArrayList<>();
 		for (Entity e : mc.level.entitiesForRendering()) {
@@ -152,20 +173,20 @@ public final class Finders {
 		if (tags.getFirst().stand().getY() <= 69) tags = tags.reversed();
 		Tag next = tags.getFirst(), after = tags.size() > 1 ? tags.get(1) : null;
 		puzzle = "blaze " + tags.size() + ": " + next.health() + (after == null ? "" : " then " + after.health());
-		AABB a = body(mc, next.stand());
-		out.add(new Box(a, NEXT, true));
+		out.add(new Mark(over(next.stand()), MarkerArt.BLAZE));
 		if (after == null) return null;
-		AABB b = body(mc, after.stand());
-		out.add(new Box(b, AFTER, false));
-		return new Vec3[]{a.getCenter(), b.getCenter()};
+		out.add(new Mark(over(after.stand()), MarkerArt.BLAZE_AFTER));
+		return new Vec3[]{body(mc, next.stand()), body(mc, after.stand())};
 	}
 
-	/** The blaze a name tag belongs to (it hovers right under its tag), or the place under the tag when the blaze itself isn't there yet. */
-	private static AABB body(Minecraft mc, Entity stand) {
+	/** Just over a blaze's name tag (the tag hangs above the blaze and shows its health, so the marker must not cover it). */
+	private static Vec3 over(Entity stand) { return new Vec3(stand.getX(), stand.getY() + .7, stand.getZ()); }
+
+	/** The middle of the blaze a name tag belongs to (it hovers right under its tag), or the place under the tag when the blaze itself isn't there yet. */
+	private static Vec3 body(Minecraft mc, Entity stand) {
 		Entity best = null;
 		for (Entity e : mc.level.getEntitiesOfClass(Blaze.class, stand.getBoundingBox().inflate(1.5, 3, 1.5))) if (best == null || e.distanceToSqr(stand) < best.distanceToSqr(stand)) best = e;
-		if (best != null) return best.getBoundingBox();
-		return new AABB(stand.getX() - .4, stand.getY() - 1.9, stand.getZ() - .4, stand.getX() + .4, stand.getY() - .1, stand.getZ() + .4);
+		return best != null ? best.getBoundingBox().getCenter() : new Vec3(stand.getX(), stand.getY() - 1, stand.getZ());
 	}
 
 	/**
@@ -182,15 +203,15 @@ public final class Finders {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = low; y <= high; y++) {
 			BlockState s = mc.level.getBlockState(p.set((cx << 4) + x, y, (cz << 4) + z));
-			if (s.is(Blocks.FLOWERING_AZALEA)) PLANTS.put(p.immutable(), LILAC);
-			else if (s.is(Blocks.SEA_PICKLE) && s.getValue(SeaPickleBlock.PICKLES) >= 4) PLANTS.put(p.immutable(), LUMIE);
+			if (s.is(Blocks.FLOWERING_AZALEA)) PLANTS.put(p.immutable(), MarkerArt.LILAC);
+			else if (s.is(Blocks.SEA_PICKLE) && s.getValue(SeaPickleBlock.PICKLES) >= 4) PLANTS.put(p.immutable(), MarkerArt.LUMIE);
 		}
 	}
 
 	/** For the tests: what is found right now. */
 	public static String testState() {
 		int lilac = 0, lumie = 0;
-		for (int col : PLANTS.values()) if (col == LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | boxes " + shown;
+		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown;
 	}
 }

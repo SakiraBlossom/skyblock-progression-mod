@@ -29,11 +29,12 @@ public final class Config {
 	/** How the rooms and doors of the map are drawn: 0 Stone, 1 Ink (both drawn again by us in more detail), 2 as Hypixel draws them. */
 	public int mapLook = 0;
 	/**
-	 * The finders: a box around things that are easy to miss. All off until you choose them (Hypixel's rules don't say whether helpers like these are OK).
+	 * The finders: a marker over things that are easy to miss. All off until you choose them (Hypixel's rules don't say whether helpers like these are OK).
 	 * Puzzles: the next blaze of the Blaze puzzle. Mushrooms: glowing mushrooms. Bugs: invisibugs on Galatea. Plants: lushlilacs and full sea lumies on Galatea.
-	 * Walls: the boxes also show through walls.
 	 */
-	public boolean findPuzzles = false, findMushrooms = false, findBugs = false, findPlants = false, findWalls = false;
+	public boolean findPuzzles = false, findMushrooms = false, findBugs = false, findPlants = false;
+	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */
+	public boolean findEverywhere = true;
 	/** The round map turns so that the way you look is up. */
 	public boolean mapTurn = true;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */

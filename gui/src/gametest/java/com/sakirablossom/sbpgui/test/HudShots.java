@@ -276,7 +276,7 @@ public final class HudShots implements FabricClientGameTest {
 				context.waitTicks(25);
 			}
 
-			// the finders: boxes around the next blaze of the Blaze puzzle, a glowing mushroom, an invisibug's sparks, a lushlilac and a full sea lumie
+			// the finders: a marker of its own kind over the next blaze of the Blaze puzzle, a glowing mushroom, an invisibug's sparks, a lushlilac and a full sea lumie
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = true; });
 			world.getServer().runCommand("/time set noon");
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 8");
@@ -302,11 +302,11 @@ public final class HudShots implements FabricClientGameTest {
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("FINDERS " + found);
 			if (!found.contains("| lilacs 1 | lumies 1 |")) throw new AssertionError("The finders should see one lushlilac and one full sea lumie (not the half-grown one), but: " + found);
-			context.runOnClient(mc -> GuiMod.config().findWalls = true); context.waitTicks(10); context.takeScreenshot("f1-finders-through-walls");
+			context.runOnClient(mc -> GuiMod.config().findEverywhere = false); context.waitTicks(10); context.takeScreenshot("f1-finders-in-sight");
 			context.waitTicks(100);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| mushrooms 0 | bugs 0 |")) throw new AssertionError("A glitter that isn't repeated should be forgotten after a few seconds, but: " + found);
-			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = c.findWalls = false; });
+			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });
 			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
 
 			GuiMod.pretend = false;
