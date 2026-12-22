@@ -221,7 +221,7 @@ public final class Dungeon {
 	/** The next choice for the ring's extras (4 was a choice once and now means plain). */
 	static int ringNext(int now) { return now == 0 ? 1 : now == 1 ? 2 : now == 2 ? 3 : now == 3 ? 5 : 0; }
 	/** How far the four triangular points stand out beyond the ring, in pixels of your monitor. The ring is that much smaller, so they stay inside the map's place. */
-	private static int spike(int across) { return Math.max(6, Math.round(across * .032f)); }
+	private static int spike(int across) { return Math.max(8, Math.round(across * .044f)); }
 	private static final int GOLD = 0xFFF2C94E, NORTH = 0xFFFF6B5E, INK = 0xFF17121C;
 	private static boolean ringHas(int what) { int r = GuiMod.config().mapRing; return r == what || r == 5; }
 
@@ -586,8 +586,8 @@ public final class Dungeon {
 				}
 				if (deg % 90 == 0) {                                        // a triangular point on the outside of the ring, towards N, E, S and W: light on one side, darker on the other, red for north
 					int len = spike(across), col = deg == 0 ? NORTH : soft, shade = blend(col, INK, .45f);
-					for (int i = -1; i <= len; i++) { int wide = Math.round((len - i) * .8f) + 1; g.fill(-wide, -out - i - 1, wide + 1, -out - i, INK); }
-					for (int i = 0; i < len; i++) { int wide = Math.round((len - 1 - i) * .8f); g.fill(-wide, -out - i - 1, 0, -out - i, col); g.fill(0, -out - i - 1, wide + 1, -out - i, shade); }
+					for (int i = -1; i <= len; i++) { int wide = Math.round((len - i) * .6f) + 1; g.fill(-wide, -out - i - 1, wide + 1, -out - i, INK); }
+					for (int i = 0; i < len; i++) { int wide = Math.round((len - 1 - i) * .6f); g.fill(-wide, -out - i - 1, 0, -out - i, col); g.fill(0, -out - i - 1, wide + 1, -out - i, shade); }
 				}
 				g.pose().popMatrix();
 			}
@@ -598,7 +598,8 @@ public final class Dungeon {
 				String t = cardinal ? "NESW".substring(deg / 90, deg / 90 + 1) : deg % 45 == 0 ? new String[]{"NE", "SE", "SW", "NW"}[deg / 90] : deg % 30 == 0 ? Integer.toString(deg) : null;
 				if (t == null) continue;
 				double a = w.turn + Math.toRadians(deg);
-				float tx = w.cx + (float) Math.sin(a) * ring, ty = w.cy - (float) Math.cos(a) * ring, size = cardinal ? half : tiny;
+				float far = cardinal ? (out - band / 2f) / s : ring;              // N, E, S, W sit in the middle of the band; the small ones a little further in, clear of the ticks
+				float tx = w.cx + (float) Math.sin(a) * far, ty = w.cy - (float) Math.cos(a) * far, size = cardinal ? half : tiny;
 				if (cardinal && ringHas(2)) {
 					g.pose().pushMatrix();
 					g.pose().translate(tx, ty);
