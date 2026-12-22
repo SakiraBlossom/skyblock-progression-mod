@@ -1,22 +1,30 @@
 package com.sakirablossom.sbpgui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.gizmos.GizmoProperties;
-import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -27,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.joml.Vector3fc;
 
 /**
  * Finders: a marker in the world over things that are easy to miss. Every kind of thing has its own marker: our own picture of it
@@ -40,13 +49,84 @@ import java.util.regex.Pattern;
  * </ul>
  * It only uses what the server has already sent to your game: the blocks and mobs around you, their name tags and the glitter
  * you can see yourself. It never aims, clicks or sends anything, and every finder is off until you switch it on.
- * The markers are drawn with the game's own drawing of flat colored pieces, so nothing new is added to the picture pipeline.
+ * The markers are drawn on your screen, right over the thing; when the thing is not in view, its marker waits at the edge of the
+ * screen with a small arrow that points the way. Where the thing is an item of the game (a lushlilac, sea lumies, a glowing mushroom),
+ * the marker shows that item just as the game draws it, once the game has shown it to you; nothing of it is stored in the mod.
  */
 public final class Finders {
 	private Finders() {}
 
-	/** One find: the place its marker points at (the top of the thing) and what kind of thing it is. */
-	private record Mark(Vec3 at, int kind) {}
+	/** One find: the place its marker points at (the top of the thing), what kind of thing it is, the item to show for it (or none), and whether nothing stands in the way. */
+	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen) {
+		Mark(Vec3 at, int kind) { this(at, kind, picture(kind), true); }
+	}
+	private static List<Mark> marks = List.of();
+	private static Vec3[] blazeLine;
+
+	// ---------- the game's own item as a marker's picture ----------
+
+	/** The names Hypixel gives the items of three kinds; a stack with that name, seen in your inventory, a menu or on the ground, becomes the kind's picture. */
+	private static final String[] ITEM_NAMES = new String[MarkerArt.KINDS];
+	static { ITEM_NAMES[MarkerArt.MUSHROOM] = "Glowing Mushroom"; ITEM_NAMES[MarkerArt.LILAC] = "Lushlilac"; ITEM_NAMES[MarkerArt.LUMIE] = "Sea Lumies"; }
+	private static final ItemStack[] PICTURES = new ItemStack[MarkerArt.KINDS];
+	private static boolean remembered;
+
+	/** The item to draw for a kind: the real one once the game has shown it; until then the plain item it is made of, or nothing (then our own picture is used). */
+	private static ItemStack picture(int kind) {
+		if (PICTURES[kind] != null) return PICTURES[kind];
+		if (kind == MarkerArt.LUMIE) return PICTURES[kind] = new ItemStack(Items.SEA_PICKLE);
+		return null;
+	}
+
+	/** A glowing mushroom before the game has shown its item: the mushroom it grows as, with a shimmer. */
+	private static ItemStack mushroom(Minecraft mc, BlockPos p) {
+		if (PICTURES[MarkerArt.MUSHROOM] != null) return PICTURES[MarkerArt.MUSHROOM];
+		ItemStack s = new ItemStack(mc.level.getBlockState(p).is(Blocks.BROWN_MUSHROOM) ? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM);
+		s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		return s;
+	}
+
+	/**
+	 * Looks at the items the game shows you anyway (your inventory, an open menu, items lying near you) for the three kinds, and keeps
+	 * what they look like. Only which item and which look is written to the settings file, so the picture is there again next time.
+	 */
+	private static void learn(Minecraft mc) {
+		Config c = GuiMod.config();
+		if (!remembered) {
+			remembered = true;
+			for (int k = 0; k < MarkerArt.KINDS; k++) {
+				String saved = ITEM_NAMES[k] == null ? null : c.findItems.get(ITEM_NAMES[k]);
+				if (saved == null) continue;
+				try {
+					String[] part = saved.split("\\|");
+					ItemStack s = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(part[0])));
+					if (s.isEmpty()) continue;
+					if (part.length > 1 && !part[1].isEmpty()) s.set(DataComponents.ITEM_MODEL, Identifier.parse(part[1]));
+					if (part.length > 2 && part[2].equals("glint")) s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+					PICTURES[k] = s;
+				} catch (RuntimeException e) { c.findItems.remove(ITEM_NAMES[k]); }
+			}
+		}
+		List<ItemStack> shown = new ArrayList<>();
+		for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) shown.add(mc.player.getInventory().getItem(i));
+		if (mc.player.containerMenu != null) for (var slot : mc.player.containerMenu.slots) shown.add(slot.getItem());
+		for (ItemEntity e : mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(8))) shown.add(e.getItem());
+		for (ItemStack s : shown) {
+			if (s.isEmpty()) continue;
+			String name = s.getHoverName().getString().replaceAll("\u00A7.", "").trim();
+			for (int k = 0; k < MarkerArt.KINDS; k++) {
+				if (!name.equals(ITEM_NAMES[k])) continue;
+				Identifier model = s.get(DataComponents.ITEM_MODEL);
+				String look = BuiltInRegistries.ITEM.getKey(s.getItem()) + "|" + (model == null ? "" : model) + "|" + (s.hasFoil() ? "glint" : "");
+				if (look.equals(c.findItems.get(ITEM_NAMES[k])) && PICTURES[k] != null) continue;
+				PICTURES[k] = s.copyWithCount(1);
+				c.findItems.put(ITEM_NAMES[k], look);
+			}
+		}
+	}
+
+	/** For the tests: forget what the items look like. */
+	public static void testForget() { java.util.Arrays.fill(PICTURES, null); remembered = true; }
 
 	/** Not more markers than this at once; the nearest ones win. */
 	private static final int MOST = 24;
@@ -134,11 +214,12 @@ public final class Finders {
 		out.add(new Mark(top(mc, weirdoChest), MarkerArt.CHEST));
 	}
 
-	/** Once per game tick: works out the markers and hands them to the game to draw until the next tick. */
+	/** Once per game tick: works out where the markers are. They are drawn with every picture of the game, so they stay steady while you move. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
-		if (mc.level == null || mc.player == null || !GuiMod.active()) { MUSHROOMS.clear(); BUGS.clear(); PLANTS.clear(); puzzle = ""; shown = 0; return; }
+		if (mc.level == null || mc.player == null || !GuiMod.active()) { MUSHROOMS.clear(); BUGS.clear(); PLANTS.clear(); puzzle = ""; shown = 0; marks = List.of(); blazeLine = null; return; }
 		if (tick++ % 40 == 0) island = island(mc);
+		if (tick % 20 == 1 && (c.findMushrooms || c.findPlants)) learn(mc);
 		long now = System.currentTimeMillis();
 		List<Mark> out = new ArrayList<>();
 		Vec3[] line = null;
@@ -147,7 +228,7 @@ public final class Finders {
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
-			for (BlockPos p : MUSHROOMS.keySet()) out.add(new Mark(top(mc, p), MarkerArt.MUSHROOM));
+			for (BlockPos p : MUSHROOMS.keySet()) out.add(new Mark(top(mc, p), MarkerArt.MUSHROOM, mushroom(mc, p), true));
 		} else MUSHROOMS.clear();
 
 		if (c.findBugs) {
@@ -161,10 +242,17 @@ public final class Finders {
 		} else PLANTS.clear();
 
 		Vec3 eye = mc.player.getEyePosition();
-		if (out.size() > MOST) { out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye))); out = out.subList(0, MOST); }
+		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
+		if (out.size() > MOST) out = new ArrayList<>(out.subList(0, MOST));
+		if (!c.findEverywhere) for (int i = 0; i < out.size(); i++) {      // only what you could see: nothing solid between your eyes and the thing
+			Mark m = out.get(i);
+			var hit = mc.level.clip(new ClipContext(eye, m.at(), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+			out.set(i, new Mark(m.at(), m.kind(), m.item(), hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(m.at()) < 2.25));
+		}
+		java.util.Collections.reverse(out);                               // the far ones first, so the near ones are drawn over them
 		shown = out.size();
-		int look = Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1);
-		for (Mark m : out) marker(eye, m.at(), m.kind(), look, now, c.findEverywhere);
+		marks = out;
+		blazeLine = line;
 		if (line != null) {
 			GizmoProperties g = Gizmos.arrow(line[0], line[1], 0xFFE9E6F0, 2f);
 			if (c.findEverywhere) g.setAlwaysOnTop();
@@ -172,22 +260,68 @@ public final class Finders {
 	}
 
 	/**
-	 * One marker: the kind's picture in the look you chose, upright, turned to face you, its lowest point a little above the thing, slowly bobbing.
-	 * The further away it is, the bigger it is drawn, so it always looks the same size on your screen.
+	 * Draws the markers on your screen. One that is in view stands right over its thing and bobs a little; the nearer ones are a bit bigger.
+	 * One that is not in view waits at the edge of the screen, in the direction of the thing, with a small arrow that points there.
 	 */
-	private static void marker(Vec3 eye, Vec3 at, int kind, int look, long time, boolean everywhere) {
-		double dx = at.x - eye.x, dz = at.z - eye.z, flat = Math.sqrt(dx * dx + dz * dz);
-		if (flat < 1e-4) { dx = 0; dz = -1; flat = 1; }                // right above or below you: any side will do
-		double rx = -dz / flat, rz = dx / flat;                         // to your right when you look at it
-		double scale = Math.clamp(eye.distanceTo(at) / 9, .3, 14), dot = .05 * scale;   // further away, bigger: the same size on your screen from 3 blocks to 120
-		double lift = (.22 + .07 * Math.sin(time / 320.0)) * scale;
-		int rows = MarkerArt.height(look);
-		for (int[] r : MarkerArt.runs(kind, look)) {
-			double x0 = (r[0] - MarkerArt.W / 2.0) * dot, x1 = (r[1] - MarkerArt.W / 2.0) * dot, high = at.y + lift + (rows - r[2]) * dot, low = high - dot;
-			GizmoProperties g = Gizmos.rect(new Vec3(at.x + rx * x0, low, at.z + rz * x0), new Vec3(at.x + rx * x1, low, at.z + rz * x1),
-				new Vec3(at.x + rx * x1, high, at.z + rz * x1), new Vec3(at.x + rx * x0, high, at.z + rz * x0), GizmoStyle.fill(r[3]));
-			if (everywhere) g.setAlwaysOnTop();
+	static void draw(GuiGraphicsExtractor g, Minecraft mc) {
+		List<Mark> list = marks;
+		if (list.isEmpty() || mc.player == null || mc.level == null) return;
+		Config c = GuiMod.config();
+		int look = Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1), W = g.guiWidth(), H = g.guiHeight();
+		var cam = mc.gameRenderer.mainCamera();
+		Vec3 eye = cam.position();
+		Vector3fc ahead = cam.forwardVector(), up = cam.upVector(), left = cam.leftVector();
+		double time = System.currentTimeMillis() / 320.0;
+		for (Mark m : list) {
+			if (!c.findEverywhere && !m.seen()) continue;
+			Vec3 to = m.at().subtract(eye);
+			double front = to.x * ahead.x() + to.y * ahead.y() + to.z * ahead.z();
+			float x = 0, y = 0;
+			boolean inView = false;
+			if (front > .1) {
+				Vec3 p = mc.gameRenderer.projectPointToScreen(m.at());
+				x = (float) ((p.x + 1) / 2 * W); y = (float) ((1 - p.y) / 2 * H);
+				inView = x > 4 && y > 4 && x < W - 4 && y < H - 4;
+			}
+			if (inView) {
+				float size = to.lengthSqr() < 64 ? 1.5f : 1f;
+				marker(g, m, look, x, y - 2 + (float) Math.sin(time + m.at().x * .7 + m.at().z * .3) * 1.5f, size, false);
+			} else {
+				// to the side it lies on: right and down on the screen
+				double sx = -(to.x * left.x() + to.y * left.y() + to.z * left.z()), sy = -(to.x * up.x() + to.y * up.y() + to.z * up.z()), len = Math.sqrt(sx * sx + sy * sy);
+				if (len < 1e-4) { sx = 0; sy = 1; len = 1; }
+				sx /= len; sy /= len;
+				double reach = 1 / Math.max(Math.abs(sx) / (W / 2.0 - 16), Math.abs(sy) / (H / 2.0 - 18));
+				float ex = (float) (W / 2.0 + sx * reach), ey = (float) (H / 2.0 + sy * reach);
+				marker(g, m, MarkerArt.PIN, ex, ey, 1f, true);
+				g.pose().pushMatrix();                                      // the small arrow outside the plate, pointing the way
+				g.pose().translate(ex, ey);
+				g.pose().rotate((float) Math.atan2(sy, sx) - (float) Math.PI / 2);
+				int col = MarkerArt.FRAME[m.kind()];
+				g.fill(-3, 9, 4, 10, 0xFF17121C); g.fill(-2, 9, 3, 10, col); g.fill(-2, 10, 3, 11, 0xFF17121C); g.fill(-1, 10, 2, 11, col); g.fill(-1, 11, 2, 12, 0xFF17121C); g.fill(0, 11, 1, 12, col);
+				g.pose().popMatrix();
+			}
 		}
+	}
+
+	/**
+	 * One marker on the screen. In view: the whole marker in the look you chose, its lowest point at x, y.
+	 * At the edge of the screen: only the plate, its middle at x, y (the arrow that points the way is drawn by the caller).
+	 */
+	private static void marker(GuiGraphicsExtractor g, Mark m, int look, float x, float y, float size, boolean plateOnly) {
+		int rows = MarkerArt.height(look);
+		boolean item = m.item() != null;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(size, size);
+		g.pose().translate(-MarkerArt.W / 2f, plateOnly ? -6.5f : -rows);
+		for (int[] r : MarkerArt.runs(m.kind(), look, item)) if (!plateOnly || r[2] < 13) g.fill(r[0], r[2], r[1], r[2] + 1, r[3]);
+		if (item) {                                                     // the game's own item, as the game draws it, in the place of our picture
+			g.pose().translate(MarkerArt.pictureX(look), MarkerArt.pictureY(look));
+			g.pose().scale(9 / 16f, 9 / 16f);
+			g.item(m.item(), 0, 0);
+		}
+		g.pose().popMatrix();
 	}
 
 	/** The middle of the top of a block: where its marker points. */

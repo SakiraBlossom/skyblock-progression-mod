@@ -99,6 +99,7 @@ public final class HudView {
 			g.pose().popMatrix();
 		}
 		name(g, mc, inv.getItem(selected), selected);
+		Finders.draw(g, mc);
 		Pickups.draw(g, mc);
 		GoalBox.hud(g);
 		Compass.draw(g);

@@ -37,6 +37,8 @@ public final class Config {
 	public boolean findEverywhere = true;
 	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow, 2 a small banner with a beam of light. */
 	public int findLook = 0;
+	/** What the items of some finders look like in the game (which item, which look), as the game last showed them. Filled in by the mod. */
+	public java.util.Map<String, String> findItems = new java.util.HashMap<>();
 	/** The round map turns so that the way you look is up. */
 	public boolean mapTurn = true;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */

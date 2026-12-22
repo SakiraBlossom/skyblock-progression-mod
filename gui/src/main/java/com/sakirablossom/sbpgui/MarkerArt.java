@@ -50,7 +50,7 @@ final class MarkerArt {
 
 	/** The color of one dot of a kind's own picture (9 by 9), or 0 where it is empty. */
 	private static int icon(int kind, int x, int y) {
-		if (x < 0 || y < 0 || x >= 9 || y >= 9) return 0;
+		if (kind < 0 || x < 0 || y < 0 || x >= 9 || y >= 9) return 0;
 		int i = LETTERS[kind].indexOf(ICONS[kind][y].charAt(x));
 		return i < 0 ? 0 : COLORS[kind][i];
 	}
@@ -58,9 +58,14 @@ final class MarkerArt {
 	/** How many dots high a look is. */
 	static int height(int look) { return look == PICTURE ? 17 : look == BANNER ? 27 : 19; }
 
-	/** A whole marker as rows of dots: the color of each, 0 where there is nothing. */
-	private static int[][] dots(int kind, int look) {
+	/** Where the picture sits in a look (its top left dot); it is 9 dots wide and high. */
+	static int pictureX(int look) { return 2; }
+	static int pictureY(int look) { return look == PICTURE ? 1 : look == BANNER ? 3 : 2; }
+
+	/** A whole marker as rows of dots: the color of each, 0 where there is nothing. blank: without our own picture (the game's own item is drawn there). */
+	private static int[][] dots(int kind, int look, boolean blank) {
 		int h = height(look), frame = FRAME[kind];
+		if (blank) kind = -1;
 		int[][] g = new int[h][W];
 		if (look == PIN) {
 			for (int y = 0; y < h; y++) for (int x = 0; x < W; x++) {
@@ -93,21 +98,21 @@ final class MarkerArt {
 		return g;
 	}
 
-	/** The color of one dot of a marker, or 0. x from the left, y from the top. */
-	static int dot(int kind, int look, int x, int y) { return dots(kind, look)[y][x]; }
-
-	private static final int[][][][] RUNS = new int[KINDS][LOOKS][][];
+	private static final int[][][][][] RUNS = new int[KINDS][LOOKS][2][][];
 
 	/** A marker as rows of same-colored dots: x from, x to (not included), y, color. Fewer pieces to draw than dot by dot. */
-	static int[][] runs(int kind, int look) {
-		if (RUNS[kind][look] != null) return RUNS[kind][look];
-		int[][] g = dots(kind, look);
+	static int[][] runs(int kind, int look) { return runs(kind, look, false); }
+
+	static int[][] runs(int kind, int look, boolean blank) {
+		int b = blank ? 1 : 0;
+		if (RUNS[kind][look][b] != null) return RUNS[kind][look][b];
+		int[][] g = dots(kind, look, blank);
 		List<int[]> out = new ArrayList<>();
 		for (int y = 0; y < g.length; y++) for (int x = 0; x < W; ) {
 			int col = g[y][x], from = x;
 			while (x < W && g[y][x] == col) x++;
 			if (col != 0) out.add(new int[]{from, x, y, col});
 		}
-		return RUNS[kind][look] = out.toArray(new int[0][]);
+		return RUNS[kind][look][b] = out.toArray(new int[0][]);
 	}
 }

@@ -214,7 +214,8 @@ public final class Dungeon {
 	// ---------- the round map ----------
 
 	private static final Identifier ROUND = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "dungeon_map_round");
-	private static final int RIM = 5;
+	/** How wide the ring around the round map is, in pixels of your monitor: a compass ring with room for its ticks and letters. */
+	private static int rim(int across) { return Math.max(9, Math.round(across * .045f)); }
 	private static DynamicTexture disc;
 	private static int discSize = 0, discStamp = 0;
 	/** The middle of everything drawn on Hypixel's map, how far it reaches from there, and the box around it (all in its pixels). */
@@ -226,7 +227,8 @@ public final class Dungeon {
 
 	/**
 	 * The round plate, painted once for a size and a theme: in the left half the dark disc that lies under the picture,
-	 * in the right half the rim that goes over it (a dark line, your theme's color, a dark line, with a soft outer edge).
+	 * in the right half the compass ring that goes over it (a dark band with two lines of your theme's color at its outer edge and one at its inner edge).
+	 * The ticks and letters of the ring turn with the map, so they are drawn each time, not painted here.
 	 */
 	private static void plate(int across) {
 		int now = java.util.Objects.hash(across, Skin.now().ordinal());
@@ -238,15 +240,15 @@ public final class Dungeon {
 		}
 		NativeImage px = disc.getPixels();
 		if (px == null) return;
-		int rim = Skin.now().soft | 0xFF000000;
+		int rim = Skin.now().soft | 0xFF000000, band = rim(across);
 		float c = across / 2f, r = c - .5f;
 		for (int v = 0; v < across; v++) for (int u = 0; u < across; u++) {
 			float dx = u + .5f - c, dy = v + .5f - c, far = (float) Math.sqrt(dx * dx + dy * dy);
 			px.setPixel(u, v, far < r - 2 ? 0x9A140E1A : 0);
 			int col = 0;
-			if (far <= r + .5f && far > r - RIM) {
+			if (far <= r + .5f && far > r - band) {
 				float edge = Math.clamp(r + .5f - far, 0f, 1f);
-				int base = far > r - 1 || far <= r - RIM + 1 ? 0xFF17121C : rim;
+				int base = far > r - 1 ? 0xFF17121C : far > r - 3 || far <= r - band + 1 ? rim : 0xFF17121C;
 				col = edge < 1 ? (int) (255 * edge) << 24 | base & 0xFFFFFF : base;
 			}
 			px.setPixel(across + u, v, col);
@@ -456,7 +458,8 @@ public final class Dungeon {
 			int size = (int) Math.ceil(across / (float) s), x = right - size;
 			plateX = x;
 			// All rooms: the middle of everything found, as close as still shows all of it. The closer steps show a few rooms around you, and the picture follows you.
-			float inner = across / 2f - RIM, lookX = midX, lookY = midY, zoom = inner / reach;
+			int band = rim(across);
+			float inner = across / 2f - band, lookX = midX, lookY = midY, zoom = inner / reach;
 			int near = Math.clamp(GuiMod.config().mapNear, 0, ROOMS_ACROSS.length - 1);
 			float want = near == 0 ? 0 : across / (ROOMS_ACROSS[near] * (roomPx > 0 ? roomPx + 4 : 20));
 			if (want > zoom) {
@@ -477,7 +480,7 @@ public final class Dungeon {
 			g.pose().scale(1f / s, 1f / s);
 			g.blit(RenderPipelines.GUI_TEXTURED, ROUND, 0, 0, 0, 0, across, across, across, across, across * 2, across);
 			g.pose().popMatrix();
-			picture(g, x + mid, y + mid, zoom / s, zoom, viewX, viewY, turn, (inner + RIM / 2f) / s);
+			picture(g, x + mid, y + mid, zoom / s, zoom, viewX, viewY, turn, (inner + band / 2f) / s);
 			w = new View(true, x + mid, y + mid, viewX, viewY, zoom / s, turn, (float) Math.cos(turn), (float) Math.sin(turn), inner / s, x, y, size);
 		} else {
 			n = Math.max(1, Math.min(Math.round(n * big), space * s / 128));
@@ -538,19 +541,35 @@ public final class Dungeon {
 			g.text(mc.font, t, 0, 0, (Integer) l[3], true);
 			g.pose().popMatrix();
 		}
-		if (round) {                                                         // the rim goes over the picture; a small N on it says where north is when the map turns
+		if (round) {                                                         // the ring goes over the picture
 			g.pose().pushMatrix();
 			g.pose().translate(plateX, y);
 			g.pose().scale(1f / s, 1f / s);
 			g.blit(RenderPipelines.GUI_TEXTURED, ROUND, 0, 0, across, 0, across, across, across, across, across * 2, across);
 			g.pose().popMatrix();
-			if (GuiMod.config().mapTurn) {
-				float nx = w.cx + w.sin * (w.rad + 1), ny = w.cy - w.cos * (w.rad + 1);
+			// the compass ring: a tick every 15 degrees (longer ones half way between the letters) and N, E, S, W. They turn with the map; the letters stay upright
+			int band = rim(across), out = across / 2;
+			g.pose().pushMatrix();
+			g.pose().translate(w.cx, w.cy);
+			g.pose().scale(1f / s, 1f / s);
+			for (int deg = 15; deg < 360; deg += 15) {
+				if (deg % 90 == 0) continue;
+				int len = Math.max(2, deg % 45 == 0 ? band - 6 : band - 8);
 				g.pose().pushMatrix();
-				g.pose().translate(nx - 2.5f * half - .5f, ny - 3.5f * half);
+				g.pose().rotate(w.turn + (float) Math.toRadians(deg));
+				g.fill(0, -out + 4, 1, -out + 4 + len, k.soft | 0xFF000000);
+				g.pose().popMatrix();
+			}
+			g.pose().popMatrix();
+			float ring = (out - band / 2f - .5f) / s;
+			for (int q = 0; q < 4; q++) {
+				double a = w.turn + q * Math.PI / 2;
+				String letter = "NESW".substring(q, q + 1);
+				g.pose().pushMatrix();
+				g.pose().translate(w.cx + (float) Math.sin(a) * ring - mc.font.width(letter) * half / 2f + half / 2f, w.cy - (float) Math.cos(a) * ring - 3.5f * half);
 				g.pose().scale(half, half);
-				for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) if (ox != 0 || oy != 0) g.text(mc.font, "N", ox, oy, 0xFF17121C, false);
-				g.text(mc.font, "N", 0, 0, 0xFFFF6B5E, false);
+				for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) if (ox != 0 || oy != 0) g.text(mc.font, letter, ox, oy, 0xFF17121C, false);
+				g.text(mc.font, letter, 0, 0, q == 0 ? 0xFFFF6B5E : 0xFFF0ECE4, false);
 				g.pose().popMatrix();
 			}
 		}

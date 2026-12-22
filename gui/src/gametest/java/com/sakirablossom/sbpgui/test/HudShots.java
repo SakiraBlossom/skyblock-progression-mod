@@ -305,6 +305,11 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().findLook = 1); context.waitTicks(10); context.takeScreenshot("f2-finders-picture");
 			context.runOnClient(mc -> GuiMod.config().findLook = 2); context.waitTicks(10); context.takeScreenshot("f3-finders-banner");
 			context.runOnClient(mc -> { GuiMod.config().findLook = 0; GuiMod.config().findEverywhere = false; }); context.waitTicks(10); context.takeScreenshot("f1-finders-in-sight");
+			// a lushlilac in your hand: from then on the bush's marker shows that very item (here a stand-in with the same name), and looking away puts the markers at the edge of the screen
+			world.getServer().runCommand("/item replace entity @a hotbar.5 with sweet_berries[custom_name=\"Lushlilac\"]");
+			context.runOnClient(mc -> GuiMod.config().findEverywhere = true); context.waitTicks(45); context.takeScreenshot("f5-finders-own-item");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 150 0"); context.waitTicks(15); context.takeScreenshot("f6-finders-at-the-edge");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 8"); world.getServer().runCommand("/item replace entity @a hotbar.5 with air"); context.waitTicks(10);
 			context.waitTicks(100);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| mushrooms 0 | bugs 0 |")) throw new AssertionError("A glitter that isn't repeated should be forgotten after a few seconds, but: " + found);
