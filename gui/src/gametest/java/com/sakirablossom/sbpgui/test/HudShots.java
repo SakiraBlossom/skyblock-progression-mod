@@ -308,6 +308,27 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(100);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| mushrooms 0 | bugs 0 |")) throw new AssertionError("A glitter that isn't repeated should be forgotten after a few seconds, but: " + found);
+			// Three Weirdos: three of them stand by their chests; the one whose line can only be true gets the marker on its chest, a liar's line changes nothing
+			String[] three = {"Baxter", "Ardis", "Hope"};
+			for (int i = 0; i < 3; i++) {
+				world.getServer().runCommand("/execute at @a run setblock ~" + (i * 3 - 3) + " ~ ~6 chest");
+				world.getServer().runCommand("/execute at @a run summon armor_stand ~" + (i * 3 - 3) + " ~ ~7 {NoGravity:1b,CustomNameVisible:1b,CustomName:\"" + three[i] + "\"}");
+			}
+			context.waitTicks(20);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("\u00A7e[NPC] \u00A7cBaxter\u00A7f: My chest has the reward!"));
+			context.waitTicks(10);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.endsWith("| chest none")) throw new AssertionError("A liar's line must not mark a chest, but: " + found);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("\u00A7e[NPC] \u00A7cHope\u00A7f: My chest has the reward and I'm telling the truth!"));
+			context.waitTicks(15);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			if (!found.endsWith("| chest Hope found")) throw new AssertionError("The truthful one's chest should be marked, but: " + found);
+			context.takeScreenshot("f4-three-weirdos");
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("\u00A7a\u00A7lPUZZLE SOLVED! \u00A7fYou solved the puzzle."));
+			context.waitTicks(5);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.endsWith("| chest none")) throw new AssertionError("A solved puzzle needs no marker, but: " + found);
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });
 			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
 

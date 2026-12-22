@@ -33,6 +33,7 @@ import java.util.regex.Pattern;
  * with an arrow (or a beam of light) under it that points down at the thing. There are three looks to choose from.
  * <ul>
  * <li>The Blaze puzzle of the dungeons: the blaze to shoot next (a blaze's head in a green frame), the one after it (a grey one) and a line between them.</li>
+ * <li>The Three Weirdos puzzle of the dungeons: the chest of the one who tells the truth.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
@@ -53,6 +54,17 @@ public final class Finders {
 	private static final long MUSHROOM_STAYS = 5000, BUG_STAYS = 3000;
 	/** "[Lv15] Blaze 12,000/12,000": the number after the slash is what the puzzle goes by. */
 	private static final Pattern BLAZE = Pattern.compile("Blaze\\b.*?/([\\d,]+)");
+
+	/**
+	 * Three Weirdos: three of them talk, one tells the truth, and the reward is in that one's chest. These are the six things the
+	 * truthful one can say (the other lines are lies); the first word after [NPC] is the name.
+	 */
+	private static final Pattern WEIRDO = Pattern.compile("^\\[NPC] ([A-Z][a-z]+): (?:The reward is not in my chest!|The reward isn't in any of our chests\\.|My chest doesn't have the reward\\. We are all telling the truth\\."
+		+ "|My chest has the reward and I'm telling the truth!|At least one of them is lying, and the reward is not in [A-Z][a-z]+'s chest!|Both of them are telling the truth\\. Also, [A-Z][a-z]+ has the reward in their chest!)$");
+	private static final long WEIRDO_STAYS = 120000;
+	private static String weirdo = "";
+	private static long weirdoSince;
+	private static BlockPos weirdoChest;
 
 	private static final Map<BlockPos, Long> MUSHROOMS = new HashMap<>();
 	private static final Map<Vec3, Long> BUGS = new HashMap<>();
@@ -93,6 +105,35 @@ public final class Finders {
 		}
 	}
 
+	/** A line of chat: the Three Weirdos puzzle is all talk. */
+	static void chat(String text) {
+		if (!GuiMod.config().findPuzzles) return;
+		String t = text.replaceAll("\u00A7.", "").trim();
+		Matcher m = WEIRDO.matcher(t);
+		if (m.matches()) { weirdo = m.group(1); weirdoSince = System.currentTimeMillis(); weirdoChest = null; }
+		else if (t.contains("PUZZLE SOLVED!") || t.contains("PUZZLE FAIL!")) { weirdo = ""; weirdoChest = null; }
+	}
+
+	/** The chest next to the weirdo who told the truth: first the one with that name over its head, then the chest closest to it. */
+	private static void weirdo(Minecraft mc, List<Mark> out, long now) {
+		if (weirdo.isEmpty()) return;
+		if (now - weirdoSince > WEIRDO_STAYS) { weirdo = ""; weirdoChest = null; return; }
+		if (weirdoChest == null && tick % 5 == 0) {
+			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(24), e -> e.getName().getString().replaceAll("\u00A7.", "").trim().equals(weirdo))) {
+				BlockPos at = a.blockPosition(), best = null;
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -2, -2), at.offset(2, 1, 2))) {
+					BlockState s = mc.level.getBlockState(p);
+					if ((s.is(Blocks.CHEST) || s.is(Blocks.TRAPPED_CHEST)) && (best == null || p.distSqr(at) < best.distSqr(at))) best = p.immutable();
+				}
+				if (best != null) { weirdoChest = best; break; }
+			}
+		}
+		if (weirdoChest == null) return;
+		BlockState s = mc.level.getBlockState(weirdoChest);
+		if (!s.is(Blocks.CHEST) && !s.is(Blocks.TRAPPED_CHEST)) { weirdoChest = null; return; }
+		out.add(new Mark(top(mc, weirdoChest), MarkerArt.CHEST));
+	}
+
 	/** Once per game tick: works out the markers and hands them to the game to draw until the next tick. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
@@ -102,7 +143,7 @@ public final class Finders {
 		List<Mark> out = new ArrayList<>();
 		Vec3[] line = null;
 
-		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) line = blaze(mc, out); else puzzle = "";
+		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); } else { puzzle = ""; weirdo = ""; weirdoChest = null; }
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
@@ -210,10 +251,12 @@ public final class Finders {
 		}
 	}
 
+	/** For the tests: a line of chat, as the server would send it. */
+	public static void testChat(String text) { chat(text); }
 	/** For the tests: what is found right now. */
 	public static String testState() {
 		int lilac = 0, lumie = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown;
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }
