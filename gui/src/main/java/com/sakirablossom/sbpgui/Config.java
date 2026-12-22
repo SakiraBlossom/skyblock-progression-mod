@@ -20,6 +20,8 @@ public final class Config {
 	public boolean pickups = true;
 	/** In a dungeon run: your team and the run under your bars, and Hypixel's own map above them. */
 	public boolean dungeonInfo = true, dungeonMap = true;
+	/** The map on a round plate (true) or as the plain square. */
+	public boolean roundMap = true;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */
 	public boolean experiments = false;
 	/** Hypixel's own list at the right edge. Its place, coins and objective are in our box. */

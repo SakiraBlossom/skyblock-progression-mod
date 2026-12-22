@@ -50,7 +50,8 @@ public final class SettingsScreen extends Screen {
 			}
 			case DUNGEONS -> {
 				cell(() -> "Team: " + (c.dungeonInfo ? "On" : "Off"), () -> c.dungeonInfo = !c.dungeonInfo, "In a dungeon run: who is alive or dead, the time, secrets, crypts, deaths and puzzles, under your bars. It is what Hypixel's sidebar and player list say.");
-				cell(() -> "Map: " + (c.dungeonMap ? "On" : "Off"), () -> c.dungeonMap = !c.dungeonMap, "Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars, with your head and your team's heads on it.");
+				cell(() -> "Map: " + (!c.dungeonMap ? "Off" : c.roundMap ? "Round" : "Square"), () -> { if (!c.dungeonMap) { c.dungeonMap = true; c.roundMap = true; } else if (c.roundMap) c.roundMap = false; else c.dungeonMap = false; },
+					"Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars, with your head and your team's heads on it. Round: on a round plate that always shows every room found so far. Square: just as Hypixel draws it.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");

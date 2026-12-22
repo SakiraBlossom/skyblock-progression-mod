@@ -190,6 +190,7 @@ public final class HudShots implements FabricClientGameTest {
 			for (int q = 0; heads && q < 6; q++) heads = Math.abs(Integer.parseInt(sm.group(q + 1)) - want[q]) <= slack[q];
 			if (!heads) throw new AssertionError("The heads on the map are wrong: " + spots);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
+			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
 			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away at the Watcher");
 			context.runOnClient(mc -> BossBars.chat("\u00A7c[BOSS] The Watcher\u00A7r\u00A7f: You have proven yourself. You may pass.")); context.waitTicks(40); context.takeScreenshot("9-run-2-after");

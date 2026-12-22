@@ -141,13 +141,63 @@ public final class Dungeon {
 		NativeImage px = picture.getPixels();
 		if (px == null) return;
 		boolean any = false;
+		float far = 0;
 		for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) {
 			int col = MapColor.getColorFromPackedId(d.colors[x + y * 128]);
 			px.setPixel(x, y, col);
-			any |= col >>> 24 != 0;
+			if (col >>> 24 == 0) continue;
+			any = true;
+			float dx = Math.abs(x - 63.5f) + .5f, dy = Math.abs(y - 63.5f) + .5f;
+			far = Math.max(far, dx * dx + dy * dy);
 		}
 		picture.upload();
 		drawn = any;
+		reach = Math.clamp((float) Math.sqrt(far) + 2, 40f, 91f);
+	}
+
+	// ---------- the round map ----------
+
+	private static final Identifier ROUND = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "dungeon_map_round");
+	private static DynamicTexture disc;
+	private static int discSize = 0, discStamp = 0;
+	/** How far from the middle of Hypixel's map something is drawn (in its pixels), and the same number sliding there. */
+	private static float reach = 64, shownReach = 0;
+
+	/**
+	 * The same picture on a round plate with a rim in the color of your theme. It is drawn as big as the rooms found so far allow,
+	 * so nothing is ever cut off: when the run opens a room further out, the picture pulls back a little.
+	 * across: how many screen pixels the plate is wide. zoom: screen pixels for one pixel of Hypixel's map.
+	 */
+	private static void plate(MapItemSavedData d, int across, float zoom) {
+		int now = java.util.Objects.hash(Arrays.hashCode(d.colors), across, Math.round(zoom * 64), Skin.now().ordinal());
+		if (disc != null && now == discStamp) return;
+		if (disc == null || discSize != across) {
+			disc = new DynamicTexture(() -> "Skyblock Progression round dungeon map", across, across, true);
+			Minecraft.getInstance().getTextureManager().register(ROUND, disc);
+			discSize = across;
+		}
+		NativeImage px = disc.getPixels();
+		if (px == null) return;
+		int rim = Skin.now().soft | 0xFF000000;
+		float c = across / 2f, r = c - .5f;
+		for (int v = 0; v < across; v++) for (int u = 0; u < across; u++) {
+			float dx = u + .5f - c, dy = v + .5f - c, far = (float) Math.sqrt(dx * dx + dy * dy);
+			if (far > r + .5f) { px.setPixel(u, v, 0); continue; }
+			int col;
+			if (far > r - 1) col = 0xFF17121C;                               // a dark line, the rim, a dark line
+			else if (far > r - 3) col = rim;
+			else if (far > r - 4) col = 0xFF17121C;
+			else {
+				int mx = (int) Math.floor(64 + dx / zoom), my = (int) Math.floor(64 + dy / zoom);
+				int m = mx >= 0 && my >= 0 && mx < 128 && my < 128 ? MapColor.getColorFromPackedId(d.colors[mx + my * 128]) : 0;
+				col = m >>> 24 != 0 ? m | 0xFF000000 : 0x9A140E1A;
+			}
+			float edge = Math.clamp(r + .5f - far, 0f, 1f);                  // a soft outer edge
+			if (edge < 1) col = (int) ((col >>> 24) * edge) << 24 | col & 0xFFFFFF;
+			px.setPixel(u, v, col);
+		}
+		disc.upload();
+		discStamp = now;
 	}
 
 	private static Identifier face(Minecraft mc, String name) {
@@ -170,7 +220,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); shownReach = 0; }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {
@@ -213,13 +263,26 @@ public final class Dungeon {
 		return p;
 	}
 
+	/** Where Hypixel's map is on your screen: a pixel of it at (mx, my) is drawn at (ox + mx * zoom, oy + my * zoom). Round maps also have a middle and a radius. */
+	private record View(float ox, float oy, float zoom, int size, boolean round, float cx, float cy, float rad) {
+		float x(float mx) { return ox + mx * zoom; }
+		float y(float my) { return oy + my * zoom; }
+		boolean has(float gx, float gy, float inset) {
+			if (round) return Math.hypot(gx - cx, gy - cy) <= rad - inset;
+			return gx >= ox && gy >= oy && gx <= ox + size && gy <= oy + size;
+		}
+	}
+
 	/** One head on the map, with a small dot in front of it for the way that player looks. Places are in pixels of Hypixel's map. */
-	private static void spot(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int size, float k, String name, float mx, float my, float deg, int edge) {
-		float px = mx * k, py = my * k;
-		if (px < 0 || py < 0 || px > size || py > size) return;
+	private static void spot(GuiGraphicsExtractor g, Minecraft mc, View w, String name, float mx, float my, float deg, int edge) {
+		float px = w.x(mx), py = w.y(my);
+		if (w.round) {                                                       // on a round map a head never leaves the plate: it waits at the rim
+			double far = Math.hypot(px - w.cx, py - w.cy), most = w.rad - 5;
+			if (far > most) { px = w.cx + (float) ((px - w.cx) * most / far); py = w.cy + (float) ((py - w.cy) * most / far); }
+		} else if (!w.has(px, py, 0)) return;
 		SPOTS.add((name.isEmpty() ? "?" : name) + ":" + Math.round(mx) + "," + Math.round(my));
 		g.pose().pushMatrix();
-		g.pose().translate(x + px, y + py);
+		g.pose().translate(px, py);
 		if (name.isEmpty()) g.fill(-2, -2, 2, 2, edge);
 		else {
 			double a = Math.toRadians(deg);
@@ -234,27 +297,47 @@ public final class Dungeon {
 	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y) {
 		MapItemSavedData d = data(mc);
 		if (d == null || picture == null || !drawn) return y;
-		int s = (int) mc.getWindow().getGuiScale(), n = Math.max(1, Math.round(s * .66f)), size = (int) Math.ceil(128f * n / s), x = right - size;
+		int s = (int) mc.getWindow().getGuiScale(), n = Math.max(1, Math.round(s * .66f));
+		long now = System.nanoTime();
+		float dt = Math.clamp((now - lastDraw) / 1e9f, 0f, .1f);
+		lastDraw = now;
 		Skin k = Skin.now();
-		g.fill(x - 2, y - 2, right + 2, y + size + 2, 0x70120D18);
-		g.outline(x - 3, y - 3, size + 6, size + 6, 0xB0000000 | k.soft & 0xFFFFFF);
-		g.pose().pushMatrix();
-		g.pose().translate(x, y);
-		g.pose().scale((float) n / s, (float) n / s);
-		g.blit(RenderPipelines.GUI_TEXTURED, MAP, 0, 0, 0, 0, 128, 128, 128, 128, 128, 128);
-		g.pose().popMatrix();
+		View w;
+		if (GuiMod.config().roundMap) {
+			int across = Math.min(512, Math.round(128 * n * 1.17f) & ~1), size = (int) Math.ceil(across / (float) s), x = right - size;
+			shownReach = shownReach == 0 || Math.abs(reach - shownReach) < .05f ? reach : shownReach + (reach - shownReach) * Math.min(1f, dt * 4f);
+			float zoom = Math.min(n * 1.5f, (across / 2f - 5) / shownReach);
+			plate(d, across, zoom);
+			g.pose().pushMatrix();
+			g.pose().translate(x, y);
+			g.pose().scale(1f / s, 1f / s);
+			g.blit(RenderPipelines.GUI_TEXTURED, ROUND, 0, 0, 0, 0, across, across, across, across, across, across);
+			g.pose().popMatrix();
+			float mid = across / 2f / s;
+			w = new View(x + mid - 64 * zoom / s, y + mid - 64 * zoom / s, zoom / s, size, true, x + mid, y + mid, (across / 2f - 4) / s);
+		} else {
+			int size = (int) Math.ceil(128f * n / s), x = right - size;
+			g.fill(x - 2, y - 2, right + 2, y + size + 2, 0x70120D18);
+			g.outline(x - 3, y - 3, size + 6, size + 6, 0xB0000000 | k.soft & 0xFFFFFF);
+			g.pose().pushMatrix();
+			g.pose().translate(x, y);
+			g.pose().scale((float) n / s, (float) n / s);
+			g.blit(RenderPipelines.GUI_TEXTURED, MAP, 0, 0, 0, 0, 128, 128, 128, 128, 128, 128);
+			g.pose().popMatrix();
+			w = new View(x, y, (float) n / s, size, false, 0, 0, 0);
+		}
 		// what an add-on knows about the rooms (how many secrets found), small, on the room. The heads come on top of it.
 		float half = Math.max(1, Math.round(s * .5f)) / (float) s;
 		for (Object[] l : Extras.labels()) {
-			float lx = ((Number) l[0]).floatValue() * n / s, ly = ((Number) l[1]).floatValue() * n / s;
-			if (lx < 0 || ly < 0 || lx > size - 3 || ly > size - 4) continue;
+			float lx = w.x(((Number) l[0]).floatValue()), ly = w.y(((Number) l[1]).floatValue());
+			if (!w.has(lx, ly, 6)) continue;
 			if (l.length > 4) {                                             // the add-on said how big the room is: put the text in its middle
-				float room = ((Number) l[4]).floatValue() * n / s, in = 2f * n / s;
+				float room = ((Number) l[4]).floatValue() * w.zoom, in = 2f * w.zoom;
 				lx += Math.max(0, (room - mc.font.width(String.valueOf(l[2])) * half) / 2f) - in;
 				ly += Math.max(0, (room - 7 * half) / 2f) - in;
 			}
 			g.pose().pushMatrix();
-			g.pose().translate(x + lx, y + ly);
+			g.pose().translate(lx, ly);
 			g.pose().scale(half, half);
 			g.text(mc.font, String.valueOf(l[2]), 0, 0, (Integer) l[3], true);
 			g.pose().popMatrix();
@@ -263,9 +346,6 @@ public final class Dungeon {
 		// Your own head follows you exactly once the map is lined up with the world; your team stays where Hypixel's marks say.
 		int i = 0, extra = 0;
 		List<Mate> alive = team.stream().filter(m -> !m.dead).toList();
-		long now = System.nanoTime();
-		float dt = Math.clamp((now - lastDraw) / 1e9f, 0f, .1f), zoom = (float) n / s;
-		lastDraw = now;
 		boolean exact = exact();
 		SPOTS.clear();
 		for (MapDecoration m : d.getDecorations()) {
@@ -275,13 +355,13 @@ public final class Dungeon {
 			String name = self ? me : mate == null ? "" : mate.name;
 			float mx = m.x() / 2f + 64, my = m.y() / 2f + 64;
 			if (!self) { float[] p = glide(name.isEmpty() ? "#" + extra++ : name, mx, my, dt); mx = p[0]; my = p[1]; }
-			spot(g, mc, x, y, size, zoom, name, mx, my, m.rot() * 22.5f, self ? 0xFFFFFFFF : 0xFF000000 | (mate == null ? 0x8C8494 : KINDS.getOrDefault(mate.kind, 0xBFB6C8)));
+			spot(g, mc, w, name, mx, my, m.rot() * 22.5f, self ? 0xFFFFFFFF : 0xFF000000 | (mate == null ? 0x8C8494 : KINDS.getOrDefault(mate.kind, 0xBFB6C8)));
 		}
 		if (exact) {
 			double pitch = roomPx + 4;
-			spot(g, mc, x, y, size, zoom, me, (float) (originX + (mc.player.getX() + 8) * pitch / 32.0), (float) (originY + (mc.player.getZ() + 8) * pitch / 32.0), mc.player.getYRot(), 0xFFFFFFFF);
+			spot(g, mc, w, me, (float) (originX + (mc.player.getX() + 8) * pitch / 32.0), (float) (originY + (mc.player.getZ() + 8) * pitch / 32.0), mc.player.getYRot(), 0xFFFFFFFF);
 		}
-		return y + size + 7;
+		return y + w.size + 7;
 	}
 
 	// ---------- the corner ----------
