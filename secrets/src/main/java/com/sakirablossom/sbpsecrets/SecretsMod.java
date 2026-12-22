@@ -432,14 +432,22 @@ public final class SecretsMod implements ClientModInitializer {
 				for (int n = 0; n < 2; n++) mc.level.addParticle(type, m.x + .5 + (Math.random() - .5) * .8, m.y + .3 + Math.random() * .7, m.z + .5 + (Math.random() - .5) * .8, 0, .01, 0);
 			}
 		}
-		// the number of secrets on every room of the map that you have been in
+		// on every room of the map that you have been in: how many secrets are still left in it, one number that counts down; a check mark at none left.
+		// It stands in the middle of the room (for a room with a bend: in the square at the bend).
 		if (anchored) for (Room o : ROOMS.values()) {
 			if (o.plan == null) continue;
-			int all = o.all(), got = o.got();
+			int all = o.all(), left = all - o.got();
 			if (all == 0) continue;
-			int bi = o.maxI, bj = o.maxJ;
-			for (long k : o.cells) { int i = (int) (k >> 32), j = (int) k; if (j < bj || j == bj && i < bi) { bi = i; bj = j; } }
-			labels.add(new Object[]{originX + bi * (size + 4) + 2, originY + bj * (size + 4) + 2, got + "/" + all, got >= all ? 0xFF8FE36A : got > 0 ? 0xFFFFE96B : 0xFFFFFFFF, size});
+			float ci = (o.minI + o.maxI) / 2f, cj = (o.minJ + o.maxJ) / 2f;
+			if (o.cells.size() != (o.maxI - o.minI + 1) * (o.maxJ - o.minJ + 1)) {
+				int most = -1;
+				for (long k : o.cells) {
+					int i = (int) (k >> 32), j = (int) k, n = 0;
+					for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (o.cells.contains(cell(i + d[0], j + d[1]))) n++;
+					if (n > most) { most = n; ci = i; cj = j; }
+				}
+			}
+			labels.add(new Object[]{originX + ci * (size + 4) + 2, originY + cj * (size + 4) + 2, left > 0 ? Integer.toString(left) : "\u2714", left <= 0 ? 0xFF57E05A : left < all ? 0xFFFFE96B : 0xFFFFFFFF, size});
 		}
 		marksOut = marks; linesOut = lines; labelsOut = labels;
 	}
@@ -448,7 +456,7 @@ public final class SecretsMod implements ClientModInitializer {
 	public static Object marks() { return marksOut; }
 	/** For the dungeon corner of the GUI mod: lines of text with their color. */
 	public static Object lines() { return linesOut; }
-	/** For the dungeon map of the GUI mod: x and y on Hypixel's map, a short text and its color. */
+	/** For the dungeon map of the GUI mod: x and y on Hypixel's map, the secrets still left in that room (a check mark at none), its color and the room's width. */
 	public static Object labels() { return labelsOut; }
 	/** For the tests: the room line and the number on the map, as they show. */
 	public static String testShown() {

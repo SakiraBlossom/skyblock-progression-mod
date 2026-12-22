@@ -227,6 +227,23 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().mapLook = 2); context.waitTicks(30); context.takeScreenshot("9-map-hypixel");
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).isEmpty()) throw new AssertionError("Hypixel's own look has no signs of ours");
 			context.runOnClient(mc -> GuiMod.config().mapLook = 0); context.waitTicks(30);
+			// what the Secrets add-on would say: the secrets left in the rooms you have been in. One number per room in place of the white check;
+			// none left is a green check; Hypixel's own green check wins over a number; a failed puzzle keeps its cross
+			context.runOnClient(mc -> {
+				int white = 0xFFFFFFFF, some = 0xFFFFE96B, done = 0xFF57E05A;
+				com.sakirablossom.sbpgui.Dungeon.testLabels(java.util.List.of(
+					new Object[]{30 + 1.5f * 20 + 2, 10 + 2, "\u2714", done, 16}, new Object[]{30 + 3.5f * 20 + 2, 10 + 2.5f * 20 + 2, "5", some, 16}, new Object[]{30 + 2, 10 + 3 * 20 + 2, "2", white, 16},
+					new Object[]{30 + 20 + 2, 10 + 20 + 2, "1", some, 16}, new Object[]{30 + 2, 10 + 20 + 2, "2", white, 16}, new Object[]{30 + 2, 10 + 2 * 20 + 2, "1", white, 16}));
+				GuiMod.config().mapNear = 0;
+			});
+			context.waitTicks(30);
+			signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
+			System.out.println("MAP numbers " + signs);
+			if (!signs.equals("125???GGLLX")) throw new AssertionError("With the secrets left in six rooms the map should show 1, 2, 5, two green checks and the cross, but it shows " + signs);
+			context.takeScreenshot("9-map-secrets-stone");
+			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink");
+			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink-close");
+			context.runOnClient(mc -> { GuiMod.config().mapLook = 0; com.sakirablossom.sbpgui.Dungeon.testLabels(null); }); context.waitTicks(30); context.takeScreenshot("9-map-secrets-stone-close-none");
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
 			// the round map turns with you: looking north-west (yaw 135) turns it 45 degrees, so north-west is up

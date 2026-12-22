@@ -89,7 +89,7 @@ public final class SecretsShots implements FabricClientGameTest {
 			context.waitTicks(15);
 			String shown = context.computeOnClient(mc -> SecretsMod.testShown());
 			System.out.println("SECRETS shown " + shown);
-			if (!shown.equals("Trinity  \u00B7  0/4 secrets | 0/4")) throw new AssertionError("Before a secret is found it should say 0/4, but it says: " + shown);
+			if (!shown.equals("Trinity  \u00B7  0/4 secrets | 4")) throw new AssertionError("Before a secret is found the list should say 0/4 and the map 4 (left), but it says: " + shown);
 			context.takeScreenshot("0-room");
 
 			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,000/2,000\u2764     \u00A771/4 Secrets"), true));
@@ -97,7 +97,7 @@ public final class SecretsShots implements FabricClientGameTest {
 			state = context.computeOnClient(mc -> SecretsMod.testState());
 			if (!state.contains("|1/4|")) throw new AssertionError("Hypixel's count was not read: " + state);
 			shown = context.computeOnClient(mc -> SecretsMod.testShown());
-			if (!shown.equals("Trinity  \u00B7  1/4 secrets | 1/4")) throw new AssertionError("After one secret it should say 1/4, but it says: " + shown);
+			if (!shown.equals("Trinity  \u00B7  1/4 secrets | 3")) throw new AssertionError("After one secret the list should say 1/4 and the map 3 (left), but it says: " + shown);
 			context.takeScreenshot("1-one-found");
 			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,000/2,000\u2764     \u00A774/4 Secrets"), true));
 			context.waitTicks(15);

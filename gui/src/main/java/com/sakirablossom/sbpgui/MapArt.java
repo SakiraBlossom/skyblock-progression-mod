@@ -27,8 +27,11 @@ final class MapArt {
 	/** The colors Hypixel's map uses (as its color numbers). */
 	static final int ENTRANCE = 30, ROOM = 63, PUZZLE = 66, TRAP = 62, MINIBOSS = 74, FAIRY = 82, BLOOD = 18, UNKNOWN = 85, WITHER = 119, WHITE = 34;
 
-	/** A small sign on the map, at a place in Hypixel's map pixels: '?' not discovered, 'L' locked wither door, 'B' the blood door, 'W' cleared, 'G' all secrets found, 'X' failed. */
-	record Mark(float x, float y, char kind) {}
+	/**
+	 * A small sign on the map, at a place in Hypixel's map pixels: '?' not discovered, 'L' locked wither door, 'B' the blood door, 'W' cleared, 'G' all secrets found, 'X' failed.
+	 * room: which room it is in (the same number for every square of one room), or -1 for a door.
+	 */
+	record Mark(float x, float y, char kind, int room) {}
 
 	final int[] argb = new int[S * S];
 	final List<Mark> marks = new ArrayList<>();
@@ -51,8 +54,16 @@ final class MapArt {
 		return 0xFF000000 | Math.round(r + (to - r) * k) << 16 | Math.round(g + (to - g) * k) << 8 | Math.round(b + (to - b) * k);
 	}
 
-	private int[] root;
+	private int[] root, base;
+	private int cols, rows, pitch, startX, startY;
 	private int find(int i) { while (root[i] != i) i = root[i] = root[root[i]]; return i; }
+
+	/** Which room a place on Hypixel's map lies in, as of the last drawing: the same number for every square of one room, or -1 where there is none. */
+	int roomAt(float x, float y) {
+		if (root == null || pitch == 0 || x < startX || y < startY) return -1;
+		int i = (int) ((x - startX) / pitch), j = (int) ((y - startY) / pitch);
+		return i >= cols || j >= rows || base[i + j * cols] == 0 ? -1 : find(i + j * cols);
+	}
 
 	/**
 	 * colors: the 128 x 128 picture of the map. size: how wide a room is on it (16 or 18). phaseX, phaseY: where the grid of rooms starts.
@@ -61,12 +72,14 @@ final class MapArt {
 	boolean draw(byte[] colors, int size, int phaseX, int phaseY, int look) {
 		c = colors;
 		Arrays.fill(argb, 0); Arrays.fill(owner, 0); marks.clear();
+		root = null;
 		if (size < 8) return false;
 		int pitch = size + 4, cols = 0, rows = 0;
 		while (phaseX + cols * pitch + size <= 128) cols++;
 		while (phaseY + rows * pitch + size <= 128) rows++;
 		if (cols == 0 || rows == 0) return false;
 		int[] base = new int[cols * rows];
+		this.base = base; this.cols = cols; this.rows = rows; this.pitch = pitch; startX = phaseX; startY = phaseY;
 		root = new int[cols * rows];
 		boolean any = false;
 		for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) {
@@ -101,7 +114,7 @@ final class MapArt {
 					int cx = (dir == 0 ? gx + 2 : x + size / 2) * K, cy = (dir == 0 ? y + size / 2 : gy + 2) * K;
 					int thickness = look == STONE ? 20 : 10, along = 2 * K + 5, across = thickness / 2;
 					doors.add(dir == 0 ? new int[]{cx - along, cy - across, cx + along, cy - across + thickness, kind, mid, 1, a, b} : new int[]{cx - across, cy - along, cx - across + thickness, cy + along, kind, mid, 0, a, b});
-					if (kind == 'L' || kind == 'B') marks.add(new Mark(cx / (float) K, cy / (float) K, kind));
+					if (kind == 'L' || kind == 'B') marks.add(new Mark(cx / (float) K, cy / (float) K, kind, -1));
 				}
 			}
 		}
@@ -126,11 +139,12 @@ final class MapArt {
 			int i = Math.clamp((x - phaseX) / pitch, 0, cols - 1), j = Math.clamp((y - phaseY) / pitch, 0, rows - 1), r = find(i + j * cols);
 			seen[r][kind * 3]++; seen[r][kind * 3 + 1] += x; seen[r][kind * 3 + 2] += y;
 		}
-		for (int[] s : seen) {
+		for (int r = 0; r < seen.length; r++) {
+			int[] s = seen[r];
 			int best = s[0] >= s[3] && s[0] >= s[6] ? 0 : s[3] >= s[6] ? 1 : 2, n = s[best * 3];
-			if (n >= 3) marks.add(new Mark(s[best * 3 + 1] / (float) n + .5f, s[best * 3 + 2] / (float) n + .5f, "WGX".charAt(best)));
+			if (n >= 3) marks.add(new Mark(s[best * 3 + 1] / (float) n + .5f, s[best * 3 + 2] / (float) n + .5f, "WGX".charAt(best), r));
 		}
-		for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) if (base[i + j * cols] == UNKNOWN) marks.add(new Mark(phaseX + i * pitch + size / 2f, phaseY + j * pitch + size / 2f, '?'));
+		for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) if (base[i + j * cols] == UNKNOWN) marks.add(new Mark(phaseX + i * pitch + size / 2f, phaseY + j * pitch + size / 2f, '?', find(i + j * cols)));
 		return true;
 	}
 
@@ -153,9 +167,9 @@ final class MapArt {
 		for (int i = 0; i < S * S; i++) if (in[i] > r) owner[i] = 0;
 	}
 
-	/** Our own colors for the kinds of rooms: the same hues Hypixel uses, a little softer. */
+	/** Our own colors for the kinds of rooms: the hues Hypixel uses, a little softer. Only the ordinary rooms are grey stone and not brown, so that the special ones stand out. */
 	private static int tint(int o) {
-		return switch (o) { case ENTRANCE -> 0xFF3FA34D; case ROOM -> 0xFF8A5A32; case PUZZLE -> 0xFF9B5DE5; case TRAP -> 0xFFE8873A; case MINIBOSS -> 0xFFE9C64A; case FAIRY -> 0xFFF08FB6; case BLOOD -> 0xFFC8323A; default -> 0xFF414148; };
+		return switch (o) { case ENTRANCE -> 0xFF3FA34D; case ROOM -> 0xFF8D8F9A; case PUZZLE -> 0xFF9B5DE5; case TRAP -> 0xFFE8873A; case MINIBOSS -> 0xFFE9C64A; case FAIRY -> 0xFFF08FB6; case BLOOD -> 0xFFC8323A; default -> 0xFF414148; };
 	}
 
 	/** A number from 0 to 1 that is always the same for the same place: the unevenness of a hand and of paper. */

@@ -32,6 +32,11 @@ final class Extras {
 	static List<Object[]> marks() { if (marks == null) marks = find("skyblock-progression:compass-marks"); return get(marks); }
 	/** A line of text and its color. */
 	static List<Object[]> lines() { if (lines == null) lines = find("skyblock-progression:dungeon-lines"); return get(lines); }
-	/** x and y on Hypixel's dungeon map (0 to 127), a short text and its color. */
-	static List<Object[]> labels() { if (labels == null) labels = find("skyblock-progression:map-labels"); return get(labels); }
+	/**
+	 * For a room of Hypixel's dungeon map (x and y from 0 to 127, the room's width as a fifth value puts it in the room's middle): a short text and its color.
+	 * A plain number is the secrets still left in that room and is drawn large; a check mark says none are left.
+	 */
+	static List<Object[]> labels() { if (testLabels != null) return testLabels; if (labels == null) labels = find("skyblock-progression:map-labels"); return get(labels); }
+	/** Only for the tests: labels as an add-on would hand them over. */
+	static List<Object[]> testLabels;
 }

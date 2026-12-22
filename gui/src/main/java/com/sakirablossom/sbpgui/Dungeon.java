@@ -388,12 +388,14 @@ public final class Dungeon {
 		CHECK = {"......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."}, CROSS = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
 	private static String shownSigns = "";
 
-	/** One small sign, drawn upright with a dark edge. cell: how big a room is on the screen right now. */
-	private static void sign(GuiGraphicsExtractor g, char kind, float x, float y, float cell) {
-		String[] rows = kind == '?' ? ASK : kind == 'L' || kind == 'B' ? LOCK : kind == 'X' ? CROSS : CHECK;
-		int color = kind == '?' ? 0xFFC9C9D6 : kind == 'L' ? 0xFFF2C94E : kind == 'B' ? 0xFFFFE2A6 : kind == 'G' ? 0xFF57E05A : kind == 'X' ? 0xFFFF5A4F : 0xFFFFFFFF;
-		boolean door = kind == 'L' || kind == 'B';
-		float dot = (door ? cell * 3 / 8f * .8f : cell * .40f) / rows.length;
+	private static final String[][] DIGITS = {
+		{".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."}, {"..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."}, {".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"},
+		{".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."}, {"...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."}, {"#####", "#....", "####.", "....#", "....#", "#...#", ".###."},
+		{"..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."}, {"#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."}, {".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."},
+		{".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."}};
+
+	/** A small picture made of dots, drawn upright with a dark edge, its middle at x, y. dot: how big one of its dots is on the screen. */
+	private static void dots(GuiGraphicsExtractor g, String[] rows, int color, float x, float y, float dot) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(dot, dot);
@@ -403,6 +405,30 @@ public final class Dungeon {
 			if (pass == 0) g.fill(i - 1, j - 1, i + 2, j + 2, 0xFF17121C); else g.fill(i, j, i + 1, j + 1, color);
 		}
 		g.pose().popMatrix();
+	}
+
+	/** One small sign. cell: how big a room is on the screen right now. */
+	private static void sign(GuiGraphicsExtractor g, char kind, float x, float y, float cell) {
+		String[] rows = kind == '?' ? ASK : kind == 'L' || kind == 'B' ? LOCK : kind == 'X' ? CROSS : CHECK;
+		int color = kind == '?' ? 0xFFC9C9D6 : kind == 'L' ? 0xFFF2C94E : kind == 'B' ? 0xFFFFE2A6 : kind == 'G' ? 0xFF57E05A : kind == 'X' ? 0xFFFF5A4F : 0xFFFFFFFF;
+		boolean door = kind == 'L' || kind == 'B';
+		dots(g, rows, color, x, y, (door ? cell * 3 / 8f * .8f : cell * .40f) / rows.length);
+	}
+
+	/** A number on a room: how many secrets are still left in it. */
+	private static void number(GuiGraphicsExtractor g, int n, int color, float x, float y, float cell) {
+		String t = Integer.toString(Math.clamp(n, 0, 99));
+		float dot = cell * .46f / 7;
+		for (int i = 0; i < t.length(); i++) dots(g, DIGITS[t.charAt(i) - '0'], color, x + (i - (t.length() - 1) / 2f) * 6 * dot, y, dot);
+	}
+
+	/** What an add-on's text on a room says about its secrets: how many are left, or -1 when it is some other text. */
+	private static int left(String t) {
+		try {
+			if (t.equals("\u2714")) return 0;
+			int slash = t.indexOf('/');
+			return slash < 0 ? Integer.parseInt(t) : Math.max(0, Integer.parseInt(t.substring(slash + 1)) - Integer.parseInt(t.substring(0, slash)));       // "1/4": one of four found
+		} catch (NumberFormatException e) { return -1; }
 	}
 
 	/** How big the map is drawn: small, normal, large and huge. */
@@ -466,23 +492,46 @@ public final class Dungeon {
 			w = new View(false, x, y, 0, 0, (float) n / s, 0, 1, 0, 0, x, y, size);
 		}
 		// the small signs: a question mark on rooms nobody has seen, a lock on a locked door, Hypixel's check marks. They stay upright when the map turns.
+		// Where an add-on knows how many secrets a room has, one number stands in the room in place of Hypixel's white check: the secrets still left.
+		// It counts down, and at none left (or when Hypixel itself draws its green check) it becomes the green check mark.
 		float cell = (roomPx > 0 ? roomPx : 16) * w.zoom;
+		List<Object[]> labels = Extras.labels();
+		int[] rooms = new int[labels.size()];
+		float[] spots = new float[labels.size() * 2];
+		for (int i = 0; i < rooms.length; i++) {
+			Object[] l = labels.get(i);
+			float lmx = ((Number) l[0]).floatValue(), lmy = ((Number) l[1]).floatValue();
+			if (l.length > 4) { float part = ((Number) l[4]).floatValue() / 2f - 2; lmx += part; lmy += part; }       // the add-on said how big the room is: the middle
+			spots[i * 2] = lmx; spots[i * 2 + 1] = lmy;
+			rooms[i] = signs.isEmpty() || left(String.valueOf(l[2])) < 0 ? -1 : ART.roomAt(lmx, lmy);
+		}
+		char[] says = new char[rooms.length];                                   // what Hypixel itself has drawn into that room
 		shownSigns = "";
+		next:
 		for (MapArt.Mark m : signs) {
 			if (m.kind() == 'B' && bloodOpen) continue;
+			if (m.room() >= 0 && (m.kind() == 'W' || m.kind() == 'G')) for (int i = 0; i < rooms.length; i++) if (rooms[i] == m.room()) { says[i] = m.kind(); continue next; }
+			if (m.room() >= 0 && m.kind() == 'X') for (int i = 0; i < rooms.length; i++) if (rooms[i] == m.room()) says[i] = 'X';
 			shownSigns += m.kind();
 			float gx = w.x(m.x(), m.y()), gy = w.y(m.x(), m.y());
 			if (w.has(gx, gy, 3)) sign(g, m.kind(), gx, gy, cell);
 		}
-		// what an add-on knows about the rooms (how many secrets found), small, in the middle of the room. The heads come on top of it.
 		float half = Math.max(1, Math.round(s * .5f)) / (float) s;
-		for (Object[] l : Extras.labels()) {
-			float lmx = ((Number) l[0]).floatValue(), lmy = ((Number) l[1]).floatValue();
-			boolean middle = l.length > 4;                                  // the add-on said how big the room is
-			if (middle) { float part = ((Number) l[4]).floatValue() / 2f - 2; lmx += part; lmy += part; }
-			float lx = w.x(lmx, lmy), ly = w.y(lmx, lmy);
-			if (!w.has(lx, ly, 6)) continue;
+		for (int i = 0; i < rooms.length; i++) {
+			Object[] l = labels.get(i);
+			float lx = w.x(spots[i * 2], spots[i * 2 + 1]), ly = w.y(spots[i * 2], spots[i * 2 + 1]);
 			String t = String.valueOf(l[2]);
+			int left = left(t);
+			if (says[i] == 'X') continue;                                         // a failed puzzle keeps its cross
+			if (left >= 0) {
+				boolean done = left == 0 || says[i] == 'G';
+				shownSigns += done ? 'G' : (char) ('0' + Math.min(9, left));
+				if (!w.has(lx, ly, 3)) continue;
+				if (done) sign(g, 'G', lx, ly, cell); else number(g, left, (Integer) l[3], lx, ly, cell);
+				continue;
+			}
+			if (!w.has(lx, ly, 6)) continue;                                      // any other text: small, as it is
+			boolean middle = l.length > 4;
 			g.pose().pushMatrix();
 			g.pose().translate(middle ? lx - mc.font.width(t) * half / 2f : lx, middle ? ly - 3.5f * half : ly);
 			g.pose().scale(half, half);
@@ -590,7 +639,9 @@ public final class Dungeon {
 	public static boolean testMap() { return drawn; }
 	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
 	public static String testSpots() { return String.join(" ", SPOTS) + (exact() ? " exact" : ""); }
-	/** The signs on the map as they were drawn last: one letter each (? L B W G X), sorted. */
+	/** Only for the tests: numbers on rooms as the Secrets add-on would hand them over (x, y on the map, text, color, room size). */
+	public static void testLabels(List<Object[]> labels) { Extras.testLabels = labels; }
+	/** The signs on the map as they were drawn last: one letter each (? L B W G X, and a digit for the secrets left in a room), sorted. */
 	public static String testSigns() { char[] c = shownSigns.toCharArray(); Arrays.sort(c); return new String(c); }
 	/** How far the round map is turned right now, in degrees (0 = north is up). */
 	public static int testTurn() { return Math.floorMod(Math.round((float) Math.toDegrees(turnNow)), 360); }
