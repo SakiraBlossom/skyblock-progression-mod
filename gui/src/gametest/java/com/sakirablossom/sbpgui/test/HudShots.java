@@ -220,6 +220,13 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("The BLOOD DOOR has been opened!")); context.waitTicks(4);
 			signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			if (!signs.equals("???GLLWWX")) throw new AssertionError("An open blood door has no lock, but the signs are " + signs);
+			context.runOnClient(mc -> GuiMod.config().mapNear = 0); context.waitTicks(30); context.takeScreenshot("9-map-stone");
+			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-ink");
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).equals("???GLLWWX")) throw new AssertionError("The Ink look lost the signs");
+			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-ink-close");
+			context.runOnClient(mc -> GuiMod.config().mapLook = 2); context.waitTicks(30); context.takeScreenshot("9-map-hypixel");
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).isEmpty()) throw new AssertionError("Hypixel's own look has no signs of ours");
+			context.runOnClient(mc -> GuiMod.config().mapLook = 0); context.waitTicks(30);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
 			// the round map turns with you: looking north-west (yaw 135) turns it 45 degrees, so north-west is up

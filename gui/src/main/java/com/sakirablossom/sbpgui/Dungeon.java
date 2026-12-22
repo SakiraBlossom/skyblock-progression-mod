@@ -168,11 +168,12 @@ public final class Dungeon {
 
 	/**
 	 * Makes the picture of the map, only when Hypixel's has changed: drawn again by us in four times the detail (rooms, doors,
-	 * locked doors, rooms nobody has seen), or, when that is switched off or the map can't be read, Hypixel's own pixels.
+	 * locked doors, rooms nobody has seen) in the look you chose, Stone or Ink; or, when you chose Hypixel's own look or the map can't be read, its own pixels.
 	 */
 	private static void paint(MapItemSavedData d) {
 		if (roomPx == 0) grid(d.colors);
-		int h = java.util.Objects.hash(Arrays.hashCode(d.colors), roomPx, phaseX, phaseY, GuiMod.config().mapRedraw);
+		int look = GuiMod.config().mapLook;
+		int h = java.util.Objects.hash(Arrays.hashCode(d.colors), roomPx, phaseX, phaseY, look);
 		if (h == stamp && picture != null) return;
 		stamp = h;
 		if (picture == null) { picture = new DynamicTexture(() -> "Skyblock Progression dungeon map", MapArt.S, MapArt.S, true); Minecraft.getInstance().getTextureManager().register(MAP, picture); }
@@ -183,7 +184,7 @@ public final class Dungeon {
 			for (int i = 0; i < 256; i++) { int m = MapColor.getColorFromPackedId(i); palette[i] = m >>> 24 != 0 ? m | 0xFF000000 : 0; }
 		}
 		boolean ours = false;
-		try { ours = GuiMod.config().mapRedraw && roomPx > 0 && ART.draw(d.colors, roomPx, phaseX, phaseY, palette); }
+		try { ours = (look == MapArt.STONE || look == MapArt.INK) && roomPx > 0 && ART.draw(d.colors, roomPx, phaseX, phaseY, look); }
 		catch (RuntimeException e) { GuiMod.LOG.warn("Couldn't draw the dungeon map again, showing Hypixel's picture", e); }
 		signs = ours ? List.copyOf(ART.marks) : List.of();
 		for (int y = 0; y < MapArt.S; y++) for (int x = 0; x < MapArt.S; x++)
@@ -392,7 +393,7 @@ public final class Dungeon {
 		String[] rows = kind == '?' ? ASK : kind == 'L' || kind == 'B' ? LOCK : kind == 'X' ? CROSS : CHECK;
 		int color = kind == '?' ? 0xFFC9C9D6 : kind == 'L' ? 0xFFF2C94E : kind == 'B' ? 0xFFFFE2A6 : kind == 'G' ? 0xFF57E05A : kind == 'X' ? 0xFFFF5A4F : 0xFFFFFFFF;
 		boolean door = kind == 'L' || kind == 'B';
-		float dot = (door ? cell * 3 / 8f * .8f : cell * .46f) / rows.length;
+		float dot = (door ? cell * 3 / 8f * .8f : cell * .40f) / rows.length;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(dot, dot);
@@ -405,7 +406,7 @@ public final class Dungeon {
 	}
 
 	/** How big the map is drawn: small, normal, large and huge. */
-	static final String[] SIZE_NAMES = {"Small", "Normal", "Large", "Huge"}, ZOOM_NAMES = {"All rooms", "Close", "Closer", "Closest"};
+	static final String[] SIZE_NAMES = {"Small", "Normal", "Large", "Huge"}, ZOOM_NAMES = {"All rooms", "Close", "Closer", "Closest"}, LOOK_NAMES = {"Stone", "Ink", "As Hypixel"};
 	/** How many rooms fit across the round map on each zoom step (the first step shows them all). */
 	private static final float[] ROOMS_ACROSS = {0, 4.5f, 3.3f, 2.4f};
 	private static final float[] SIZES = {.8f, 1f, 1.3f, 1.65f};
