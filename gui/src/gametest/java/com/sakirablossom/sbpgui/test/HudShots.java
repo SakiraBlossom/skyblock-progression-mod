@@ -191,7 +191,8 @@ public final class HudShots implements FabricClientGameTest {
 			if (!heads) throw new AssertionError("The heads on the map are wrong: " + spots);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
-			context.runOnClient(mc -> GuiMod.config().mapSize = 3); context.waitTicks(6); context.takeScreenshot("9-run-0-huge"); context.runOnClient(mc -> GuiMod.config().mapSize = 1); context.waitTicks(6); context.takeScreenshot("9-run-0-normal"); context.runOnClient(mc -> GuiMod.config().mapSize = 2);
+			context.runOnClient(mc -> GuiMod.config().mapZoom = 2); context.waitTicks(30); context.takeScreenshot("9-run-0-closest"); context.runOnClient(mc -> GuiMod.config().mapZoom = 1); context.waitTicks(30); context.takeScreenshot("9-run-0-closer"); context.runOnClient(mc -> GuiMod.config().mapZoom = 0);
+			context.runOnClient(mc -> GuiMod.config().plateSize = 3); context.waitTicks(30); context.takeScreenshot("9-run-0-huge"); context.runOnClient(mc -> GuiMod.config().plateSize = 1); context.waitTicks(30);
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
 			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away at the Watcher");
 			context.runOnClient(mc -> BossBars.chat("\u00A7c[BOSS] The Watcher\u00A7r\u00A7f: You have proven yourself. You may pass.")); context.waitTicks(40); context.takeScreenshot("9-run-2-after");
