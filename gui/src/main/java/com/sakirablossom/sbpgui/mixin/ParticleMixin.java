@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ParticleMixin {
 	@Inject(method = "handleParticleEvent", at = @At("TAIL"))
 	private void sbpgui$glitter(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-		Finders.seen(packet.getParticle().getType(), packet.getX(), packet.getY(), packet.getZ());
+		ParticlePacketAccessor p = (ParticlePacketAccessor) (Object) packet;
+		Finders.seen(p.sbpgui$getParticle().getType(), p.sbpgui$getX(), p.sbpgui$getY(), p.sbpgui$getZ());
 	}
 }
