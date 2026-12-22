@@ -1,0 +1,466 @@
+/*
+ * Skyblock Progression Secrets
+ * Copyright (C) 2026 SakiraBlossom
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License as published by the Free Software Foundation, version 3.
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details: the file LICENSE, or <https://www.gnu.org/licenses/>.
+ *
+ * The room and secret files this mod reads come from Skyblocker and the Dungeon Rooms Mod,
+ * see assets/skyblock-progression-secrets/dungeons/catacombs/NOTICE.md.
+ */
+package com.sakirablossom.sbpsecrets;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.brigadier.Command;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.ScoreHolder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.ObjectInputStream;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.InflaterInputStream;
+
+/**
+ * Finds out which dungeon room you are standing in and shows where its secrets are.
+ * <p>
+ * How it knows the room: Hypixel's own dungeon map (the item in your last hotbar slot) says which squares belong to the
+ * room, and the blocks right around you are compared with the room files. Only the room you are in is looked at, and only
+ * the blocks close to you. The places of the secrets are fixed spots from those files; nothing is searched for in the world.
+ * <p>
+ * It draws nothing by itself except sparkles: the marks, the lines and the numbers go to the Skyblock Progression GUI mod.
+ */
+public final class SecretsMod implements ClientModInitializer {
+	public static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-secrets");
+	private static final String BASE = "/assets/skyblock-progression-secrets/dungeons/catacombs/";
+	private static final Path OFF = FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression-secrets-off.txt");
+	/** The numbers the room files use for blocks; the place in this list is the number. It is part of the file format. */
+	private static final String[] NAMES = {"", "stone", "diorite", "polished_diorite", "andesite", "polished_andesite", "grass_block", "dirt", "coarse_dirt", "cobblestone", "bedrock", "oak_leaves",
+		"gray_wool", "double_stone_slab", "mossy_cobblestone", "clay", "stone_bricks", "mossy_stone_bricks", "chiseled_stone_bricks", "gray_terracotta", "cyan_terracotta", "black_terracotta"};
+	private static final Map<Block, Integer> IDS = new IdentityHashMap<>();
+	/** These count for Hypixel's "3/5 Secrets". The other kinds are helpers: where to go in, which lever to pull. */
+	private static final Set<String> COUNTED = Set.of("chest", "item", "bat", "wither");
+	private static final Pattern FOUND = Pattern.compile("(\\d{1,2})/(\\d{1,2}) Secrets");
+	/** Colors of the squares on Hypixel's map: a normal room, a puzzle, a trap, a miniboss, and the green entrance. */
+	private static final int ROOM = 63, PUZZLE = 66, TRAP = 62, MINIBOSS = 74, ENTRANCE = 30;
+
+	record Secret(String name, String kind, int x, int y, int z) {}
+	record Plan(String id, String name, int[] blocks, List<Secret> secrets) {}
+	enum Dir { NW, NE, SW, SE }
+
+	private static final class Cand {
+		final Plan plan; final Dir dir; final int cx, cz; int miss;
+		Cand(Plan plan, Dir dir, int cx, int cz) { this.plan = plan; this.dir = dir; this.cx = cx; this.cz = cz; }
+	}
+	private static final class Mark {
+		final Secret secret; final int x, y, z; boolean done;
+		Mark(Secret secret, int x, int y, int z) { this.secret = secret; this.x = x; this.y = y; this.z = z; }
+		boolean counted() { return COUNTED.contains(secret.kind()); }
+		double far(double px, double py, double pz) { double a = x + .5 - px, b = y + .5 - py, c = z + .5 - pz; return Math.sqrt(a * a + b * b + c * c); }
+	}
+	private static final class Room {
+		final Set<Long> cells; final int minI, minJ, maxI, maxJ; final String shape;
+		List<Cand> cands; final LongOpenHashSet seen = new LongOpenHashSet(); int checked; boolean failed;
+		Plan plan; Dir dir; List<Mark> marks = List.of(); int found = -1, total = -1;
+		Room(Set<Long> cells, String shape) {
+			this.cells = cells; this.shape = shape;
+			int a = Integer.MAX_VALUE, b = Integer.MAX_VALUE, c = Integer.MIN_VALUE, d = Integer.MIN_VALUE;
+			for (long k : cells) { int i = (int) (k >> 32), j = (int) k; a = Math.min(a, i); b = Math.min(b, j); c = Math.max(c, i); d = Math.max(d, j); }
+			minI = a; minJ = b; maxI = c; maxJ = d;
+		}
+		int counted() { int n = 0; for (Secret s : plan.secrets()) if (COUNTED.contains(s.kind())) n++; return n; }
+	}
+
+	private static long cell(int i, int j) { return (long) i << 32 | j & 0xFFFFFFFFL; }
+
+	// ---------- the room files ----------
+
+	private static final Map<String, List<String>> INDEX = new HashMap<>();
+	private static final Map<String, List<Plan>> PLANS = new ConcurrentHashMap<>();
+	private static final Set<String> LOADING = ConcurrentHashMap.newKeySet();
+
+	private static InputStream res(String path) { return SecretsMod.class.getResourceAsStream(BASE + path); }
+
+	private static synchronized List<String> index(String shape) {
+		if (INDEX.isEmpty()) try (BufferedReader r = new BufferedReader(new InputStreamReader(res("index.txt"), StandardCharsets.UTF_8))) {
+			for (String l; (l = r.readLine()) != null; ) { int i = l.indexOf('/'); if (i > 0) INDEX.computeIfAbsent(l.substring(0, i), k -> new ArrayList<>()).add(l.substring(i + 1)); }
+		} catch (Exception e) { LOG.warn("Couldn't read the list of rooms", e); }
+		return INDEX.getOrDefault(shape, List.of());
+	}
+
+	private static Plan load(String shape, String id) {
+		try (ObjectInputStream in = new ObjectInputStream(new InflaterInputStream(res(shape + "/" + id + ".skeleton"))); Reader r = new InputStreamReader(res(shape + "/" + id + ".json"), StandardCharsets.UTF_8)) {
+			int[] blocks = (int[]) in.readObject();
+			JsonObject o = JsonParser.parseReader(r).getAsJsonObject();
+			List<Secret> s = new ArrayList<>();
+			if (o.has("secrets")) for (JsonElement e : o.getAsJsonArray("secrets")) {
+				JsonObject j = e.getAsJsonObject();
+				s.add(new Secret(j.get("secretName").getAsString(), j.get("category").getAsString(), j.get("x").getAsInt(), j.get("y").getAsInt(), j.get("z").getAsInt()));
+			}
+			return new Plan(id, o.getAsJsonObject("info").get("name").getAsString(), blocks, s);
+		} catch (Exception e) { LOG.warn("Couldn't read the room {}", id, e); return null; }
+	}
+
+	private static List<Plan> loadAll(String shape) {
+		List<Plan> out = new ArrayList<>();
+		for (String id : index(shape)) { Plan p = load(shape, id); if (p != null) out.add(p); }
+		return out;
+	}
+
+	/** All rooms of one shape. They are read in the background the first time; until then this is null. */
+	private static List<Plan> plans(String shape) {
+		List<Plan> p = PLANS.get(shape);
+		if (p != null) return p;
+		if (LOADING.add(shape)) {
+			Thread t = new Thread(() -> { PLANS.put(shape, loadAll(shape)); LOADING.remove(shape); }, "Skyblock Progression rooms");
+			t.setDaemon(true);
+			t.start();
+		}
+		return null;
+	}
+
+	// ---------- turning a room: the files know every room in one direction only ----------
+
+	private static int relX(Dir d, int cx, int cz, int x, int z) { return switch (d) { case NW -> x - cx; case NE -> z - cz; case SW -> cz - z; case SE -> cx - x; }; }
+	private static int relZ(Dir d, int cx, int cz, int x, int z) { return switch (d) { case NW -> z - cz; case NE -> cx - x; case SW -> x - cx; case SE -> cz - z; }; }
+	private static int actX(Dir d, int cx, int cz, int rx, int rz) { return switch (d) { case NW -> cx + rx; case NE -> cx - rz; case SW -> cx + rz; case SE -> cx - rx; }; }
+	private static int actZ(Dir d, int cx, int cz, int rx, int rz) { return switch (d) { case NW -> cz + rz; case NE -> cz + rx; case SW -> cz - rx; case SE -> cz - rz; }; }
+
+	// ---------- this run ----------
+
+	private static Object level;
+	private static final Map<Long, Room> ROOMS = new HashMap<>();
+	private static final Map<Long, Integer> VOTES = new HashMap<>();
+	private static Room current;
+	private static int size, phaseX, phaseY, originX, originY, votes, ticks;
+	private static boolean anchored, on = true;
+	private static float[] testMarker;
+	private static volatile List<Object[]> marksOut = List.of(), linesOut = List.of(), labelsOut = List.of();
+
+	private static void reset() {
+		ROOMS.clear(); VOTES.clear(); PLANS.clear(); current = null; size = 0; votes = 0; anchored = false; level = null;
+		marksOut = List.of(); linesOut = List.of(); labelsOut = List.of();
+	}
+
+	@Override
+	public void onInitializeClient() {
+		on = !Files.exists(OFF);
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (++ticks % 5 != 0) return;
+			try { tick(mc); } catch (RuntimeException e) { LOG.warn("Couldn't look at the room", e); reset(); }
+		});
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (overlay) count(message.getString()); return true; });
+		UseBlockCallback.EVENT.register((player, world, hand, hit) -> { if (world.isClientSide()) used(hit.getBlockPos()); return InteractionResult.PASS; });
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(ClientCommands.literal("secrets").executes(c -> {
+			on = !on;
+			try { if (on) Files.deleteIfExists(OFF); else Files.writeString(OFF, "Dungeon secrets are switched off. Delete this file or type /secrets to switch them on again.\n"); } catch (Exception e) { LOG.warn("Couldn't save the switch", e); }
+			if (!on) reset();
+			var p = Minecraft.getInstance().player;
+			if (p != null) p.sendSystemMessage(Component.literal("[Secrets] Dungeon secrets are " + (on ? "on." : "off.")));
+			return Command.SINGLE_SUCCESS;
+		})));
+	}
+
+	/** The sidebar says where you are. */
+	private static boolean inDungeon(Minecraft mc) {
+		var sb = mc.level.getScoreboard();
+		Objective obj = sb.getDisplayObjective(DisplaySlot.SIDEBAR);
+		if (obj == null) return false;
+		for (ScoreHolder h : sb.getTrackedPlayers()) {
+			if (!sb.listPlayerScores(h).containsKey(obj)) continue;
+			PlayerTeam team = sb.getPlayersTeam(h.getScoreboardName());
+			String t = team == null ? h.getScoreboardName() : team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString();
+			if (t.replaceAll("\u00A7.", "").contains("The Catacombs")) return true;
+		}
+		return false;
+	}
+
+	private static void tick(Minecraft mc) {
+		if (!on || mc.level == null || mc.player == null || !inDungeon(mc)) { if (level != null) reset(); return; }
+		if (level != mc.level) { reset(); level = mc.level; }
+		ItemStack st = mc.player.getInventory().getItem(8);
+		MapId id = st.is(Items.FILLED_MAP) ? st.get(DataComponents.MAP_ID) : null;
+		MapItemSavedData map = id == null ? null : MapItem.getSavedData(id, mc.level);
+		if (map == null || size == 0 && !grid(map.colors)) { current = null; publish(mc); return; }     // no map: you are at the boss
+		int pitch = size + 4;
+		double x = mc.player.getX(), z = mc.player.getZ();
+		int i = Math.floorDiv((int) Math.floor(x + 8.5), 32), j = Math.floorDiv((int) Math.floor(z + 8.5), 32);
+		// Where your own mark is on the map tells which square is which room. It is a little late when you run, so the most common answer counts.
+		float[] me = testMarker;
+		if (me == null) for (MapDecoration m : map.getDecorations()) if (m.type().value().equals(MapDecorationTypes.FRAME.value())) me = new float[]{m.x() / 2f + 64, m.y() / 2f + 64};
+		if (me != null) {
+			double ex = me[0] + (i * 32 - 8 - x) * pitch / 32.0, ey = me[1] + (j * 32 - 8 - z) * pitch / 32.0;
+			int ox = phaseX + (int) Math.round((ex - phaseX) / pitch) * pitch - i * pitch, oy = phaseY + (int) Math.round((ey - phaseY) / pitch) * pitch - j * pitch;
+			int n = VOTES.merge(cell(ox, oy), 1, Integer::sum);
+			if (n > votes || !anchored) { votes = n; originX = ox; originY = oy; anchored = true; }
+		}
+		current = anchored ? room(map.colors, i, j, pitch) : null;
+		Room r = current;
+		if (r != null && r.plan == null && !r.failed) scan(mc, r);
+		if (r != null && r.plan != null) reached(mc, r);
+		publish(mc);
+	}
+
+	/** The green entrance is always on the map: its top edge tells how big the squares are and where the grid starts. */
+	private static boolean grid(byte[] c) {
+		for (int y = 0; y < 112; y++) for (int x = 0; x < 112; x++) {
+			if (c[x + y * 128] != ENTRANCE || x > 0 && c[x - 1 + y * 128] == ENTRANCE || y > 0 && c[x + (y - 1) * 128] == ENTRANCE) continue;
+			int n = 0;
+			while (x + n < 128 && c[x + n + y * 128] == ENTRANCE) n++;
+			if (n == 16 || n == 18) { size = n; phaseX = x % (n + 4); phaseY = y % (n + 4); return true; }
+		}
+		return false;
+	}
+
+	/** The room of this square: every square next to it that the map joins to it without a door belongs to it. */
+	private static Room room(byte[] c, int i, int j, int pitch) {
+		int px = originX + i * pitch, py = originY + j * pitch;
+		if (px < 0 || py < 0 || px + size > 128 || py + size > 128) return null;
+		int color = c[px + py * 128];
+		if (color != ROOM && color != PUZZLE && color != TRAP && color != MINIBOSS) return null;
+		Set<Long> cells = new HashSet<>();
+		ArrayDeque<int[]> open = new ArrayDeque<>();
+		cells.add(cell(i, j));
+		open.add(new int[]{i, j});
+		while (!open.isEmpty() && cells.size() <= 4) {
+			int[] k = open.poll();
+			int cx = originX + k[0] * pitch, cy = originY + k[1] * pitch;
+			int[][] gaps = {{cx - 1, cy, k[0] - 1, k[1]}, {cx, cy - 1, k[0], k[1] - 1}, {cx + size, cy, k[0] + 1, k[1]}, {cx, cy + size, k[0], k[1] + 1}};
+			for (int[] g : gaps) if (g[0] >= 0 && g[1] >= 0 && g[0] < 128 && g[1] < 128 && c[g[0] + g[1] * 128] == color && cells.add(cell(g[2], g[3]))) open.add(new int[]{g[2], g[3]});
+		}
+		if (cells.size() > 4) return null;
+		long key = Long.MAX_VALUE;
+		for (long k : cells) key = Math.min(key, k);
+		Room old = ROOMS.get(key);
+		if (old != null && old.cells.equals(cells)) return old;
+		Room r = new Room(cells, color == PUZZLE ? "puzzle" : color == TRAP ? "trap" : color == MINIBOSS ? "miniboss" : "");
+		int w = r.maxI - r.minI + 1, h = r.maxJ - r.minJ + 1, n = cells.size();
+		String shape = !r.shape.isEmpty() ? r.shape : n == 1 ? "1x1" : n == 2 ? "1x2" : n == 3 ? (w == 2 && h == 2 ? "l-shape" : "1x3") : w == 2 && h == 2 ? "2x2" : "1x4";
+		Room made = new Room(cells, shape);
+		ROOMS.values().removeIf(o -> { for (long k : o.cells) if (cells.contains(k)) return true; return false; });      // the map showed more of the room: start again
+		ROOMS.put(key, made);
+		return made;
+	}
+
+	private static List<Cand> cands(Room r) {
+		List<Plan> plans = plans(r.shape);
+		if (plans == null) return null;
+		int x0 = r.minI * 32 - 8, z0 = r.minJ * 32 - 8, x1 = r.maxI * 32 - 8 + 30, z1 = r.maxJ * 32 - 8 + 30;
+		List<Dir> dirs = switch (r.shape) {
+			case "1x2", "1x3", "1x4" -> r.maxI > r.minI ? List.of(Dir.NW, Dir.SE) : List.of(Dir.NE, Dir.SW);
+			case "l-shape" -> !r.cells.contains(cell(r.minI, r.minJ)) ? List.of(Dir.SW) : !r.cells.contains(cell(r.minI, r.maxJ)) ? List.of(Dir.SE) : !r.cells.contains(cell(r.maxI, r.minJ)) ? List.of(Dir.NW) : List.of(Dir.NE);
+			default -> List.of(Dir.values());
+		};
+		List<Cand> out = new ArrayList<>();
+		for (Dir d : dirs) for (Plan p : plans) out.add(new Cand(p, d, d == Dir.NW || d == Dir.SW ? x0 : x1, d == Dir.NW || d == Dir.NE ? z0 : z1));
+		return out;
+	}
+
+	private static int id(Block b) {
+		return IDS.computeIfAbsent(b, k -> { String n = BuiltInRegistries.BLOCK.getKey(k).toString(); for (int i = 1; i < NAMES.length; i++) if (n.equals("minecraft:" + NAMES[i])) return i; return 0; });
+	}
+
+	/**
+	 * Compares the blocks close to you with every room of this shape, in every direction it can be turned. A block that a room
+	 * file doesn't have at that spot is a miss. The room is known when one answer has almost no misses and all others have many.
+	 */
+	private static void scan(Minecraft mc, Room r) {
+		if (r.cands == null) { r.cands = cands(r); if (r.cands == null) return; }
+		if (r.cands.isEmpty()) { r.failed = true; return; }
+		int bx = mc.player.getBlockX(), by = mc.player.getBlockY(), bz = mc.player.getBlockZ(), x0 = r.minI * 32 - 8, z0 = r.minJ * 32 - 8;
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+			int wx = bx + dx, wz = bz + dz, gx = wx - x0, gz = wz - z0;
+			if (gx < 0 || gz < 0) continue;
+			int a = r.minI + gx / 32, b = r.minJ + gz / 32;
+			// only inside this room; the last row of a square is the doorway to the next room, unless that is this room too
+			if (!r.cells.contains(cell(a, b)) || gx % 32 == 31 && !r.cells.contains(cell(a + 1, b)) || gz % 32 == 31 && !r.cells.contains(cell(a, b + 1))) continue;
+			for (int dy = -5; dy <= 7; dy++) {
+				int wy = by + dy;
+				if (wy < 0 || wy > 255 || !r.seen.add(BlockPos.asLong(wx, wy, wz))) continue;
+				BlockState s = mc.level.getBlockState(p.set(wx, wy, wz));
+				if (s.isAir()) continue;
+				int id = id(s.getBlock());
+				if (id == 0) continue;
+				r.checked++;
+				for (Cand k : r.cands) {
+					int rx = relX(k.dir, k.cx, k.cz, wx, wz), rz = relZ(k.dir, k.cx, k.cz, wx, wz);
+					if (rx < 0 || rz < 0 || rx > 127 || rz > 255 || Arrays.binarySearch(k.plan.blocks(), rx << 24 | wy << 16 | rz << 8 | id) < 0) k.miss++;
+				}
+			}
+		}
+		if (r.checked < 120) return;
+		Cand best = null, next = null;
+		for (Cand k : r.cands) { if (best == null || k.miss < best.miss) { next = best; best = k; } else if (next == null || k.miss < next.miss) next = k; }
+		if (best.miss <= 3 + r.checked / 40 && (next == null || next.miss >= best.miss + 12 + r.checked / 50)) {
+			r.plan = best.plan; r.dir = best.dir;
+			List<Mark> marks = new ArrayList<>();
+			for (Secret s : best.plan.secrets()) marks.add(new Mark(s, actX(best.dir, best.cx, best.cz, s.x(), s.z()), s.y(), actZ(best.dir, best.cx, best.cz, s.x(), s.z())));
+			r.marks = marks; r.cands = null; r.seen.clear();
+			LOG.info("This room is {} ({}, turned {}), {} misses in {} blocks", best.plan.name(), best.plan.id(), best.dir, best.miss, r.checked);
+			return;
+		}
+		int cut = best.miss + 80 + r.checked / 10;
+		r.cands.removeIf(k -> k.miss > cut);
+		if (r.checked > 8000) { r.failed = true; r.cands = null; r.seen.clear(); LOG.info("Couldn't tell which {} room this is: the best answer has {} misses in {} blocks", r.shape, best.miss, r.checked); }
+	}
+
+	// ---------- which secrets are done ----------
+
+	/** Things you pick up or walk to are done when you get there. */
+	private static void reached(Minecraft mc, Room r) {
+		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
+		for (Mark m : r.marks) {
+			String k = m.secret.kind();
+			if (!m.done && !k.equals("chest") && !k.equals("wither") && !k.equals("bat") && !k.equals("lever") && m.far(x, y, z) < 2.5) m.done = true;
+		}
+	}
+
+	/** You opened a chest, took a wither essence or pulled a lever. */
+	private static void used(BlockPos at) {
+		Room r = current;
+		if (r == null || r.plan == null) return;
+		for (Mark m : r.marks) {
+			String k = m.secret.kind();
+			if (!m.done && (k.equals("chest") || k.equals("wither") || k.equals("lever")) && Math.abs(m.x - at.getX()) <= 1 && Math.abs(m.y - at.getY()) <= 1 && Math.abs(m.z - at.getZ()) <= 1) m.done = true;
+		}
+	}
+
+	/** Hypixel's own count above the hotbar: "3/5 Secrets" for the room you are in. */
+	private static void count(String text) {
+		Room r = current;
+		Matcher m = FOUND.matcher(text.replaceAll("\u00A7.", ""));
+		Minecraft mc = Minecraft.getInstance();
+		if (r == null || r.plan == null || mc.player == null || !m.find()) return;
+		int found = Integer.parseInt(m.group(1)), total = Integer.parseInt(m.group(2));
+		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
+		for (int n = r.found < 0 ? 0 : found - r.found; n > 0; n--) {       // one more than before: it was the open one right next to you
+			Mark near = null;
+			for (Mark k : r.marks) if (!k.done && k.counted() && k.far(x, y, z) < 7 && (near == null || k.far(x, y, z) < near.far(x, y, z))) near = k;
+			if (near != null) near.done = true;
+		}
+		r.found = found; r.total = total;
+		if (found >= total) for (Mark k : r.marks) k.done = true;
+	}
+
+	// ---------- what the GUI mod shows ----------
+
+	private static int color(String kind) {
+		return switch (kind) { case "chest" -> 0xFF7CE36A; case "item" -> 0xFFFFFFFF; case "wither" -> 0xFFC79BFF; case "bat" -> 0xFF6FD8F2; default -> 0xFFFFB45C; };
+	}
+	private static String label(Secret s) { int i = s.name().indexOf(" - "); return i < 0 ? s.name() : s.name().substring(i + 3); }
+
+	private static void publish(Minecraft mc) {
+		Room r = current;
+		List<Object[]> marks = new ArrayList<>(), lines = new ArrayList<>(), labels = new ArrayList<>();
+		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
+		if (r != null && r.plan == null) {
+			if (r.failed) lines.add(new Object[]{"This room isn't in the list", 0xFF9A90A6});
+			else if (r.checked > 0) lines.add(new Object[]{"Looking at this room...", 0xFF9A90A6});
+		} else if (r != null) {
+			List<Mark> open = new ArrayList<>();
+			for (Mark m : r.marks) if (!m.done) open.add(m);
+			open.sort(Comparator.comparingDouble(m -> m.far(x, y, z)));
+			for (Mark m : open) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret)});
+			int all = r.total >= 0 ? r.total : r.counted();
+			boolean done = r.total >= 0 && r.found >= r.total || all == 0;
+			lines.add(new Object[]{r.plan.name() + "  \u00B7  " + (all == 0 ? "no secrets" : (r.total >= 0 ? r.found + "/" + r.total : String.valueOf(all)) + (all == 1 && r.total < 0 ? " secret" : " secrets")), done ? 0xFF8FE36A : 0xFFFFE9B8});
+			Mark near = null;
+			for (Mark m : open) if (m.counted()) { near = m; break; }
+			if (near == null && !open.isEmpty()) near = open.getFirst();
+			if (near != null) {
+				double up = near.y + .5 - y;
+				lines.add(new Object[]{"Nearest: " + label(near.secret) + "  \u00B7  " + Math.round(near.far(x, y, z)) + " blocks" + (up > 2.5 ? ", up" : up < -2.5 ? ", down" : ""), color(near.secret.kind())});
+			}
+			// sparkles at the spots close to you
+			for (Mark m : open) {
+				if (m.far(x, y, z) > 28) continue;
+				var type = switch (m.secret.kind()) { case "chest" -> ParticleTypes.HAPPY_VILLAGER; case "item" -> ParticleTypes.END_ROD; case "wither", "bat" -> ParticleTypes.WITCH; default -> ParticleTypes.FLAME; };
+				for (int n = 0; n < 2; n++) mc.level.addParticle(type, m.x + .5 + (Math.random() - .5) * .8, m.y + .3 + Math.random() * .7, m.z + .5 + (Math.random() - .5) * .8, 0, .01, 0);
+			}
+		}
+		// the number of secrets on every room of the map that you have been in
+		if (anchored) for (Room o : ROOMS.values()) {
+			if (o.plan == null) continue;
+			int all = o.total >= 0 ? o.total : o.counted();
+			if (all == 0) continue;
+			int bi = o.maxI, bj = o.maxJ;
+			for (long k : o.cells) { int i = (int) (k >> 32), j = (int) k; if (j < bj || j == bj && i < bi) { bi = i; bj = j; } }
+			labels.add(new Object[]{originX + bi * (size + 4) + 2, originY + bj * (size + 4) + 2, String.valueOf(all), o.total >= 0 && o.found >= o.total ? 0xFF8FE36A : o.found > 0 ? 0xFFFFE96B : 0xFFFFFFFF});
+		}
+		marksOut = marks; linesOut = lines; labelsOut = labels;
+	}
+
+	/** For the compass of the GUI mod: x, y, z, color and name of every open secret in this room, nearest first. */
+	public static Object marks() { return marksOut; }
+	/** For the dungeon corner of the GUI mod: lines of text with their color. */
+	public static Object lines() { return linesOut; }
+	/** For the dungeon map of the GUI mod: x and y on Hypixel's map, a short text and its color. */
+	public static Object labels() { return labelsOut; }
+
+	// ---------- for the automatic test ----------
+
+	public static String[] testNames() { return NAMES.clone(); }
+	public static int[] testBlocks(String shape, String id) { return load(shape, id).blocks(); }
+	public static int[][] testSecrets(String shape, String id) { List<Secret> s = load(shape, id).secrets(); int[][] out = new int[s.size()][]; for (int i = 0; i < out.length; i++) out[i] = new int[]{s.get(i).x(), s.get(i).y(), s.get(i).z()}; return out; }
+	public static void testMarker(float x, float y) { testMarker = new float[]{x, y}; }
+	public static String testState() {
+		Room r = current;
+		if (r == null) return "no room";
+		if (r.plan == null) return (r.failed ? "failed " : "looking ") + r.shape + " " + r.checked;
+		int open = 0;
+		for (Mark m : r.marks) if (!m.done) open++;
+		Mark f = r.marks.getFirst();
+		return r.plan.id() + "|" + r.dir + "|" + r.marks.size() + "|" + f.x + "," + f.y + "," + f.z + "|" + r.found + "/" + r.total + "|" + open;
+	}
+}

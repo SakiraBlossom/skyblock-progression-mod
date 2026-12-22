@@ -192,7 +192,8 @@ final class Compass {
 		Minecraft mc = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
 		boolean news = now - fed <= 400;
-		if (mc.player == null || !news && !stays(mc)) return;
+		List<Object[]> spots = mc.player == null || !Side.dungeon ? List.of() : Extras.marks();
+		if (mc.player == null || !news && !stays(mc) && spots.isEmpty()) return;
 		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = wrap(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 		frame = now;
 		// right at the top edge, between the hotbar and the bars; only a very narrow window pushes it below them
@@ -215,6 +216,18 @@ final class Compass {
 				int c = LETTERS[wind].equals("N") ? 0xFFFF6B6B : 0xFFFFF2DC;
 				g.text(mc.font, LETTERS[wind], (int) Math.round(mid + sin * 56 - 2.5), (int) Math.round(cy - cos * 22 - 3.5), c, true);
 			}
+		}
+		// spots an add-on knows in this room (secrets): small gems on the rim, in the direction they are; the nearest is bigger
+		for (int n = spots.size() - 1; n >= 0; n--) {
+			Object[] o = spots.get(n);
+			double dx = ((Number) o[0]).doubleValue() - mc.player.getX(), dz = ((Number) o[2]).doubleValue() - mc.player.getZ();
+			float rel = wrap((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw), at = Math.clamp(rel, -84f, 84f);
+			double a = Math.toRadians(at);
+			int sx = (int) Math.round(mid + Math.sin(a) * 66), sy = (int) Math.round(cy - Math.cos(a) * 29.5), c = (Integer) o[3], big = n == 0 ? 2 : 1;
+			if (Math.abs(rel) > 90) c = c & 0xFFFFFF | 0x80000000;      // behind you
+			g.fill(sx - big, sy - big - 1, sx + big + 1, sy + big + 2, 0xE0140E1A);
+			g.fill(sx - big - 1, sy - big, sx + big + 2, sy + big + 1, 0xE0140E1A);
+			g.fill(sx - big, sy - big, sx + big + 1, sy + big + 1, c);
 		}
 		// the same degrees as on the F3 screen: 0 south, 90 west, 180 north, -90 east
 		int deg = Math.round(yaw);

@@ -190,6 +190,17 @@ public final class Dungeon {
 			g.fill(tx - 1, ty - 1, tx + 1, ty + 1, edge);                  // which way they look
 			head(g, face(mc, name), cx - 4, cy - 4, edge);
 		}
+		// what an add-on knows about the rooms (how many secrets), in the top left corner of the room
+		float half = Math.max(1, Math.round(s * .5f)) / (float) s;
+		for (Object[] l : Extras.labels()) {
+			float lx = ((Number) l[0]).floatValue() * n / s, ly = ((Number) l[1]).floatValue() * n / s;
+			if (lx < 0 || ly < 0 || lx > size - 3 || ly > size - 4) continue;
+			g.pose().pushMatrix();
+			g.pose().translate(x + lx, y + ly);
+			g.pose().scale(half, half);
+			g.text(mc.font, String.valueOf(l[2]), 0, 0, (Integer) l[3], true);
+			g.pose().popMatrix();
+		}
 		return y + size + 7;
 	}
 
@@ -217,6 +228,7 @@ public final class Dungeon {
 			y += 11;
 		}
 		if (!team.isEmpty()) y += 2;
+		for (Object[] l : Extras.lines()) y = small(g, f, String.valueOf(l[0]), right, y, (Integer) l[1], low);      // the room you are in
 		y = small(g, f, join(time, cleared.isEmpty() ? "" : "Cleared " + cleared), right, y, 0xFFEDE4F4, low);
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
 		for (String[] p : puzzles) {
