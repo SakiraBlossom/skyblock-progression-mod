@@ -13,6 +13,7 @@ import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.Identifier;
@@ -20,11 +21,13 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,6 +65,8 @@ import org.joml.Vector3fc;
  * <li>The eggs of Hoppity's Hunt: the breakfast, lunch and dinner egg, each with a marker in its own color, until you have collected it.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
+ * <li>Ruby veilshrooms and full honey hives in the Torrhus Canyon.</li>
+ * <li>The shy animals you hunt: hideonleaf, shellwise and coralot on Galatea, hideonsun and blue jay in the Torrhus Canyon.</li>
  * </ul>
  * It only uses what the server has already sent to your game: the blocks and mobs around you, their name tags and the glitter
  * you can see yourself. It never aims, clicks or sends anything, and every finder is off until you switch it on.
@@ -83,7 +88,7 @@ public final class Finders {
 
 	/** The names Hypixel gives the items of three kinds; a stack with that name, seen in your inventory, a menu or on the ground, becomes the kind's picture. */
 	private static final String[] ITEM_NAMES = new String[MarkerArt.KINDS];
-	static { ITEM_NAMES[MarkerArt.MUSHROOM] = "Glowing Mushroom"; ITEM_NAMES[MarkerArt.LILAC] = "Lushlilac"; ITEM_NAMES[MarkerArt.LUMIE] = "Sea Lumies"; }
+	static { ITEM_NAMES[MarkerArt.MUSHROOM] = "Glowing Mushroom"; ITEM_NAMES[MarkerArt.LILAC] = "Lushlilac"; ITEM_NAMES[MarkerArt.LUMIE] = "Sea Lumies"; ITEM_NAMES[MarkerArt.VEILSHROOM] = "Ruby Veilshroom"; }
 	private static final ItemStack[] PICTURES = new ItemStack[MarkerArt.KINDS];
 	private static boolean remembered;
 
@@ -179,6 +184,41 @@ public final class Finders {
 		return "";
 	}
 
+	/** Hypixel calls the island Galatea; its player list may also name it by its marsh. */
+	private static boolean galatea() { return island.equals("Galatea") || island.equals("Moonglade Marsh") || GuiMod.pretend; }
+	private static boolean torrhus() { return island.equals("Torrhus Canyon") || GuiMod.pretend; }
+
+	private static int critters;
+
+	/**
+	 * The shy animals you hunt are ordinary animals of the game that Hypixel uses for them: on Galatea a green shulker is a hideonleaf,
+	 * a turtle a shellwise and an axolotl a coralot; in the Torrhus Canyon a yellow, orange or brown shulker is a hideonsun and a blue parrot a blue jay.
+	 */
+	private static void critters(Minecraft mc, List<Mark> out) {
+		critters = 0;
+		boolean galatea = galatea(), torrhus = torrhus();
+		if (!galatea && !torrhus) return;
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (e.distanceToSqr(mc.player) > 80 * 80) continue;
+			EntityType<?> type = e.getType();
+			int kind = -1;
+			if (type == EntityType.SHULKER) {
+				DyeColor color = e.get(DataComponents.SHULKER_COLOR);
+				if (galatea && color == DyeColor.GREEN) kind = MarkerArt.HIDEONLEAF;
+				else if (torrhus && (color == DyeColor.YELLOW || color == DyeColor.ORANGE || color == DyeColor.BROWN)) kind = MarkerArt.HIDEONSUN;
+			} else if (galatea && type == EntityType.TURTLE) kind = MarkerArt.SHELLWISE;
+			else if (galatea && type == EntityType.AXOLOTL) kind = MarkerArt.CORALOT;
+			else if (torrhus && type == EntityType.PARROT) {
+				Object variant = e.get(DataComponents.PARROT_VARIANT);
+				if (variant instanceof Enum<?> v && v.name().equals("BLUE")) kind = MarkerArt.BLUEJAY;
+			}
+			if (kind < 0) continue;
+			AABB b = e.getBoundingBox();
+			out.add(new Mark(new Vec3((b.minX + b.maxX) / 2, b.maxY + .15, (b.minZ + b.maxZ) / 2), kind));
+			critters++;
+		}
+	}
+
 	private static boolean mushroom(BlockState s) { return s.is(Blocks.RED_MUSHROOM) || s.is(Blocks.BROWN_MUSHROOM); }
 
 	/** The server showed a glitter at this place. Called for every particle the server sends; looks at two kinds only. */
@@ -189,7 +229,7 @@ public final class Finders {
 		if (type == ParticleTypes.ENTITY_EFFECT && c.findMushrooms && (Side.area.contains("Glowing Mushroom Cave") || GuiMod.pretend)) {
 			BlockPos at = BlockPos.containing(x, y, z);
 			if (mushroom(mc.level.getBlockState(at))) MUSHROOMS.put(at, System.currentTimeMillis());
-		} else if (type == ParticleTypes.CRIT && c.findBugs && (island.equals("Galatea") || GuiMod.pretend)) {
+		} else if (type == ParticleTypes.CRIT && c.findBugs && galatea()) {
 			// An invisibug can't be seen, only its sparks. Sparks from hitting a mob or from somebody's pet are something else.
 			Vec3 at = new Vec3(x, y, z);
 			if (!mc.level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1)).isEmpty()) return;
@@ -640,7 +680,7 @@ public final class Finders {
 			boolean next = true;
 			for (int i = 0; i + 1 < walk.length; i++) {
 				if (mc.level.getBlockState(f.floor(walk[i + 1])).is(Blocks.PACKED_ICE)) continue;
-				GizmoProperties g = next ? Gizmos.arrow(f.spot(walk[i]), f.spot(walk[i + 1]), 0xFFFFFFFF, 4f) : Gizmos.line(f.spot(walk[i]), f.spot(walk[i + 1]), 0xFF6FD3FF, 3f);
+				GizmoProperties g = next ? Gizmos.arrow(f.spot(walk[i]), f.spot(walk[i + 1]), 0xFFFFFFFF, 5f) : Gizmos.line(f.spot(walk[i]), f.spot(walk[i + 1]), 0xFF6FD3FF, 4f);
 				if (everywhere) g.setAlwaysOnTop();
 				next = false;
 			}
@@ -703,7 +743,9 @@ public final class Finders {
 			for (Vec3 v : BUGS.keySet()) out.add(new Mark(v.add(0, .2, 0), MarkerArt.BUG));
 		} else BUGS.clear();
 
-		if (c.findPlants && (island.equals("Galatea") || GuiMod.pretend)) {
+		if (c.findCritters) critters(mc, out); else critters = 0;
+
+		if (c.findPlants && (galatea() || torrhus())) {
 			plants(mc);
 			for (Map.Entry<BlockPos, Integer> e : PLANTS.entrySet()) out.add(new Mark(top(mc, e.getKey()), e.getValue()));
 		} else PLANTS.clear();
@@ -835,6 +877,7 @@ public final class Finders {
 	}
 
 	/**
+	 * In the Torrhus Canyon it looks for ruby veilshrooms (crimson fungus) and for honey hives that are full (a bee nest full of honey with no fence post on it).
 	 * Looks for lushlilacs (flowering azaleas) and fully grown sea lumies (four sea pickles in one block) near you: one column of
 	 * 16 x 16 blocks every tick, around in a square of five by five columns, 24 blocks up and down.
 	 */
@@ -845,11 +888,15 @@ public final class Finders {
 		int low = Math.max(mc.level.getMinY(), me.getY() - 24), high = Math.min(mc.level.getMaxY(), me.getY() + 24);
 		PLANTS.keySet().removeIf(p -> p.getX() >> 4 == cx && p.getZ() >> 4 == cz || p.distManhattan(me) > 96);
 		if (!mc.level.hasChunk(cx, cz)) return;
+		boolean galatea = galatea(), torrhus = torrhus();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = low; y <= high; y++) {
 			BlockState s = mc.level.getBlockState(p.set((cx << 4) + x, y, (cz << 4) + z));
-			if (s.is(Blocks.FLOWERING_AZALEA)) PLANTS.put(p.immutable(), MarkerArt.LILAC);
-			else if (s.is(Blocks.SEA_PICKLE) && s.getValue(SeaPickleBlock.PICKLES) >= 4) PLANTS.put(p.immutable(), MarkerArt.LUMIE);
+			if (s.isAir()) continue;
+			if (galatea && s.is(Blocks.FLOWERING_AZALEA)) PLANTS.put(p.immutable(), MarkerArt.LILAC);
+			else if (galatea && s.is(Blocks.SEA_PICKLE) && s.getValue(SeaPickleBlock.PICKLES) >= 4) PLANTS.put(p.immutable(), MarkerArt.LUMIE);
+			else if (torrhus && s.is(Blocks.CRIMSON_FUNGUS)) PLANTS.put(p.immutable(), MarkerArt.VEILSHROOM);
+			else if (torrhus && s.is(Blocks.BEE_NEST) && s.getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS && !mc.level.getBlockState(p.above()).is(Blocks.BIRCH_FENCE)) PLANTS.put(p.immutable(), MarkerArt.HIVE);
 		}
 	}
 
@@ -857,8 +904,8 @@ public final class Finders {
 	public static void testChat(String text) { chat(text); }
 	/** For the tests: what is found right now. */
 	public static String testState() {
-		int lilac = 0, lumie = 0;
-		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		int lilac = 0, lumie = 0, veil = 0, hive = 0;
+		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found")) + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive;
 	}
 }

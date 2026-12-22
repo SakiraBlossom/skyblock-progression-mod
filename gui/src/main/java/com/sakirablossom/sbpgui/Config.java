@@ -35,6 +35,8 @@ public final class Config {
 	public boolean findPuzzles = false, findMushrooms = false, findBugs = false, findPlants = false;
 	/** The finder for the eggs of Hoppity's Hunt. */
 	public boolean findEggs = false;
+	/** Finders: a marker over the shy animals of Galatea and the Torrhus Canyon. */
+	public boolean findCritters = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */
 	public boolean findEverywhere = true;
 	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow. */

@@ -409,7 +409,21 @@ public final class HudShots implements FabricClientGameTest {
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			context.takeScreenshot(found.contains("| boulder 2 pushes |") ? "g2-boulder" : "g2-boulder-WRONG");
 			if (!found.contains("| boulder 2 pushes |")) throw new AssertionError("Boulder: a wall of seven boulders takes two pushes, but: " + found);
-			world.getServer().runCommand("/execute as @a at @s run tp @s ~-55 ~-2 ~-126 0 8"); context.waitTicks(15);
+			// the shy animals and the plants of the Torrhus Canyon: five animals that count and one red parrot that doesn't, a veilshroom, a full hive and a half-full one
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~-2 ~40 0 12"); context.waitTicks(20);
+			context.runOnClient(mc -> GuiMod.config().findCritters = true);
+			String still = "NoAI:1b,Silent:1b,PersistenceRequired:1b";
+			for (String build : new String[]{"summon shulker ~-4 ~ ~7 {Color:13b," + still + "}", "summon turtle ~-2 ~ ~7 {" + still + "}", "summon axolotl ~ ~ ~7 {" + still + "}", "summon shulker ~2 ~ ~7 {Color:4b," + still + "}",
+				"summon parrot ~4 ~ ~7 {Variant:1," + still + "}", "summon parrot ~6 ~ ~7 {Variant:0," + still + "}", "setblock ~-3 ~ ~4 crimson_fungus", "setblock ~3 ~ ~4 bee_nest[honey_level=5]", "setblock ~1 ~ ~4 bee_nest[honey_level=2]"})
+				world.getServer().runCommand("/execute at @a run " + build);
+			context.waitTicks(50);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			context.takeScreenshot(found.endsWith("| critters 5 | veilshrooms 1 | hives 1") ? "g3-critters" : "g3-critters-WRONG");
+			if (!found.endsWith("| critters 5 | veilshrooms 1 | hives 1")) throw new AssertionError("Five shy animals (not the red parrot), one veilshroom and one full hive, but: " + found);
+			world.getServer().runCommand("/kill @e[type=!player,distance=..20]");
+			context.runOnClient(mc -> GuiMod.config().findCritters = false);
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~-55 ~ ~-166 0 8"); context.waitTicks(15);
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });
 			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
 
