@@ -587,12 +587,12 @@ public final class Dungeon {
 			g.pose().popMatrix();
 			float ring = (out - 8 - (band - 9) / 2f - .5f) / s, tiny = Math.max(1, Math.round(s * .4f)) / (float) s;
 			for (int deg = 0; deg < 360; deg += 15) {
-				boolean big = deg % 90 == 0;
-				String t = big ? "NESW".substring(deg / 90, deg / 90 + 1) : deg % 45 == 0 ? new String[]{"NE", "SE", "SW", "NW"}[deg / 90] : deg % 30 == 0 ? Integer.toString(deg) : null;
+				boolean cardinal = deg % 90 == 0;
+				String t = cardinal ? "NESW".substring(deg / 90, deg / 90 + 1) : deg % 45 == 0 ? new String[]{"NE", "SE", "SW", "NW"}[deg / 90] : deg % 30 == 0 ? Integer.toString(deg) : null;
 				if (t == null) continue;
 				double a = w.turn + Math.toRadians(deg);
-				float tx = w.cx + (float) Math.sin(a) * ring, ty = w.cy - (float) Math.cos(a) * ring, size = big ? half : tiny;
-				if (big && ringHas(2)) {
+				float tx = w.cx + (float) Math.sin(a) * ring, ty = w.cy - (float) Math.cos(a) * ring, size = cardinal ? half : tiny;
+				if (cardinal && ringHas(2)) {
 					g.pose().pushMatrix();
 					g.pose().translate(tx, ty);
 					g.pose().scale(1f / s, 1f / s);
@@ -603,8 +603,8 @@ public final class Dungeon {
 				g.pose().pushMatrix();
 				g.pose().translate(tx - (mc.font.width(t) - 1) * size / 2f, ty - 3.5f * size);
 				g.pose().scale(size, size);
-				if (big) for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) if (ox != 0 || oy != 0) g.text(mc.font, t, ox, oy, INK, false);
-				g.text(mc.font, t, 0, 0, deg == 0 ? NORTH : big ? 0xFFF0ECE4 : soft, false);
+				if (cardinal) for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) if (ox != 0 || oy != 0) g.text(mc.font, t, ox, oy, INK, false);
+				g.text(mc.font, t, 0, 0, deg == 0 ? NORTH : cardinal ? 0xFFF0ECE4 : soft, false);
 				g.pose().popMatrix();
 			}
 		}
