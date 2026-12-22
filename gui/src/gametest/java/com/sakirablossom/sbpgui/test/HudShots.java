@@ -419,8 +419,8 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(50);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("FINDERS " + found);
-			context.takeScreenshot(found.endsWith("| critters 5 | veilshrooms 1 | hives 1") ? "g3-critters" : "g3-critters-WRONG");
-			if (!found.endsWith("| critters 5 | veilshrooms 1 | hives 1")) throw new AssertionError("Five shy animals (not the red parrot), one veilshroom and one full hive, but: " + found);
+			context.takeScreenshot(found.contains("| critters 5 | veilshrooms 1 | hives 1 |") ? "g3-critters" : "g3-critters-WRONG");
+			if (!found.contains("| critters 5 | veilshrooms 1 | hives 1 |")) throw new AssertionError("Five shy animals (not the red parrot), one veilshroom and one full hive, but: " + found);
 			world.getServer().runCommand("/kill @e[type=!player,distance=..20]");
 			context.runOnClient(mc -> GuiMod.config().findCritters = false);
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~-55 ~ ~-166 0 8"); context.waitTicks(15);

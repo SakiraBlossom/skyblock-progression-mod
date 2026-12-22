@@ -13,7 +13,6 @@ import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.Identifier;
@@ -200,15 +199,15 @@ public final class Finders {
 		if (!galatea && !torrhus) return;
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e.distanceToSqr(mc.player) > 80 * 80) continue;
-			EntityType<?> type = e.getType();
+			String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
 			int kind = -1;
-			if (type == EntityType.SHULKER) {
+			if (type.equals("shulker")) {
 				DyeColor color = e.get(DataComponents.SHULKER_COLOR);
 				if (galatea && color == DyeColor.GREEN) kind = MarkerArt.HIDEONLEAF;
 				else if (torrhus && (color == DyeColor.YELLOW || color == DyeColor.ORANGE || color == DyeColor.BROWN)) kind = MarkerArt.HIDEONSUN;
-			} else if (galatea && type == EntityType.TURTLE) kind = MarkerArt.SHELLWISE;
-			else if (galatea && type == EntityType.AXOLOTL) kind = MarkerArt.CORALOT;
-			else if (torrhus && type == EntityType.PARROT) {
+			} else if (galatea && type.equals("turtle")) kind = MarkerArt.SHELLWISE;
+			else if (galatea && type.equals("axolotl")) kind = MarkerArt.CORALOT;
+			else if (torrhus && type.equals("parrot")) {
 				Object variant = e.get(DataComponents.PARROT_VARIANT);
 				if (variant instanceof Enum<?> v && v.name().equals("BLUE")) kind = MarkerArt.BLUEJAY;
 			}
@@ -906,6 +905,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found")) + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive;
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }
