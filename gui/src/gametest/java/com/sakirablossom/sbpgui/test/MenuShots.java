@@ -350,7 +350,7 @@ public final class MenuShots implements FabricClientGameTest {
 			context.setScreen(() -> new com.sakirablossom.sbpgui.ThemeScreen(null)); context.getInput().setCursorPos(20, 1000); context.waitTicks(4); context.takeScreenshot("c2-themes"); context.setScreen(() -> null);
 			com.sakirablossom.sbpgui.Ranks.pretend = -1;
 			context.getInput().setCursorPos(20, 1000);
-			for (String t : new String[]{"LOOK", "BARS", "DUNGEONS", "EXTRAS"}) {              // the four sections of the settings page
+			for (String t : new String[]{"LOOK", "BARS", "DUNGEONS", "FINDERS", "EXTRAS"}) {   // the five sections of the settings page
 				context.runOnClient(mc -> SettingsScreen.testTab(t));
 				context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-" + t.toLowerCase()); context.setScreen(() -> null);
 			}

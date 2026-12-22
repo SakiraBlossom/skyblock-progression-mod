@@ -276,6 +276,39 @@ public final class HudShots implements FabricClientGameTest {
 				context.waitTicks(25);
 			}
 
+			// the finders: boxes around the next blaze of the Blaze puzzle, a glowing mushroom, an invisibug's sparks, a lushlilac and a full sea lumie
+			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = true; });
+			world.getServer().runCommand("/time set noon");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 8");
+			int[] health = {7000, 12000, 9000};
+			for (int i = 0; i < 3; i++) {
+				world.getServer().runCommand("/execute at @a run summon blaze ~" + (i * 3 - 3) + " ~2 ~10 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b}");
+				world.getServer().runCommand("/execute at @a run summon armor_stand ~" + (i * 3 - 3) + " ~4 ~10 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"[Lv15] Blaze " + String.format("%,d", health[i]) + "/" + String.format("%,d", health[i]) + "\u2764\"}");
+			}
+			world.getServer().runCommand("/execute at @a run setblock ~-3 ~-1 ~4 mycelium");
+			world.getServer().runCommand("/execute at @a run setblock ~-3 ~ ~4 red_mushroom");
+			world.getServer().runCommand("/execute at @a run setblock ~2 ~ ~4 flowering_azalea");
+			world.getServer().runCommand("/execute at @a run setblock ~4 ~ ~4 sea_pickle[pickles=4,waterlogged=false]");
+			world.getServer().runCommand("/execute at @a run setblock ~5 ~ ~5 sea_pickle[pickles=2,waterlogged=false]");
+			context.waitTicks(20);
+			context.runOnClient(mc -> { var at = mc.player.blockPosition().offset(-3, 0, 4); com.sakirablossom.sbpgui.Finders.seen(net.minecraft.core.particles.ParticleTypes.ENTITY_EFFECT, at.getX() + .5, at.getY() + .3, at.getZ() + .5); });
+			world.getServer().runCommand("/execute at @a run particle minecraft:crit ~ ~1.2 ~3 0 0 0 0 1 force");       // a real spark from the server, as an invisibug makes them
+			context.waitTicks(12);
+			String found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			context.takeScreenshot("f0-finders");
+			if (!found.startsWith("blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 |")) throw new AssertionError("The finders should see three blazes (strongest first, as they hover low), one glowing mushroom and one invisibug, but: " + found);
+			context.waitTicks(40);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			if (!found.contains("| lilacs 1 | lumies 1 |")) throw new AssertionError("The finders should see one lushlilac and one full sea lumie (not the half-grown one), but: " + found);
+			context.runOnClient(mc -> GuiMod.config().findWalls = true); context.waitTicks(10); context.takeScreenshot("f1-finders-through-walls");
+			context.waitTicks(100);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.contains("| mushrooms 0 | bugs 0 |")) throw new AssertionError("A glitter that isn't repeated should be forgotten after a few seconds, but: " + found);
+			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = c.findWalls = false; });
+			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
+
 			GuiMod.pretend = false;
 		}
 	}

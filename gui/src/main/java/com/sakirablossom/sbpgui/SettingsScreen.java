@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 public final class SettingsScreen extends Screen {
 	/** The sections of this page. Each one has a few buttons, so nothing is crowded. */
 	private enum Tab {
-		LOOK("Look"), BARS("Bars"), DUNGEONS("Dungeons"), EXTRAS("Extras");
+		LOOK("Look"), BARS("Bars"), DUNGEONS("Dungeon"), FINDERS("Finders"), EXTRAS("Extras");
 		final String label;
 		Tab(String label) { this.label = label; }
 	}
@@ -56,6 +56,14 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Zoom: " + Dungeon.ZOOM_NAMES[Math.clamp(c.mapNear, 0, 3)], () -> c.mapNear = (Math.clamp(c.mapNear, 0, 3) + 1) % 4, "How close the round map looks. All rooms: every room found so far, as big as fits. Close, Closer and Closest: bigger rooms; the picture then follows you, and teammates further away wait at the rim in their direction.");
 				cell(() -> "Turns: " + (c.mapTurn ? "With you" : "North up"), () -> c.mapTurn = !c.mapTurn, "With you: the round map turns, so the way you look is always up; a small red N on the rim shows north. North up: the map stays still.");
 				cell(() -> "Rooms: " + Dungeon.LOOK_NAMES[Math.clamp(c.mapLook, 0, 2)], () -> c.mapLook = (Math.clamp(c.mapLook, 0, 2) + 1) % 3, "How the rooms and doors are drawn. Stone: brick floors, raised walls, doorways, locked doors as a gate of bars. Ink: drawn by hand on parchment, with a wobbly ink line, watercolor and hatching. As Hypixel: the map's own picture, just bigger (switch to this if something looks wrong).");
+			}
+			case FINDERS -> {
+				String risk = " It only draws a box; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
+				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. So far the Blaze puzzle: a green box around the blaze to shoot next, a white one around the blaze after it, and an arrow between them." + risk);
+				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a yellow box around the mushrooms that glitter right now." + risk);
+				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a green box where an invisibug's sparks were seen last." + risk);
+				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a pink box around lushlilacs and a blue one around fully grown sea lumies near you." + risk);
+				cell(() -> "Walls: " + (c.findWalls ? "See through" : "Hide"), () -> c.findWalls = !c.findWalls, "Hide: a box behind a wall is hidden, like the thing itself. See through: the boxes show through walls. That is closer to what Hypixel forbids, so think twice.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");

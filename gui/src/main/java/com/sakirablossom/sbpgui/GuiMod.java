@@ -76,6 +76,7 @@ public final class GuiMod implements ClientModInitializer {
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
 			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.leave(); }
 			if (tick % 5 == 0) Pickups.look(mc);
+			Finders.tick(mc);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
