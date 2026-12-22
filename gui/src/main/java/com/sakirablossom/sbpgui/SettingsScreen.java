@@ -26,9 +26,9 @@ public final class SettingsScreen extends Screen {
 	protected void init() {
 		Config c = GuiMod.config();
 		left = width / 2 - W / 2; top = Math.max(10, height / 2 - H / 2);
-		int n = Tab.values().length, tw = (W - 24 - (n - 1) * 4) / n;
+		int[][] at = tabs();
 		for (Tab t : Tab.values())
-			addRenderableWidget(new SkinButton(left + 12 + t.ordinal() * (tw + 4), top + TABS_Y, tw, 18, () -> t.label, () -> { tab = t; rebuildWidgets(); }).lit(() -> tab == t));
+			addRenderableWidget(new SkinButton(at[t.ordinal()][0], top + TABS_Y, at[t.ordinal()][1], 18, () -> t.label, () -> { tab = t; rebuildWidgets(); }).lit(() -> tab == t));
 		cells = 0;
 		switch (tab) {
 			case LOOK -> {
@@ -69,6 +69,21 @@ public final class SettingsScreen extends Screen {
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
 		}
 		button(left + W / 2 - 50, top + CELLS_Y + 3 * 22 + 4, 100, () -> "Done", this::onClose);
+	}
+
+	/** Where the button of every section is (x and width): as wide as its name needs, with the spare room shared out evenly. */
+	private int[][] tabs() {
+		Tab[] all = Tab.values();
+		int text = 0, x = left + 12;
+		for (Tab t : all) text += font.width(t.label);
+		int spare = Math.max(0, W - 24 - (all.length - 1) * 4 - text);
+		int[][] out = new int[all.length][];
+		for (int i = 0; i < all.length; i++) {
+			int w = font.width(all[i].label) + spare / all.length + (i < spare % all.length ? 1 : 0);
+			out[i] = new int[]{x, w};
+			x += w + 4;
+		}
+		return out;
 	}
 
 	private void cell(Supplier<String> label, Runnable click, String help) {
@@ -113,8 +128,8 @@ public final class SettingsScreen extends Screen {
 		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
 		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
 		// the open section: a line under its name, and a few words where there is room
-		int n = Tab.values().length, tw = (W - 24 - (n - 1) * 4) / n, tx = left + 12 + tab.ordinal() * (tw + 4);
-		g.fill(tx + 4, top + TABS_Y + 19, tx + tw - 4, top + TABS_Y + 21, k.accent);
+		int[] here = tabs()[tab.ordinal()];
+		g.fill(here[0] + 4, top + TABS_Y + 19, here[0] + here[1] - 4, top + TABS_Y + 21, k.accent);
 		String[] note = note();
 		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + 30 + i * 11, k.soft, k.dark);
 	}
