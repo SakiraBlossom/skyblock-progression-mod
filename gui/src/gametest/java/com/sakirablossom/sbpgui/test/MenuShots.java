@@ -349,7 +349,12 @@ public final class MenuShots implements FabricClientGameTest {
 			com.sakirablossom.sbpgui.Ranks.pretend = 5;
 			context.setScreen(() -> new com.sakirablossom.sbpgui.ThemeScreen(null)); context.getInput().setCursorPos(20, 1000); context.waitTicks(4); context.takeScreenshot("c2-themes"); context.setScreen(() -> null);
 			com.sakirablossom.sbpgui.Ranks.pretend = -1;
-			context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-scale4"); context.setScreen(() -> null);
+			context.getInput().setCursorPos(20, 1000);
+			for (String t : new String[]{"LOOK", "BARS", "DUNGEONS", "EXTRAS"}) {              // the four sections of the settings page
+				context.runOnClient(mc -> SettingsScreen.testTab(t));
+				context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-" + t.toLowerCase()); context.setScreen(() -> null);
+			}
+			context.runOnClient(mc -> SettingsScreen.testTab("LOOK"));
 			// Turned off: the normal inventory comes back.
 			context.runOnClient(mc -> { GuiMod.config().enabled = false; mc.gui.setScreen(new InventoryScreen(mc.player)); });
 			context.waitForScreen(InventoryScreen.class); context.waitTicks(3);

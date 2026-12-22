@@ -17,6 +17,7 @@ public final class SkinButton extends AbstractWidget {
 	private final Skin.Icon icon;
 	private final Runnable click;
 	private boolean slotLook = false;
+	private java.util.function.BooleanSupplier on = () -> false;
 
 	public SkinButton(int x, int y, int w, int h, Supplier<String> label, Runnable click) {
 		super(x, y, w, h, Component.literal(label.get()));
@@ -29,13 +30,16 @@ public final class SkinButton extends AbstractWidget {
 		setTooltip(Tooltip.create(Component.literal(name)));
 	}
 
+	/** Stays lit while this says yes: the open section of a page, for example. */
+	public SkinButton lit(java.util.function.BooleanSupplier on) { this.on = on; return this; }
+
 	/** Looks like an item slot instead of a button. */
 	public SkinButton asSlot() { slotLook = true; return this; }
 
 	@Override
 	protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		Skin s = Skin.now();
-		boolean hot = isHoveredOrFocused();
+		boolean hot = isHoveredOrFocused() || on.getAsBoolean();
 		if (slotLook && width == 22) s.bigSlot(g, getX(), getY(), hot); else s.button(g, getX(), getY(), width, height, hot);
 		if (icon != null) { Skin.icon(g, icon, getX() + (width - 16) / 2, getY() + (height - 16) / 2 - (hot ? 1 : 0)); return; }
 		Font f = Minecraft.getInstance().font;

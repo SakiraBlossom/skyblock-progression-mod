@@ -8,45 +8,73 @@ import java.util.function.Supplier;
 
 /** Key H or /sbpgui: theme, bars and inventory, with a live preview. "New look: Off" brings the normal Minecraft look back. */
 public final class SettingsScreen extends Screen {
+	/** The sections of this page. Each one has a few buttons, so nothing is crowded. */
+	private enum Tab {
+		LOOK("Look"), BARS("Bars"), DUNGEONS("Dungeons"), EXTRAS("Extras");
+		final String label;
+		Tab(String label) { this.label = label; }
+	}
+	private static final int W = 260, H = 222, TABS_Y = 84, CELLS_Y = 110;
+	/** The section you had open last. */
+	private static Tab tab = Tab.LOOK;
 	private Bars.Look shown = GuiMod.look();
-	private int left, top, W = 236, H = 288, cells;
+	private int left, top, cells;
 
 	public SettingsScreen() { super(Component.literal("GUI settings")); }
 
-	/** Two columns of buttons, or three when the window is too low for two. */
 	@Override
 	protected void init() {
 		Config c = GuiMod.config();
-		boolean wide = height < 310 && width >= 380;
-		W = wide ? 360 : 236; H = wide ? 244 : 288;
 		left = width / 2 - W / 2; top = Math.max(10, height / 2 - H / 2);
+		int n = Tab.values().length, tw = (W - 24 - (n - 1) * 4) / n;
+		for (Tab t : Tab.values())
+			addRenderableWidget(new SkinButton(left + 12 + t.ordinal() * (tw + 4), top + TABS_Y, tw, 18, () -> t.label, () -> { tab = t; rebuildWidgets(); }).lit(() -> tab == t));
 		cells = 0;
-		cell(wide, () -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled, null);
-		cell(wide, () -> "Themes...", () -> minecraft.gui.setScreen(new ThemeScreen(this)), null);
-		cell(wide, () -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets.");
-		cell(wide, () -> "Length: " + c.length.label, () -> c.length = c.length.next(), null);
-		cell(wide, () -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
-		cell(wide, () -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
-		cell(wide, () -> "Cracks from: " + c.fadeStart + "%", () -> c.fadeStart = c.fadeStart >= 90 ? 10 : c.fadeStart + 5, "Below this much health, your heart and its bar start to crack. Every click adds 5%; after 90% it starts again at 10%.");
-		cell(wide, () -> "Designs: " + (c.keepBestLook ? "Best" : "Current"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
-			"More max health and mana give you new heart and drop designs. Best: you keep the best one you ever unlocked. Current: it changes back when you wear weaker gear.");
-		cell(wide, () -> "Sidebar: " + (c.sidebar ? "Shown" : "Hidden"), () -> c.sidebar = !c.sidebar, "Hypixel's own list at the right edge. It also shows the date, slayer quests, events and dungeon info.");
-		cell(wide, () -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
-		cell(wide, () -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
-		cell(wide, () -> "Dungeon team: " + (c.dungeonInfo ? "On" : "Off"), () -> c.dungeonInfo = !c.dungeonInfo, "In a dungeon run: who is alive or dead, the time, secrets, crypts, deaths and puzzles, under your bars. It is what Hypixel's sidebar and player list say.");
-		cell(wide, () -> "Dungeon map: " + (c.dungeonMap ? "On" : "Off"), () -> c.dungeonMap = !c.dungeonMap, "Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars. Nothing is added to it.");
-		cell(wide, () -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");
-		cell(wide, () -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
-			"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
-		cell(wide, () -> "Done", this::onClose, null);
+		switch (tab) {
+			case LOOK -> {
+				cell(() -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled, "Off brings the normal Minecraft look back. Key H opens this page again.");
+				cell(() -> "Themes...", () -> minecraft.gui.setScreen(new ThemeScreen(this)), null);
+				cell(() -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
+				cell(() -> "Sidebar: " + (c.sidebar ? "Shown" : "Hidden"), () -> c.sidebar = !c.sidebar, "Hypixel's own list at the right edge. It also shows the date, slayer quests, events and dungeon info.");
+				cell(() -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
+				cell(() -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");
+			}
+			case BARS -> {
+				cell(() -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets.");
+				cell(() -> "Length: " + c.length.label, () -> c.length = c.length.next(), null);
+				cell(() -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
+				cell(() -> "Cracks from: " + c.fadeStart + "%", () -> c.fadeStart = c.fadeStart >= 90 ? 10 : c.fadeStart + 5, "Below this much health, your heart and its bar start to crack. Every click adds 5%; after 90% it starts again at 10%.");
+				cell(() -> "Designs: " + (c.keepBestLook ? "Best" : "Current"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
+					"More max health and mana give you new heart and drop designs. Best: you keep the best one you ever unlocked. Current: it changes back when you wear weaker gear.");
+				cell(() -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
+			}
+			case DUNGEONS -> {
+				cell(() -> "Team: " + (c.dungeonInfo ? "On" : "Off"), () -> c.dungeonInfo = !c.dungeonInfo, "In a dungeon run: who is alive or dead, the time, secrets, crypts, deaths and puzzles, under your bars. It is what Hypixel's sidebar and player list say.");
+				cell(() -> "Map: " + (c.dungeonMap ? "On" : "Off"), () -> c.dungeonMap = !c.dungeonMap, "Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars, with your head and your team's heads on it.");
+			}
+			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
+				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
+		}
+		button(left + W / 2 - 50, top + CELLS_Y + 3 * 22 + 4, 100, () -> "Done", this::onClose);
 	}
 
-	private void cell(boolean wide, Supplier<String> label, Runnable click, String help) {
-		int cols = wide ? 3 : 2, w = (W - 24 - (cols - 1) * 4) / cols, i = cells++, col = i % cols;
-		int x = left + 12 + col * (w + 4), y = top + 90 + i / cols * 22;
-		if (i == 15 && col == 0) x = left + W / 2 - w / 2;                   // "Done" alone in its row sits in the middle
+	private void cell(Supplier<String> label, Runnable click, String help) {
+		int w = (W - 24 - 4) / 2, i = cells++, x = left + 12 + i % 2 * (w + 4), y = top + CELLS_Y + i / 2 * 22;
 		if (help == null) button(x, y, w, label, click); else button(x, y, w, label, click, help);
 	}
+
+	/** A few words under the buttons of a section that has room for them. */
+	private String[] note() {
+		return switch (tab) {
+			case DUNGEONS -> net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-secrets")
+				? new String[]{"Secrets add-on: installed.", "Type /secrets to switch it off or on."} : new String[]{"Secrets add-on: not installed."};
+			case EXTRAS -> new String[]{"These only show things. They never click.", "Hypixel gives no guarantee for any mod."};
+			default -> new String[0];
+		};
+	}
+
+	/** For the tests: open a section by its name. */
+	public static void testTab(String name) { tab = Tab.valueOf(name); }
 
 	/** The preview shows the health and mana looks of the same rank together. */
 	private Bars.ManaLook manaShown() { return Bars.ManaLook.values()[shown.ordinal()]; }
@@ -73,6 +101,11 @@ public final class SettingsScreen extends Screen {
 		if (hearts) Bars.hearts(g, mid - 92, top + 16, shown, part, manaShown(), .85f);
 		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
 		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
+		// the open section: a line under its name, and a few words where there is room
+		int n = Tab.values().length, tw = (W - 24 - (n - 1) * 4) / n, tx = left + 12 + tab.ordinal() * (tw + 4);
+		g.fill(tx + 4, top + TABS_Y + 19, tx + tw - 4, top + TABS_Y + 21, k.accent);
+		String[] note = note();
+		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + 30 + i * 11, k.soft, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }

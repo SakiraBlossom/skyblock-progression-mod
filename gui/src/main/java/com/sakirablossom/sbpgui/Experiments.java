@@ -179,7 +179,8 @@ public final class Experiments {
 
 	// ---------- what you see ----------
 
-	private static int pulse(int rgb) { return (170 + (int) (85 * Math.sin(System.currentTimeMillis() / 160.0))) << 24 | rgb; }
+	/** A frame that breathes a little, but never gets hard to see. */
+	private static int pulse(int rgb) { return (215 + (int) (40 * Math.sin(System.currentTimeMillis() / 160.0))) << 24 | rgb; }
 
 	private static void frame(GuiGraphicsExtractor g, Slot s, int color) {
 		g.outline(s.x - 2, s.y - 2, 20, 20, color);
