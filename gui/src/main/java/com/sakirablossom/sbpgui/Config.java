@@ -26,6 +26,8 @@ public final class Config {
 	public int plateSize = 1;
 	/** How close the round map looks: 0 all rooms found, then 1 close, 2 closer and 3 closest (on those the picture follows you). */
 	public int mapNear = 2;
+	/** What is added to the compass ring of the round map: 0 nothing, 1 a gold inner line, 2 round plates under the letters, 3 gold studs, 4 a point under every letter, 5 all four. */
+	public int mapRing = 0;
 	/** How the rooms and doors of the map are drawn: 0 Stone, 1 Ink (both drawn again by us in more detail), 2 as Hypixel draws them. */
 	public int mapLook = 0;
 	/**
