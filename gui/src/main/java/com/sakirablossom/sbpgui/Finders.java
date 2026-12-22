@@ -50,6 +50,7 @@ import org.joml.Vector3fc;
  * <li>The Three Weirdos puzzle of the dungeons: the chest of the one who tells the truth.</li>
  * <li>The Tic Tac Toe puzzle: the square to take next, so you never lose.</li>
  * <li>The Creeper Beams puzzle: a line between every two lanterns that belong together.</li>
+ * <li>The Teleport Maze: the pads you have used turn red, and the one pad that is left gets a marker.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>The eggs of Hoppity's Hunt: the breakfast, lunch and dinner egg, each with a marker in its own color, until you have collected it.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
@@ -443,6 +444,57 @@ public final class Finders {
 		if (!beams.isEmpty()) beamState = "beams " + open + "/" + beams.size();
 	}
 
+	// ---------- Teleport Maze ----------
+
+	private static final Map<BlockPos, Boolean> PADS = new HashMap<>();          // a teleport pad of the room -> you have used it
+	private static BlockPos padStart, padLast;
+	private static Vec3 lastPlace;
+	private static String maze = "maze none";
+
+	/** The teleport pad (an end portal frame) you stand on at a place, or right next to it; null when there is none. */
+	private static BlockPos pad(Minecraft mc, Vec3 at) {
+		BlockPos best = null;
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(at.x - 1.2, at.y - 1, at.z - 1.2), BlockPos.containing(at.x + 1.2, at.y + .5, at.z + 1.2)))
+			if (mc.level.getBlockState(p).is(Blocks.END_PORTAL_FRAME) && (best == null || p.distToCenterSqr(at) < best.distToCenterSqr(at))) best = p.immutable();
+		return best;
+	}
+
+	/**
+	 * The maze is a set of small rooms with teleport pads. A pad you step on throws you onto another pad; both are then known and of no more use.
+	 * So every hop crosses two pads off, and when a single one is left, that is the way out. A hop shows as a sudden jump of your own place.
+	 */
+	private static void teleportMaze(Minecraft mc, List<Mark> out, boolean everywhere) {
+		Vec3 here = mc.player.position();
+		if (lastPlace != null && Math.abs(here.y - lastPlace.y) < 3 && (here.x - lastPlace.x) * (here.x - lastPlace.x) + (here.z - lastPlace.z) * (here.z - lastPlace.z) > 9) {
+			BlockPos from = pad(mc, lastPlace), to = pad(mc, here);
+			if (from != null && to != null && !from.equals(to)) {
+				if (PADS.isEmpty()) padStart = from;
+				BlockPos o = BlockPos.containing(here);
+				for (BlockPos p : BlockPos.betweenClosed(o.offset(-34, -4, -34), o.offset(34, 4, 34))) if (mc.level.getBlockState(p).is(Blocks.END_PORTAL_FRAME)) PADS.putIfAbsent(p.immutable(), false);
+				PADS.put(from, true); PADS.put(to, true);
+			}
+		}
+		lastPlace = here;
+		if (PADS.isEmpty()) { maze = "maze none"; return; }
+		if (padStart != null && padStart.distToCenterSqr(here) > 70 * 70) { PADS.clear(); padStart = padLast = null; maze = "maze none"; return; }
+		int used = 0, left = 0;
+		BlockPos open = null;
+		for (Map.Entry<BlockPos, Boolean> e : PADS.entrySet()) {
+			if (e.getValue()) {
+				used++;
+				GizmoProperties g = Gizmos.cuboid(new AABB(e.getKey()).inflate(.02), GizmoStyle.strokeAndFill(0xFFFF5A4F, 2.5f, 0x55FF5A4F));
+				if (everywhere) g.setAlwaysOnTop();
+			} else if (padStart == null || e.getKey().distSqr(padStart) > 6.5) { left++; open = e.getKey(); }       // the pad beside the first one is the way back out, not a way on
+		}
+		padLast = left == 1 ? open : null;
+		maze = "maze " + used + " used" + (padLast != null ? ", last one found" : "");
+		if (padLast != null) {
+			out.add(new Mark(top(mc, padLast), MarkerArt.PAD));
+			GizmoProperties g = Gizmos.cuboid(new AABB(padLast).inflate(.02), GizmoStyle.strokeAndFill(0xFF57E05A, 3f, 0x5557E05A));
+			if (everywhere) g.setAlwaysOnTop();
+		}
+	}
+
 	/** Once per game tick: works out where the markers are. They are drawn with every picture of the game, so they stay steady while you move. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
@@ -453,8 +505,8 @@ public final class Finders {
 		List<Mark> out = new ArrayList<>();
 		Vec3[] line = null;
 
-		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); }
-		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; }
+		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); teleportMaze(mc, out, c.findEverywhere); }
+		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padStart = padLast = null; lastPlace = null; maze = "maze none"; }
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
@@ -624,6 +676,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }

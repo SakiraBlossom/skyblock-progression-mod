@@ -376,6 +376,15 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot("f8-creeper-beams");
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 8"); world.getServer().runCommand("/kill @e[type=creeper]"); world.getServer().runCommand("/kill @e[type=item_frame]");
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testPieces(null)); context.waitTicks(10);
+			// Teleport Maze: six pads. Four hops use five of them, so the sixth is the one that is left
+			for (String at : new String[]{"~-10 ~-1 ~-12", "~-4 ~-1 ~-12", "~-10 ~-1 ~-18", "~-4 ~-1 ~-18", "~-10 ~-1 ~-24", "~-4 ~-1 ~-24"}) world.getServer().runCommand("/execute at @a run setblock " + at + " end_portal_frame");
+			for (String hop : new String[]{"~-9.5 ~ ~-11.5", "~6 ~ ~", "~-6 ~ ~-6", "~6 ~ ~", "~-6 ~ ~-6"}) { world.getServer().runCommand("/execute as @a at @s run tp @s " + hop); context.waitTicks(8); }
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ -40 20"); context.waitTicks(10);
+			context.takeScreenshot(found.contains("| maze 5 used, last one found |") ? "g0-teleport-maze" : "g0-teleport-maze-WRONG");
+			if (!found.contains("| maze 5 used, last one found |")) throw new AssertionError("Teleport Maze: after four hops over five of six pads the sixth must be the one left, but: " + found);
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~9.5 ~ ~23.5 0 8"); context.waitTicks(10);
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });
 			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
 
