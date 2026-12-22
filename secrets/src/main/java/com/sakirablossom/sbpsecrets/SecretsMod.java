@@ -119,6 +119,10 @@ public final class SecretsMod implements ClientModInitializer {
 			minI = a; minJ = b; maxI = c; maxJ = d;
 		}
 		int counted() { int n = 0; for (Secret s : plan.secrets()) if (COUNTED.contains(s.kind())) n++; return n; }
+		/** How many secrets the room has: Hypixel's own number once it showed it, the list's until then. */
+		int all() { return total >= 0 ? total : counted(); }
+		/** How many of them are found: Hypixel's own number, or 0 before it showed one. */
+		int got() { int n = 0; if (found < 0) for (Mark m : marks) if (m.done && m.counted()) n++; return Math.min(all(), Math.max(found, n)); }
 	}
 
 	private static long cell(int i, int j) { return (long) i << 32 | j & 0xFFFFFFFFL; }
@@ -412,9 +416,8 @@ public final class SecretsMod implements ClientModInitializer {
 			for (Mark m : r.marks) if (!m.done) open.add(m);
 			open.sort(Comparator.comparingDouble(m -> m.far(x, y, z)));
 			for (Mark m : open) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret)});
-			int all = r.total >= 0 ? r.total : r.counted();
-			boolean done = r.total >= 0 && r.found >= r.total || all == 0;
-			lines.add(new Object[]{r.plan.name() + "  \u00B7  " + (all == 0 ? "no secrets" : (r.total >= 0 ? r.found + "/" + r.total : String.valueOf(all)) + (all == 1 && r.total < 0 ? " secret" : " secrets")), done ? 0xFF8FE36A : 0xFFFFE9B8});
+			int all = r.all(), got = r.got();
+			lines.add(new Object[]{r.plan.name() + "  \u00B7  " + (all == 0 ? "no secrets" : got + "/" + all + " secrets"), got >= all ? 0xFF8FE36A : 0xFFFFE9B8});
 			Mark near = null;
 			for (Mark m : open) if (m.counted()) { near = m; break; }
 			if (near == null && !open.isEmpty()) near = open.getFirst();
@@ -432,11 +435,11 @@ public final class SecretsMod implements ClientModInitializer {
 		// the number of secrets on every room of the map that you have been in
 		if (anchored) for (Room o : ROOMS.values()) {
 			if (o.plan == null) continue;
-			int all = o.total >= 0 ? o.total : o.counted();
+			int all = o.all(), got = o.got();
 			if (all == 0) continue;
 			int bi = o.maxI, bj = o.maxJ;
 			for (long k : o.cells) { int i = (int) (k >> 32), j = (int) k; if (j < bj || j == bj && i < bi) { bi = i; bj = j; } }
-			labels.add(new Object[]{originX + bi * (size + 4) + 2, originY + bj * (size + 4) + 2, String.valueOf(all), o.total >= 0 && o.found >= o.total ? 0xFF8FE36A : o.found > 0 ? 0xFFFFE96B : 0xFFFFFFFF});
+			labels.add(new Object[]{originX + bi * (size + 4) + 2, originY + bj * (size + 4) + 2, got + "/" + all, got >= all ? 0xFF8FE36A : got > 0 ? 0xFFFFE96B : 0xFFFFFFFF, size});
 		}
 		marksOut = marks; linesOut = lines; labelsOut = labels;
 	}
@@ -447,6 +450,11 @@ public final class SecretsMod implements ClientModInitializer {
 	public static Object lines() { return linesOut; }
 	/** For the dungeon map of the GUI mod: x and y on Hypixel's map, a short text and its color. */
 	public static Object labels() { return labelsOut; }
+	/** For the tests: the room line and the number on the map, as they show. */
+	public static String testShown() {
+		List<Object[]> l = linesOut, m = labelsOut;
+		return (l.isEmpty() ? "" : String.valueOf(l.getFirst()[0])) + " | " + (m.isEmpty() ? "" : String.valueOf(m.getFirst()[2]));
+	}
 
 	// ---------- for the automatic test ----------
 
