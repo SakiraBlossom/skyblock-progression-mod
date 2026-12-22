@@ -26,6 +26,8 @@ public final class Config {
 	public int plateSize = 1;
 	/** How close the round map looks: 0 all rooms found, then 1 close, 2 closer and 3 closest (on those the picture follows you). */
 	public int mapNear = 2;
+	/** The map is drawn again by us in more detail (doors, locked doors, rooms nobody has seen). Off: Hypixel's own pixels. */
+	public boolean mapRedraw = true;
 	/** The round map turns so that the way you look is up. */
 	public boolean mapTurn = true;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */

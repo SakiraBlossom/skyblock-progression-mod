@@ -59,7 +59,7 @@ public final class Dungeon {
 	static void read(Minecraft mc) {
 		if (mc.getConnection() == null || mc.player == null) return;
 		MapItemSavedData d = data(mc);
-		if (d != null) { paint(d); anchor(mc, d); }
+		if (d != null) { paint(d); anchor(mc, d); note(mc, d); }
 		if (frozen) return;
 		List<PlayerInfo> all = new ArrayList<>(mc.getConnection().getListedOnlinePlayers());
 		all.sort(Comparator.comparing((PlayerInfo p) -> p.getTeam() == null ? "" : p.getTeam().getName()).thenComparing(p -> p.getProfile().name(), String.CASE_INSENSITIVE_ORDER));      // the order you see them in
@@ -74,6 +74,7 @@ public final class Dungeon {
 	public static void chat(String text) {
 		String s = clean(text);
 		Matcher m;
+		if (s.equals("The BLOOD DOOR has been opened!")) bloodOpen = true;
 		if ((m = GHOST.matcher(s)).find()) GHOSTS.put(m.group(1).equals("You") ? me : m.group(1), System.currentTimeMillis());
 		else if ((m = REVIVED.matcher(s)).find()) GHOSTS.remove(m.group(1));
 	}
@@ -132,20 +133,65 @@ public final class Dungeon {
 		return last == null || mc.level == null ? null : MapItem.getSavedData(last, mc.level);
 	}
 
-	/** Copies the picture of the map, only when it has changed. */
-	private static void paint(MapItemSavedData d) {
+	private static long noted = 0;
+	private static int notedStamp = 0;
+
+	/**
+	 * Writes what Hypixel's map says into one small text file in the game's logs folder (skyblock-progression-dungeon-map.txt, replaced each time,
+	 * at most every 20 seconds). When the mod draws a room or a door wrong, this file shows what the map really said.
+	 */
+	private static void note(Minecraft mc, MapItemSavedData d) {
+		long now = System.currentTimeMillis();
 		int h = Arrays.hashCode(d.colors);
+		if (frozen || GuiMod.pretend || h == notedStamp || now - noted < 20000) return;
+		noted = now; notedStamp = h;
+		try {
+			StringBuilder b = new StringBuilder("Skyblock Progression GUI: Hypixel's dungeon map as the mod read it. Color numbers as two letters each, 128 in a row.\n");
+			b.append("rooms are ").append(roomPx).append(" wide, their grid starts at ").append(phaseX).append(' ').append(phaseY).append("; lined up with the world: ").append(exact())
+				.append(" (").append(originX).append(' ').append(originY).append(", ").append(votes).append(" votes); blood door open: ").append(bloodOpen).append('\n');
+			b.append("you stand at ").append(Math.round(mc.player.getX() * 10) / 10.0).append(' ').append(Math.round(mc.player.getZ() * 10) / 10.0).append(", looking ").append(Math.round(mc.player.getYRot())).append('\n');
+			for (MapDecoration m : d.getDecorations()) b.append(m.type().value().equals(MapDecorationTypes.FRAME.value()) ? "your mark " : "a mark ").append(m.x()).append(' ').append(m.y()).append(' ').append(m.rot()).append('\n');
+			for (int y = 0; y < 128; y++) {
+				for (int x = 0; x < 128; x++) { int v = d.colors[x + y * 128] & 255; b.append(v == 0 ? ".." : String.format("%02x", v)); }
+				b.append('\n');
+			}
+			java.nio.file.Files.writeString(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve("skyblock-progression-dungeon-map.txt"), b);
+		} catch (Exception e) { /* only a note for later; never in the way of the game */ }
+	}
+
+	private static final MapArt ART = new MapArt();
+	/** The small signs that go on top of the map, upright: not discovered, locked, cleared ... */
+	private static List<MapArt.Mark> signs = List.of();
+	private static int[] palette;
+	/** Hypixel said in chat that the blood door is open. */
+	private static boolean bloodOpen = false;
+
+	/**
+	 * Makes the picture of the map, only when Hypixel's has changed: drawn again by us in four times the detail (rooms, doors,
+	 * locked doors, rooms nobody has seen), or, when that is switched off or the map can't be read, Hypixel's own pixels.
+	 */
+	private static void paint(MapItemSavedData d) {
+		if (roomPx == 0) grid(d.colors);
+		int h = java.util.Objects.hash(Arrays.hashCode(d.colors), roomPx, phaseX, phaseY, GuiMod.config().mapRedraw);
 		if (h == stamp && picture != null) return;
 		stamp = h;
-		if (picture == null) { picture = new DynamicTexture(() -> "Skyblock Progression dungeon map", 128, 128, true); Minecraft.getInstance().getTextureManager().register(MAP, picture); }
+		if (picture == null) { picture = new DynamicTexture(() -> "Skyblock Progression dungeon map", MapArt.S, MapArt.S, true); Minecraft.getInstance().getTextureManager().register(MAP, picture); }
 		NativeImage px = picture.getPixels();
 		if (px == null) return;
+		if (palette == null) {
+			palette = new int[256];
+			for (int i = 0; i < 256; i++) { int m = MapColor.getColorFromPackedId(i); palette[i] = m >>> 24 != 0 ? m | 0xFF000000 : 0; }
+		}
+		boolean ours = false;
+		try { ours = GuiMod.config().mapRedraw && roomPx > 0 && ART.draw(d.colors, roomPx, phaseX, phaseY, palette); }
+		catch (RuntimeException e) { GuiMod.LOG.warn("Couldn't draw the dungeon map again, showing Hypixel's picture", e); }
+		signs = ours ? List.copyOf(ART.marks) : List.of();
+		for (int y = 0; y < MapArt.S; y++) for (int x = 0; x < MapArt.S; x++)
+			px.setPixel(x, y, ours ? ART.argb[x + y * MapArt.S] : palette[d.colors[x / MapArt.K + y / MapArt.K * 128] & 255]);
 		boolean any = false;
 		int x0 = 128, y0 = 128, x1 = -1, y1 = -1;
 		for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) {
-			int col = MapColor.getColorFromPackedId(d.colors[x + y * 128]);
-			px.setPixel(x, y, col);
-			if (col >>> 24 == 0) continue;
+			if (palette[d.colors[x + y * 128] & 255] == 0) continue;
 			any = true;
 			x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
 		}
@@ -254,7 +300,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = false; }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {
@@ -337,6 +383,27 @@ public final class Dungeon {
 		g.pose().popMatrix();
 	}
 
+	private static final String[] ASK = {".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."}, LOCK = {".###.", "#...#", "#####", "##.##", "##.##", "#####"},
+		CHECK = {"......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."}, CROSS = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
+	private static String shownSigns = "";
+
+	/** One small sign, drawn upright with a dark edge. cell: how big a room is on the screen right now. */
+	private static void sign(GuiGraphicsExtractor g, char kind, float x, float y, float cell) {
+		String[] rows = kind == '?' ? ASK : kind == 'L' || kind == 'B' ? LOCK : kind == 'X' ? CROSS : CHECK;
+		int color = kind == '?' ? 0xFFC9C9D6 : kind == 'L' ? 0xFFF2C94E : kind == 'B' ? 0xFFFFE2A6 : kind == 'G' ? 0xFF57E05A : kind == 'X' ? 0xFFFF5A4F : 0xFFFFFFFF;
+		boolean door = kind == 'L' || kind == 'B';
+		float dot = (door ? cell * 3 / 8f * .8f : cell * .46f) / rows.length;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(dot, dot);
+		g.pose().translate(-rows[0].length() / 2f, -rows.length / 2f);
+		for (int pass = 0; pass < 2; pass++) for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++) {
+			if (rows[j].charAt(i) != '#') continue;
+			if (pass == 0) g.fill(i - 1, j - 1, i + 2, j + 2, 0xFF17121C); else g.fill(i, j, i + 1, j + 1, color);
+		}
+		g.pose().popMatrix();
+	}
+
 	/** How big the map is drawn: small, normal, large and huge. */
 	static final String[] SIZE_NAMES = {"Small", "Normal", "Large", "Huge"}, ZOOM_NAMES = {"All rooms", "Close", "Closer", "Closest"};
 	/** How many rooms fit across the round map on each zoom step (the first step shows them all). */
@@ -396,6 +463,15 @@ public final class Dungeon {
 			g.blit(RenderPipelines.GUI_TEXTURED, MAP, 0, 0, 0, 0, 128, 128, 128, 128, 128, 128);
 			g.pose().popMatrix();
 			w = new View(false, x, y, 0, 0, (float) n / s, 0, 1, 0, 0, x, y, size);
+		}
+		// the small signs: a question mark on rooms nobody has seen, a lock on a locked door, Hypixel's check marks. They stay upright when the map turns.
+		float cell = (roomPx > 0 ? roomPx : 16) * w.zoom;
+		shownSigns = "";
+		for (MapArt.Mark m : signs) {
+			if (m.kind() == 'B' && bloodOpen) continue;
+			shownSigns += m.kind();
+			float gx = w.x(m.x(), m.y()), gy = w.y(m.x(), m.y());
+			if (w.has(gx, gy, 3)) sign(g, m.kind(), gx, gy, cell);
 		}
 		// what an add-on knows about the rooms (how many secrets found), small, in the middle of the room. The heads come on top of it.
 		float half = Math.max(1, Math.round(s * .5f)) / (float) s;
@@ -513,6 +589,8 @@ public final class Dungeon {
 	public static boolean testMap() { return drawn; }
 	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
 	public static String testSpots() { return String.join(" ", SPOTS) + (exact() ? " exact" : ""); }
+	/** The signs on the map as they were drawn last: one letter each (? L B W G X), sorted. */
+	public static String testSigns() { char[] c = shownSigns.toCharArray(); Arrays.sort(c); return new String(c); }
 	/** How far the round map is turned right now, in degrees (0 = north is up). */
 	public static int testTurn() { return Math.floorMod(Math.round((float) Math.toDegrees(turnNow)), 360); }
 }

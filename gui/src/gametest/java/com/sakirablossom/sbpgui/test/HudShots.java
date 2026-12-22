@@ -19,6 +19,29 @@ public final class HudShots implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal(text), true));
 	}
 
+	/** A made-up dungeon map, drawn the way Hypixel draws its own: 16 wide rooms, 4 apart, doors in the gaps. */
+	private static byte[] hypixelMap() {
+		byte[] c = new byte[128 * 128];
+		final int S = 16, P = 20, OX = 30, OY = 10;
+		class Pen {
+			void rect(int x0, int y0, int w, int h, int col) { for (int y = y0; y < y0 + h; y++) for (int x = x0; x < x0 + w; x++) c[x + y * 128] = (byte) col; }
+			void room(int i, int j, int col) { rect(OX + i * P, OY + j * P, S, S, col); }
+			void door(int i, int j, boolean right, int col) { if (right) rect(OX + i * P + S, OY + j * P + S / 2 - 2, 4, 5, col); else rect(OX + i * P + S / 2 - 2, OY + j * P + S, 5, 4, col); }
+			void join(int i, int j, boolean right) { int col = c[OX + i * P + (OY + j * P) * 128]; if (right) rect(OX + i * P + S, OY + j * P, 4, S, col); else rect(OX + i * P, OY + j * P + S, S, 4, col); }
+			void check(int cx, int cy, int col) { for (int[] q : new int[][]{{3, 0}, {2, 1}, {3, 1}, {-3, 1}, {-2, 2}, {1, 2}, {2, 2}, {-2, 3}, {-1, 3}, {0, 3}, {1, 3}, {-1, 4}, {0, 4}}) c[cx + q[0] + (cy - 2 + q[1]) * 128] = (byte) col; }
+		}
+		Pen p = new Pen();
+		p.room(0, 0, 30); p.room(1, 0, 63); p.room(2, 0, 63); p.join(1, 0, true); p.room(3, 0, 85); p.room(4, 0, 85);
+		p.room(0, 1, 66); p.room(1, 1, 63); p.room(2, 1, 18); p.room(3, 1, 82);
+		p.room(0, 2, 63); p.room(1, 2, 62); p.room(2, 2, 74); p.room(3, 2, 63); p.room(4, 2, 63); p.room(3, 3, 63); p.room(4, 3, 63); p.join(3, 2, true); p.join(3, 3, true); p.join(3, 2, false); p.join(4, 2, false); p.rect(OX + 3 * P + S, OY + 2 * P + S, 4, 4, 63);
+		p.room(0, 3, 63); p.room(1, 3, 63); p.join(0, 3, true); p.room(0, 4, 63); p.join(0, 3, false); p.room(2, 3, 85);
+		p.door(0, 0, true, 63); p.door(1, 0, false, 63); p.door(0, 1, true, 63); p.door(1, 1, false, 119); p.door(1, 2, true, 63); p.door(2, 1, false, 18); p.door(2, 0, true, 85); p.door(0, 1, false, 63);
+		p.door(2, 1, true, 63); p.door(2, 2, true, 119); p.door(1, 2, false, 63); p.door(1, 3, true, 85); p.door(3, 1, false, 63);
+		p.check(OX + P + S + 2, OY + S / 2, 34); p.check(OX + S / 2, OY + P + S / 2, 30); p.check(OX + S / 2, OY + 2 * P + S / 2, 18); p.check(OX + 3 * P + S + 2, OY + 2 * P + S + 2, 34);
+		for (int i : new int[]{3, 4}) { int cx = OX + i * P + 8, cy = OY + 8; for (int[] q : new int[][]{{-1, -3}, {0, -3}, {1, -3}, {2, -2}, {1, -1}, {0, 0}, {0, 2}}) c[cx + q[0] + (cy + q[1]) * 128] = 119; }
+		return c;
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		context.getInput().resizeWindow(1920, 1080);
@@ -169,8 +192,10 @@ public final class HudShots implements FabricClientGameTest {
 					.withDecoration("mate1", new net.minecraft.world.item.component.MapDecorations.Entry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.BLUE_MARKER, 14, -26, 0f))
 					.withDecoration("mate2", new net.minecraft.world.item.component.MapDecorations.Entry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.BLUE_MARKER, -26, 14, 180f)));
 				var md = net.minecraft.world.item.MapItem.getSavedData(map, lv);
-				int[][] rooms = {{30, 30, 30}, {50, 30, 106}, {70, 30, 106}, {50, 50, 106}, {30, 50, 74}, {70, 50, 18}, {30, 70, 106}, {50, 70, 62}};
-				for (int[] rm : rooms) for (int yy = 0; yy < 16; yy++) for (int xx = 0; xx < 16; xx++) md.setColor(rm[0] + xx, rm[1] + yy, (byte) rm[2]);
+				// A map in Hypixel's colors: the green entrance, rooms (63), a puzzle (66), a trap (62), a miniboss (74), the fairy room (82), the blood room (18),
+				// rooms nobody has seen (85, with Hypixel's "?"), rooms of two, three and four squares, doors, two locked wither doors (119), the blood door, and check marks.
+				byte[] hm = hypixelMap();
+				for (int q = 0; q < hm.length; q++) if (hm[q] != 0) md.setColor(q % 128, q / 128, hm[q]);
 				sv.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, map);
 			});
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of("Party (4)", "[212] \u00A7bPlayer0 \u00A7f(Mage XXIV)", "Ult Cooldown: READY", "Revives: 0", "", "[187] \u00A7b[MVP] Notch \u2620 \u00A7f(Berserk XXI)", "Ult Cooldown: 12s", "Revives: 1", "",
@@ -189,6 +214,12 @@ public final class HudShots implements FabricClientGameTest {
 			boolean heads = sm.matches();
 			for (int q = 0; heads && q < 6; q++) heads = Math.abs(Integer.parseInt(sm.group(q + 1)) - want[q]) <= slack[q];
 			if (!heads) throw new AssertionError("The heads on the map are wrong: " + spots);
+			// the map is drawn again by the mod: three rooms nobody has seen, two locked wither doors, the blood door, two white checks, a green one and a red cross
+			String signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
+			if (!signs.equals("???BGLLWWX")) throw new AssertionError("The signs on the map should be ???BGLLWWX but are " + signs);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("The BLOOD DOOR has been opened!")); context.waitTicks(4);
+			signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
+			if (!signs.equals("???GLLWWX")) throw new AssertionError("An open blood door has no lock, but the signs are " + signs);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
 			// the round map turns with you: looking north-west (yaw 135) turns it 45 degrees, so north-west is up
