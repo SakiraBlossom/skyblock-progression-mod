@@ -22,6 +22,8 @@ public final class Config {
 	public boolean dungeonInfo = true, dungeonMap = true;
 	/** The map on a round plate (true) or as the plain square. */
 	public boolean roundMap = true;
+	/** How big the dungeon map is: 0 small, 1 normal, 2 large, 3 huge. */
+	public int mapSize = 2;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */
 	public boolean experiments = false;
 	/** Hypixel's own list at the right edge. Its place, coins and objective are in our box. */

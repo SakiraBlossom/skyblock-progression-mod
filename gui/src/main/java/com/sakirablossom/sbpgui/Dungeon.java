@@ -293,20 +293,25 @@ public final class Dungeon {
 		g.pose().popMatrix();
 	}
 
+	/** How big the map is drawn: small, normal, large and huge. */
+	static final String[] SIZE_NAMES = {"Small", "Normal", "Large", "Huge"};
+	private static final float[] SIZES = {.8f, 1f, 1.3f, 1.65f};
+
 	/** Returns the y under the map. */
 	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y) {
 		MapItemSavedData d = data(mc);
 		if (d == null || picture == null || !drawn) return y;
 		int s = (int) mc.getWindow().getGuiScale(), n = Math.max(1, Math.round(s * .66f));
+		float big = SIZES[Math.clamp(GuiMod.config().mapSize, 0, SIZES.length - 1)];
 		long now = System.nanoTime();
 		float dt = Math.clamp((now - lastDraw) / 1e9f, 0f, .1f);
 		lastDraw = now;
 		Skin k = Skin.now();
 		View w;
 		if (GuiMod.config().roundMap) {
-			int across = Math.min(512, Math.round(128 * n * 1.17f) & ~1), size = (int) Math.ceil(across / (float) s), x = right - size;
+			int across = Math.min(768, Math.round(128 * n * 1.17f * big) & ~1), size = (int) Math.ceil(across / (float) s), x = right - size;
 			shownReach = shownReach == 0 || Math.abs(reach - shownReach) < .05f ? reach : shownReach + (reach - shownReach) * Math.min(1f, dt * 4f);
-			float zoom = Math.min(n * 1.5f, (across / 2f - 5) / shownReach);
+			float zoom = Math.min(n * 1.5f * big, (across / 2f - 5) / shownReach);
 			plate(d, across, zoom);
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);
@@ -316,6 +321,7 @@ public final class Dungeon {
 			float mid = across / 2f / s;
 			w = new View(x + mid - 64 * zoom / s, y + mid - 64 * zoom / s, zoom / s, size, true, x + mid, y + mid, (across / 2f - 4) / s);
 		} else {
+			n = Math.max(1, Math.round(n * big));
 			int size = (int) Math.ceil(128f * n / s), x = right - size;
 			g.fill(x - 2, y - 2, right + 2, y + size + 2, 0x70120D18);
 			g.outline(x - 3, y - 3, size + 6, size + 6, 0xB0000000 | k.soft & 0xFFFFFF);
@@ -371,7 +377,12 @@ public final class Dungeon {
 		Config c = GuiMod.config();
 		if (mc.player == null || !Side.dungeon || mc.gui.screen() instanceof SbScreen<?>) return;
 		int right = g.guiWidth() - 8, y = c.style.hearts() ? 54 : 68, low = g.guiHeight() - 60;
-		if (c.dungeonMap && !BossBars.fighting) y = map(g, mc, right, y);
+		if (c.dungeonMap && !BossBars.fighting) {
+			int top = y, under = map(g, mc, right, y);
+			// A big map leaves no room under it: then your team and the run stand to the left of it instead.
+			int lines = team.size() * 11 + 2 + 8 * (Extras.lines().size() + 2 + puzzles.size());
+			if (under > top && c.dungeonInfo && under + lines > low) { right -= under - top - 7 + 8; y = top + 2; } else y = under;
+		}
 		if (!c.dungeonInfo) return;
 		Font f = mc.font;
 		for (Mate m : team) {

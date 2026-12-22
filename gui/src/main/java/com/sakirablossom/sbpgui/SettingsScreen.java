@@ -52,6 +52,7 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Team: " + (c.dungeonInfo ? "On" : "Off"), () -> c.dungeonInfo = !c.dungeonInfo, "In a dungeon run: who is alive or dead, the time, secrets, crypts, deaths and puzzles, under your bars. It is what Hypixel's sidebar and player list say.");
 				cell(() -> "Map: " + (!c.dungeonMap ? "Off" : c.roundMap ? "Round" : "Square"), () -> { if (!c.dungeonMap) { c.dungeonMap = true; c.roundMap = true; } else if (c.roundMap) c.roundMap = false; else c.dungeonMap = false; },
 					"Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars, with your head and your team's heads on it. Round: on a round plate that always shows every room found so far. Square: just as Hypixel draws it.");
+				cell(() -> "Map size: " + Dungeon.SIZE_NAMES[Math.clamp(c.mapSize, 0, 3)], () -> c.mapSize = (Math.clamp(c.mapSize, 0, 3) + 1) % 4, "How big the dungeon map is. When a big map leaves no room under it, your team stands to the left of it.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
@@ -106,7 +107,7 @@ public final class SettingsScreen extends Screen {
 		int n = Tab.values().length, tw = (W - 24 - (n - 1) * 4) / n, tx = left + 12 + tab.ordinal() * (tw + 4);
 		g.fill(tx + 4, top + TABS_Y + 19, tx + tw - 4, top + TABS_Y + 21, k.accent);
 		String[] note = note();
-		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + 30 + i * 11, k.soft, k.dark);
+		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + (tab == Tab.DUNGEONS ? 49 : 30) + i * 11, k.soft, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }
