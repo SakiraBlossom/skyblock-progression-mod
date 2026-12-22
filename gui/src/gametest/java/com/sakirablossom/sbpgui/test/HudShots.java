@@ -302,7 +302,9 @@ public final class HudShots implements FabricClientGameTest {
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("FINDERS " + found);
 			if (!found.contains("| lilacs 1 | lumies 1 |")) throw new AssertionError("The finders should see one lushlilac and one full sea lumie (not the half-grown one), but: " + found);
-			context.runOnClient(mc -> GuiMod.config().findEverywhere = false); context.waitTicks(10); context.takeScreenshot("f1-finders-in-sight");
+			context.runOnClient(mc -> GuiMod.config().findLook = 1); context.waitTicks(10); context.takeScreenshot("f2-finders-picture");
+			context.runOnClient(mc -> GuiMod.config().findLook = 2); context.waitTicks(10); context.takeScreenshot("f3-finders-banner");
+			context.runOnClient(mc -> { GuiMod.config().findLook = 0; GuiMod.config().findEverywhere = false; }); context.waitTicks(10); context.takeScreenshot("f1-finders-in-sight");
 			context.waitTicks(100);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| mushrooms 0 | bugs 0 |")) throw new AssertionError("A glitter that isn't repeated should be forgotten after a few seconds, but: " + found);

@@ -59,10 +59,11 @@ public final class SettingsScreen extends Screen {
 			}
 			case FINDERS -> {
 				String risk = " It only shows a marker; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
-				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. So far the Blaze puzzle: a flame marker in a green frame over the blaze to shoot next, a pale one over the blaze after it, and a line between them." + risk);
+				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. So far the Blaze puzzle: a blaze marker in a green frame over the blaze to shoot next, a grey one over the blaze after it, and a line between them." + risk);
 				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a mushroom marker over the mushrooms that glitter right now." + risk);
 				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a bug marker where an invisibug's sparks were seen last." + risk);
-				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a flower marker over lushlilacs and a drop marker over fully grown sea lumies near you." + risk);
+				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a berry bush marker over lushlilacs and a sea cucumber marker over fully grown sea lumies near you." + risk);
+				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow. Banner: a small hanging flag with a thin beam of light down to the thing.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls and from far away. In sight: a marker behind a wall is hidden, like the thing itself. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,

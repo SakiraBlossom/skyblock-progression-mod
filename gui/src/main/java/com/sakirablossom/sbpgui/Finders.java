@@ -29,10 +29,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Finders: a marker in the world over things that are easy to miss. Every kind of thing has its own marker: a small plate with
- * our own picture of it and an arrow under it that points down at the thing.
+ * Finders: a marker in the world over things that are easy to miss. Every kind of thing has its own marker: our own picture of it
+ * with an arrow (or a beam of light) under it that points down at the thing. There are three looks to choose from.
  * <ul>
- * <li>The Blaze puzzle of the dungeons: the blaze to shoot next (a flame in a green frame), the one after it (a pale flame) and a line between them.</li>
+ * <li>The Blaze puzzle of the dungeons: the blaze to shoot next (a blaze's head in a green frame), the one after it (a grey one) and a line between them.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
@@ -122,7 +122,8 @@ public final class Finders {
 		Vec3 eye = mc.player.getEyePosition();
 		if (out.size() > MOST) { out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye))); out = out.subList(0, MOST); }
 		shown = out.size();
-		for (Mark m : out) marker(eye, m.at(), m.kind(), now, c.findEverywhere);
+		int look = Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1);
+		for (Mark m : out) marker(eye, m.at(), m.kind(), look, now, c.findEverywhere);
 		if (line != null) {
 			GizmoProperties g = Gizmos.arrow(line[0], line[1], 0xFFE9E6F0, 2f);
 			if (c.findEverywhere) g.setAlwaysOnTop();
@@ -130,17 +131,18 @@ public final class Finders {
 	}
 
 	/**
-	 * One marker: the kind's picture, upright, turned to face you, its arrow tip a little above the thing, slowly bobbing.
+	 * One marker: the kind's picture in the look you chose, upright, turned to face you, its lowest point a little above the thing, slowly bobbing.
 	 * The further away it is, the bigger it is drawn, so it always looks the same size on your screen.
 	 */
-	private static void marker(Vec3 eye, Vec3 at, int kind, long time, boolean everywhere) {
+	private static void marker(Vec3 eye, Vec3 at, int kind, int look, long time, boolean everywhere) {
 		double dx = at.x - eye.x, dz = at.z - eye.z, flat = Math.sqrt(dx * dx + dz * dz);
 		if (flat < 1e-4) { dx = 0; dz = -1; flat = 1; }                // right above or below you: any side will do
 		double rx = -dz / flat, rz = dx / flat;                         // to your right when you look at it
 		double scale = Math.clamp(eye.distanceTo(at) / 9, .3, 14), dot = .05 * scale;   // further away, bigger: the same size on your screen from 3 blocks to 120
 		double lift = (.22 + .07 * Math.sin(time / 320.0)) * scale;
-		for (int[] r : MarkerArt.runs(kind)) {
-			double x0 = (r[0] - MarkerArt.W / 2.0) * dot, x1 = (r[1] - MarkerArt.W / 2.0) * dot, high = at.y + lift + (MarkerArt.H - r[2]) * dot, low = high - dot;
+		int rows = MarkerArt.height(look);
+		for (int[] r : MarkerArt.runs(kind, look)) {
+			double x0 = (r[0] - MarkerArt.W / 2.0) * dot, x1 = (r[1] - MarkerArt.W / 2.0) * dot, high = at.y + lift + (rows - r[2]) * dot, low = high - dot;
 			GizmoProperties g = Gizmos.rect(new Vec3(at.x + rx * x0, low, at.z + rz * x0), new Vec3(at.x + rx * x1, low, at.z + rz * x1),
 				new Vec3(at.x + rx * x1, high, at.z + rz * x1), new Vec3(at.x + rx * x0, high, at.z + rz * x0), GizmoStyle.fill(r[3]));
 			if (everywhere) g.setAlwaysOnTop();

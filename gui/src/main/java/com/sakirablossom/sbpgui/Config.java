@@ -35,6 +35,8 @@ public final class Config {
 	public boolean findPuzzles = false, findMushrooms = false, findBugs = false, findPlants = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */
 	public boolean findEverywhere = true;
+	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow, 2 a small banner with a beam of light. */
+	public int findLook = 0;
 	/** The round map turns so that the way you look is up. */
 	public boolean mapTurn = true;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */
