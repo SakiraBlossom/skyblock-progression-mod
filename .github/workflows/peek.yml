@@ -23,18 +23,12 @@ jobs:
           [ -n "$J" ] || J=$HOME/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar
           echo "JAR $J"
           find ~/.gradle/caches/fabric-loom .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20
-          echo "=== gizmo classes"; unzip -l "$J" | grep -i "gizmo" | awk '{print $4}' | head -60
-          for c in net.minecraft.gizmos.Gizmos net.minecraft.gizmos.GizmoStyle net.minecraft.gizmos.GizmoProperties net.minecraft.gizmos.GizmoCollector net.minecraft.gizmos.TextGizmo net.minecraft.client.renderer.entity.state.EntityRenderState net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket; do echo "=== $c"; javap -cp "$J" -p "$c" 2>&1 | head -80; done
-          echo "=== EntityRenderer"; javap -cp "$J" -p net.minecraft.client.renderer.entity.EntityRenderer 2>&1 | head -60
-          echo "=== Minecraft gizmo/glow"; javap -cp "$J" -p net.minecraft.client.Minecraft 2>&1 | grep -i "gizmo\|glow"
-          echo "=== Minecraft code"; javap -cp "$J" -p -c net.minecraft.client.Minecraft 2>&1 | grep -n -i -B3 -A10 "gizmo" | head -220
-          echo "=== Entity glow"; javap -cp "$J" -p net.minecraft.world.entity.Entity 2>&1 | grep -i "glow\|TeamColor"
-          echo "=== LevelRenderer gizmo"; javap -cp "$J" -p net.minecraft.client.renderer.LevelRenderer 2>&1 | grep -i "gizmo\|outline\|glow"
-          echo "=== LevelRenderer code"; javap -cp "$J" -p -c net.minecraft.client.renderer.LevelRenderer 2>&1 | grep -n -i -B3 -A8 "gizmo" | head -160
-          echo "=== GameRenderer gizmo"; javap -cp "$J" -p -c net.minecraft.client.renderer.GameRenderer 2>&1 | grep -n -i -B3 -A8 "gizmo" | head -120
-          echo "=== packet listener"; javap -cp "$J" -p net.minecraft.client.multiplayer.ClientPacketListener 2>&1 | grep -i "particle\|SetEntityData\|handleAddEntity"
-          echo "=== ClientLevel"; javap -cp "$J" -p net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -i "particle\|entitiesForRendering\|getEntities\|addEntity"
-          echo "=== misc"; for c in net.minecraft.world.entity.decoration.ArmorStand net.minecraft.world.entity.monster.Blaze net.minecraft.core.particles.ParticleTypes; do javap -cp "$J" "$c" 2>&1 | head -3; done
-          javap -cp "$J" net.minecraft.core.particles.ParticleTypes 2>&1 | grep -i "ENTITY_EFFECT\| CRIT\|HAPPY\|END_ROD"
-          echo "=== fabric rendering"; F=$(find ~/.gradle -name "fabric-rendering-v1*.jar" | grep -v sources | head -1); echo "$F"; unzip -l "$F" | awk '{print $4}' | grep "api/client/rendering" | head -60
-          for c in net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext; do echo "=== $c"; javap -cp "$F:$J" "$c" 2>&1 | head -60; done
+          echo "=== GameRenderer"; javap -cp "$J" -p net.minecraft.client.renderer.GameRenderer 2>&1 | grep -i "project\|fov\|camera\|Matrix"
+          echo "=== Camera"; javap -cp "$J" net.minecraft.client.Camera 2>&1 | head -60
+          echo "=== DataComponents"; javap -cp "$J" net.minecraft.core.component.DataComponents 2>&1 | grep -i "ITEM_MODEL\|CUSTOM_DATA\|PROFILE\|ENCHANTMENT_GLINT"
+          echo "=== CustomData"; javap -cp "$J" net.minecraft.world.item.component.CustomData 2>&1 | head -40
+          echo "=== ResolvableProfile"; javap -cp "$J" net.minecraft.world.item.component.ResolvableProfile 2>&1 | head -40
+          echo "=== ItemEntity"; javap -cp "$J" net.minecraft.world.entity.item.ItemEntity 2>&1 | grep -i "getItem"
+          echo "=== ClipContext"; javap -cp "$J" net.minecraft.world.level.ClipContext 2>&1 | head -12; javap -cp "$J" net.minecraft.world.level.BlockGetter 2>&1 | grep -i "clip"
+          echo "=== ItemFrame"; javap -cp "$J" net.minecraft.world.entity.decoration.ItemFrame 2>&1 | grep -i "getItem\|FramedMap\|getDirection\|getRotation"
+          echo "=== MapData"; javap -cp "$J" net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -i "getMapData"; javap -cp "$J" net.minecraft.world.level.saveddata.maps.MapItemSavedData 2>&1 | grep -i "colors"
