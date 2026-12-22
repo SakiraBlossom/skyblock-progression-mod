@@ -234,6 +234,17 @@ public final class Dungeon {
 		g.pose().popMatrix();
 	}
 
+	private static Identifier face(Minecraft mc, String name) {
+		PlayerInfo p = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(name);
+		return (p != null ? p.getSkin() : DefaultPlayerSkin.get(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)))).body().texturePath();
+	}
+
+	private static void head(GuiGraphicsExtractor g, Identifier face, int x, int y, int edge) {
+		g.fill(x - 1, y - 1, x + 9, y + 9, edge);
+		g.blit(RenderPipelines.GUI_TEXTURED, face, x, y, 8, 8, 8, 8, 8, 8, 64, 64);
+		g.blit(RenderPipelines.GUI_TEXTURED, face, x, y, 40, 8, 8, 8, 8, 8, 64, 64);
+	}
+
 	// ---------- where you stand on the map ----------
 
 	private static final byte ENTRANCE = 30;
