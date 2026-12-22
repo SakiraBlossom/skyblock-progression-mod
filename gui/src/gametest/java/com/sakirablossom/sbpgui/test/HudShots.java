@@ -385,6 +385,31 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot(found.contains("| maze 5 used, last one found |") ? "g0-teleport-maze" : "g0-teleport-maze-WRONG");
 			if (!found.contains("| maze 5 used, last one found |")) throw new AssertionError("Teleport Maze: after four hops over five of six pads the sixth must be the one left, but: " + found);
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~9.5 ~ ~23.5 0 8"); context.waitTicks(10);
+			// Ice Fill: a floor of three by three with two squares blocked and, a step higher, one of five by five. You walk from the small one to the large one
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~60 ~ ~60 -90 35"); context.waitTicks(20);
+			for (String build : new String[]{"fill ~2 ~-1 ~-1 ~4 ~-1 ~1 ice", "setblock ~4 ~ ~-1 stone_bricks", "setblock ~2 ~ ~1 stone_bricks", "fill ~7 ~ ~-2 ~11 ~ ~2 ice"}) world.getServer().runCommand("/execute at @a run " + build);
+			context.waitTicks(45);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			world.getServer().runCommand("/execute at @a run setblock ~-1 ~2 ~ glass"); world.getServer().runCommand("/execute as @a at @s run tp @s ~-1 ~3 ~ -90 40"); context.waitTicks(10);
+			context.takeScreenshot(found.contains("| ice 2 of 2 floors, 30 steps |") ? "g1-ice-fill" : "g1-ice-fill-WRONG");
+			if (!found.contains("| ice 2 of 2 floors, 30 steps |")) throw new AssertionError("Ice Fill: 6 steps over the small floor and 24 over the large one, but: " + found);
+			// the first step is walked: its ice is packed now, and the walk is still the same
+			world.getServer().runCommand("/execute at @a run fill ~3 ~-4 ~-1 ~3 ~-4 ~ packed_ice"); context.waitTicks(30);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.contains("| ice 2 of 2 floors, 30 steps |")) throw new AssertionError("Ice Fill: packed ice is still part of the floor, but: " + found);
+			// Boulder: a chest, and a wall of seven boulders across the board. Two pushes get you through
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~1 ~-3 ~70 180 12"); context.waitTicks(20);
+			for (String build : new String[]{"setblock ~ ~ ~-25 chest", "fill ~-10 ~ ~-15 ~10 ~2 ~-13 birch_planks"}) world.getServer().runCommand("/execute at @a run " + build);
+			for (int x = -9; x <= 9; x += 3) world.getServer().runCommand("/execute at @a run setblock ~" + x + " ~ ~-12 stone_button[face=wall,facing=south]");
+			context.waitTicks(45);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			world.getServer().runCommand("/execute at @a run setblock ~-5 ~1 ~-4 glass"); world.getServer().runCommand("/execute as @a at @s run tp @s ~-5 ~2 ~-4 180 25"); context.waitTicks(30);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			context.takeScreenshot(found.contains("| boulder 2 pushes |") ? "g2-boulder" : "g2-boulder-WRONG");
+			if (!found.contains("| boulder 2 pushes |")) throw new AssertionError("Boulder: a wall of seven boulders takes two pushes, but: " + found);
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~-55 ~-2 ~-126 0 8"); context.waitTicks(15);
 			context.runOnClient(mc -> { var c = GuiMod.config(); c.findPuzzles = c.findMushrooms = c.findBugs = c.findPlants = false; c.findEverywhere = true; });
 			world.getServer().runCommand("/kill @e[type=blaze]"); world.getServer().runCommand("/kill @e[type=armor_stand]");
 

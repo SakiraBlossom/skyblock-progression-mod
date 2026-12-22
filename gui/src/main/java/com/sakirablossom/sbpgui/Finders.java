@@ -33,11 +33,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.joml.Vector3fc;
@@ -51,6 +56,8 @@ import org.joml.Vector3fc;
  * <li>The Tic Tac Toe puzzle: the square to take next, so you never lose.</li>
  * <li>The Creeper Beams puzzle: a line between every two lanterns that belong together.</li>
  * <li>The Teleport Maze: the pads you have used turn red, and the one pad that is left gets a marker.</li>
+ * <li>Ice Fill: the walk that steps on every ice square once, with an arrow for your next step.</li>
+ * <li>Boulder: the way through the boulders with the fewest pushes, and a marker on the button to press next.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
  * <li>The eggs of Hoppity's Hunt: the breakfast, lunch and dinner egg, each with a marker in its own color, until you have collected it.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
@@ -495,6 +502,180 @@ public final class Finders {
 		}
 	}
 
+	// ---------- Ice Fill and Boulder: two boards that are read from the blocks of the room ----------
+
+	/** One ice floor of the Ice Fill room: its height, its corner, how many squares wide it is, the squares you can't step on, and the way you walk across it. A square is row * size + column, rows along x. */
+	private record Ice(int y, int x, int z, int size, boolean[][] blocked, String key) {
+		Vec3 spot(int square) { return new Vec3(x + square / size + .5, y + 1.07, z + square % size + .5); }
+		BlockPos floor(int square) { return new BlockPos(x + square / size, y, z + square % size); }
+	}
+	/** The Boulder room's board: the middle of its first row (the row in front of the chest), the way its rows run away from the chest, and where the boulders stand. */
+	private record Field(BlockPos first, int dx, int dz, boolean[][] boxes) {
+		BlockPos square(int row, int col) { return first.offset(dx * 3 * row - dz * 3 * (col - 3), 0, dz * 3 * row + dx * 3 * (col - 3)); }
+		BlockPos square(int square) { return square(square / 7, square % 7); }
+	}
+	private static List<Ice> ices = List.of();
+	private static Field field;
+	private static String fieldKey = "", iceState = "ice none", boulderState = "boulder none";
+	private static final Map<String, int[]> SOLVED = new ConcurrentHashMap<>();          // a board -> its answer; an empty one when there is none
+	private static final Set<String> THINKING = ConcurrentHashMap.newKeySet();
+
+	private static long xz(int x, int z) { return (long) x << 32 | z & 0xFFFFFFFFL; }
+	private static boolean boulder(Minecraft mc, BlockPos p) { BlockState s = mc.level.getBlockState(p); return s.is(Blocks.BIRCH_PLANKS) || s.is(Blocks.JUNGLE_PLANKS); }
+
+	/** Thinks about a board away from the game, so the game never waits for it. */
+	private static void think(String key, java.util.function.Supplier<int[]> how) {
+		if (SOLVED.containsKey(key) || !THINKING.add(key)) return;
+		if (SOLVED.size() > 60) SOLVED.clear();
+		CompletableFuture.runAsync(() -> {
+			int[] answer = null;
+			try { answer = how.get(); } catch (RuntimeException e) { GuiMod.LOG.warn("A puzzle board could not be worked out", e); }
+			SOLVED.put(key, answer == null ? new int[0] : answer);
+			THINKING.remove(key);
+		});
+	}
+
+	/**
+	 * Once a second: looks at the blocks around you for the two board puzzles.
+	 * <p>
+	 * Ice Fill has three square floors of ice, 3, 5 and 7 squares wide, each one a step higher than the one before. You walk from the small
+	 * one to the large one, in at the middle of one side and out at the middle of the other, and must step on every square once.
+	 * A square with a block on it can't be stepped on. To be sure it is that room, at least two such floors must be there.
+	 * <p>
+	 * Boulder has a chest, and in front of it a board of seven by seven squares, three blocks each, with boulders of planks on some of them.
+	 */
+	private static void readRoom(Minecraft mc) {
+		BlockPos o = mc.player.blockPosition();
+		Map<Integer, Set<Long>> floors = new HashMap<>();
+		List<BlockPos> chests = new ArrayList<>();
+		for (BlockPos p : BlockPos.betweenClosed(o.offset(-30, -6, -30), o.offset(30, 6, 30))) {
+			BlockState s = mc.level.getBlockState(p);
+			if (s.isAir()) continue;
+			if (s.is(BlockTags.ICE)) { if (mc.level.getBlockState(p.above()).isAir()) floors.computeIfAbsent(p.getY(), k -> new java.util.HashSet<>()).add(xz(p.getX(), p.getZ())); }
+			else if (s.is(Blocks.CHEST) || s.is(Blocks.TRAPPED_CHEST)) chests.add(p.immutable());
+		}
+
+		List<Ice> found = new ArrayList<>();
+		for (Map.Entry<Integer, Set<Long>> e : floors.entrySet()) {
+			Set<Long> left = e.getValue();
+			while (!left.isEmpty()) {
+				long any = left.iterator().next();
+				left.remove(any);
+				ArrayDeque<Long> todo = new ArrayDeque<>(List.of(any));
+				List<Long> piece = new ArrayList<>();
+				int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+				while (!todo.isEmpty()) {
+					long k = todo.poll();
+					int x = (int) (k >> 32), z = (int) k;
+					piece.add(k);
+					x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+					for (long n : new long[]{xz(x + 1, z), xz(x - 1, z), xz(x, z + 1), xz(x, z - 1)}) if (left.remove(n)) todo.add(n);
+				}
+				int size = x1 - x0 + 1;
+				if (size != z1 - z0 + 1 || size != 3 && size != 5 && size != 7 || piece.size() * 2 < size * size) continue;
+				boolean[][] blocked = new boolean[size][size];
+				for (boolean[] row : blocked) Arrays.fill(row, true);
+				for (long k : piece) blocked[(int) (k >> 32) - x0][(int) k - z0] = false;
+				found.add(new Ice(e.getKey(), x0, z0, size, blocked, ""));
+			}
+		}
+		found.sort(Comparator.comparingInt(Ice::size));
+		List<Ice> ready = new ArrayList<>();
+		if (found.size() >= 2 && found.getFirst().size() < found.getLast().size() && found.getFirst().y() < found.getLast().y()) {
+			Ice small = found.getFirst(), large = found.getLast();
+			double wx = large.x() + large.size() / 2.0 - small.x() - small.size() / 2.0, wz = large.z() + large.size() / 2.0 - small.z() - small.size() / 2.0;
+			int dx = Math.abs(wx) >= Math.abs(wz) ? (wx > 0 ? 1 : -1) : 0, dz = dx != 0 ? 0 : wz > 0 ? 1 : -1;
+			for (Ice f : found) {
+				int n = f.size(), mid = n / 2;
+				int fromRow = dx > 0 ? 0 : dx < 0 ? n - 1 : mid, fromCol = dz > 0 ? 0 : dz < 0 ? n - 1 : mid, toRow = dx > 0 ? n - 1 : dx < 0 ? 0 : mid, toCol = dz > 0 ? n - 1 : dz < 0 ? 0 : mid;
+				StringBuilder key = new StringBuilder("ice:" + f.y() + ":" + f.x() + ":" + f.z() + ":" + dx + ":" + dz + ":");
+				for (boolean[] row : f.blocked()) for (boolean b : row) key.append(b ? '#' : '.');
+				ready.add(new Ice(f.y(), f.x(), f.z(), n, f.blocked(), key.toString()));
+				think(key.toString(), () -> Puzzles.walk(f.blocked(), fromRow, fromCol, toRow, toCol));
+			}
+		}
+		ices = ready;
+
+		Field best = null;
+		int most = 3;
+		for (BlockPos chest : chests) for (Direction d : Direction.Plane.HORIZONTAL) {
+			int dx = d.getStepX(), dz = d.getStepZ(), quick = 0;
+			Field rough = new Field(chest.relative(d, 5), dx, dz, null);
+			for (int sq = 0; sq < 49; sq++) if (boulder(mc, rough.square(sq))) quick++;
+			if (quick < 4) continue;
+			for (int a : new int[]{0, -1, 1}) for (int b : new int[]{0, -1, 1}) {       // the chest may stand a block off the middle: the fit with the most whole boulders is the board
+				Field f = new Field(chest.offset(dx * (5 + a) - dz * b, 0, dz * (5 + a) + dx * b), dx, dz, new boolean[7][7]);
+				int n = 0;
+				for (int sq = 0; sq < 49; sq++) {
+					BlockPos p = f.square(sq);
+					if (boulder(mc, p) && boulder(mc, p.north()) && boulder(mc, p.south()) && boulder(mc, p.east()) && boulder(mc, p.west())) { f.boxes()[sq / 7][sq % 7] = true; n++; }
+				}
+				if (n > most) { most = n; best = f; }
+			}
+		}
+		field = best;
+		fieldKey = "";
+		if (best != null) {
+			double rx = mc.player.getX() - best.first().getX() - .5, rz = mc.player.getZ() - best.first().getZ() - .5;
+			int row = (int) Math.round((rx * best.dx() + rz * best.dz()) / 3), col = (int) Math.round((-rx * best.dz() + rz * best.dx()) / 3) + 3;
+			if (row >= 1) {                                                             // in the first row you are through
+				boolean inside = row <= 6 && col >= 0 && col <= 6 && !best.boxes()[row][col];
+				int startRow = inside ? row : 6, startCol = inside ? col : -1;
+				StringBuilder key = new StringBuilder("boulder:" + best.first().asLong() + ":" + best.dx() + ":" + best.dz() + ":" + startRow + ":" + startCol + ":");
+				for (boolean[] r : best.boxes()) for (boolean b : r) key.append(b ? '#' : '.');
+				fieldKey = key.toString();
+				boolean[][] boxes = best.boxes();
+				think(fieldKey, () -> Puzzles.push(boxes, startRow, startCol));
+			}
+		}
+	}
+
+	/** Ice Fill: the walk over each floor. What you have walked already (the ice there is packed) is left out, and your next step is an arrow. */
+	private static void iceFill(Minecraft mc, boolean everywhere) {
+		int floors = 0, steps = 0;
+		for (Ice f : ices) {
+			int[] walk = SOLVED.get(f.key());
+			if (walk == null || walk.length < 2) continue;
+			floors++; steps += walk.length - 1;
+			boolean next = true;
+			for (int i = 0; i + 1 < walk.length; i++) {
+				if (mc.level.getBlockState(f.floor(walk[i + 1])).is(Blocks.PACKED_ICE)) continue;
+				GizmoProperties g = next ? Gizmos.arrow(f.spot(walk[i]), f.spot(walk[i + 1]), 0xFFFFFFFF, 4f) : Gizmos.line(f.spot(walk[i]), f.spot(walk[i + 1]), 0xFF6FD3FF, 3f);
+				if (everywhere) g.setAlwaysOnTop();
+				next = false;
+			}
+		}
+		iceState = ices.isEmpty() ? "ice none" : "ice " + floors + " of " + ices.size() + " floors, " + steps + " steps";
+	}
+
+	/** Boulder: the way to the far side that pushes the fewest boulders, a frame around the boulder to push next and a marker on its button. */
+	private static void boulders(Minecraft mc, List<Mark> out, boolean everywhere) {
+		Field f = field;
+		if (f == null) { boulderState = "boulder none"; return; }
+		int[] way = fieldKey.isEmpty() ? null : SOLVED.get(fieldKey);
+		if (way == null) { boulderState = fieldKey.isEmpty() ? "boulder through" : "boulder thinking"; return; }
+		if (way.length == 0) { boulderState = "boulder no way"; return; }
+		int push = Puzzles.firstPush(f.boxes(), way);
+		boulderState = "boulder " + Puzzles.pushes(f.boxes(), way) + " pushes";
+		if (push < 0) return;                                                           // the way is open: nothing to show
+		for (int i = 0; i + 1 < way.length; i++) {
+			Vec3 a = Vec3.atBottomCenterOf(f.square(way[i])).add(0, .12, 0), b = Vec3.atBottomCenterOf(f.square(way[i + 1])).add(0, .12, 0);
+			GizmoProperties g = i == push ? Gizmos.arrow(a, b, 0xFFFF7A3D, 4f) : Gizmos.line(a, b, 0xFFFFC98A, 3f);
+			if (everywhere) g.setAlwaysOnTop();
+		}
+		BlockPos from = f.square(way[push]), box = f.square(way[push + 1]);
+		int sx = Integer.signum(box.getX() - from.getX()), sz = Integer.signum(box.getZ() - from.getZ());
+		BlockPos face = box.offset(-2 * sx, 0, -2 * sz), button = null;
+		for (int h = 0; h <= 2 && button == null; h++) for (int side : new int[]{0, -1, 1}) {
+			BlockPos p = face.offset(-sz * side, h, sx * side);
+			if (mc.level.getBlockState(p).is(BlockTags.BUTTONS)) { button = p; break; }
+		}
+		Vec3 at = button != null ? Vec3.atCenterOf(button).add(sx * .3, .3, sz * .3) : new Vec3(face.getX() + .5 + sx * .4, face.getY() + 1.5, face.getZ() + .5 + sz * .4);
+		out.add(new Mark(at, MarkerArt.BUTTON));
+		GizmoProperties g = Gizmos.cuboid(new AABB(box).inflate(1.03, 0, 1.03).expandTowards(0, 2.03, 0), GizmoStyle.stroke(0xFFFF7A3D, 3f));
+		if (everywhere) g.setAlwaysOnTop();
+	}
+
 	/** Once per game tick: works out where the markers are. They are drawn with every picture of the game, so they stay steady while you move. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
@@ -505,8 +686,10 @@ public final class Finders {
 		List<Mark> out = new ArrayList<>();
 		Vec3[] line = null;
 
-		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); teleportMaze(mc, out, c.findEverywhere); }
-		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padStart = padLast = null; lastPlace = null; maze = "maze none"; }
+		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); teleportMaze(mc, out, c.findEverywhere);
+			if (tick % 20 == 13) readRoom(mc);
+			iceFill(mc, c.findEverywhere); boulders(mc, out, c.findEverywhere); }
+		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padStart = padLast = null; lastPlace = null; maze = "maze none"; ices = List.of(); field = null; fieldKey = ""; iceState = "ice none"; boulderState = "boulder none"; }
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
@@ -676,6 +859,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }
