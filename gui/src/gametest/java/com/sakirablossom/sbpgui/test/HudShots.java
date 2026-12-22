@@ -221,8 +221,6 @@ public final class HudShots implements FabricClientGameTest {
 			signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			if (!signs.equals("???GLLWWX")) throw new AssertionError("An open blood door has no lock, but the signs are " + signs);
 			context.runOnClient(mc -> GuiMod.config().mapNear = 0); context.waitTicks(30); context.takeScreenshot("9-map-stone");
-			for (int ring : new int[]{1, 2, 3, 5}) { context.runOnClient(mc -> GuiMod.config().mapRing = ring); context.waitTicks(8); context.takeScreenshot("9-ring-" + ring); }     // the extras of the compass ring, one at a time, then all
-			context.runOnClient(mc -> GuiMod.config().mapRing = 0); context.waitTicks(4);
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-ink");
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).equals("???GLLWWX")) throw new AssertionError("The Ink look lost the signs");
 			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-ink-close");
@@ -305,7 +303,6 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("FINDERS " + found);
 			if (!found.contains("| lilacs 1 | lumies 1 |")) throw new AssertionError("The finders should see one lushlilac and one full sea lumie (not the half-grown one), but: " + found);
 			context.runOnClient(mc -> GuiMod.config().findLook = 1); context.waitTicks(10); context.takeScreenshot("f2-finders-picture");
-			context.runOnClient(mc -> GuiMod.config().findLook = 2); context.waitTicks(10); context.takeScreenshot("f3-finders-banner");
 			context.runOnClient(mc -> { GuiMod.config().findLook = 0; GuiMod.config().findEverywhere = false; }); context.waitTicks(10); context.takeScreenshot("f1-finders-in-sight");
 			// a lushlilac in your hand: from then on the bush's marker shows that very item (here a stand-in with the same name), and looking away puts the markers at the edge of the screen
 			world.getServer().runCommand("/item replace entity @a hotbar.5 with sweet_berries[custom_name=\"Lushlilac\"]");

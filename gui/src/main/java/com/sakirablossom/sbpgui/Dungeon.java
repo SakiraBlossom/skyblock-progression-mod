@@ -216,23 +216,14 @@ public final class Dungeon {
 	private static final Identifier ROUND = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "dungeon_map_round");
 	/** How wide the ring around the round map is, in pixels of your monitor: a compass ring with room for its ticks and letters. */
 	private static int rim(int across) { return Math.max(15, Math.round(across * .055f)); }
-	/** What can be added to the compass ring, one at a time or all together. */
-	static final String[] RING_NAMES = {"Plain", "Gold line", "Plates", "Studs", "Plain", "All three"};
-	/** The next choice for the ring's extras (4 was a choice once and now means plain). */
-	static int ringNext(int now) { return now == 0 ? 1 : now == 1 ? 2 : now == 2 ? 3 : now == 3 ? 5 : 0; }
 	/** How far the four triangular points stand out beyond the ring, in pixels of your monitor. The ring is that much smaller, so they stay inside the map's place. */
 	private static int spike(int across) { return Math.max(8, Math.round(across * .044f)); }
 	private static final int GOLD = 0xFFF2C94E, NORTH = 0xFFFF6B5E, INK = 0xFF17121C;
-	private static boolean ringHas(int what) { int r = GuiMod.config().mapRing; return r == what || r == 5; }
 
 	/** A color between two others. */
 	private static int blend(int a, int b, float t) {
 		int r = Math.round((a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * t), gr = Math.round((a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * t), bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
 		return 0xFF000000 | r << 16 | gr << 8 | bl;
-	}
-	/** A filled round plate in pixels of your monitor, its middle where the drawing stands. */
-	private static void roundSpot(GuiGraphicsExtractor g, int r, int color) {
-		for (int dy = -r; dy <= r; dy++) { int half = (int) Math.round(Math.sqrt(r * r - dy * dy)); g.fill(-half, dy, half + 1, dy + 1, color); }
 	}
 	private static DynamicTexture disc;
 	private static int discSize = 0, discStamp = 0;
@@ -245,12 +236,11 @@ public final class Dungeon {
 
 	/**
 	 * The round plate, painted once for a size and a theme: in the left half the dark disc that lies under the picture,
-	 * in the right half the compass ring that goes over it (a dark band with a beaded line of your theme's color at its outer edge and one line at its inner edge).
+	 * in the right half the compass ring that goes over it (a dark band with a beaded line of your theme's color at its outer edge and a gold line at its inner edge).
 	 * The ticks and letters of the ring turn with the map, so they are drawn each time, not painted here.
 	 */
 	private static void plate(int across) {
-		boolean goldLine = ringHas(1);
-		int now = java.util.Objects.hash(across, Skin.now().ordinal(), goldLine);
+		int now = java.util.Objects.hash(across, Skin.now().ordinal());
 		if (disc != null && now == discStamp) return;
 		if (disc == null || discSize != across) {
 			disc = new DynamicTexture(() -> "Skyblock Progression round dungeon map", across * 2, across, true);
@@ -267,9 +257,9 @@ public final class Dungeon {
 			int col = 0;
 			if (far <= r + .5f && far > r - band) {
 				float edge = Math.clamp(r + .5f - far, 0f, 1f);
-				// from the outside in: a dark edge, a beaded line (light and darker pieces in turn, like a cord), the dark band, and one line where the ring meets the map
+				// from the outside in: a dark edge, a beaded line (light and darker pieces in turn, like a cord), the dark band, and a gold line where the ring meets the map
 				boolean bead = (int) Math.floor((Math.toDegrees(Math.atan2(dx, -dy)) + 360) / 3) % 2 == 0;
-				int base = far > r - 1 ? INK : far > r - 3 ? (bead ? rim : blend(rim, INK, .55f)) : far <= r - band + 1 ? (goldLine ? GOLD : rim) : INK;
+				int base = far > r - 1 ? INK : far > r - 3 ? (bead ? rim : blend(rim, INK, .55f)) : far <= r - band + 1 ? GOLD : INK;
 				col = edge < 1 ? (int) (255 * edge) << 24 | base & 0xFFFFFF : base;
 			}
 			px.setPixel(across + u, v, col);
@@ -570,7 +560,7 @@ public final class Dungeon {
 			g.pose().popMatrix();
 			// the compass ring. Along its outer edge a fine scale: a tick every 5 degrees, longer every 15. In the band N, E, S, W, the four
 			// directions between them and the degrees every 30. Outside it four triangular points towards N, E, S and W. All of it turns with the map;
-			// the letters stay upright. On top of that what you chose to try: gold studs, round plates under the letters.
+			// the letters stay upright.
 			int band = rim(across), out = across / 2 - spike(across), soft = k.soft | 0xFF000000, dim = blend(soft, INK, .5f);
 			g.pose().pushMatrix();
 			g.pose().translate(w.cx, w.cy);
@@ -579,11 +569,6 @@ public final class Dungeon {
 				g.pose().pushMatrix();
 				g.pose().rotate(w.turn + (float) Math.toRadians(deg));
 				if (deg % 90 != 0) g.fill(0, -out + 4, 1, -out + (deg % 15 == 0 ? 8 : 6), deg % 15 == 0 ? soft : dim);
-				if (deg % 45 == 0 && deg % 90 != 0 && ringHas(3)) {              // a gold stud on the outer edge: a small diamond with a dark rim
-					int u = Math.max(3, band / 5);
-					for (int i = -u - 1; i <= u + 1; i++) g.fill(-(u + 1 - Math.abs(i)), -out + u + 1 + i, u + 2 - Math.abs(i), -out + u + 2 + i, INK);
-					for (int i = -u; i <= u; i++) g.fill(-(u - Math.abs(i)), -out + u + 1 + i, u + 1 - Math.abs(i), -out + u + 2 + i, GOLD);
-				}
 				if (deg % 90 == 0) {                                        // a triangular point on the outside of the ring, towards N, E, S and W: light on one side, darker on the other, red for north
 					int len = spike(across), col = deg == 0 ? NORTH : soft, shade = blend(col, INK, .45f);
 					for (int i = -1; i <= len; i++) { int wide = Math.round((len - i) * .6f) + 1; g.fill(-wide, -out - i - 1, wide + 1, -out - i, INK); }
@@ -591,6 +576,19 @@ public final class Dungeon {
 				}
 				g.pose().popMatrix();
 			}
+			// a gold arrow just inside the ring: where you are looking. On a map that turns with you that is always the top;
+			// on a map with north up the arrow goes round the ring as you turn.
+			g.pose().pushMatrix();
+			g.pose().rotate(w.turn + (float) Math.toRadians(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)) + 180));
+			int arrow = spike(across) + 3, nose = -out + band + 1, goldDark = blend(GOLD, INK, .4f);
+			for (int i = -1; i <= arrow; i++) { int wide = Math.round(Math.max(0, i) * .75f) + 1; g.fill(-wide, nose + i, wide + 1, nose + i + 1, INK); }
+			for (int i = 0; i < arrow; i++) {
+				int wide = Math.round(i * .75f), cut = i > arrow * .55f ? Math.round((i - arrow * .55f) * 1.5f) : -1;      // a notch in its back makes it an arrow head
+				if (cut >= wide) continue;
+				g.fill(-wide, nose + i, -Math.max(cut, 0), nose + i + 1, GOLD);
+				g.fill(cut < 0 ? 0 : cut + 1, nose + i, wide + 1, nose + i + 1, goldDark);
+			}
+			g.pose().popMatrix();
 			g.pose().popMatrix();
 			float ring = (out - 8 - (band - 9) / 2f - .5f) / s, tiny = Math.max(1, Math.round(s * .4f)) / (float) s;
 			for (int deg = 0; deg < 360; deg += 15) {
@@ -600,14 +598,6 @@ public final class Dungeon {
 				double a = w.turn + Math.toRadians(deg);
 				float far = cardinal ? (out - band / 2f) / s : ring;              // N, E, S, W sit in the middle of the band; the small ones a little further in, clear of the ticks
 				float tx = w.cx + (float) Math.sin(a) * far, ty = w.cy - (float) Math.cos(a) * far, size = cardinal ? half : tiny;
-				if (cardinal && ringHas(2)) {
-					g.pose().pushMatrix();
-					g.pose().translate(tx, ty);
-					g.pose().scale(1f / s, 1f / s);
-					int r = Math.round(4.6f * half * s);
-					roundSpot(g, r + 1, deg == 0 ? NORTH : GOLD); roundSpot(g, r, INK);
-					g.pose().popMatrix();
-				}
 				g.pose().pushMatrix();
 				g.pose().translate(tx - (mc.font.width(t) - 1) * size / 2f, ty - 3.5f * size);
 				g.pose().scale(size, size);

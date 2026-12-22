@@ -26,8 +26,6 @@ public final class Config {
 	public int plateSize = 1;
 	/** How close the round map looks: 0 all rooms found, then 1 close, 2 closer and 3 closest (on those the picture follows you). */
 	public int mapNear = 2;
-	/** What is added to the compass ring of the round map: 0 nothing, 1 a gold inner line, 2 round plates under the letters, 3 gold studs, 5 all three (4 is no longer used). */
-	public int mapRing = 0;
 	/** How the rooms and doors of the map are drawn: 0 Stone, 1 Ink (both drawn again by us in more detail), 2 as Hypixel draws them. */
 	public int mapLook = 0;
 	/**
@@ -37,7 +35,7 @@ public final class Config {
 	public boolean findPuzzles = false, findMushrooms = false, findBugs = false, findPlants = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */
 	public boolean findEverywhere = true;
-	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow, 2 a small banner with a beam of light. */
+	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow. */
 	public int findLook = 0;
 	/** What the items of some finders look like in the game (which item, which look), as the game last showed them. Filled in by the mod. */
 	public java.util.Map<String, String> findItems = new java.util.HashMap<>();

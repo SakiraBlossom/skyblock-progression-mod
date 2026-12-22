@@ -14,7 +14,7 @@ public final class SettingsScreen extends Screen {
 		final String label;
 		Tab(String label) { this.label = label; }
 	}
-	private static final int W = 260, H = 244, TABS_Y = 84, CELLS_Y = 110;
+	private static final int W = 260, H = 222, TABS_Y = 84, CELLS_Y = 110;
 	/** The section you had open last. */
 	private static Tab tab = Tab.LOOK;
 	private Bars.Look shown = GuiMod.look();
@@ -56,7 +56,6 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Zoom: " + Dungeon.ZOOM_NAMES[Math.clamp(c.mapNear, 0, 3)], () -> c.mapNear = (Math.clamp(c.mapNear, 0, 3) + 1) % 4, "How close the round map looks. All rooms: every room found so far, as big as fits. Close, Closer and Closest: bigger rooms; the picture then follows you, and teammates further away wait at the rim in their direction.");
 				cell(() -> "Turns: " + (c.mapTurn ? "With you" : "North up"), () -> c.mapTurn = !c.mapTurn, "With you: the round map turns, so the way you look is always up; a small red N on the rim shows north. North up: the map stays still.");
 				cell(() -> "Rooms: " + Dungeon.LOOK_NAMES[Math.clamp(c.mapLook, 0, 2)], () -> c.mapLook = (Math.clamp(c.mapLook, 0, 2) + 1) % 3, "How the rooms and doors are drawn. Stone: brick floors, raised walls, doorways, locked doors as a gate of bars. Ink: drawn by hand on parchment, with a wobbly ink line, watercolor and hatching. As Hypixel: the map's own picture, just bigger (switch to this if something looks wrong).");
-				cell(() -> "Ring: " + Dungeon.RING_NAMES[Math.clamp(c.mapRing, 0, 5)], () -> c.mapRing = Dungeon.ringNext(Math.clamp(c.mapRing, 0, 5)), "Extras for the compass ring of the round map, to try one at a time: a gold inner line, round plates under N E S W, gold studs between them. Or all three. Plain is the ring with its scale, letters, degrees and four points only.");
 			}
 			case FINDERS -> {
 				String risk = " It only shows a marker; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
@@ -64,13 +63,13 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a marker with the glowing mushroom over the mushrooms that glitter right now." + risk);
 				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a bug marker where an invisibug's sparks were seen last." + risk);
 				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a marker with the lushlilac item over lushlilacs and one with the sea lumies item over fully grown sea lumies near you." + risk);
-				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow. Banner: a small hanging flag with a thin beam of light down to the thing.");
+				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
 		}
-		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4, 100, () -> "Done", this::onClose);
+		button(left + W / 2 - 50, top + CELLS_Y + 3 * 22 + 4, 100, () -> "Done", this::onClose);
 	}
 
 	/** Where the button of every section is (x and width): as wide as its name needs, with the spare room shared out evenly. */

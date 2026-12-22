@@ -8,8 +8,8 @@ import java.util.List;
  * thing is: a blaze's head with its rods (bright for the one to shoot now, grey for the one after), a mushroom with rays of light,
  * a bug you can only half see with its sparks, a bush full of lilac berries, a glowing sea cucumber, a chest for the puzzle chest to open.
  * <p>
- * The same picture can be shown in three looks: on a dark plate with an arrow under it (pin), on its own with a dark edge and a
- * small arrow (picture), or on a small hanging flag with a thin beam of light down to the thing (banner).
+ * The same picture can be shown in two looks: on a dark plate with an arrow under it (pin), or on its own with a dark edge and a
+ * small arrow (picture).
  * A marker is 13 dots wide; its lowest dot, in the middle, points at the thing.
  * <p>
  * This class knows nothing of the game, so the pictures can be looked at on their own.
@@ -18,8 +18,8 @@ final class MarkerArt {
 	private MarkerArt() {}
 
 	static final int BLAZE = 0, BLAZE_AFTER = 1, MUSHROOM = 2, BUG = 3, LILAC = 4, LUMIE = 5, CHEST = 6, KINDS = 7;
-	static final int PIN = 0, PICTURE = 1, BANNER = 2, LOOKS = 3;
-	static final String[] LOOK_NAMES = {"Pin", "Picture", "Banner"};
+	static final int PIN = 0, PICTURE = 1, LOOKS = 2;
+	static final String[] LOOK_NAMES = {"Pin", "Picture"};
 	static final int W = 13;
 	/** The color of each kind's frame and arrow. */
 	static final int[] FRAME = {0xFF57E05A, 0xFFE9E6F0, 0xFFFFE14A, 0xFF7CF0A0, 0xFFE08CFF, 0xFF5CE1E6, 0xFF57E05A};
@@ -56,11 +56,11 @@ final class MarkerArt {
 	}
 
 	/** How many dots high a look is. */
-	static int height(int look) { return look == PICTURE ? 17 : look == BANNER ? 27 : 19; }
+	static int height(int look) { return look == PICTURE ? 17 : 19; }
 
 	/** Where the picture sits in a look (its top left dot); it is 9 dots wide and high. */
 	static int pictureX(int look) { return 2; }
-	static int pictureY(int look) { return look == PICTURE ? 1 : look == BANNER ? 3 : 2; }
+	static int pictureY(int look) { return look == PICTURE ? 1 : 2; }
 
 	/** A whole marker as rows of dots: the color of each, 0 where there is nothing. blank: without our own picture (the game's own item is drawn there). */
 	private static int[][] dots(int kind, int look, boolean blank) {
@@ -73,7 +73,7 @@ final class MarkerArt {
 				int own = c == 'D' ? icon(kind, x - 2, y - 2) : 0;
 				g[y][x] = c == '.' ? 0 : c == 'F' ? frame : c == 'd' ? EDGE : own != 0 ? own : DARK;
 			}
-		} else if (look == PICTURE) {                              // the picture alone and a small arrow, with a dark line around both
+		} else {                              // the picture alone and a small arrow, with a dark line around both
 			for (int y = 0; y < 9; y++) for (int x = 0; x < 9; x++) g[y + 1][x + 2] = icon(kind, x, y);
 			for (int y = 0; y < 4; y++) for (int x = 0; x < 11; x++) if (SMALL_ARROW[y].charAt(x) == 'F') g[y + 12][x + 1] = frame;
 			int[][] edged = new int[h][W];
@@ -85,15 +85,6 @@ final class MarkerArt {
 				}
 			}
 			g = edged;
-		} else {                                                   // a small flag hanging from a rod, with a notch at the bottom, and a thin beam of light down to the thing
-			for (int x = 0; x < W; x++) g[0][x] = EDGE;
-			for (int y = 0; y < 15; y++) for (int x = 1; x < 12; x++) {
-				if (y >= 12 && Math.abs(x - 6) <= y - 12) continue;
-				boolean edge = x == 1 || x == 11 || y == 0 || y == 14 || y >= 12 && Math.abs(x - 6) == y - 11;
-				int own = icon(kind, x - 2, y - 2);
-				g[y + 1][x] = edge ? frame : own != 0 ? own : DARK;
-			}
-			for (int y = 16; y < h; y++) g[y][6] = Math.round(255 * (1 - (y - 16) / 11f * .75f)) << 24 | frame & 0xFFFFFF;
 		}
 		return g;
 	}
