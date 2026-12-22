@@ -131,13 +131,13 @@ public final class Finders {
 
 	/**
 	 * One marker: the kind's picture, upright, turned to face you, its arrow tip a little above the thing, slowly bobbing.
-	 * From far away it is drawn bigger, so it always looks about the same size on your screen.
+	 * The further away it is, the bigger it is drawn, so it always looks the same size on your screen.
 	 */
 	private static void marker(Vec3 eye, Vec3 at, int kind, long time, boolean everywhere) {
 		double dx = at.x - eye.x, dz = at.z - eye.z, flat = Math.sqrt(dx * dx + dz * dz);
 		if (flat < 1e-4) { dx = 0; dz = -1; flat = 1; }                // right above or below you: any side will do
 		double rx = -dz / flat, rz = dx / flat;                         // to your right when you look at it
-		double scale = Math.clamp(eye.distanceTo(at) / 12, 1, 10), dot = .05 * scale;
+		double scale = Math.clamp(eye.distanceTo(at) / 9, .3, 14), dot = .05 * scale;   // further away, bigger: the same size on your screen from 3 blocks to 120
 		double lift = (.22 + .07 * Math.sin(time / 320.0)) * scale;
 		for (int[] r : MarkerArt.runs(kind)) {
 			double x0 = (r[0] - MarkerArt.W / 2.0) * dot, x1 = (r[1] - MarkerArt.W / 2.0) * dot, high = at.y + lift + (MarkerArt.H - r[2]) * dot, low = high - dot;
