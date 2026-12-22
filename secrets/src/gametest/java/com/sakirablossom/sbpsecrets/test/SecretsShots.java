@@ -124,6 +124,15 @@ public final class SecretsShots implements FabricClientGameTest {
 			context.waitTicks(15);
 			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
 			if (!puzzles.startsWith("quiz none |")) throw new AssertionError("After the answer the quiz hint must be gone, but: " + puzzles);
+			// a question about fairy souls: the Hub has 81
+			for (String line : new String[]{"                           How many Fairy Souls are there in The Hub?", "     \u24D0 79 Fairy Souls", "     \u24D1 80 Fairy Souls", "     \u24D2 81 Fairy Souls"})
+				world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal(line), false));
+			context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			System.out.println("PUZZLES " + puzzles);
+			if (!puzzles.startsWith("quiz \u24D2 81 Fairy Souls |")) throw new AssertionError("The Hub has 81 fairy souls, answer C, but: " + puzzles);
+			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("[STATUE] Oruo the Omniscient: Steve answered Question #2 correctly!"), false));
+			context.waitTicks(10);
 
 			// Ice Path: the silverfish slides to the far row and then along it, where one block stops it in the middle
 			world.getServer().runCommand("/forceload add 304 192 335 239");

@@ -9,7 +9,8 @@
  * General Public License for more details: the file LICENSE, or <https://www.gnu.org/licenses/>.
  *
  * Where the boards, levers and buttons of these three puzzles are inside their rooms, the answers of the quiz and
- * the lever times of the Water Board (watertimes.json) come from Skyblocker (LGPL-3.0),
+ * the lever times of the Water Board (watertimes.json) come from Skyblocker (LGPL-3.0); the numbers of fairy souls are counted
+ * from the NotEnoughUpdates data repository (MIT),
  * see assets/skyblock-progression-secrets/dungeons/catacombs/NOTICE.md. The code is written for this mod.
  */
 package com.sakirablossom.sbpsecrets;
@@ -82,7 +83,10 @@ final class Puzzles {
 
 	private static final Pattern QUESTION = Pattern.compile("^ +([A-Za-z,' ]*\\?)$"), CHOICE = Pattern.compile("^ +([\u24D0\u24D1\u24D2]) ([a-zA-Z0-9 ]+)$"),
 		ORUO = Pattern.compile("^\\[STATUE] Oruo the Omniscient: (\\w+ answered Question #\\d correctly!|I bestow upon you all the power of a hundred years!|Yikes)$");
-	/** A question and the answers that are right. The questions about fairy souls are left out: their numbers change and this mod has no list of them. */
+	/**
+	 * A question and the answers that are right. The numbers of fairy souls are counted from the list of the NotEnoughUpdates data
+	 * repository (December 2026). Should Hypixel change a number, none of the three answers fits any more and nothing is shown.
+	 */
 	private static final Map<String, List<String>> ANSWERS = new HashMap<>();
 	static {
 		ANSWERS.put("What is the status of The Watcher?", List.of("Stalker"));
@@ -102,6 +106,11 @@ final class Puzzles {
 		ANSWERS.put("How many unique minions are there?", List.of("69 Minions"));
 		ANSWERS.put("Which of these enemies does not spawn in the Spider's Den?", List.of("Zombie Spider", "Cave Spider", "Wither Skeleton", "Dashing Spooder", "Broodfather", "Night Spider"));
 		ANSWERS.put("Which of these monsters only spawns at night?", List.of("Zombie Villager", "Ghast"));
+		String[][] souls = {{"total Fairy Souls are there", "295"}, {"Fairy Souls are there in Hub", "81"}, {"Fairy Souls are there in The Hub", "81"}, {"Fairy Souls are there in Spider's Den", "19"},
+			{"Fairy Souls are there in The End", "12"}, {"Fairy Souls are there in The Park", "12"}, {"Fairy Souls are there in The Farming Islands", "20"}, {"Fairy Souls are there in Crimson Isle", "29"},
+			{"Fairy Souls are there in Deep Caverns", "22"}, {"Fairy Souls are there in Gold Mine", "15"}, {"Fairy Souls are there in Golemforge", "15"}, {"Fairy Souls are there in Jerry's Workshop", "5"},
+			{"Fairy Souls are there in Dungeon Hub", "7"}};
+		for (String[] q : souls) ANSWERS.put("How many " + q[0] + "?", List.of(q[1] + " Fairy Souls"));
 		ANSWERS.put("Which of these is not a dragon in The End?", List.of("Zoomer Dragon", "Weak Dragon", "Stonk Dragon", "Holy Dragon", "Boomer Dragon", "Booger Dragon", "Older Dragon", "Elder Dragon", "Stable Dragon", "Professor Dragon"));
 	}
 	/** Where the three answers are in the quiz room: a block with a button next to it. */
