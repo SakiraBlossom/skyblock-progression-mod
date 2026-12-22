@@ -384,7 +384,7 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ -40 20"); context.waitTicks(10);
 			context.takeScreenshot(found.contains("| maze 5 used, last one found |") ? "g0-teleport-maze" : "g0-teleport-maze-WRONG");
 			if (!found.contains("| maze 5 used, last one found |")) throw new AssertionError("Teleport Maze: after four hops over five of six pads the sixth must be the one left, but: " + found);
-			world.getServer().runCommand("/execute as @a at @s run tp @s ~9.5 ~ ~23.5 0 8"); context.waitTicks(10);
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~9.5 ~0.3 ~23.5 0 8"); context.waitTicks(15);       // a pad is lower than a whole block: drop back onto the ground
 			// Ice Fill: a floor of three by three with two squares blocked and, a step higher, one of five by five. You walk from the small one to the large one
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~60 ~ ~60 -90 35"); context.waitTicks(20);
 			for (String build : new String[]{"fill ~2 ~-1 ~-1 ~4 ~-1 ~1 ice", "setblock ~4 ~ ~-1 stone_bricks", "setblock ~2 ~ ~1 stone_bricks", "fill ~7 ~ ~-2 ~11 ~ ~2 ice"}) world.getServer().runCommand("/execute at @a run " + build);
