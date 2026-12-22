@@ -221,7 +221,7 @@ public final class HudShots implements FabricClientGameTest {
 			signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			if (!signs.equals("???GLLWWX")) throw new AssertionError("An open blood door has no lock, but the signs are " + signs);
 			context.runOnClient(mc -> GuiMod.config().mapNear = 0); context.waitTicks(30); context.takeScreenshot("9-map-stone");
-			for (int ring = 1; ring <= 5; ring++) { int r = ring; context.runOnClient(mc -> GuiMod.config().mapRing = r); context.waitTicks(8); context.takeScreenshot("9-ring-" + ring); }     // the extras of the compass ring, one at a time, then all
+			for (int ring : new int[]{1, 2, 3, 5}) { context.runOnClient(mc -> GuiMod.config().mapRing = ring); context.waitTicks(8); context.takeScreenshot("9-ring-" + ring); }     // the extras of the compass ring, one at a time, then all
 			context.runOnClient(mc -> GuiMod.config().mapRing = 0); context.waitTicks(4);
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-ink");
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).equals("???GLLWWX")) throw new AssertionError("The Ink look lost the signs");

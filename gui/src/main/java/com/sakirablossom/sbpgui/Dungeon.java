@@ -217,7 +217,11 @@ public final class Dungeon {
 	/** How wide the ring around the round map is, in pixels of your monitor: a compass ring with room for its ticks and letters. */
 	private static int rim(int across) { return Math.max(15, Math.round(across * .055f)); }
 	/** What can be added to the compass ring, one at a time or all together. */
-	static final String[] RING_NAMES = {"Plain", "Gold line", "Plates", "Studs", "Points", "All four"};
+	static final String[] RING_NAMES = {"Plain", "Gold line", "Plates", "Studs", "Plain", "All three"};
+	/** The next choice for the ring's extras (4 was a choice once and now means plain). */
+	static int ringNext(int now) { return now == 0 ? 1 : now == 1 ? 2 : now == 2 ? 3 : now == 3 ? 5 : 0; }
+	/** How far the four triangular points stand out beyond the ring, in pixels of your monitor. The ring is that much smaller, so they stay inside the map's place. */
+	private static int spike(int across) { return Math.max(6, Math.round(across * .032f)); }
 	private static final int GOLD = 0xFFF2C94E, NORTH = 0xFFFF6B5E, INK = 0xFF17121C;
 	private static boolean ringHas(int what) { int r = GuiMod.config().mapRing; return r == what || r == 5; }
 
@@ -229,11 +233,6 @@ public final class Dungeon {
 	/** A filled round plate in pixels of your monitor, its middle where the drawing stands. */
 	private static void roundSpot(GuiGraphicsExtractor g, int r, int color) {
 		for (int dy = -r; dy <= r; dy++) { int half = (int) Math.round(Math.sqrt(r * r - dy * dy)); g.fill(-half, dy, half + 1, dy + 1, color); }
-	}
-	/** A point, long pixels long, its wide end at y, pointing down the drawing (towards the middle of the map), with a dark edge. */
-	private static void point(GuiGraphicsExtractor g, int y, int color, int len) {
-		for (int i = 0; i <= len; i++) g.fill(-len + i, y + i, len + 1 - i, y + i + 1, INK);
-		for (int i = 0; i < len; i++) g.fill(-len + 1 + i, y + i, len - i, y + i + 1, color);
 	}
 	private static DynamicTexture disc;
 	private static int discSize = 0, discStamp = 0;
@@ -261,7 +260,7 @@ public final class Dungeon {
 		NativeImage px = disc.getPixels();
 		if (px == null) return;
 		int rim = Skin.now().soft | 0xFF000000, band = rim(across);
-		float c = across / 2f, r = c - .5f;
+		float c = across / 2f, r = c - .5f - spike(across);
 		for (int v = 0; v < across; v++) for (int u = 0; u < across; u++) {
 			float dx = u + .5f - c, dy = v + .5f - c, far = (float) Math.sqrt(dx * dx + dy * dy);
 			px.setPixel(u, v, far < r - 2 ? 0x9A140E1A : 0);
@@ -481,7 +480,7 @@ public final class Dungeon {
 			plateX = x;
 			// All rooms: the middle of everything found, as close as still shows all of it. The closer steps show a few rooms around you, and the picture follows you.
 			int band = rim(across);
-			float inner = across / 2f - band, lookX = midX, lookY = midY, zoom = inner / reach;
+			float inner = across / 2f - band - spike(across), lookX = midX, lookY = midY, zoom = inner / reach;
 			int near = Math.clamp(GuiMod.config().mapNear, 0, ROOMS_ACROSS.length - 1);
 			float want = near == 0 ? 0 : across / (ROOMS_ACROSS[near] * (roomPx > 0 ? roomPx + 4 : 20));
 			if (want > zoom) {
@@ -570,9 +569,9 @@ public final class Dungeon {
 			g.blit(RenderPipelines.GUI_TEXTURED, ROUND, 0, 0, across, 0, across, across, across, across, across * 2, across);
 			g.pose().popMatrix();
 			// the compass ring. Along its outer edge a fine scale: a tick every 5 degrees, longer every 15. In the band N, E, S, W, the four
-			// directions between them and the degrees every 30. A red point under the N. All of it turns with the map; the letters stay upright.
-			// On top of that what you chose to try: gold studs, round plates under the letters, a point under every letter.
-			int band = rim(across), out = across / 2, soft = k.soft | 0xFF000000, dim = blend(soft, INK, .5f);
+			// directions between them and the degrees every 30. Outside it four triangular points towards N, E, S and W. All of it turns with the map;
+			// the letters stay upright. On top of that what you chose to try: gold studs, round plates under the letters.
+			int band = rim(across), out = across / 2 - spike(across), soft = k.soft | 0xFF000000, dim = blend(soft, INK, .5f);
 			g.pose().pushMatrix();
 			g.pose().translate(w.cx, w.cy);
 			g.pose().scale(1f / s, 1f / s);
@@ -585,7 +584,11 @@ public final class Dungeon {
 					for (int i = -u - 1; i <= u + 1; i++) g.fill(-(u + 1 - Math.abs(i)), -out + u + 1 + i, u + 2 - Math.abs(i), -out + u + 2 + i, INK);
 					for (int i = -u; i <= u; i++) g.fill(-(u - Math.abs(i)), -out + u + 1 + i, u + 1 - Math.abs(i), -out + u + 2 + i, GOLD);
 				}
-				if (deg == 0 || deg % 90 == 0 && ringHas(4)) point(g, -out + band, deg == 0 ? NORTH : GOLD, Math.max(5, band / 3));
+				if (deg % 90 == 0) {                                        // a triangular point on the outside of the ring, towards N, E, S and W: light on one side, darker on the other, red for north
+					int len = spike(across), col = deg == 0 ? NORTH : soft, shade = blend(col, INK, .45f);
+					for (int i = -1; i <= len; i++) { int wide = Math.round((len - i) * .8f) + 1; g.fill(-wide, -out - i - 1, wide + 1, -out - i, INK); }
+					for (int i = 0; i < len; i++) { int wide = Math.round((len - 1 - i) * .8f); g.fill(-wide, -out - i - 1, 0, -out - i, col); g.fill(0, -out - i - 1, wide + 1, -out - i, shade); }
+				}
 				g.pose().popMatrix();
 			}
 			g.pose().popMatrix();
