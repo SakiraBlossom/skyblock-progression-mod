@@ -69,6 +69,20 @@ public final class Game {
 		return "";
 	}
 
+	/** Every line of the player list, formatting removed. */
+	public static List<String> tabLines(Minecraft mc) {
+		List<String> out = new ArrayList<>();
+		try {
+			if (mc.getConnection() == null) return out;
+			for (PlayerInfo e : mc.getConnection().getOnlinePlayers()) {
+				if (e.getTabListDisplayName() == null) continue;
+				String s = strip(e.getTabListDisplayName().getString()).trim();
+				if (!s.isEmpty()) out.add(s);
+			}
+		} catch (Throwable t) { SbpMod.once("tablist", t); }
+		return out;
+	}
+
 	public static String strip(String s) {
 		String r = s == null ? "" : ChatFormatting.stripFormatting(s);
 		return r == null ? "" : r;

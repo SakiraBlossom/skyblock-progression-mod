@@ -61,6 +61,109 @@ public final class Parse {
 		return ALL_SKILLS.contains(skill) && lvl > 0 ? new Object[]{skill, lvl} : null;
 	}
 
+	// ---------- slayers ----------
+	private static final Pattern SLAYER_SIDE = Pattern.compile("^(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend) (V|IV|III|II|I)$");
+	private static final Pattern SLAYER_LVL = Pattern.compile("^(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in [\\d,]+ XP!|LVL MAXED OUT!)$");
+	private static final Pattern SLAYER_UP = Pattern.compile("^LVL UP! \\S+ (Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d)!?$");
+
+	private static String slayerKey(String boss) {
+		if (boss.contains("Horror")) return "zombie";
+		if (boss.contains("Brood")) return "spider";
+		if (boss.startsWith("Sven")) return "wolf";
+		if (boss.startsWith("Voidgloom")) return "enderman";
+		if (boss.startsWith("Inferno")) return "blaze";
+		return "vampire";
+	}
+
+	/** Sidebar line "Revenant Horror IV" while a slayer quest runs -> ["zombie", 4]; null for other lines. */
+	public static Object[] slayerQuest(String sidebarLine) {
+		Matcher m = SLAYER_SIDE.matcher(sidebarLine.trim());
+		return m.matches() ? new Object[]{slayerKey(m.group(1)), level(m.group(2))} : null;
+	}
+
+	/** "Zombie Slayer LVL 6 - Next LVL in 3,560 XP!" or "LVL UP! ➜ Zombie Slayer LVL 7!" -> ["zombie", 7]. The whole line must be it, so player chat can't fake it. */
+	public static Object[] slayerLevel(String line) {
+		String t = line.trim();
+		Matcher m = SLAYER_LVL.matcher(t);
+		if (!m.matches()) { m = SLAYER_UP.matcher(t); if (!m.matches()) return null; }
+		return new Object[]{m.group(1).toLowerCase(Locale.ROOT), Integer.parseInt(m.group(2))};
+	}
+
+	/** "started" when a slayer quest begins, "slain" when its boss is down, "" for other lines. */
+	public static String slayerEvent(String line) {
+		return switch (line.trim()) {
+			case "SLAYER QUEST STARTED!" -> "started";
+			case "NICE! SLAYER BOSS SLAIN!", "SLAYER QUEST COMPLETE!" -> "slain";
+			default -> "";
+		};
+	}
+
+	// ---------- dungeons ----------
+	private static final Pattern FLOOR = Pattern.compile("The Catacombs \\(([EFM])(\\d?)\\)");
+	private static final Pattern DEFEATED = Pattern.compile("^\u2620 Defeated (.+) in \\d+m \\d+s(?: \\(NEW RECORD!\\))?$");
+	private static final Pattern CLASS = Pattern.compile("^\\[\\d+] (?:\\[[^\\]]+] )?(\\w{2,16})\\b.*\\((Healer|Mage|Berserk|Archer|Tank) ([IVXLCDM]+|\\d+)\\)$");
+
+	/** Sidebar line with "The Catacombs (F3)" -> "F3" ("E" for the entrance, "M5" for master mode); "" for other lines. */
+	public static String floor(String sidebarLine) {
+		Matcher m = FLOOR.matcher(sidebarLine);
+		return m.find() ? m.group(1) + m.group(2) : "";
+	}
+
+	/** "☠ Defeated The Professor in 05m 12s" at the end of a run -> 3 (the floor of that boss); 0 for the entrance, other bosses and other lines. */
+	public static int floorCleared(String line) {
+		Matcher m = DEFEATED.matcher(line.trim());
+		if (!m.matches()) return 0;
+		String boss = m.group(1);
+		if (boss.equals("Bonzo")) return 1;
+		if (boss.equals("Scarf")) return 2;
+		if (boss.equals("The Professor")) return 3;
+		if (boss.equals("Thorn")) return 4;
+		if (boss.equals("Livid")) return 5;
+		if (boss.equals("Sadan")) return 6;
+		return boss.contains("Necron") ? 7 : 0;
+	}
+
+	/** Your own line in the player list of a dungeon, "[212] [MVP+] You (Mage XXIV)" -> ["mage", 24]; null for other lines and other players. */
+	public static Object[] classLine(String tabLine, String myName) {
+		Matcher m = CLASS.matcher(tabLine.trim());
+		if (!m.matches() || !m.group(1).equals(myName)) return null;
+		int lvl = level(m.group(3));
+		return lvl > 0 ? new Object[]{m.group(2).toLowerCase(Locale.ROOT), lvl} : null;
+	}
+
+	// ---------- SkyBlock level, minions, places ----------
+	private static final Pattern SB_LEVEL = Pattern.compile("^Level \\d+ \\S+ \\[(\\d+)]$");
+	private static final Pattern MINION_TAB = Pattern.compile("^\\d+x (.+) ([XVI]+) \\[.*]$"), MINION_ITEM = Pattern.compile("^(.+) Minion ([IVXLCDM]+)$");
+	private static final Pattern AREA = Pattern.compile("^Area: (.+)$");
+
+	/** The line after "SKYBLOCK LEVEL UP": "Level 26 ➡ [27]" -> 27; 0 for other lines. */
+	public static int skyblockLevel(String line) {
+		Matcher m = SB_LEVEL.matcher(line.trim());
+		return m.matches() ? Integer.parseInt(m.group(1)) : 0;
+	}
+
+	/** A minion in the player list of your island, "2x Cobblestone XI [ACTIVE]" -> ["Cobblestone", 11]. */
+	public static Object[] minionTab(String tabLine) {
+		Matcher m = MINION_TAB.matcher(tabLine.trim());
+		if (!m.matches()) return null;
+		int t = level(m.group(2));
+		return t > 0 ? new Object[]{m.group(1), t} : null;
+	}
+
+	/** A minion item you hold, "Cobblestone Minion IV" -> ["Cobblestone", 4]. */
+	public static Object[] minionItem(String itemName) {
+		Matcher m = MINION_ITEM.matcher(itemName.trim());
+		if (!m.matches()) return null;
+		int t = level(m.group(2));
+		return t > 0 ? new Object[]{m.group(1), t} : null;
+	}
+
+	/** "Area: Dwarven Mines" in the player list -> "Dwarven Mines"; "" for other lines. */
+	public static String area(String tabLine) {
+		Matcher m = AREA.matcher(tabLine.trim());
+		return m.matches() ? m.group(1).trim() : "";
+	}
+
 	/** "Wheat IX" in a "... Collections" menu -> ["Wheat", 9]. */
 	public static Object[] collectionItem(String name) {
 		Matcher m = Pattern.compile("^(.+?) ([IVXLCDM]+)$").matcher(name);

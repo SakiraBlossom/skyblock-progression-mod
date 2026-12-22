@@ -46,9 +46,41 @@ for (const n of c.N) {
     }
   }
 }
+// Facts with a number: slayer tiers and levels, dungeon floors and classes, SkyBlock level, places you have been.
+// The IDs are the ones the website's Hypixel Sync ticks (tracker.js), plus the matching end goals.
+const facts = [], F = (key, min, ids) => facts.push({ key, min, ids: need(ids) });
+const SL = [["zombie", "s1", ["revenant-tier-i-cleared", "revenant-tier-ii-cleared", "revenant-tier-iii-cleared", "revenant-tier-iv-cleared", "tier-v-atoned-horror-cleared"], "zombie-slayer-level-9", "z2:revenant-slayer-9"],
+  ["spider", "s2", ["tarantula-tier-i-cleared", "tarantula-tier-ii-cleared", "tarantula-tier-iii-cleared", "tarantula-tier-iv-cleared", "tier-v-primordial-broodfather-cleared"], "spider-slayer-level-9", "z2:tarantula-slayer-9"],
+  ["wolf", "s3", ["sven-tier-i-cleared", "sven-tier-ii-cleared", "sven-tier-iii-cleared", "sven-tier-iv-cleared", "sven-tier-v-packmaster-soul-cleared"], "wolf-slayer-level-9", "z2:sven-slayer-9"],
+  ["enderman", "s4", ["voidgloom-tier-i-cleared", "voidgloom-tier-ii-cleared", "voidgloom-tier-iii-cleared", "voidgloom-tier-iv-cleared"], "enderman-slayer-level-9", "z2:voidgloom-slayer-9"],
+  ["blaze", "s6", ["inferno-demonlord-tier-i-cleared", "inferno-demonlord-tier-ii-cleared", "inferno-demonlord-tier-iii-cleared", "inferno-demonlord-tier-iv-cleared"], "blaze-slayer-level-9", "z2:blaze-slayer-9"]];
+for (const [k, st, tiers, l9, goal] of SL) { tiers.forEach((id, i) => F("slayer." + k + ".tier", i + 1, [st + ":" + id])); F("slayer." + k + ".level", 9, [st + ":" + l9, goal]); }
+F("slayer.vampire.tier", 1, ["r1:vampire-slayer-riftstalker-bloodfiend-cleared"]);
+F("slayer.vampire.level", 5, ["r1:vampire-slayer-at-its-cap", "z2:vampire-slayer-at-its-cap"]);
+F("slayer.started", 1, ["s1:start-a-quest-with-maddox-under-the-tavern"]);
+F("dungeon.entered", 1, ["d1:enter-the-catacombs-from-the-dungeon-hub"]);
+F("dungeon.class", 1, ["d1:pick-a-main-class"]);
+["d1:f1-cleared-bonzo", "d1:f2-cleared-scarf", "d1:f3-cleared-the-professor", "d2:f4-cleared-thorn", "d2:f5-cleared-livid", "d2:f6-cleared-sadan", "d3:f7-cleared"].forEach((id, i) => F("dungeon.floor", i + 1, [id]));
+for (let f = 1; f <= 7; f++) F("dungeon.master", f, f === 7 ? ["d4:m7-cleared", "z2:master-mode-floor-7-cleared"] : ["d4:m" + f + "-cleared"]);
+const CLASSES = ["healer", "mage", "berserk", "archer", "tank"];
+for (const cl of CLASSES) F("class." + cl, 50, ["d5:" + cl + "-50"]);
+const factsAll = [{ keys: CLASSES.map(cl => "class." + cl), min: 50, ids: need(["z2:all-dungeon-classes-50"]) }];
+for (const l of [100, 200, 300]) F("sblevel", l, ["p3:skyblock-level-" + l]);
+// Places, as the player list names them ("Area: Dwarven Mines").
+for (const [area, id] of [["dwarven mines", "m1:reach-the-dwarven-mines-from-the-deep-caverns"], ["crystal hollows", "m3:enter-the-crystal-hollows"], ["garden", "f1:unlock-the-garden-and-visit-it-with-garden"],
+  ["crimson isle", "s5:unlock-the-crimson-isle"], ["the rift", "r1:enter-the-rift"], ["galatea", "w2:reach-galatea-from-the-park-foraging-xii"]]) F("area." + area, 1, [id]);
+
+// Minions: the tier you hold or have placed proves every tier below it. Same counting as the website's Sync.
+const minions = c.M.map(m => ({ key: m[0], name: m[1].replace(/ Minion$/, ""), cat: m[2], max: m[3] }));
+const mk = k => { if (!minions.some(m => m.key === k)) throw new Error("no minion " + k); return k; };
+const minionRules = [[mk("cobble"), 4, "start:cobblestone-minion-i-to-iv"], [mk("wheat"), 4, "start:wheat-minion-i-to-iv"], [mk("oak"), 4, "start:oak-minion-i-to-iv"],
+  [mk("coal"), 1, "start:coal-minion"], [mk("potato"), 1, "start:potato-minion"], [mk("carrot"), 1, "start:carrot-minion"]].map(([key, min, id]) => ({ key, min, ids: need([id]) }));
+const minionUnique = [{ min: 5, ids: need(["start:unlock-extra-minion-slots-by-crafting-unique-minions"]) }];
+const minionAll = [{ cat: "", ids: need(["z3:every-minion-crafted-at-its-top-tier"]) }, { cat: "Mining", ids: need(["m5:every-mining-minion-at-max-tier"]) }];
+
 // Leaving your own island means the island tutorial is done (user's rule).
 const leftIsland = need(["start:finish-the-island-tutorial-quests"]);
-const out = { v: 1, made: new Date().toISOString().slice(0, 10), skills, skillAvg, collections, collRules, collAll, items, leftIsland, chat: [] };
+const out = { v: 2, made: new Date().toISOString().slice(0, 10), skills, skillAvg, collections, collRules, collAll, items, leftIsland, facts, factsAll, minions, minionRules, minionUnique, minionAll };
 const dest = path.join(__dirname, "..", "src", "main", "resources", "sbp-rules.json");
 fs.writeFileSync(dest, JSON.stringify(out));
-console.log("wrote", dest, "items:", Object.keys(items).length, "collections:", collections.length, "bytes:", fs.statSync(dest).size);
+console.log("wrote", dest, "items:", Object.keys(items).length, "collections:", collections.length, "facts:", facts.length, "minions:", minions.length, "bytes:", fs.statSync(dest).size);

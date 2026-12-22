@@ -50,6 +50,12 @@ public final class SbpMod implements ClientModInitializer {
 	private static final Set<String> unlinkedTold = new HashSet<>();
 	private static final Set<String> seenUnknown = new HashSet<>();
 
+	// A slayer quest and a dungeon floor, as the sidebar showed them last
+	private static String questBoss = "", floorNow = "";
+	private static int questTier = 0;
+	private static long questSeen = 0, floorSeen = 0;
+	private static boolean levelLineNext = false;
+
 	// Sign-in in progress
 	private static String loginRequest = "", loginSecret = "";
 	private static long loginUntil = 0, loginNextPoll = 0;
@@ -68,7 +74,7 @@ public final class SbpMod implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			try { onTick(mc); } catch (Throwable t) { once("tick", t); }
 		});
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> { profileId = ""; cute = ""; ironmanSeen = false; skyblockSeconds = 0; });
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> { profileId = ""; cute = ""; ironmanSeen = false; skyblockSeconds = 0; questTier = 0; floorNow = ""; levelLineNext = false; });
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onSkyblock = false; profileId = ""; cute = ""; store.saveIfDirty(); });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> store.saveIfDirty());
 
@@ -109,7 +115,7 @@ public final class SbpMod implements ClientModInitializer {
 						if (known != null && !known.equals(profileId)) switchProfile(known);
 					}
 				}
-				if (!profileId.isEmpty()) { markProfile(mc); checkLeftIsland(side); }
+				if (!profileId.isEmpty()) { markProfile(mc); checkLeftIsland(side); readSidebar(side); }
 				else if (++skyblockSeconds == 20 && !idHint) {
 					idHint = true;
 					say(text("Type ", ChatFormatting.WHITE).append(text("/profileid", ChatFormatting.AQUA)).append(text(" once so the mod learns which SkyBlock profile this is.", ChatFormatting.WHITE)));
@@ -123,6 +129,7 @@ public final class SbpMod implements ClientModInitializer {
 		if (!onSkyblock || profileId.isEmpty()) return;
 
 		if (tick % 10 == 5) readMenu(mc);                        // menus you have open
+		if (tick % 40 == 15) readTab(mc);                        // the player list: your dungeon class, your minions, where you are
 		if (tick % 100 == 50) readItems(Game.inventoryNames(mc), "inventory");
 		if (tick % 100 == 0) { store.saveIfDirty(); maybeSend(); }
 	}
@@ -146,7 +153,8 @@ public final class SbpMod implements ClientModInitializer {
 			Object[] s = Parse.skillLevelUp(line);
 			if (s != null) { setSkill((String) s[0], (Integer) s[1], "chat"); continue; }
 			Object[] c = Parse.collectionLevelUp(line);
-			if (c != null) setColl((String) c[0], (Integer) c[1], "chat");
+			if (c != null) { setColl((String) c[0], (Integer) c[1], "chat"); continue; }
+			readEvents(line);
 		}
 	}
 
@@ -213,6 +221,66 @@ public final class SbpMod implements ClientModInitializer {
 		if (Game.isStorage(t)) readItems(menu.names(), t);
 	}
 
+	// ---------------------------------------------------------------- slayers, dungeons, level, minions, places
+	/** The sidebar names your slayer quest ("Revenant Horror IV") and your dungeon floor ("The Catacombs (F3)"). */
+	private static void readSidebar(List<String> side) {
+		long now = System.currentTimeMillis();
+		for (String line : side) {
+			Object[] q = Parse.slayerQuest(line);
+			if (q != null) { questBoss = (String) q[0]; questTier = (Integer) q[1]; questSeen = now; continue; }
+			String f = Parse.floor(line);
+			if (!f.isEmpty()) { floorNow = f; floorSeen = now; setFact("dungeon.entered", 1, "in The Catacombs"); }
+		}
+	}
+
+	private static void readTab(Minecraft mc) {
+		String name = me(mc)[1];
+		for (String line : Game.tabLines(mc)) {
+			Object[] cl = Parse.classLine(line, name);
+			if (cl != null) { setFact("class." + cl[0], (Integer) cl[1], "player list"); setFact("dungeon.class", 1, "player list"); continue; }
+			Object[] mi = Parse.minionTab(line);
+			if (mi != null) { setMinion((String) mi[0], (Integer) mi[1], "minions on your island"); continue; }
+			String area = Parse.area(line);
+			if (!area.isEmpty()) setFact("area." + area.toLowerCase(Locale.ROOT), 1, "player list");
+		}
+	}
+
+	/** Chat lines of the game itself (each must be the whole line, so nobody can fake them by typing). */
+	private static void readEvents(String line) {
+		long now = System.currentTimeMillis();
+		String ev = Parse.slayerEvent(line);
+		if (ev.equals("started")) setFact("slayer.started", 1, "chat");
+		if (ev.equals("slain") && questTier > 0 && now - questSeen < 15 * 60000L) setFact("slayer." + questBoss + ".tier", questTier, "slayer boss slain");
+		Object[] sl = Parse.slayerLevel(line);
+		if (sl != null) setFact("slayer." + sl[0] + ".level", (Integer) sl[1], "chat");
+		int floor = Parse.floorCleared(line);
+		if (floor > 0) {
+			// master mode only opens after Floor 7, and every floor only after the one before it
+			if (floorNow.startsWith("M") && now - floorSeen < 120000L) { setFact("dungeon.master", floor, "run finished"); setFact("dungeon.floor", 7, "run finished"); }
+			else setFact("dungeon.floor", floor, "run finished");
+		}
+		if (levelLineNext && !line.isBlank()) {
+			levelLineNext = false;
+			int lvl = Parse.skyblockLevel(line);
+			if (lvl > 0) setFact("sblevel", lvl, "chat");
+		}
+		if (line.trim().equals("SKYBLOCK LEVEL UP")) levelLineNext = true;
+	}
+
+	private static void setFact(String key, int value, String where) {
+		Store.Profile p = current();
+		if (p == null || p.facts.getOrDefault(key, 0) >= value) return;
+		p.facts.put(key, value);
+		if (store.debug) say(text("Saw (" + where + "): " + key + " " + value, ChatFormatting.DARK_GRAY));
+		store.markDirty();
+		recheck(p, where + ": " + key + " " + value);
+	}
+
+	private static void setMinion(String gameName, int tier, String where) {
+		String key = rules.minionKey(gameName);
+		if (key != null) setFact("min." + key, Math.min(tier, rules.minionMax(key)), where);
+	}
+
 	private static void setSkill(String skill, int lvl, String where) {
 		Store.Profile p = current();
 		if (p == null || p.skills.getOrDefault(skill, -1) >= lvl) return;
@@ -238,7 +306,11 @@ public final class SbpMod implements ClientModInitializer {
 		Store.Profile p = current();
 		if (p == null) return;
 		List<String> ids = new ArrayList<>();
-		for (String n : names) ids.addAll(rules.itemSteps(n));
+		for (String n : names) {
+			ids.addAll(rules.itemSteps(n));
+			Object[] mi = Parse.minionItem(n);                    // a minion you hold was crafted on this profile
+			if (mi != null) setMinion((String) mi[0], (Integer) mi[1], where);
+		}
 		if (!ids.isEmpty()) queue(p, ids, where);
 	}
 
@@ -360,6 +432,7 @@ public final class SbpMod implements ClientModInitializer {
 		if (p == null) { say(text(" Profile not recognized yet. Type /profileid once so the mod learns it.", ChatFormatting.YELLOW)); return; }
 		say(text(" Profile: " + (p.cute.isEmpty() ? "?" : p.cute) + (p.ironman ? " (Ironman)" : " (not Ironman: nothing is sent)"), p.ironman ? ChatFormatting.WHITE : ChatFormatting.YELLOW));
 		say(text(" Waiting to send: " + p.queue.size() + " · Sent: " + p.sent.size() + " · Skills known: " + p.skills.size() + " · Collections known: " + p.colls.size(), ChatFormatting.GRAY));
+		say(text(" Slayers, dungeons, minions and places known: " + p.facts.size(), ChatFormatting.GRAY));
 		say(text(" Tip: open your Skills menu, your Collections menus and your Accessory Bag once, so the mod can read them.", ChatFormatting.GRAY));
 	}
 

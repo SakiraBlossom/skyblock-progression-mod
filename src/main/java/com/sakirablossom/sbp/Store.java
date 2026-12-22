@@ -25,6 +25,8 @@ public final class Store {
 		/** Facts the mod has seen: skill levels and collection tiers (lowercase keys). */
 		public Map<String, Integer> skills = new HashMap<>();
 		public Map<String, Integer> colls = new HashMap<>();
+		/** Other things seen, as numbers: "slayer.zombie.tier" 4, "dungeon.floor" 3, "min.cobble" 11, "area.garden" 1 ... */
+		public Map<String, Integer> facts = new HashMap<>();
 		/** Step IDs the website already confirmed, and step IDs still waiting to be sent. */
 		public Set<String> sent = new LinkedHashSet<>();
 		public Set<String> queue = new LinkedHashSet<>();
@@ -64,6 +66,7 @@ public final class Store {
 		for (Profile p : profiles.values()) {
 			if (p.skills == null) p.skills = new HashMap<>();
 			if (p.colls == null) p.colls = new HashMap<>();
+			if (p.facts == null) p.facts = new HashMap<>();
 			if (p.sent == null) p.sent = new LinkedHashSet<>();
 			if (p.queue == null) p.queue = new LinkedHashSet<>();
 			if (p.cute == null) p.cute = "";

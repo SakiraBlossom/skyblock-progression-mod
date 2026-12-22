@@ -24,7 +24,19 @@ public final class Rules {
 	public static final class CollRule { public String key; public int min; public List<String> ids; }
 	public static final class CollAll { public String cat; public List<String> ids; }
 
+	public static final class FactRule { public String key; public int min; public List<String> ids; }
+	public static final class AllRule { public List<String> keys; public int min; public List<String> ids; }
+	public static final class Minion { public String key, name, cat; public int max; }
+
 	public int v;
+	/** Slayers, dungeons, SkyBlock level and places: a number you have reached ticks these steps. */
+	public List<FactRule> facts = new ArrayList<>();
+	public List<AllRule> factsAll = new ArrayList<>();
+	public List<Minion> minions = new ArrayList<>();
+	public List<FactRule> minionRules = new ArrayList<>();
+	public List<AvgRule> minionUnique = new ArrayList<>();
+	public List<CollAll> minionAll = new ArrayList<>();
+	private transient Map<String, String> minionByName;
 	public List<SkillRule> skills = new ArrayList<>();
 	public List<AvgRule> skillAvg = new ArrayList<>();
 	public List<Coll> collections = new ArrayList<>();
@@ -58,12 +70,21 @@ public final class Rules {
 	}
 
 	private void index() {
+		minionByName = new HashMap<>();
+		for (Minion m : minions) minionByName.put(norm(m.name), m.key);
 		collByName = new HashMap<>();
 		for (Coll c : collections) collByName.put(norm(c.name), c.key);
 		// A few names the game writes differently from the website
 		alias("oak wood", "oak"); alias("oak log", "oak"); alias("melon", "melon"); alias("cocoa", "cocoa"); alias("raw fish", "rawcod");
 		alias("red mushroom", "mushroom"); alias("brown mushroom", "mushroom"); alias("enderstone", "endstone"); alias("slime ball", "slimeball");
 	}
+	/** Website minion key for a minion name in the game ("Cobblestone" or "Cobblestone Minion"), or null. */
+	public String minionKey(String gameName) {
+		String n = norm(gameName);
+		return minionByName.get(n.endsWith(" minion") ? n.substring(0, n.length() - 7) : n);
+	}
+	public int minionMax(String key) { for (Minion m : minions) if (m.key.equals(key)) return m.max; return 0; }
+
 	private void alias(String gameName, String key) {
 		if (collections.stream().anyMatch(c -> c.key.equals(key))) collByName.putIfAbsent(norm(gameName), key);
 	}
@@ -98,6 +119,22 @@ public final class Rules {
 		// The Codex on the website: the tier or level you have now (it fills in the lower ones itself)
 		for (Coll c : collections) { int t = p.colls.getOrDefault(c.key, 0); if (t > 0 && t < c.max) out.add("col:" + c.key + ":" + t); }
 		p.skills.forEach((skill, lvl) -> { int l = Math.min(lvl, SKILL_CAP.getOrDefault(skill, 0)); if (l > 0) out.add("skill:" + skill + ":" + l); });
+		// slayers, dungeons, SkyBlock level, places
+		for (FactRule r : facts) if (p.facts.getOrDefault(r.key, 0) >= r.min) out.addAll(r.ids);
+		for (AllRule r : factsAll) if (r.keys.stream().allMatch(k -> p.facts.getOrDefault(k, 0) >= r.min)) out.addAll(r.ids);
+		// minions: every tier up to the one seen (the Codex on the website), counted like the website's Sync
+		int unique = 0;
+		for (Minion m : minions) {
+			int t = Math.min(p.facts.getOrDefault("min." + m.key, 0), m.max);
+			unique += t;
+			for (int i = 1; i <= t; i++) out.add("min:" + m.key + ":" + i);
+		}
+		for (FactRule r : minionRules) if (p.facts.getOrDefault("min." + r.key, 0) >= r.min) out.addAll(r.ids);
+		for (AvgRule r : minionUnique) if (unique >= r.min) out.addAll(r.ids);
+		for (CollAll r : minionAll) {
+			boolean all = !minions.isEmpty() && minions.stream().filter(m -> r.cat.isEmpty() || r.cat.equals(m.cat)).allMatch(m -> p.facts.getOrDefault("min." + m.key, 0) >= m.max);
+			if (all) out.addAll(r.ids);
+		}
 		for (CollAll r : collAll) {
 			boolean all = collections.stream().filter(c -> r.cat.isEmpty() || r.cat.equals(c.cat))
 				.allMatch(c -> p.colls.getOrDefault(c.key, -1) >= c.max);
