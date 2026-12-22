@@ -230,10 +230,10 @@ public final class Dungeon {
 	private static void roundSpot(GuiGraphicsExtractor g, int r, int color) {
 		for (int dy = -r; dy <= r; dy++) { int half = (int) Math.round(Math.sqrt(r * r - dy * dy)); g.fill(-half, dy, half + 1, dy + 1, color); }
 	}
-	/** A small point, four pixels long, its wide end at y, pointing down the drawing (towards the middle of the map), with a dark edge. */
-	private static void point(GuiGraphicsExtractor g, int y, int color) {
-		for (int i = 0; i < 5; i++) g.fill(-4 + i, y + i, 5 - i, y + i + 1, INK);
-		for (int i = 0; i < 4; i++) g.fill(-3 + i, y + i, 4 - i, y + i + 1, color);
+	/** A point, long pixels long, its wide end at y, pointing down the drawing (towards the middle of the map), with a dark edge. */
+	private static void point(GuiGraphicsExtractor g, int y, int color, int len) {
+		for (int i = 0; i <= len; i++) g.fill(-len + i, y + i, len + 1 - i, y + i + 1, INK);
+		for (int i = 0; i < len; i++) g.fill(-len + 1 + i, y + i, len - i, y + i + 1, color);
 	}
 	private static DynamicTexture disc;
 	private static int discSize = 0, discStamp = 0;
@@ -580,8 +580,12 @@ public final class Dungeon {
 				g.pose().pushMatrix();
 				g.pose().rotate(w.turn + (float) Math.toRadians(deg));
 				if (deg % 90 != 0) g.fill(0, -out + 4, 1, -out + (deg % 15 == 0 ? 8 : 6), deg % 15 == 0 ? soft : dim);
-				if (deg % 45 == 0 && deg % 90 != 0 && ringHas(3)) { g.fill(-3, -out + 1, 4, -out + 4, INK); g.fill(0, -out, 1, -out + 5, INK); g.fill(-2, -out + 2, 3, -out + 3, GOLD); g.fill(-1, -out + 1, 2, -out + 4, GOLD); g.fill(0, -out + 1, 1, -out + 4, GOLD); }
-				if (deg == 0 || deg % 90 == 0 && ringHas(4)) point(g, -out + band - 1, deg == 0 ? NORTH : GOLD);
+				if (deg % 45 == 0 && deg % 90 != 0 && ringHas(3)) {              // a gold stud on the outer edge: a small diamond with a dark rim
+					int u = Math.max(3, band / 5);
+					for (int i = -u - 1; i <= u + 1; i++) g.fill(-(u + 1 - Math.abs(i)), -out + u + 1 + i, u + 2 - Math.abs(i), -out + u + 2 + i, INK);
+					for (int i = -u; i <= u; i++) g.fill(-(u - Math.abs(i)), -out + u + 1 + i, u + 1 - Math.abs(i), -out + u + 2 + i, GOLD);
+				}
+				if (deg == 0 || deg % 90 == 0 && ringHas(4)) point(g, -out + band, deg == 0 ? NORTH : GOLD, Math.max(5, band / 3));
 				g.pose().popMatrix();
 			}
 			g.pose().popMatrix();
