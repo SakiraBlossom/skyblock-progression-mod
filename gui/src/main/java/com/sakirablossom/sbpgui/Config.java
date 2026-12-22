@@ -33,6 +33,8 @@ public final class Config {
 	 * Puzzles: the next blaze of the Blaze puzzle. Mushrooms: glowing mushrooms. Bugs: invisibugs on Galatea. Plants: lushlilacs and full sea lumies on Galatea.
 	 */
 	public boolean findPuzzles = false, findMushrooms = false, findBugs = false, findPlants = false;
+	/** The finder for the eggs of Hoppity's Hunt. */
+	public boolean findEggs = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */
 	public boolean findEverywhere = true;
 	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow. */

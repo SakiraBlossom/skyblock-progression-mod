@@ -51,6 +51,7 @@ import org.joml.Vector3fc;
  * <li>The Tic Tac Toe puzzle: the square to take next, so you never lose.</li>
  * <li>The Creeper Beams puzzle: a line between every two lanterns that belong together.</li>
  * <li>Glowing mushrooms in the Glowing Mushroom Cave: the mushrooms Hypixel lets glitter.</li>
+ * <li>The eggs of Hoppity's Hunt: the breakfast, lunch and dinner egg, each with a marker in its own color, until you have collected it.</li>
  * <li>Invisibugs on Galatea: the place where their sparks were seen last.</li>
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
  * </ul>
@@ -194,8 +195,13 @@ public final class Finders {
 
 	/** A line of chat: the Three Weirdos puzzle is all talk. */
 	static void chat(String text) {
-		if (!GuiMod.config().findPuzzles) return;
 		String t = text.replaceAll("\u00A7.", "").trim();
+		Matcher egg = EGG_DONE.matcher(t);
+		if (egg.find() && GuiMod.config().findEggs) {
+			String name = egg.group(1);
+			eggDone(Minecraft.getInstance(), name.equals("Breakfast") || name.equals("Brunch") ? 0 : name.equals("Lunch") || name.startsWith("D\u00E9") ? 1 : 2);
+		}
+		if (!GuiMod.config().findPuzzles) return;
 		Matcher m = WEIRDO.matcher(t);
 		if (m.matches()) { weirdo = m.group(1); weirdoSince = System.currentTimeMillis(); weirdoChest = null; }
 		else if (t.contains("PUZZLE SOLVED!") || t.contains("PUZZLE FAIL!")) { weirdo = ""; weirdoChest = null; }
@@ -219,6 +225,62 @@ public final class Finders {
 		BlockState s = mc.level.getBlockState(weirdoChest);
 		if (!s.is(Blocks.CHEST) && !s.is(Blocks.TRAPPED_CHEST)) { weirdoChest = null; return; }
 		out.add(new Mark(top(mc, weirdoChest), MarkerArt.CHEST));
+	}
+
+	// ---------- the eggs of Hoppity's Hunt ----------
+
+	/** An egg is a small stand that wears a head with one of three skins. These are the names of those skins, as the game's skin server knows them. */
+	private static final String[] EGG_SKINS = {"a49333d85b8a315d0336eb2df37d8a714ca24c51b8c6074f1b5b927deb516c24", "7ae6d2d31d8167bcaf95293b68a4acd872d66e751db5a34f2cbc6766a0356d0a", "e5e36165819fd2850f98552edcd763ff986313119283c126ace0c4cc495e76a8"};
+	private static final String[] EGG_NAMES = {"Breakfast", "Lunch", "Dinner"};
+	/** "You found a Chocolate Lunch Egg" and "You have already collected this Chocolate Lunch Egg": that egg needs no marker any more. Hypixel also uses three other names for the same three eggs. */
+	private static final Pattern EGG_DONE = Pattern.compile("^(?:HOPPITY'S HUNT You found a Chocolate|You have already collected this Chocolate) (Breakfast|Lunch|Dinner|Brunch|D\u00E9jeuner|Supper) Egg");
+	private static final Map<Integer, Integer> EGG_KINDS = new HashMap<>();       // a stand (by its number in the game) -> which egg it is, or -1
+	private static final java.util.Set<Integer> EGGS_DONE = new java.util.HashSet<>();
+	private static final Map<Integer, Vec3> EGGS = new HashMap<>();
+	private static final Map<Integer, Integer> EGG_OF = new HashMap<>();
+
+	/** Which egg a head's skin text says it is (0 breakfast, 1 lunch, 2 dinner), or -1. The text is the skin's address, packed the way the game sends it. */
+	public static int eggKind(String packed) {
+		try {
+			String plain = new String(java.util.Base64.getDecoder().decode(packed.trim()), java.nio.charset.StandardCharsets.UTF_8);
+			for (int i = 0; i < EGG_SKINS.length; i++) if (plain.contains(EGG_SKINS[i])) return i;
+		} catch (IllegalArgumentException ignored) {}
+		return -1;
+	}
+
+	private static int eggKind(ArmorStand a) {
+		ItemStack head = a.getItemBySlot(EquipmentSlot.HEAD);
+		if (!head.is(Items.PLAYER_HEAD)) return -1;
+		var profile = head.get(DataComponents.PROFILE);
+		if (profile == null) return -1;
+		for (var skin : profile.partialProfile().properties().get("textures")) { int k = eggKind(skin.value()); if (k >= 0) return k; }
+		return -1;
+	}
+
+	/** Looks for the eggs near you, once in a while, and marks the ones you have not collected yet. */
+	private static void eggs(Minecraft mc, List<Mark> out) {
+		if (tick % 10 == 4) {
+			EGGS.clear(); EGG_OF.clear();
+			if (EGG_KINDS.size() > 4000) EGG_KINDS.clear();
+			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(72))) {
+				int kind = EGG_KINDS.computeIfAbsent(a.getId(), id -> eggKind(a));
+				if (kind < 0 || EGGS_DONE.contains(a.getId())) continue;
+				EGGS.put(a.getId(), new Vec3(a.getX(), a.getBoundingBox().maxY + .1, a.getZ()));
+				EGG_OF.put(a.getId(), kind);
+			}
+		}
+		for (Map.Entry<Integer, Vec3> e : EGGS.entrySet()) out.add(new Mark(e.getValue(), MarkerArt.EGG_BREAKFAST + EGG_OF.get(e.getKey())));
+	}
+
+	/** You collected an egg of this kind (or had it already): the nearest one of that kind is done. */
+	private static void eggDone(Minecraft mc, int kind) {
+		int best = -1;
+		double near = Double.MAX_VALUE;
+		for (Map.Entry<Integer, Vec3> e : EGGS.entrySet()) {
+			double d = mc.player == null ? 0 : e.getValue().distanceToSqr(mc.player.position());
+			if (EGG_OF.get(e.getKey()) == kind && d < near) { near = d; best = e.getKey(); }
+		}
+		if (best >= 0) { if (EGGS_DONE.size() > 200) EGGS_DONE.clear(); EGGS_DONE.add(best); EGGS.remove(best); EGG_OF.remove(best); }
 	}
 
 	// ---------- Tic Tac Toe ----------
@@ -399,6 +461,8 @@ public final class Finders {
 			for (BlockPos p : MUSHROOMS.keySet()) out.add(new Mark(top(mc, p), MarkerArt.MUSHROOM, mushroom(mc, p), true));
 		} else MUSHROOMS.clear();
 
+		if (c.findEggs) eggs(mc, out); else { EGGS.clear(); EGG_OF.clear(); }
+
 		if (c.findBugs) {
 			BUGS.values().removeIf(t -> now - t > BUG_STAYS);
 			for (Vec3 v : BUGS.keySet()) out.add(new Mark(v.add(0, .2, 0), MarkerArt.BUG));
@@ -560,6 +624,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else lumie++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }

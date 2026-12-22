@@ -14,7 +14,7 @@ public final class SettingsScreen extends Screen {
 		final String label;
 		Tab(String label) { this.label = label; }
 	}
-	private static final int W = 260, H = 222, TABS_Y = 84, CELLS_Y = 110;
+	private static final int W = 260, H = 244, TABS_Y = 84, CELLS_Y = 110;
 	/** The section you had open last. */
 	private static Tab tab = Tab.LOOK;
 	private Bars.Look shown = GuiMod.look();
@@ -63,13 +63,14 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Mushrooms: " + (c.findMushrooms ? "On" : "Off"), () -> c.findMushrooms = !c.findMushrooms, "In the Glowing Mushroom Cave: a marker with the glowing mushroom over the mushrooms that glitter right now." + risk);
 				cell(() -> "Invisibugs: " + (c.findBugs ? "On" : "Off"), () -> c.findBugs = !c.findBugs, "On Galatea: a bug marker where an invisibug's sparks were seen last." + risk);
 				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> c.findPlants = !c.findPlants, "On Galatea: a marker with the lushlilac item over lushlilacs and one with the sea lumies item over fully grown sea lumies near you." + risk);
+				cell(() -> "Eggs: " + (c.findEggs ? "On" : "Off"), () -> c.findEggs = !c.findEggs, "Hoppity's Hunt: a marker over the breakfast, lunch and dinner egg near you (gold, blue and green), until you have collected it." + risk);
 				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
 		}
-		button(left + W / 2 - 50, top + CELLS_Y + 3 * 22 + 4, 100, () -> "Done", this::onClose);
+		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4, 100, () -> "Done", this::onClose);
 	}
 
 	/** Where the button of every section is (x and width): as wide as its name needs, with the spare room shared out evenly. */

@@ -333,6 +333,22 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(5);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.endsWith("| chest none")) throw new AssertionError("A solved puzzle needs no marker, but: " + found);
+			// The egg hunt: a head with the lunch egg's skin is the lunch egg, any other head is nothing; a stand wearing it gets the blue marker until the chat says you have it
+			String lunchSkin = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2FlNmQyZDMxZDgxNjdiY2FmOTUyOTNiNjhhNGFjZDg3MmQ2NmU3NTFkYjVhMzRmMmNiYzY3NjZhMDM1NmQwYSJ9fX0=", otherSkin = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9fX0=";
+			if (com.sakirablossom.sbpgui.Finders.eggKind(lunchSkin) != 1 || com.sakirablossom.sbpgui.Finders.eggKind(otherSkin) != -1 || com.sakirablossom.sbpgui.Finders.eggKind("not a skin") != -1) throw new AssertionError("The lunch egg's skin must be known as egg 1 and other skins as none");
+			context.runOnClient(mc -> GuiMod.config().findEggs = true);
+			world.getServer().runCommand("/execute at @a run summon armor_stand ~-1 ~ ~3 {NoGravity:1b,Small:1b,Invisible:1b,equipment:{head:{id:\"minecraft:player_head\",components:{\"minecraft:profile\":{properties:[{name:\"textures\",value:\"" + lunchSkin + "\"}]}}}}}");
+			context.waitTicks(25);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			boolean egg = found.contains("| eggs 1 |");
+			context.takeScreenshot(egg ? "f9-egg-found" : "f9-egg-not-summoned");
+			if (egg) {
+				context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("\u00A7d\u00A7lHOPPITY'S HUNT \u00A77You found a \u00A79Chocolate Lunch Egg \u00A77in the bushes!"));
+				context.waitTicks(15);
+				found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+				if (!found.contains("| eggs 0 |")) throw new AssertionError("An egg you have collected needs no marker, but: " + found);
+			}
+			context.runOnClient(mc -> GuiMod.config().findEggs = false);
 			// Tic Tac Toe: a board on a wall, two X in the top row and one O. The only move that doesn't lose is the square that blocks the row
 			world.getServer().runCommand("/execute at @a run fill ~-7 ~1 ~5 ~-5 ~3 ~5 stone");
 			int[][] frames = {{-7, 3}, {-6, 3}, {-6, 2}};
@@ -350,7 +366,9 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("FINDERS " + found);
 			if (!found.contains("| ttt 3 move 0,2 |")) throw new AssertionError("Tic Tac Toe: with two X in the top row the move must be the third square of that row, but: " + found);
 			if (!found.contains("| beams 2/2 |")) throw new AssertionError("Creeper Beams: two pairs of lanterns lie across the creeper, the fifth lantern belongs to none, but: " + found);
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 56 -12"); context.waitTicks(15);
 			context.takeScreenshot("f7-tic-tac-toe");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 8"); context.waitTicks(5);
 			world.getServer().runCommand("/execute at @a run setblock ~2 ~1 ~-8 prismarine"); world.getServer().runCommand("/execute at @a run setblock ~14 ~1 ~-8 prismarine");
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ -135 -5"); context.waitTicks(30);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
