@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * The pictures of the finders' markers: a small dark plate with a colored frame, our own little picture of the thing on it
- * (a flame, a mushroom, a bug, a flower, a glowing drop), and an arrow under it that points down at the thing.
+ * (a blaze, a glowing mushroom, a half-seen bug, lilac berries, lit sea lumies), and an arrow under it that points down at the thing.
+ * Every kind of thing that is tracked has a marker of its own.
  * Each picture is 13 dots wide and 19 high, the arrow's tip at the bottom middle.
  * <p>
  * This class knows nothing of the game, so the pictures can be looked at on their own.
@@ -24,18 +25,24 @@ final class MarkerArt {
 		"FDDDDDDDDDDDF", "FDDDDDDDDDDDF", ".FDDDDDDDDDF.", "..FFFFFFFFF..",
 		"..ddddddddd..", "..dFFFFFFFd..", "...dFFFFFd...", "....dFFFd....", ".....dFd.....", "......d......"};
 
-	/** Nine by nine dots each, in the middle of the plate. The letters are colors from the list under each picture. */
+	/**
+	 * Nine by nine dots each, in the middle of the plate; our own drawings of what each thing is: a blaze's head with its rods (bright for the
+	 * one to shoot now, grey for the one after), a mushroom that glows, a bug you can only half see with its sparks, a pair of lilac berries,
+	 * and sea lumies with their lit tops. The letters are colors from the list under each picture.
+	 */
 	private static final String[][] ICONS = {
-		{"....a....", "...aa....", "...aba...", "..aabaa..", ".aabbbaa.", ".abbwbba.", ".abwwwba.", "..abwba..", "...aaa..."},
-		{"....a....", "...aa....", "...aba...", "..aabaa..", ".aabbbaa.", ".abbwbba.", ".abwwwba.", "..abwba..", "...aaa..."},
-		{"...aaa...", "..aawaa..", ".aawaaaa.", "aaaaaawaa", "aawaaaaaa", ".ccccccc.", "...sss...", "...sss...", "..sssss.."},
-		{".a.....a.", "..a...a..", "...aaa...", ".aabbbaa.", "a.abwba.a", "..abbba..", ".aabbbaa.", "a..aaa..a", "........."},
-		{"...aaa...", "..aabaa..", ".aa.b.aa.", ".abbwbba.", ".aa.b.aa.", "..aabaa..", "...aga...", "....g.g..", "....gg..."},
-		{"....w....", "...bab...", "..baaab..", "..baaab..", ".baaaaab.", ".baawaab.", ".baaaaab.", "..baaab..", "...bbb..."}};
-	private static final String[] LETTERS = {"abw", "abw", "awcs", "abw", "abwg", "abw"};
+		{"r...r...r", "r.aaaaa.r", "..abbba..", "..aebea..", "..abbba..", "..aeeea..", "r.aaaaa.r", "r...r...r", "....r...."},
+		{"r...r...r", "r.aaaaa.r", "..abbba..", "..aebea..", "..abbba..", "..aeeea..", "r.aaaaa.r", "r...r...r", "....r...."},
+		{"g..hhh..g", "..haaah..", ".haawaah.", "haaaaawah", "hawaaaaah", ".hccccch.", "g..sss..g", "...sss...", "..sssss.."},
+		{".o.....ok", "..o...o..", "...o.o...", ".o.fff.o.", "o.ofefo.o", "...fff...", ".o.fff.o.", "o..o.o..o", "k...k...."},
+		{"....t.gg.", "...ttggg.", "..t..tg..", "..t...t..", ".pp...pp.", "plpp.plpp", "pppp.pppp", ".dd...dd.", "........."},
+		{".b....b..", "....w....", "...yyy...", "...cyk...", "yyycck...", "cykcckyyy", "cckcckcyk", "cckcckcck", "cckcckcck"}};
+	private static final String[] LETTERS = {"aber", "aber", "awcsgh", "ofek", "pldgt", "ckywb"};
 	private static final int[][] COLORS = {
-		{0xFFFF8A2A, 0xFFFFD23F, 0xFFFFF6C8}, {0xFFB9B4C6, 0xFFE4E0EE, 0xFFFFFFFF}, {0xFFE5484D, 0xFFFFFFFF, 0xFF9B2C30, 0xFFF1E4C3},
-		{0xFF4FD88A, 0xFFB8F5D0, 0xFFFFFFFF}, {0xFFE08CFF, 0xFFF3CCFF, 0xFFFFE14A, 0xFF57C26A}, {0xFF5CE1E6, 0xFF1D8C94, 0xFFFFFFFF}};
+		{0xFFF2B21D, 0xFFFFE272, 0xFF5A2A0C, 0xFFFF8A2A}, {0xFF9D98AB, 0xFFD9D5E4, 0xFF3A3644, 0xFF7F7A8E},
+		{0xFFE5484D, 0xFFFFF3A0, 0xFF9B2C30, 0xFFF1E4C3, 0xFFFFE14A, 0xFF8A7420},
+		{0xFF7CF0A0, 0xFF2F6B4C, 0xFFEFFFF5, 0xFFFFF3A0}, {0xFFB05CFF, 0xFFE7C4FF, 0xFF6B2FA8, 0xFF57C26A, 0xFF3E8F4D},
+		{0xFF5B8F3A, 0xFF3A6327, 0xFFE8FF8A, 0xFFFFFFFF, 0xFFAEEBFF}};
 	private static final int DARK = 0xF21B1622, EDGE = 0xFF17121C;
 
 	/** The color of one dot of a kind's picture, or 0 where there is nothing. x from the left, y from the top. */
