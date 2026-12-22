@@ -199,7 +199,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().mapTurn = false); context.waitTicks(6);
 			if (context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTurn()) != 0) throw new AssertionError("With North up the map must not turn");
 			context.takeScreenshot("9-run-0-north-up"); context.runOnClient(mc -> GuiMod.config().mapTurn = true);
-			context.runOnClient(mc -> GuiMod.config().mapZoom = 2); context.waitTicks(30); context.takeScreenshot("9-run-0-closest"); context.runOnClient(mc -> GuiMod.config().mapZoom = 1); context.waitTicks(30); context.takeScreenshot("9-run-0-closer"); context.runOnClient(mc -> GuiMod.config().mapZoom = 0);
+			context.runOnClient(mc -> GuiMod.config().mapNear = 3); context.waitTicks(30); context.takeScreenshot("9-run-0-closest"); context.runOnClient(mc -> GuiMod.config().mapNear = 0); context.waitTicks(30); context.takeScreenshot("9-run-0-all-rooms"); context.runOnClient(mc -> GuiMod.config().mapNear = 2);
 			context.runOnClient(mc -> GuiMod.config().plateSize = 3); context.waitTicks(30); context.takeScreenshot("9-run-0-huge"); context.runOnClient(mc -> GuiMod.config().plateSize = 1); context.waitTicks(30);
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
 			if (!context.computeOnClient(mc -> BossBars.testCompass())) throw new AssertionError("The dial went away at the Watcher");

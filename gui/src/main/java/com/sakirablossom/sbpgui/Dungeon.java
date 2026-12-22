@@ -338,7 +338,9 @@ public final class Dungeon {
 	}
 
 	/** How big the map is drawn: small, normal, large and huge. */
-	static final String[] SIZE_NAMES = {"Small", "Normal", "Large", "Huge"}, ZOOM_NAMES = {"All rooms", "Closer", "Closest"};
+	static final String[] SIZE_NAMES = {"Small", "Normal", "Large", "Huge"}, ZOOM_NAMES = {"All rooms", "Close", "Closer", "Closest"};
+	/** How many rooms fit across the round map on each zoom step (the first step shows them all). */
+	private static final float[] ROOMS_ACROSS = {0, 4.5f, 3.3f, 2.4f};
 	private static final float[] SIZES = {.8f, 1f, 1.3f, 1.65f};
 
 	/** Returns the y under the map. */
@@ -359,10 +361,10 @@ public final class Dungeon {
 			across = Math.max(96, Math.min(Math.min(1024, space * s), Math.round(128 * n * 1.17f * big))) & ~1;
 			int size = (int) Math.ceil(across / (float) s), x = right - size;
 			plateX = x;
-			// All rooms: the middle of everything found, as close as still shows all of it. Closer and Closest: about five or three rooms across, and the picture follows you.
+			// All rooms: the middle of everything found, as close as still shows all of it. The closer steps show a few rooms around you, and the picture follows you.
 			float inner = across / 2f - RIM, lookX = midX, lookY = midY, zoom = inner / reach;
-			int near = GuiMod.config().mapZoom;
-			float want = near <= 0 ? 0 : across / ((near == 1 ? 5f : 3.3f) * (roomPx > 0 ? roomPx + 4 : 20));
+			int near = Math.clamp(GuiMod.config().mapNear, 0, ROOMS_ACROSS.length - 1);
+			float want = near == 0 ? 0 : across / (ROOMS_ACROSS[near] * (roomPx > 0 ? roomPx + 4 : 20));
 			if (want > zoom) {
 				float[] at = self(mc, d);
 				if (at != null) { lookX = at[0]; lookY = at[1]; zoom = want; }
