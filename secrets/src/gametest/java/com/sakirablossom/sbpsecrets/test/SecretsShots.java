@@ -108,6 +108,8 @@ public final class SecretsShots implements FabricClientGameTest {
 			// The three puzzles that need the room's plan. The test stands in for the room finder: the room's first corner at a free place, not turned.
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().findPuzzles = true);
 			// Quiz: the block of answer B with its button, Oruo's question and the three answers
+			world.getServer().runCommand("/forceload add 192 192 239 223");
+			context.waitTicks(30);
 			for (String c : new String[]{"fill 205 69 195 225 69 215 stone", "setblock 215 70 209 chiseled_stone_bricks", "setblock 215 70 208 stone_button[face=wall,facing=north]", "tp @a[limit=1] 215.5 70 203.5 0 5"}) world.getServer().runCommand("/" + c);
 			context.runOnClient(mc -> SecretsMod.testRoom("trivia-room", 200, 200));
 			context.waitTicks(10);
@@ -124,6 +126,8 @@ public final class SecretsShots implements FabricClientGameTest {
 			if (!puzzles.startsWith("quiz none |")) throw new AssertionError("After the answer the quiz hint must be gone, but: " + puzzles);
 
 			// Ice Path: the silverfish slides to the far row and then along it, where one block stops it in the middle
+			world.getServer().runCommand("/forceload add 304 192 335 239");
+			context.waitTicks(30);
 			for (String c : new String[]{"fill 307 66 200 323 66 224 packed_ice", "setblock 313 67 224 stone", "summon silverfish 319.5 67 214.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}", "setblock 315 69 204 glass", "tp @a[limit=1] 315.5 70 204.5 0 30"})
 				world.getServer().runCommand("/" + c);
 			context.runOnClient(mc -> SecretsMod.testRoom("ice-silverfish-room", 300, 200));
@@ -135,6 +139,8 @@ public final class SecretsShots implements FabricClientGameTest {
 			world.getServer().runCommand("/kill @e[type=silverfish]");
 
 			// Water Board: the first of the four boards with the first three doors shut. Four levers are set first, then the water, then two more by the clock
+			world.getServer().runCommand("/forceload add 400 192 431 239");
+			context.waitTicks(30);
 			for (String c : new String[]{"fill 405 60 203 425 60 222 stone", "setblock 415 59 205 stone", "setblock 415 60 205 lever[face=floor,facing=north]",
 				"setblock 420 61 210 lever[face=floor,facing=north]", "setblock 420 61 215 lever[face=floor,facing=north]", "setblock 420 61 220 lever[face=floor,facing=north]",
 				"setblock 410 61 220 lever[face=floor,facing=north]", "setblock 410 61 215 lever[face=floor,facing=north]", "setblock 410 61 210 lever[face=floor,facing=north]",
