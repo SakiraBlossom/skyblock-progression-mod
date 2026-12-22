@@ -26,6 +26,8 @@ public final class Config {
 	public int plateSize = 1;
 	/** How close the round map looks: 0 all rooms found, 1 closer and 2 closest (then the picture follows you). */
 	public int mapZoom = 0;
+	/** The round map turns so that the way you look is up. */
+	public boolean mapTurn = true;
 	/** Notes for the three experiments of the Experimentation Table. Off until you switch it on. */
 	public boolean experiments = false;
 	/** Hypixel's own list at the right edge. Its place, coins and objective are in our box. */

@@ -54,6 +54,8 @@ public final class SettingsScreen extends Screen {
 					"Shows the map Hypixel gives you in every run (the one in your last hotbar slot) under your bars, with your head and your team's heads on it. Round: on a round plate that always shows every room found so far. Square: just as Hypixel draws it.");
 				cell(() -> "Size: " + Dungeon.SIZE_NAMES[Math.clamp(c.plateSize, 0, 3)], () -> c.plateSize = (Math.clamp(c.plateSize, 0, 3) + 1) % 4, "How big the dungeon map is on your screen. When a big map leaves no room under it, your team stands to the left of it.");
 				cell(() -> "Zoom: " + Dungeon.ZOOM_NAMES[Math.clamp(c.mapZoom, 0, 2)], () -> c.mapZoom = (Math.clamp(c.mapZoom, 0, 2) + 1) % 3, "How close the round map looks. All rooms: every room found so far, as big as fits. Closer and Closest: bigger rooms; the picture then follows you, and teammates further away wait at the rim in their direction.");
+				cell(() -> "Turns: " + (c.mapTurn ? "With you" : "North up"), () -> c.mapTurn = !c.mapTurn, "With you: the round map turns, so the way you look is always up; a small red N on the rim shows north. North up: the map stays still.");
+				cell(() -> "Secrets: " + (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-secrets") ? "Add-on" : "No add-on"), () -> { }, "The Secrets add-on is a separate file. When it is installed, type /secrets to switch it off or on.");
 			}
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
@@ -69,8 +71,6 @@ public final class SettingsScreen extends Screen {
 	/** A few words under the buttons of a section that has room for them. */
 	private String[] note() {
 		return switch (tab) {
-			case DUNGEONS -> net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-secrets")
-				? new String[]{"Secrets add-on: installed.", "Type /secrets to switch it off or on."} : new String[]{"Secrets add-on: not installed."};
 			case EXTRAS -> new String[]{"These only show things. They never click.", "Hypixel gives no guarantee for any mod."};
 			default -> new String[0];
 		};
@@ -108,7 +108,7 @@ public final class SettingsScreen extends Screen {
 		int n = Tab.values().length, tw = (W - 24 - (n - 1) * 4) / n, tx = left + 12 + tab.ordinal() * (tw + 4);
 		g.fill(tx + 4, top + TABS_Y + 19, tx + tw - 4, top + TABS_Y + 21, k.accent);
 		String[] note = note();
-		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + (tab == Tab.DUNGEONS ? 49 : 30) + i * 11, k.soft, k.dark);
+		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + 30 + i * 11, k.soft, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }

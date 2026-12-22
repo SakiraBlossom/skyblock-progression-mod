@@ -191,6 +191,14 @@ public final class HudShots implements FabricClientGameTest {
 			if (!heads) throw new AssertionError("The heads on the map are wrong: " + spots);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
+			// the round map turns with you: looking north-west (yaw 135) turns it 45 degrees, so north-west is up
+			world.getServer().runCommand("/tp @a[limit=1] ~ ~ ~ 135 0"); context.waitTicks(12);
+			int turned = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTurn());
+			if (Math.abs(turned - 45) > 1) throw new AssertionError("Looking north-west should turn the map 45 degrees, but it is " + turned);
+			context.takeScreenshot("9-run-0-turned");
+			context.runOnClient(mc -> GuiMod.config().mapTurn = false); context.waitTicks(6);
+			if (context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTurn()) != 0) throw new AssertionError("With North up the map must not turn");
+			context.takeScreenshot("9-run-0-north-up"); context.runOnClient(mc -> GuiMod.config().mapTurn = true);
 			context.runOnClient(mc -> GuiMod.config().mapZoom = 2); context.waitTicks(30); context.takeScreenshot("9-run-0-closest"); context.runOnClient(mc -> GuiMod.config().mapZoom = 1); context.waitTicks(30); context.takeScreenshot("9-run-0-closer"); context.runOnClient(mc -> GuiMod.config().mapZoom = 0);
 			context.runOnClient(mc -> GuiMod.config().plateSize = 3); context.waitTicks(30); context.takeScreenshot("9-run-0-huge"); context.runOnClient(mc -> GuiMod.config().plateSize = 1); context.waitTicks(30);
 			world.getServer().runCommand("/bossbar set test:friend name \"\u00A7c\u00A7lThe Watcher\""); context.waitTicks(40); context.takeScreenshot("9-run-1-watcher");
