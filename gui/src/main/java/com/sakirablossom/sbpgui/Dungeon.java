@@ -323,7 +323,7 @@ public final class Dungeon {
 	private static final float[] SIZES = {.8f, 1f, 1.3f, 1.65f};
 
 	/** Returns the y under the map. */
-	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y, int room) {
+	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y, int space) {
 		MapItemSavedData d = data(mc);
 		if (d == null || picture == null || !drawn) return y;
 		int s = (int) mc.getWindow().getGuiScale(), n = Math.max(1, Math.round(s * .66f));
@@ -335,7 +335,7 @@ public final class Dungeon {
 		View w;
 		if (GuiMod.config().roundMap) {
 			// as big as you chose, but never over the box at the bottom of the screen
-			int across = Math.max(96, Math.min(Math.min(1024, room * s), Math.round(128 * n * 1.17f * big))) & ~1, size = (int) Math.ceil(across / (float) s), x = right - size;
+			int across = Math.max(96, Math.min(Math.min(1024, space * s), Math.round(128 * n * 1.17f * big))) & ~1, size = (int) Math.ceil(across / (float) s), x = right - size;
 			// All rooms: the middle of everything found, as close as still shows all of it. Closer and Closest: about five or three rooms across, and the picture follows you.
 			float lookX = midX, lookY = midY, zoom = (across / 2f - 4) / reach;
 			int near = GuiMod.config().mapZoom;
@@ -358,7 +358,7 @@ public final class Dungeon {
 			float mid = across / 2f / s;
 			w = new View(x + mid - seeX * zoom / s, y + mid - seeY * zoom / s, zoom / s, size, true, x + mid, y + mid, (across / 2f - 4) / s);
 		} else {
-			n = Math.max(1, Math.min(Math.round(n * big), room * s / 128));
+			n = Math.max(1, Math.min(Math.round(n * big), space * s / 128));
 			int size = (int) Math.ceil(128f * n / s), x = right - size;
 			g.fill(x - 2, y - 2, right + 2, y + size + 2, 0x70120D18);
 			g.outline(x - 3, y - 3, size + 6, size + 6, 0xB0000000 | k.soft & 0xFFFFFF);
