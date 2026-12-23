@@ -14,6 +14,10 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.ScoreHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,7 +41,11 @@ public final class ChartMod implements ClientModInitializer {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.open", InputConstants.KEY_J, keys));
 		KeyMapping map = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map", InputConstants.KEY_M, keys));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			while (map.consumeClick()) { theme(); progress().refresh(); mc.gui.setScreen(new MapScreen(null, "")); Sounds.open(); }
+			while (map.consumeClick()) {
+				// In a dungeon the only map is the dungeon's own: the GUI mod shows it big in the middle of the screen, if it is installed.
+				if (inDungeon(mc)) { for (Runnable big : FabricLoader.getInstance().getEntrypoints("skyblock-progression:dungeon-map", Runnable.class)) big.run(); continue; }
+				theme(); progress().refresh(); mc.gui.setScreen(new MapScreen(null, "")); Sounds.open();
+			}
 			while (key.consumeClick()) openSoon = true;
 			if (openSoon) { openSoon = false; open(); }
 			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
@@ -45,6 +53,21 @@ public final class ChartMod implements ClientModInitializer {
 		});
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })));
+	}
+
+	/** Are you in a dungeon run? Hypixel's sidebar says "The Catacombs" then. */
+	private static boolean inDungeon(Minecraft mc) {
+		if (mc.level == null) return false;
+		var sb = mc.level.getScoreboard();
+		Objective obj = sb.getDisplayObjective(DisplaySlot.SIDEBAR);
+		if (obj == null) return false;
+		for (ScoreHolder h : sb.getTrackedPlayers()) {
+			if (!sb.listPlayerScores(h).containsKey(obj)) continue;
+			PlayerTeam team = sb.getPlayersTeam(h.getScoreboardName());
+			String t = team == null ? h.getScoreboardName() : team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString();
+			if (t.replaceAll("\u00A7.", "").contains("The Catacombs")) return true;
+		}
+		return false;
 	}
 
 	/** The tracker may have found new steps while you play. A new rank gets a sound and a line in your own chat. */

@@ -487,12 +487,21 @@ public final class Dungeon {
 	/** Where the map is on the screen right now: left, top and how wide and high it is; null while no map is shown. Markers at the edge of the screen keep out of it. */
 	static int[] mapBox() { return System.currentTimeMillis() - boxAt < 300 ? new int[]{boxX, boxY, boxSize} : null; }
 
-	/** Returns the y under the map. */
-	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y, int space) {
+	private static boolean bigMap;
+	/**
+	 * The key for the map (M, it belongs to the chart mod) was pressed in a dungeon: the dungeon map is shown big in the middle of the
+	 * screen, and put away again at the next press. You can keep walking while it is up.
+	 */
+	public static void toggleBig() { bigMap = !bigMap; }
+	/** For the tests. */
+	public static boolean testBig() { return bigMap; }
+
+	/** Returns the y under the map. large: as big as the space allows, and always with every room found so far. */
+	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y, int space, boolean large) {
 		MapItemSavedData d = data(mc);
 		if (d == null || picture == null || !drawn) return y;
 		int s = (int) mc.getWindow().getGuiScale(), n = Math.max(1, Math.round(s * .66f));
-		float big = SIZES[Math.clamp(GuiMod.config().plateSize, 0, SIZES.length - 1)];
+		float big = large ? 50f : SIZES[Math.clamp(GuiMod.config().plateSize, 0, SIZES.length - 1)];
 		long now = System.nanoTime();
 		float dt = Math.clamp((now - lastDraw) / 1e9f, 0f, .1f);
 		lastDraw = now;
@@ -508,7 +517,7 @@ public final class Dungeon {
 			// All rooms: the middle of everything found, as close as still shows all of it. The closer steps show a few rooms around you, and the picture follows you.
 			int band = rim(across);
 			float inner = across / 2f - band - spike(across), lookX = midX, lookY = midY, zoom = inner / reach;
-			int near = Math.clamp(GuiMod.config().mapNear, 0, ROOMS_ACROSS.length - 1);
+			int near = large ? 0 : Math.clamp(GuiMod.config().mapNear, 0, ROOMS_ACROSS.length - 1);
 			float want = near == 0 ? 0 : across / (ROOMS_ACROSS[near] * (roomPx > 0 ? roomPx + 4 : 20));
 			if (want > zoom) {
 				float[] at = self(mc, d);
@@ -704,10 +713,15 @@ public final class Dungeon {
 	static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		Config c = GuiMod.config();
+		if (mc.player == null || !Side.dungeon) bigMap = false;
 		if (mc.player == null || !Side.dungeon || mc.gui.screen() instanceof SbScreen<?>) return;
 		int right = g.guiWidth() - 8, y = c.style.hearts() ? 54 : 68, low = g.guiHeight() - 60;
-		if (c.dungeonMap && !BossBars.fighting) {
-			int top = y, under = map(g, mc, right, y, g.guiHeight() - 46 - y);
+		if (bigMap) {                                                        // the big map in the middle takes the place of the small one
+			int side = Math.min(g.guiWidth(), g.guiHeight()) - 40;
+			g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x66000000);
+			map(g, mc, (g.guiWidth() + side) / 2, (g.guiHeight() - side) / 2, side, true);
+		} else if (c.dungeonMap && !BossBars.fighting) {
+			int top = y, under = map(g, mc, right, y, g.guiHeight() - 46 - y, false);
 			// A big map leaves no room under it: then your team and the run stand to the left of it instead.
 			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + puzzles.size());
 			if (under > top && c.dungeonInfo && under + lines > low) { right -= under - top - 7 + 8; y = top + 2; } else y = under;

@@ -242,6 +242,12 @@ public final class HudShots implements FabricClientGameTest {
 			if (!signs.equals("125???GGLLX")) throw new AssertionError("With the secrets left in six rooms the map should show 1, 2, 5, two green checks and the cross, but it shows " + signs);
 			System.out.println("MAP pictures " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testPictures()));
 			context.takeScreenshot("9-map-secrets-stone");
+			// the key for the map, pressed in a dungeon: the dungeon map, big, in the middle; pressed again: put away
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.toggleBig()); context.waitTicks(30);
+			context.takeScreenshot("9-map-big");
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testBig())) throw new AssertionError("The big dungeon map should be up");
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).equals(signs)) throw new AssertionError("The big map lost the signs");
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.toggleBig()); context.waitTicks(20);
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink");
 			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink-close");
 			context.runOnClient(mc -> { GuiMod.config().mapLook = 0; com.sakirablossom.sbpgui.Dungeon.testLabels(null); }); context.waitTicks(30); context.takeScreenshot("9-map-secrets-stone-close-none");
