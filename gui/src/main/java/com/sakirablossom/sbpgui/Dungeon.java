@@ -70,7 +70,7 @@ public final class Dungeon {
 	static void read(Minecraft mc) {
 		if (mc.getConnection() == null || mc.player == null) return;
 		MapItemSavedData d = data(mc);
-		if (d != null) { paint(d); anchor(mc, d); note(mc, d); }
+		if (d != null) { paint(d); anchor(mc, d); doors(mc, d); note(mc, d); }
 		if (frozen) return;
 		List<PlayerInfo> all = new ArrayList<>(mc.getConnection().getListedOnlinePlayers());
 		all.sort(Comparator.comparing((PlayerInfo p) -> p.getTeam() == null ? "" : p.getTeam().getName()).thenComparing(p -> p.getProfile().name(), String.CASE_INSENSITIVE_ORDER));      // the order you see them in
@@ -159,7 +159,7 @@ public final class Dungeon {
 		try {
 			StringBuilder b = new StringBuilder("Skyblock Progression GUI: Hypixel's dungeon map as the mod read it. Color numbers as two letters each, 128 in a row.\n");
 			b.append("rooms are ").append(roomPx).append(" wide, their grid starts at ").append(phaseX).append(' ').append(phaseY).append("; lined up with the world: ").append(exact())
-				.append(" (").append(originX).append(' ').append(originY).append(", ").append(votes).append(" votes); blood door open: ").append(bloodOpen).append('\n');
+				.append(" (").append(originX).append(' ').append(originY).append(", ").append(votes).append(" votes); blood door open: ").append(bloodOpen).append("; wither doors seen open: ").append(OPEN_DOORS.size()).append('\n');
 			b.append("you stand at ").append(Math.round(mc.player.getX() * 10) / 10.0).append(' ').append(Math.round(mc.player.getZ() * 10) / 10.0).append(", looking ").append(Math.round(mc.player.getYRot())).append('\n');
 			for (MapDecoration m : d.getDecorations()) b.append(m.type().value().equals(MapDecorationTypes.FRAME.value()) ? "your mark " : "a mark ").append(m.x()).append(' ').append(m.y()).append(' ').append(m.rot()).append('\n');
 			for (int y = 0; y < 128; y++) {
@@ -176,6 +176,34 @@ public final class Dungeon {
 	private static int[] palette;
 	/** Hypixel said in chat that the blood door is open. */
 	private static boolean bloodOpen = false;
+	/**
+	 * The wither doors that are open, each by its place on the map. Hypixel's map keeps a wither door black after it was opened, so the
+	 * world itself is asked: a locked wither door is a wall of coal blocks in the doorway, an open one is gone.
+	 */
+	private static final Set<Long> OPEN_DOORS = new HashSet<>();
+	private static long doorsLooked;
+	/** For the tests: look at the world for doors although the test world is no dungeon. */
+	public static boolean testDoorCheck;
+
+	/** Once a second: every black door on the map whose doorway is loaded and holds no coal block is open from now on, and the map is drawn again without its lock. */
+	private static void doors(Minecraft mc, MapItemSavedData d) {
+		long now = System.currentTimeMillis();
+		if (now - doorsLooked < 1000 || !exact() || mc.level == null || GuiMod.pretend && !testDoorCheck) return;
+		doorsLooked = now;
+		int size = roomPx, pitch = size + 4;
+		for (int y = phaseY; y + size <= 128; y += pitch) for (int x = phaseX; x + size <= 128; x += pitch) for (int dir = 0; dir < 2; dir++) {
+			int mx = dir == 0 ? x + size + 1 : x + size / 2, my = dir == 0 ? y + size / 2 : y + size + 1;
+			if (mx >= 128 || my >= 128 || (d.colors[mx + my * 128] & 255) != MapArt.WITHER) continue;
+			long key = (long) mx << 32 | my;
+			if (OPEN_DOORS.contains(key)) continue;
+			// rooms are 32 blocks apart; the doorway is the one row of blocks between two rooms, in the middle of their side
+			int i = Math.floorDiv(x - originX, pitch), j = Math.floorDiv(y - originY, pitch), wx = dir == 0 ? i * 32 + 23 : i * 32 + 7, wz = dir == 0 ? j * 32 + 7 : j * 32 + 23;
+			if (!mc.level.hasChunk(wx >> 4, wz >> 4)) continue;
+			boolean coal = false;
+			for (int wy = 68; wy <= 73; wy++) for (int o = -1; o <= 1; o++) if (mc.level.getBlockState(new net.minecraft.core.BlockPos(dir == 0 ? wx : wx + o, wy, dir == 0 ? wz + o : wz)).is(net.minecraft.world.level.block.Blocks.COAL_BLOCK)) coal = true;
+			if (!coal) { OPEN_DOORS.add(key); stamp = 0; }
+		}
+	}
 
 	/**
 	 * Makes the picture of the map, only when Hypixel's has changed: drawn again by us in four times the detail (rooms, doors,
@@ -184,9 +212,18 @@ public final class Dungeon {
 	private static void paint(MapItemSavedData d) {
 		if (roomPx == 0) grid(d.colors);
 		int look = GuiMod.config().mapLook;
-		int h = java.util.Objects.hash(Arrays.hashCode(d.colors), roomPx, phaseX, phaseY, look);
+		int h = java.util.Objects.hash(Arrays.hashCode(d.colors), roomPx, phaseX, phaseY, look, OPEN_DOORS.size());
 		if (h == stamp && picture != null) return;
 		stamp = h;
+		// an open wither door is an ordinary doorway: on the copy the map is drawn from, its black becomes the color of a plain door
+		byte[] colors = d.colors;
+		if (!OPEN_DOORS.isEmpty()) {
+			colors = colors.clone();
+			for (long k : OPEN_DOORS) {
+				int mx = (int) (k >> 32), my = (int) k;
+				for (int y = Math.max(0, my - 4); y <= Math.min(127, my + 4); y++) for (int x = Math.max(0, mx - 4); x <= Math.min(127, mx + 4); x++) if ((colors[x + y * 128] & 255) == MapArt.WITHER) colors[x + y * 128] = (byte) MapArt.ROOM;
+			}
+		}
 		if (picture == null) { picture = new DynamicTexture(() -> "Skyblock Progression dungeon map", MapArt.S, MapArt.S, true); Minecraft.getInstance().getTextureManager().register(MAP, picture); }
 		NativeImage px = picture.getPixels();
 		if (px == null) return;
@@ -195,7 +232,7 @@ public final class Dungeon {
 			for (int i = 0; i < 256; i++) { int m = MapColor.getColorFromPackedId(i); palette[i] = m >>> 24 != 0 ? m | 0xFF000000 : 0; }
 		}
 		boolean ours = false;
-		try { ours = (look == MapArt.STONE || look == MapArt.INK) && roomPx > 0 && ART.draw(d.colors, roomPx, phaseX, phaseY, look); }
+		try { ours = (look == MapArt.STONE || look == MapArt.INK) && roomPx > 0 && ART.draw(colors, roomPx, phaseX, phaseY, look); }
 		catch (RuntimeException e) { GuiMod.LOG.warn("Couldn't draw the dungeon map again, showing Hypixel's picture", e); }
 		signs = ours ? List.copyOf(ART.marks) : List.of();
 		for (int y = 0; y < MapArt.S; y++) for (int x = 0; x < MapArt.S; x++)
@@ -325,7 +362,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = false; }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = false; OPEN_DOORS.clear(); }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {

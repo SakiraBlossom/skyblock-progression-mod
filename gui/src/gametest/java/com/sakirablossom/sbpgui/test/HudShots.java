@@ -251,6 +251,14 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink");
 			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink-close");
 			context.runOnClient(mc -> { GuiMod.config().mapLook = 0; com.sakirablossom.sbpgui.Dungeon.testLabels(null); }); context.waitTicks(30); context.takeScreenshot("9-map-secrets-stone-close-none");
+			// a wither door that is open stays black on Hypixel's map. The world is asked: here no doorway holds coal blocks, so the locks go away
+			String locked = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorCheck = true); context.waitTicks(50);
+			String unlocked = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
+			System.out.println("DOORS " + locked + " -> " + unlocked);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorCheck = false);
+			if (!locked.contains("L") || unlocked.contains("L")) throw new AssertionError("Open wither doors should lose their lock: " + locked + " -> " + unlocked);
+			context.takeScreenshot("9-map-doors-open");
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
 			// the round map turns with you: looking north-west (yaw 135) turns it 45 degrees, so north-west is up

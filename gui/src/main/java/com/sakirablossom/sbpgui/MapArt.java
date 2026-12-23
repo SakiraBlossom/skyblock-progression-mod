@@ -112,7 +112,7 @@ final class MapArt {
 				} else if (mid != 0 && (a != 0 || b != 0)) {
 					char kind = mid == WITHER ? 'L' : mid == BLOOD ? 'B' : mid == UNKNOWN || a == UNKNOWN || b == UNKNOWN || a == 0 || b == 0 ? 'U' : 'N';
 					int cx = (dir == 0 ? gx + 2 : x + size / 2) * K, cy = (dir == 0 ? y + size / 2 : gy + 2) * K;
-					int thickness = look == STONE ? 20 : 10, along = 2 * K + 5, across = thickness / 2;
+					int thickness = look == STONE ? 24 : 10, along = 2 * K + 5, across = thickness / 2;
 					doors.add(dir == 0 ? new int[]{cx - along, cy - across, cx + along, cy - across + thickness, kind, mid, 1, a, b} : new int[]{cx - across, cy - along, cx - across + thickness, cy + along, kind, mid, 0, a, b});
 					if (kind == 'L' || kind == 'B') marks.add(new Mark(cx / (float) K, cy / (float) K, kind, -1));
 				}
@@ -239,11 +239,15 @@ final class MapArt {
 		for (int y = Math.max(0, d[1]); y < Math.min(S, d[3]); y++) for (int x = Math.max(0, d[0]); x < Math.min(S, d[2]); x++) {
 			int a = wide ? y - d[1] : x - d[0], side = Math.min(a, th - 1 - a), run = wide ? x - d[0] : y - d[1], col;
 			boolean dash = run / 3 % 2 == 0;
-			if (look == STONE) {                                       // a doorway through the wall: stone floor, dark jambs; a locked one is a gate of bars; one to an unseen room is dim and dotted
+			if (look == STONE) {                                       // a doorway through the wall: the rooms' own brick floor between two low walls; a locked one is a gate of bars; one to an unseen room is dim and dotted
 				if (kind == 'U') col = side < 2 ? (dash ? 0xFFA9A9B8 : 0x8023232C) : 0x8023232C;
 				else if (side < 2) col = shade(tint(ROOM), -.62f);
 				else if (gate) col = run % 4 < 2 ? bar : iron;
-				else col = run == 4 || run == len - 5 ? shade(floor, -.28f) : side == 2 && a < th / 2 ? shade(floor, .2f) : floor;
+				else {                                                  // the same stone as the rooms: their brick floor runs straight through, between walls lit like theirs
+					int fill = tint(ROOM);
+					boolean joint = y % 16 == 3 || (y / 16 % 2 == 0 ? x % 16 == 3 : x % 16 == 11);
+					col = side < 4 ? (a < th / 2 ? shade(fill, .34f) : shade(fill, -.34f)) : joint ? shade(fill, -.15f) : fill;
+				}
 			} else {                                                   // a corridor as two ink lines on paper; a locked one is scribbled over (red wash for the blood door); one to an unseen room is only pencil dashes
 				if (kind == 'U') { if (side < 2 && run / 4 % 2 == 0) argb[x + y * S] = 0xFFA79C88; continue; }
 				float edge = 1.4f + drift(x + 13, y + 57, 7) * 1.2f;
