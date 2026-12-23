@@ -91,6 +91,11 @@ public final class SecretsShots implements FabricClientGameTest {
 			System.out.println("SECRETS shown " + shown);
 			if (!shown.equals("Trinity  \u00B7  0/4 secrets | 4")) throw new AssertionError("Before a secret is found the list should say 0/4 and the map 4 (left), but it says: " + shown);
 			context.takeScreenshot("0-room");
+			// the GUI mod puts a marker on every secret of the room
+			String finders = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + finders);
+			java.util.regex.Matcher marked = java.util.regex.Pattern.compile("\\| secrets (\\d+) \\|").matcher(finders);
+			if (!marked.find() || Integer.parseInt(marked.group(1)) < 4) throw new AssertionError("Every open secret of the room gets a marker, at least the four that count, but: " + finders);
 
 			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,000/2,000\u2764     \u00A771/4 Secrets"), true));
 			context.waitTicks(15);

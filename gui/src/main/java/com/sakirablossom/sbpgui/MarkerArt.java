@@ -10,6 +10,7 @@ import java.util.List;
  * The shy animals have their own faces (a leaf with eyes, a turtle, an axolotl, a box in the sun, a blue bird), and so have the ruby veilshroom and the honey hive.
  * A check mark stands for the right answer of the Quiz and a lever for the levers of the Water Board.
  * For mining there is a helmet in the color of each kind of corpse and an end stone with sparks for an ender node; the Safari adds a box that peeks out of the floor and a star for a sparkling critter.
+ * The secrets of a dungeon room have one each: a pouch for an item, a bat, a wither face, a bomb for a wall to blow up, a doorway for a way in, a pickaxe, a ring for a teleport, a pearl, a crown, a key and a winged heart for a fairy soul (a chest and a lever use the pictures above).
  * <p>
  * The same picture can be shown in two looks: on a dark plate with an arrow under it (pin), or on its own with a dark edge and a
  * small arrow (picture).
@@ -22,14 +23,16 @@ final class MarkerArt {
 
 	static final int BLAZE = 0, BLAZE_AFTER = 1, MUSHROOM = 2, BUG = 3, LILAC = 4, LUMIE = 5, CHEST = 6, MOVE = 7, EGG_BREAKFAST = 8, EGG_LUNCH = 9, EGG_DINNER = 10, PAD = 11, BUTTON = 12,
 		HIDEONLEAF = 13, SHELLWISE = 14, CORALOT = 15, HIDEONSUN = 16, BLUEJAY = 17, VEILSHROOM = 18, HIVE = 19, ANSWER = 20, LEVER = 21,
-		CORPSE_LAPIS = 22, CORPSE_UMBER = 23, CORPSE_TUNGSTEN = 24, CORPSE_VANGUARD = 25, ENDNODE = 26, HIDEONFLOOR = 27, SPARKLE = 28, KINDS = 29;
+		CORPSE_LAPIS = 22, CORPSE_UMBER = 23, CORPSE_TUNGSTEN = 24, CORPSE_VANGUARD = 25, ENDNODE = 26, HIDEONFLOOR = 27, SPARKLE = 28,
+		SECRET_ITEM = 29, SECRET_BAT = 30, SECRET_WITHER = 31, SECRET_BOOM = 32, SECRET_ENTRANCE = 33, SECRET_STONK = 34, SECRET_AOTV = 35, SECRET_PEARL = 36, SECRET_PRINCE = 37, SECRET_KEY = 38, SECRET_FAIRY = 39, KINDS = 40;
 	static final int PIN = 0, PICTURE = 1, LOOKS = 2;
 	static final String[] LOOK_NAMES = {"Pin", "Picture"};
 	static final int W = 13;
 	/** The color of each kind's frame and arrow. */
 	static final int[] FRAME = {0xFF57E05A, 0xFFE9E6F0, 0xFFFFE14A, 0xFF7CF0A0, 0xFFE08CFF, 0xFF5CE1E6, 0xFF57E05A, 0xFF57E05A, 0xFFFFB02E, 0xFF4C8DFF, 0xFF4FCB5E, 0xFF57E05A, 0xFFFF7A3D,
 		0xFF9BE07A, 0xFF5FD08A, 0xFFFF7EB0, 0xFFFFC531, 0xFF5AA8FF, 0xFFFF5C8A, 0xFFF4B63A, 0xFF57E05A, 0xFF4FC3FF,
-		0xFF5C8CFF, 0xFFE89A3C, 0xFFB9BEC8, 0xFF3FD6D0, 0xFFC06BFF, 0xFF6BD06B, 0xFFFFF1B8};
+		0xFF5C8CFF, 0xFFE89A3C, 0xFFB9BEC8, 0xFF3FD6D0, 0xFFC06BFF, 0xFF6BD06B, 0xFFFFF1B8,
+		0xFFFFFFFF, 0xFF6FD8F2, 0xFFC79BFF, 0xFFFF5A4F, 0xFFFFB45C, 0xFF9FB4C8, 0xFFB06BFF, 0xFF2FC6A8, 0xFFFFD75A, 0xFFFFE96B, 0xFFFF8FD0};
 
 	/** The pin. F: the frame in the kind's color. D: the dark plate. d: the dark edge of the arrow. */
 	private static final String[] PIN_ROWS = {
@@ -68,8 +71,19 @@ final class MarkerArt {
 		{"..hhhhh..", ".hlllllh.", "hllllllld", "hlldddlld", "hld...dld", "hd.....dd", "hd.....dd", ".d.....d.", "........."},
 		{"p...p...p", ".eeeeeee.", ".elleeke.", ".eleeeee.", "pekeelee.", ".eeeeeee.", ".eeekeee.", ".eeeeeee.", "p...p...p"},
 		{".........", "..ggggg..", ".gglllgg.", ".ggggggg.", ".dwkdwkd.", ".ggggggg.", ".ggggggg.", "ttttttttt", "t.t.t.t.t"},
-		{"....w....", "....w....", "...wyw...", "..wyyyw..", "wwyyyyyww", "..wyyyw..", "...wyw...", "....w....", "....w...."}};
-	private static final String[] LETTERS = {"aber", "aber", "awcsg", "ofek", "glkpqt", "cky", "tbgy", "oh", "ehz", "ehz", "ehz", "skgw", "dlgskw", "glwkt", "dslgk", "plmkw", "oywkds", "blwkydt", "rpvs", "ydko", "gd", "rkwsd", "hld", "hld", "hld", "hld", "elkp", "gldwkt", "wy"};
+		{"....w....", "....w....", "...wyw...", "..wyyyw..", "wwyyyyyww", "..wyyyw..", "...wyw...", "....w....", "....w...."},
+		{"...ttt...", "....t....", "...bbb...", "..blbbb..", ".blbbbbb.", ".bbbbbbb.", ".bbbbbbd.", "..bbbbd..", "...ddd..."},
+		{"..e...e..", "w.bbbbb.w", "wwbkbkbww", "wwbbbbbww", "w.wbbbw.w", "...wbw...", ".........", ".........", "........."},
+		{".kkkkkkk.", "kkkkkkkkk", "kwwkkkwwk", "kwwkkkwwk", "kkkkkkkkk", "kkkwwwkkk", ".kwkwkwk.", ".kkkkkkk.", "........."},
+		{"....f....", "...ff....", "..rrrrr..", ".rrrrrrr.", ".wwwwwww.", ".wkwkwkw.", ".wwwwwww.", ".rrrrrrr.", "..rrrrr.."},
+		{"..sssss..", ".sssssss.", ".ssdddss.", ".sddddds.", ".sddddds.", ".sddddds.", ".sddddds.", ".sddddds.", "ggggggggg"},
+		{".ppppp...", "p....pp..", ".....spp.", "....s..p.", "...s...p.", "..s......", ".s.......", "s........", "........."},
+		{"..ppppp..", ".p.....p.", "p..lll..p", "p.l...l.p", "p.l.w.l.p", "p.l...l.p", "p..lll..p", ".p.....p.", "..ppppp.."},
+		{"...ttt...", "..tlltt..", ".tlltttd.", ".tltkktd.", ".ttkkktd.", ".tttkttd.", "..tttdd..", "...ddd...", "........."},
+		{".........", "y...y...y", "yy.yyy.yy", "yyyyyyyyy", "yryygyyby", "yyyyyyyyy", "ddddddddd", ".........", "........."},
+		{"..yyy....", ".y...y...", ".y...y...", "..yyy....", "...y.....", "...y.....", "...yy....", "...y.....", "...yy...."},
+		{".........", "ww.....ww", "www.h.www", "wwwhhhwww", ".wwhphww.", "..whhhw..", "...hhh...", "....h....", "........."}};
+	private static final String[] LETTERS = {"aber", "aber", "awcsg", "ofek", "glkpqt", "cky", "tbgy", "oh", "ehz", "ehz", "ehz", "skgw", "dlgskw", "glwkt", "dslgk", "plmkw", "oywkds", "blwkydt", "rpvs", "ydko", "gd", "rkwsd", "hld", "hld", "hld", "hld", "elkp", "gldwkt", "wy", "bldt", "ebwk", "kw", "rwkf", "sdg", "ps", "plw", "tlkd", "ydrgb", "y", "hpw"};
 	private static final int[][] COLORS = {
 		{0xFFF2B21D, 0xFFFFE272, 0xFF5A2A0C, 0xFFFF8A2A}, {0xFF9D98AB, 0xFFD9D5E4, 0xFF3A3644, 0xFF7F7A8E},
 		{0xFFE5484D, 0xFFFFF3A0, 0xFF9B2C30, 0xFFF1E4C3, 0xFFFFE14A},
@@ -82,7 +96,10 @@ final class MarkerArt {
 		{0xFF3F8CFF, 0xFFE6F1FF, 0xFFFFFFFF, 0xFF1B1622, 0xFFFFC531, 0xFF1F4FB8, 0xFF6B4A2A}, {0xFFD81E5B, 0xFFFF8FB3, 0xFFFFE3EC, 0xFFF1E4C3}, {0xFFF4B63A, 0xFFB9791C, 0xFF3A2408, 0xFFFFD86B},
 		{0xFF57E05A, 0xFF23803A}, {0xFFE5484D, 0xFF8E2A2E, 0xFFC9A26B, 0xFF9A9DA6, 0xFF4A4D55},
 		{0xFF8FB0FF, 0xFF3B6BE0, 0xFF1F3A8A}, {0xFFFFC27A, 0xFFD98A2B, 0xFF8A4F12}, {0xFFD5D8DE, 0xFF9AA0AA, 0xFF4A4D55}, {0xFFB5FFF8, 0xFF3FD6D0, 0xFF1C7C78},
-		{0xFFE3E3A1, 0xFFF6F6C9, 0xFFB9B97A, 0xFFC06BFF}, {0xFF4FA83D, 0xFF9BE07A, 0xFF1F3A1F, 0xFFFFFFFF, 0xFF1B1622, 0xFF7A5230}, {0xFFFFFFFF, 0xFFFFE96B}};
+		{0xFFE3E3A1, 0xFFF6F6C9, 0xFFB9B97A, 0xFFC06BFF}, {0xFF4FA83D, 0xFF9BE07A, 0xFF1F3A1F, 0xFFFFFFFF, 0xFF1B1622, 0xFF7A5230}, {0xFFFFFFFF, 0xFFFFE96B},
+		{0xFFC98A4B, 0xFFE8B77A, 0xFF8A5A2B, 0xFFE8D7A0}, {0xFF5A4A42, 0xFF6B5A50, 0xFF3A2E2A, 0xFFFFFFFF}, {0xFF2B2B33, 0xFFE6E6F0}, {0xFFD9382E, 0xFFF2F2F2, 0xFF2B2B33, 0xFFFFC531},
+		{0xFF9A9DA6, 0xFF1B1622, 0xFF6B6E78}, {0xFF6FD8F2, 0xFF8A6A3E}, {0xFF8A3FE0, 0xFFC79BFF, 0xFFFFFFFF}, {0xFF2FC6A8, 0xFFA8F5E0, 0xFF0E4A40, 0xFF1B8A76},
+		{0xFFFFD75A, 0xFFB8891C, 0xFFE5484D, 0xFF57E05A, 0xFF4C8DFF}, {0xFFFFE96B}, {0xFFFF8FD0, 0xFFFFD6EC, 0xFFE6F1FF}};
 	private static final int DARK = 0xF21B1622, EDGE = 0xFF17121C;
 
 	/** The color of one dot of a kind's own picture (9 by 9), or 0 where it is empty. */

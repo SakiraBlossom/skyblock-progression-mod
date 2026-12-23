@@ -419,6 +419,8 @@ public final class SecretsMod implements ClientModInitializer {
 		return switch (kind) { case "chest" -> 0xFF7CE36A; case "item" -> 0xFFFFFFFF; case "wither" -> 0xFFC79BFF; case "bat" -> 0xFF6FD8F2; default -> 0xFFFFB45C; };
 	}
 	private static String label(Secret s) { int i = s.name().indexOf(" - "); return i < 0 ? s.name() : s.name().substring(i + 3); }
+	/** "2 - Lever" belongs to "2 - Chest": the number in front of a secret's name, or nothing. */
+	private static String number(Secret s) { int i = s.name().indexOf(" - "); return i > 0 && i <= 2 && s.name().substring(0, i).chars().allMatch(Character::isDigit) ? s.name().substring(0, i) : ""; }
 
 	private static void publish(Minecraft mc) {
 		Room r = current;
@@ -431,12 +433,13 @@ public final class SecretsMod implements ClientModInitializer {
 			List<Mark> open = new ArrayList<>();
 			for (Mark m : r.marks) if (!m.done) open.add(m);
 			open.sort(Comparator.comparingDouble(m -> m.far(x, y, z)));
-			for (Mark m : open) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret)});
-			int all = r.all(), got = r.got();
-			lines.add(new Object[]{r.plan.name() + "  \u00B7  " + (all == 0 ? "no secrets" : got + "/" + all + " secrets"), got >= all ? 0xFF8FE36A : 0xFFFFE9B8});
 			Mark near = null;
 			for (Mark m : open) if (m.counted()) { near = m; break; }
 			if (near == null && !open.isEmpty()) near = open.getFirst();
+			// for the GUI mod: where it is, its color and name; and for its markers the kind, the number in front of the name, and whether it is the nearest
+			for (Mark m : open) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret), m.secret.kind(), number(m.secret), m == near});
+			int all = r.all(), got = r.got();
+			lines.add(new Object[]{r.plan.name() + "  \u00B7  " + (all == 0 ? "no secrets" : got + "/" + all + " secrets"), got >= all ? 0xFF8FE36A : 0xFFFFE9B8});
 			if (near != null) {
 				double up = near.y + .5 - y;
 				lines.add(new Object[]{"Nearest: " + label(near.secret) + "  \u00B7  " + Math.round(near.far(x, y, z)) + " blocks" + (up > 2.5 ? ", up" : up < -2.5 ? ", down" : ""), color(near.secret.kind())});

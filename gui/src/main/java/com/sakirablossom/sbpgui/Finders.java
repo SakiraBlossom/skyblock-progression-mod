@@ -79,10 +79,11 @@ public final class Finders {
 	private Finders() {}
 
 	/** One find: the place its marker points at (the top of the thing), what kind of thing it is, the item to show for it (or none), and whether nothing stands in the way. */
-	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due) {
+	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due, boolean edge) {
 		Mark(Vec3 at, int kind) { this(at, kind, picture(kind), true); }
-		Mark(Vec3 at, int kind, ItemStack item, boolean seen) { this(at, kind, item, seen, "", 0, 0); }
-		Mark seen(boolean now) { return new Mark(at, kind, item, now, words, color, due); }
+		Mark(Vec3 at, int kind, ItemStack item, boolean seen) { this(at, kind, item, seen, "", 0, 0, true); }
+		Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due) { this(at, kind, item, seen, words, color, due, true); }
+		Mark seen(boolean now) { return new Mark(at, kind, item, now, words, color, due, edge); }
 	}
 	private static List<Mark> marks = List.of();
 	private static Vec3[] blazeLine;
@@ -153,7 +154,7 @@ public final class Finders {
 	public static void testForget() { java.util.Arrays.fill(PICTURES, null); remembered = true; }
 
 	/** Not more markers than this at once; the nearest ones win. */
-	private static final int MOST = 24;
+	private static final int MOST = 48;
 	/** How long a glitter counts: a glowing mushroom glitters again and again; an invisibug moves on. */
 	private static final long MUSHROOM_STAYS = 5000, BUG_STAYS = 3000;
 	/** "[Lv15] Blaze 12,000/12,000": the number after the slash is what the puzzle goes by. */
@@ -799,6 +800,33 @@ public final class Finders {
 		if (everywhere) g.setAlwaysOnTop();
 	}
 
+	// ---------- the secrets of the room, from an add-on that knows the rooms ----------
+
+	private static int secretMarks;
+	private static final Map<String, Integer> SECRET_KINDS = Map.ofEntries(Map.entry("chest", MarkerArt.CHEST), Map.entry("item", MarkerArt.SECRET_ITEM), Map.entry("bat", MarkerArt.SECRET_BAT),
+		Map.entry("wither", MarkerArt.SECRET_WITHER), Map.entry("lever", MarkerArt.LEVER), Map.entry("superboom", MarkerArt.SECRET_BOOM), Map.entry("entrance", MarkerArt.SECRET_ENTRANCE),
+		Map.entry("stonk", MarkerArt.SECRET_STONK), Map.entry("aotv", MarkerArt.SECRET_AOTV), Map.entry("pearl", MarkerArt.SECRET_PEARL), Map.entry("prince", MarkerArt.SECRET_PRINCE),
+		Map.entry("key", MarkerArt.SECRET_KEY), Map.entry("fairysoul", MarkerArt.SECRET_FAIRY));
+
+	/**
+	 * Every secret of the room you are in that is still open, as an add-on hands it over (Extras.marks: place, color, name, and from newer
+	 * add-ons its kind, its number and whether it is the nearest one). Each gets the marker of its kind; the number over it ties a lever
+	 * or a way in to its secret. So that the edge of the screen doesn't fill up, only the nearest secret is also shown there.
+	 */
+	private static void secrets(List<Mark> out) {
+		secretMarks = 0;
+		for (Object[] m : Extras.marks()) {
+			try {
+				String name = String.valueOf(m[4]).toLowerCase(java.util.Locale.ROOT).replace(" ", ""), kind = m.length > 5 ? String.valueOf(m[5]) : "";
+				Integer art = SECRET_KINDS.get(kind);
+				if (art == null) for (Map.Entry<String, Integer> e : SECRET_KINDS.entrySet()) if (name.contains(e.getKey())) art = e.getValue();
+				boolean edge = m.length > 7 ? Boolean.TRUE.equals(m[7]) : secretMarks == 0;
+				out.add(new Mark(new Vec3(num(m[0]), num(m[1]) + .45, num(m[2])), art == null ? MarkerArt.MOVE : art, null, true, m.length > 6 ? String.valueOf(m[6]) : "", 0xFFFFFFFF, 0, edge));
+				secretMarks++;
+			} catch (RuntimeException e) { /* a mark from another version of the add-on: leave it out */ }
+		}
+	}
+
 	// ---------- hints from an add-on, for the puzzles that need the room's plan ----------
 
 	private static volatile List<Object[]> hintLines = List.of();
@@ -871,6 +899,8 @@ public final class Finders {
 			for (Map.Entry<BlockPos, Integer> e : PLANTS.entrySet()) out.add(new Mark(top(mc, e.getKey()), e.getValue()));
 		} else PLANTS.clear();
 
+		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
+
 		Vec3 eye = mc.player.getEyePosition();
 		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
 		if (out.size() > MOST) out = new ArrayList<>(out.subList(0, MOST));
@@ -917,7 +947,7 @@ public final class Finders {
 				float size = to.lengthSqr() < 64 ? 1.5f : 1f;
 				marker(g, m, look, x, y - 2 + (float) Math.sin(time + m.at().x * .7 + m.at().z * .3) * 1.5f, size, false);
 				words(g, mc, m, x, y - 2 - MarkerArt.height(look) * size - 10);
-			} else {
+			} else if (m.edge()) {
 				// to the side it lies on: right and down on the screen
 				double sx = -(to.x * left.x() + to.y * left.y() + to.z * left.z()), sy = -(to.x * up.x() + to.y * up.y() + to.z * up.z()), len = Math.sqrt(sx * sx + sy * sy);
 				if (len < 1e-4) { sx = 0; sy = 1; len = 1; }
@@ -1039,6 +1069,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }
