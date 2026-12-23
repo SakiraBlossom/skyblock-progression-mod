@@ -477,10 +477,18 @@ public final class SecretsMod implements ClientModInitializer {
 	public static Object lines() { return linesOut; }
 	/** For the dungeon map of the GUI mod: x and y on Hypixel's map, the secrets still left in that room (a check mark at none), its color and the room's width. */
 	public static Object labels() { return labelsOut; }
+	/** One tick of the server's own clock has passed (see PingMixin). */
+	public static void serverTick() { Puzzles.serverTick(); }
 	/** For the puzzle helpers of the GUI mod: texts, markers and lines for the puzzle of the room you are in (see Puzzles). */
 	public static Object hints() { return hintsOut; }
 	/** For the tests: pretend to stand in this room, with its first corner at this place and not turned. A null room ends it. */
 	public static void testRoom(String room, int cx, int cz) { forcedRoom = room; forcedTurn = room == null ? null : turn(Dir.NW, cx, cz); Puzzles.reset(); hintsOut = List.of(); }
+	/** For the tests: the lines of text the puzzles hand over. */
+	public static String testTexts() {
+		StringBuilder all = new StringBuilder();
+		for (Object[] h : hintsOut) if ("text".equals(h[0])) all.append(all.isEmpty() ? "" : " / ").append(h[1]);
+		return all.toString();
+	}
 	/** For the tests: what the puzzles know, and how many texts, markers and lines they hand over. */
 	public static String testPuzzles() {
 		int texts = 0, marks = 0, lines = 0;

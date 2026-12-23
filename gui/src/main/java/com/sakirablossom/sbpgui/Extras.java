@@ -39,7 +39,7 @@ final class Extras {
 	static List<Object[]> labels() { if (testLabels != null) return testLabels; if (labels == null) labels = find("skyblock-progression:map-labels"); return get(labels); }
 	/**
 	 * Hints for a dungeon puzzle that only an add-on can work out, because it knows the room's plan. Each one starts with what it is:
-	 * "text", words, color: a line for the dungeon corner.
+	 * "text", words, color, a moment in milliseconds or 0: a line for the dungeon corner; "{t}" in the words becomes the time left until that moment.
 	 * "mark", x, y, z, kind ("answer" or "lever"), words, color, a moment in milliseconds: a marker in the world with the words over it; until that moment a countdown is shown in their place (0: no countdown).
 	 * "line", x, y, z, x, y, z, color, whether it ends in an arrow head: a line in the world.
 	 * They are only shown while the puzzle helpers are switched on.

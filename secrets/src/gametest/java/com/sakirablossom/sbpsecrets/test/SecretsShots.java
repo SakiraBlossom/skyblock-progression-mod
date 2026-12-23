@@ -165,6 +165,9 @@ public final class SecretsShots implements FabricClientGameTest {
 			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
 			System.out.println("PUZZLES " + puzzles);
 			context.takeScreenshot("5-water-board");
+			String lines = context.computeOnClient(mc -> SecretsMod.testTexts());
+			System.out.println("PUZZLES texts " + lines);
+			if (!lines.equals("Water: step 1, pull every lever marked PULL / Then 2 timed pulls: Emerald 7.9s, Quartz 10.0s")) throw new AssertionError("Before the water runs the text must name the step and the two pulls still to come, but: " + lines);
 			if (!puzzles.contains("| water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT |")) throw new AssertionError("Before the water runs, four levers are to be set and the water lever waits, but: " + puzzles);
 			for (String at : new String[]{"420 61 215", "420 61 220", "410 61 220", "410 61 210"}) world.getServer().runCommand("/setblock " + at + " lever[face=floor,facing=north,powered=true]");
 			context.waitTicks(15);
@@ -175,6 +178,9 @@ public final class SecretsShots implements FabricClientGameTest {
 			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
 			System.out.println("PUZZLES " + puzzles);
 			context.takeScreenshot("6-water-running");
+			lines = context.computeOnClient(mc -> SecretsMod.testTexts());
+			System.out.println("PUZZLES texts " + lines);
+			if (!lines.equals("Water: next Emerald lever in {t}  \u00B7  1 more after it")) throw new AssertionError("Once the water runs the text must name the next lever and how many follow, but: " + lines);
 			if (!puzzles.contains("| water running: quartz=PULL@10.0 emerald=PULL@7.9 |") || !puzzles.endsWith("1 texts 2 marks 0 lines")) throw new AssertionError("Once the water runs, two levers count down, but: " + puzzles);
 			world.getServer().runCommand("/fill 415 57 217 415 57 219 air");
 			context.waitTicks(15);

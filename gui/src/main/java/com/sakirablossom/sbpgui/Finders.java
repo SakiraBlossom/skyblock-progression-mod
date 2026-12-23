@@ -890,7 +890,11 @@ public final class Finders {
 		for (Object[] h : Extras.hints()) {
 			try {
 				switch (String.valueOf(h[0])) {
-					case "text" -> texts.add(new Object[]{String.valueOf(h[1]), (Integer) h[2]});
+					case "text" -> {
+						String words = String.valueOf(h[1]);
+						long left = h.length > 3 ? ((Number) h[3]).longValue() - System.currentTimeMillis() : 0;
+						texts.add(new Object[]{words.replace("{t}", left > 0 ? String.format(java.util.Locale.ROOT, "%.1fs", left / 1000.0) : "NOW"), (Integer) h[2]});
+					}
 					case "mark" -> out.add(new Mark(new Vec3(num(h[1]), num(h[2]), num(h[3])), "lever".equals(h[4]) ? MarkerArt.LEVER : MarkerArt.ANSWER, null, true, String.valueOf(h[5]), (Integer) h[6], ((Number) h[7]).longValue()));
 					case "line" -> {
 						Vec3 a = new Vec3(num(h[1]), num(h[2]), num(h[3])), b = new Vec3(num(h[4]), num(h[5]), num(h[6]));

@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * are switched on. Nothing is ever clicked, pulled or sent.
  * <p>
  * What it hands over, one entry each:
- * a line of text for the dungeon corner ("text", words, color),
+ * a line of text for the dungeon corner ("text", words, color, a moment or 0: until then "{t}" in the words is the time left),
  * a marker in the world ("mark", x, y, z, kind, words, color, the moment it turns to those words or 0),
  * a line in the world ("line", x, y, z, x, y, z, color, whether it ends in an arrow head).
  */
@@ -140,7 +140,7 @@ final class Puzzles {
 		if (letter.isEmpty()) return;
 		int n = letter.charAt(0) - '\u24D0';
 		String plain = String.valueOf((char) ('A' + n));
-		out.add(new Object[]{"text", "Quiz: " + plain + "  \u00B7  " + answer, GREEN});
+		out.add(new Object[]{"text", "Quiz: " + plain + "  \u00B7  " + answer, GREEN, 0L});
 		if (turn == null || n < 0 || n > 2) return;
 		BlockPos block = turn.at(CHOICES[n][0], CHOICES[n][1], CHOICES[n][2]), button = null;
 		for (Direction d : Direction.Plane.HORIZONTAL) if (mc.level.getBlockState(block.relative(d)).is(BlockTags.BUTTONS)) button = block.relative(d);
@@ -224,6 +224,17 @@ final class Puzzles {
 	/** Where the water comes in, at the top of the board. */
 	private static final int IN_X = 15, IN_Y = 78, IN_Z = 26;
 
+	private static final String[] LEVER_NAMES = {"Coal", "Gold", "Quartz", "Diamond", "Emerald", "Clay", "Water"};
+	/**
+	 * The server's time in milliseconds: 50 for each of its ticks. Every two seconds it is checked whether the server's ticks really come in
+	 * (at least 24 of the 40 there should be); where they don't, as in a world of your own, your own ticks count.
+	 */
+	private static long serverMs = 1_000_000;
+	private static boolean byServer;
+	private static int heard, own;
+
+	static void serverTick() { heard++; if (byServer) serverMs += 50; }
+
 	private static JsonObject waterTimes;
 	private static EnumMap<Lever, List<Double>> times;
 	private static final EnumMap<Lever, Boolean> PULLED = new EnumMap<>(Lever.class);
@@ -245,7 +256,8 @@ final class Puzzles {
 	 * The Water Board: there are four boards, and three of five doors are shut. For every such case there is a list of moments at which to
 	 * pull each lever so that one run of the water opens all three doors. Each lever gets a marker: PULL when it is its turn, WAIT on the
 	 * water lever while others must be set first and START once it is the water's turn, "at 7.9s" on a lever whose turn comes later, and a
-	 * countdown once the water runs. A line of text says in plain words which step you are at.
+	 * countdown once the water runs. Lines of text say in plain words which step you are at, which lever is next and how many pulls are
+	 * still to come. The countdowns go by the server's clock (see serverTick), because that is what the water runs by.
 	 */
 	private static void water(Minecraft mc, List<Object[]> out, Turn turn) {
 		if (waterOver) return;
@@ -280,11 +292,24 @@ final class Puzzles {
 			} catch (Exception e) { waterOver = true; waterState = "water no times"; SecretsMod.LOG.warn("Couldn't read the lever times of the Water Board", e); return; }
 		}
 		if (waterStart != 0 && doors(mc, turn).isEmpty()) { waterOver = true; waterState = "water solved"; return; }
-		boolean setFirst = false, timed = false;
-		for (Lever l : Lever.values()) if (l != Lever.WATER && !times.get(l).isEmpty()) { if (times.get(l).getFirst() == 0.0) setFirst = true; else timed = true; }
-		// in plain words, what to do right now
-		out.add(new Object[]{"text", waterStart != 0 ? (timed || setFirst ? "Water: step 3, pull a lever when its timer says PULL" : "Water: all levers done, just wait")
-			: setFirst ? "Water: step 1, pull every lever marked PULL" : "Water: step 2, pull the water lever (START)", waterStart == 0 && setFirst ? YELLOW : GREEN});
+		boolean setFirst = false;
+		for (Lever l : Lever.values()) if (l != Lever.WATER && !times.get(l).isEmpty() && times.get(l).getFirst() == 0.0) setFirst = true;
+		// every pull that is still to come once the water runs, the soonest first: a lever can be in here more than once
+		List<double[]> later = new ArrayList<>();
+		for (Lever l : Lever.values()) if (l != Lever.WATER) for (double t : times.get(l)) if (waterStart != 0 || t != 0.0) later.add(new double[]{t, l.ordinal()});
+		later.sort(java.util.Comparator.comparingDouble(a -> a[0]));
+		long wall = System.currentTimeMillis();
+		// in plain words, what to do right now and what is still to come, so that nobody walks away too early
+		if (waterStart == 0) {
+			out.add(new Object[]{"text", setFirst ? "Water: step 1, pull every lever marked PULL" : "Water: step 2, pull the water lever (START)", setFirst ? YELLOW : GREEN, 0L});
+			if (!later.isEmpty()) {
+				StringBuilder then = new StringBuilder("Then " + later.size() + (later.size() == 1 ? " timed pull: " : " timed pulls: "));
+				for (int i = 0; i < later.size(); i++) then.append(i > 0 ? ", " : "").append(LEVER_NAMES[(int) later.get(i)[1]]).append(String.format(Locale.ROOT, " %.1fs", later.get(i)[0]));
+				out.add(new Object[]{"text", then.toString(), 0xFFB8B2C4, 0L});
+			}
+		} else if (later.isEmpty()) out.add(new Object[]{"text", "Water: all levers done, just wait", GREEN, 0L});
+		else out.add(new Object[]{"text", "Water: next " + LEVER_NAMES[(int) later.getFirst()[1]] + " lever in {t}" + (later.size() > 1 ? "  \u00B7  " + (later.size() - 1) + " more after it" : "  \u00B7  the last one"), YELLOW,
+			wall + waterStart + (long) (later.getFirst()[0] * 1000) - serverMs});
 		StringBuilder state = new StringBuilder(waterStart == 0 ? "water waiting:" : "water running:");
 		for (Lever l : Lever.values()) {
 			List<Double> t = times.get(l);
@@ -293,7 +318,7 @@ final class Puzzles {
 			String words;
 			int color;
 			long due = 0;
-			if (waterStart != 0) { words = "PULL"; color = GREEN; due = waterStart + (long) (first * 1000); }
+			if (waterStart != 0) { words = "PULL"; color = GREEN; due = wall + waterStart + (long) (first * 1000) - serverMs; }
 			else if (first != 0.0) { words = String.format(Locale.ROOT, "at %.1fs", first); color = 0xFFB8B2C4; }     // its turn comes that long after the water starts
 			else if (l == Lever.WATER) { words = setFirst ? "WAIT" : "START"; color = setFirst ? RED : GREEN; }
 			else { words = "PULL"; color = GREEN; }
@@ -306,6 +331,8 @@ final class Puzzles {
 
 	/** Every tick: has a lever been pulled, by you or by somebody else? A real lever says so itself. */
 	static void fast(Minecraft mc) {
+		if (!byServer) serverMs += 50;
+		if (++own >= 40) { byServer = heard >= 24; heard = 0; own = 0; }
 		if (times == null || waterOver || waterTurn == null || mc.level == null) return;
 		for (Lever l : Lever.values()) {
 			BlockState s = mc.level.getBlockState(waterTurn.at(l.x, l.y, l.z));
@@ -324,9 +351,11 @@ final class Puzzles {
 
 	private static void pulled(Lever l) {
 		List<Double> t = times.get(l);
+		SecretsMod.LOG.info("Water Board: the {} lever was pulled {}; its times were {}", LEVER_NAMES[l.ordinal()],
+			waterStart == 0 ? "before the water ran" : String.format(Locale.ROOT, "%.2f s after the water started", (serverMs - waterStart) / 1000.0), t);
 		if (waterStart == 0 && l != Lever.WATER && (t.isEmpty() || t.getFirst() != 0.0)) { t.addFirst(0.0); return; }       // pulled although it wasn't its turn: it has to go back
 		if (!t.isEmpty()) t.removeFirst();
-		if (waterStart == 0 && l == Lever.WATER) waterStart = System.currentTimeMillis();
+		if (waterStart == 0 && l == Lever.WATER) { waterStart = serverMs; SecretsMod.LOG.info("Water Board: the water runs; time is kept by {}", byServer ? "the server's ticks" : "your own clock"); }
 	}
 
 	/** For the tests. */
