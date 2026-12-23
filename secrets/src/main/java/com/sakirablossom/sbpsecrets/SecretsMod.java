@@ -113,6 +113,7 @@ public final class SecretsMod implements ClientModInitializer {
 		final Set<Long> cells; final int minI, minJ, maxI, maxJ; final String shape;
 		List<Cand> cands; final LongOpenHashSet seen = new LongOpenHashSet(); int checked; boolean failed;
 		Plan plan; Dir dir; int cx, cz; List<Mark> marks = List.of(); int found = -1, total = -1;
+		int farTries;                                        // how often it was looked at from afar without an answer; after three times no more
 		Room(Set<Long> cells, String shape) {
 			this.cells = cells; this.shape = shape;
 			int a = Integer.MAX_VALUE, b = Integer.MAX_VALUE, c = Integer.MIN_VALUE, d = Integer.MIN_VALUE;
@@ -267,6 +268,7 @@ public final class SecretsMod implements ClientModInitializer {
 		Room r = current;
 		if (r != null && r.plan == null && !r.failed) scan(mc, r);
 		if (r != null && r.plan != null) reached(mc, r);
+		if (anchored && ticks % 20 == 0) far(mc, map.colors, pitch);
 		hintsOut = r != null && r.plan != null ? Puzzles.hints(mc, r.plan.id(), turn(r.dir, r.cx, r.cz)) : Puzzles.hints(mc, null, null);
 		publish(mc);
 	}
@@ -326,6 +328,74 @@ public final class SecretsMod implements ClientModInitializer {
 		return out;
 	}
 
+	/** The room is known: this plan, turned this way. */
+	private static void settle(Room r, Cand best) {
+		r.plan = best.plan; r.dir = best.dir; r.cx = best.cx; r.cz = best.cz;
+		List<Mark> marks = new ArrayList<>();
+		for (Secret s : best.plan.secrets()) marks.add(new Mark(s, actX(best.dir, best.cx, best.cz, s.x(), s.z()), s.y(), actZ(best.dir, best.cx, best.cz, s.x(), s.z())));
+		r.marks = marks; r.cands = null; r.seen.clear();
+	}
+
+	private static final Map<String, int[]> HEIGHTS = new ConcurrentHashMap<>();       // for each shape of room: the lowest and highest layer its plans know
+
+	/**
+	 * Rooms that your team has opened are on Hypixel's map in their color, also when you have not been inside. When such a room is near
+	 * enough for all of it to be loaded, it is compared with the plans in one go: every third column of blocks over the whole room.
+	 * One room each time. A room nobody has opened is not on the map in its color and is never looked at.
+	 */
+	private static void far(Minecraft mc, byte[] colors, int pitch) {
+		Room pick = null;
+		double near = Double.MAX_VALUE;
+		int first = Math.floorDiv(-originX, pitch) - 1, firstJ = Math.floorDiv(-originY, pitch) - 1;
+		for (int a = 0; a < 9; a++) for (int b = 0; b < 9; b++) {
+			Room r = room(colors, first + a, firstJ + b, pitch);
+			if (r == null || r == current || r.plan != null || r.failed || r.farTries >= 3) continue;
+			boolean loaded = true;
+			for (long k : r.cells) {
+				int x0 = (int) (k >> 32) * 32 - 8, z0 = (int) k * 32 - 8;
+				if (!mc.level.hasChunk(x0 >> 4, z0 >> 4) || !mc.level.hasChunk(x0 + 30 >> 4, z0 >> 4) || !mc.level.hasChunk(x0 >> 4, z0 + 30 >> 4) || !mc.level.hasChunk(x0 + 30 >> 4, z0 + 30 >> 4)) loaded = false;
+			}
+			if (!loaded) continue;
+			double dx = (r.minI + r.maxI) * 16 + 7 - mc.player.getX(), dz = (r.minJ + r.maxJ) * 16 + 7 - mc.player.getZ(), d = dx * dx + dz * dz;
+			if (d < near) { near = d; pick = r; }
+		}
+		if (pick == null) return;
+		Room r = pick;
+		List<Cand> cands = cands(r);
+		if (cands == null) return;                                                      // the plans are still being read
+		r.farTries++;
+		if (cands.isEmpty()) return;
+		int[] high = HEIGHTS.computeIfAbsent(r.shape, k -> {
+			int lo = 255, hi = 0;
+			for (Cand c : cands) for (int v : c.plan.blocks()) { int y = v >> 16 & 255; lo = Math.min(lo, y); hi = Math.max(hi, y); }
+			return new int[]{lo, hi};
+		});
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		int checked = 0;
+		for (long k : r.cells) {
+			int x0 = (int) (k >> 32) * 32 - 8, z0 = (int) k * 32 - 8;
+			for (int gx = 1; gx < 31; gx += 3) for (int gz = 1; gz < 31; gz += 3) for (int wy = high[0]; wy <= high[1]; wy++) {
+				int wx = x0 + gx, wz = z0 + gz;
+				BlockState s = mc.level.getBlockState(p.set(wx, wy, wz));
+				if (s.isAir()) continue;
+				int id = id(s.getBlock());
+				if (id == 0) continue;
+				checked++;
+				for (Cand c : cands) {
+					int rx = relX(c.dir, c.cx, c.cz, wx, wz), rz = relZ(c.dir, c.cx, c.cz, wx, wz);
+					if (rx < 0 || rz < 0 || rx > 127 || rz > 255 || Arrays.binarySearch(c.plan.blocks(), rx << 24 | wy << 16 | rz << 8 | id) < 0) c.miss++;
+				}
+			}
+		}
+		if (checked < 120) return;
+		Cand best = null, next = null;
+		for (Cand c : cands) { if (best == null || c.miss < best.miss) { next = best; best = c; } else if (next == null || c.miss < next.miss) next = c; }
+		if (best.miss <= 3 + checked / 40 && (next == null || next.miss >= best.miss + 12 + checked / 50)) {
+			settle(r, best);
+			LOG.info("A room your team opened is {} ({}, turned {}), {} misses in {} blocks", best.plan.name(), best.plan.id(), best.dir, best.miss, checked);
+		} else { r.farTries = 3; LOG.info("Couldn't tell from afar which {} room that is: the best answer has {} misses in {} blocks", r.shape, best.miss, checked); }
+	}
+
 	private static int id(Block b) {
 		return IDS.computeIfAbsent(b, k -> { String n = BuiltInRegistries.BLOCK.getKey(k).toString(); for (int i = 1; i < NAMES.length; i++) if (n.equals("minecraft:" + NAMES[i])) return i; return 0; });
 	}
@@ -363,10 +433,7 @@ public final class SecretsMod implements ClientModInitializer {
 		Cand best = null, next = null;
 		for (Cand k : r.cands) { if (best == null || k.miss < best.miss) { next = best; best = k; } else if (next == null || k.miss < next.miss) next = k; }
 		if (best.miss <= 3 + r.checked / 40 && (next == null || next.miss >= best.miss + 12 + r.checked / 50)) {
-			r.plan = best.plan; r.dir = best.dir; r.cx = best.cx; r.cz = best.cz;
-			List<Mark> marks = new ArrayList<>();
-			for (Secret s : best.plan.secrets()) marks.add(new Mark(s, actX(best.dir, best.cx, best.cz, s.x(), s.z()), s.y(), actZ(best.dir, best.cx, best.cz, s.x(), s.z())));
-			r.marks = marks; r.cands = null; r.seen.clear();
+			settle(r, best);
 			LOG.info("This room is {} ({}, turned {}), {} misses in {} blocks", best.plan.name(), best.plan.id(), best.dir, best.miss, r.checked);
 			return;
 		}
@@ -451,11 +518,18 @@ public final class SecretsMod implements ClientModInitializer {
 				for (int n = 0; n < 2; n++) mc.level.addParticle(type, m.x + .5 + (Math.random() - .5) * .8, m.y + .3 + Math.random() * .7, m.z + .5 + (Math.random() - .5) * .8, 0, .01, 0);
 			}
 		}
-		// on every room of the map that you have been in: how many secrets are still left in it, one number that counts down; a check mark at none left.
+		// on every room of the map that is known (you have been in it, or your team opened it near you): how many secrets are still left in it, one number that counts down; a check mark at none left.
 		// It stands in the middle of the room (for a room with a bend: in the square at the bend).
 		if (anchored) for (Room o : ROOMS.values()) {
 			if (o.plan == null) continue;
 			int all = o.all(), left = all - o.got();
+			// a puzzle room says which puzzle it is: the map then shows that puzzle's picture
+			if (o.shape.equals("puzzle")) {
+				String id = o.plan.id(), puzzle = id.contains("blaze") ? "blaze" : id.contains("boxes") ? "boulder" : id.contains("creeper") ? "creeper" : id.equals("ice-path") ? "icefill"
+					: id.contains("silverfish") ? "icepath" : id.contains("teleport") ? "teleport" : id.contains("three-chests") ? "weirdos" : id.contains("tic-tac-toe") ? "tictactoe"
+					: id.contains("trivia") ? "quiz" : id.contains("water") ? "water" : "";
+				if (!puzzle.isEmpty()) labels.add(new Object[]{originX + o.minI * (size + 4) + 2, originY + o.minJ * (size + 4) + 2, "#" + puzzle, 0xFFFFFFFF, size});
+			}
 			if (all == 0) continue;
 			float ci = (o.minI + o.maxI) / 2f, cj = (o.minJ + o.maxJ) / 2f;
 			if (o.cells.size() != (o.maxI - o.minI + 1) * (o.maxJ - o.minJ + 1)) {
@@ -502,6 +576,9 @@ public final class SecretsMod implements ClientModInitializer {
 	}
 
 	// ---------- for the automatic test ----------
+
+	/** Every text the map gets, sorted: the secrets left in each known room and the names of the puzzles. */
+	public static String testLabels() { List<String> all = new ArrayList<>(); for (Object[] l : labelsOut) all.add(String.valueOf(l[2])); all.sort(null); return String.join(",", all); }
 
 	public static String[] testNames() { return NAMES.clone(); }
 	public static int[] testBlocks(String shape, String id) { return load(shape, id).blocks(); }

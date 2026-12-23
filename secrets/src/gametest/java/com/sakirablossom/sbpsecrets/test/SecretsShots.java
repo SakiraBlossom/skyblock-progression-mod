@@ -110,6 +110,31 @@ public final class SecretsShots implements FabricClientGameTest {
 			if (!state.endsWith("|4/4|0")) throw new AssertionError("With all secrets found nothing should be left: " + state);
 			context.takeScreenshot("2-all-found");
 
+			// A room your team opened: the puzzle room on the map is built now, a room away, and nobody walks in. It is known from afar,
+			// and the map shows the picture of its puzzle (the Water Board) in place of the question mark.
+			String before = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testPictures());
+			System.out.println("PICTURES " + before);
+			if (!before.equals("e,p")) throw new AssertionError("The map should show a doorway on the entrance and a question mark on the puzzle room, but: " + before);
+			int[] water = SecretsMod.testBlocks("puzzle", "water-puzzle");
+			world.getServer().runOnServer(sv -> {
+				var lv = sv.overworld();
+				Map<String, Block> byName = new HashMap<>();
+				for (Block b : BuiltInRegistries.BLOCK) byName.put(BuiltInRegistries.BLOCK.getKey(b).toString(), b);
+				BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+				for (int b : water) {
+					Block k = byName.get("minecraft:" + names[b & 255]);
+					if (k != null) lv.setBlock(p.set(24 + (b >>> 24), b >> 16 & 255, 24 + (b >> 8 & 255)), k.defaultBlockState(), 2);
+				}
+			});
+			String known = "";
+			for (int n = 0; n < 12 && !known.contains("#water"); n++) { context.waitTicks(20); known = context.computeOnClient(mc -> SecretsMod.testLabels()); }
+			System.out.println("LABELS " + known);
+			if (!known.contains("#water")) throw new AssertionError("The puzzle room next door was not recognised from afar: " + known);
+			context.waitTicks(10);
+			String after = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testPictures());
+			context.takeScreenshot("2b-room-pictures");
+			if (!after.equals("e,p:water")) throw new AssertionError("The puzzle room should now show the Water Board's picture, but: " + after);
+
 			// The three puzzles that need the room's plan. The test stands in for the room finder: the room's first corner at a free place, not turned.
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().findPuzzles = true);
 			// Quiz: the block of answer B with its button, Oruo's question and the three answers

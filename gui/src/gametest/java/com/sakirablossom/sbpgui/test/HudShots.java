@@ -240,6 +240,7 @@ public final class HudShots implements FabricClientGameTest {
 			signs = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			System.out.println("MAP numbers " + signs);
 			if (!signs.equals("125???GGLLX")) throw new AssertionError("With the secrets left in six rooms the map should show 1, 2, 5, two green checks and the cross, but it shows " + signs);
+			System.out.println("MAP pictures " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testPictures()));
 			context.takeScreenshot("9-map-secrets-stone");
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink");
 			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink-close");

@@ -145,6 +145,12 @@ final class MapArt {
 			if (n >= 3) marks.add(new Mark(s[best * 3 + 1] / (float) n + .5f, s[best * 3 + 2] / (float) n + .5f, "WGX".charAt(best), r));
 		}
 		for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) if (base[i + j * cols] == UNKNOWN) marks.add(new Mark(phaseX + i * pitch + size / 2f, phaseY + j * pitch + size / 2f, '?', find(i + j * cols)));
+		// every kind of room that is not an ordinary one gets the picture of its kind: entrance, puzzle, trap, mini-boss, fairy, blood
+		for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) {
+			int kind = base[i + j * cols];
+			char c = kind == ENTRANCE ? 'e' : kind == PUZZLE ? 'p' : kind == TRAP ? 't' : kind == MINIBOSS ? 'm' : kind == FAIRY ? 'f' : kind == BLOOD ? 'b' : 0;
+			if (c != 0) marks.add(new Mark(phaseX + i * pitch + size / 2f, phaseY + j * pitch + size / 2f, c, find(i + j * cols)));
+		}
 		return true;
 	}
 

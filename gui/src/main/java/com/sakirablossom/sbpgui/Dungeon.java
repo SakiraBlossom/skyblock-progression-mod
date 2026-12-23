@@ -24,6 +24,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -408,7 +410,28 @@ public final class Dungeon {
 
 	private static final String[] ASK = {".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."}, LOCK = {".###.", "#...#", "#####", "##.##", "##.##", "#####"},
 		CHECK = {"......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."}, CROSS = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
-	private static String shownSigns = "";
+	private static String shownSigns = "", shownPictures = "";
+
+	/** The picture of each kind of room that is not an ordinary one: entrance (a doorway), puzzle (a question mark), trap (a warning sign), mini-boss (a skull), fairy (a winged heart), blood (a drop). */
+	private static final Map<Character, String[]> ROOM_PICS = Map.of(
+		'e', new String[]{"..#####..", ".#######.", ".##...##.", ".#.....#.", ".#.....#.", ".#...#.#.", ".#.....#.", ".#.....#.", "#########"},
+		'p', new String[]{"..#####..", ".##...##.", ".##...##.", ".....##..", "....##...", "...##....", "...##....", ".........", "...##...."},
+		't', new String[]{"....#....", "...###...", "...#.#...", "..##.##..", "..##.##..", ".#######.", ".###.###.", "#########", "........."},
+		'm', new String[]{".#######.", "#########", "#..###..#", "#..###..#", "####.####", ".#######.", ".#.#.#.#.", ".#.#.#.#.", "........."},
+		'f', new String[]{".........", "##.....##", "###.#.###", "#########", ".#######.", "..#####..", "...###...", "....#....", "........."},
+		'b', new String[]{"....#....", "...###...", "...###...", "..#####..", ".#######.", ".#######.", ".#######.", "..#####..", "...###..."});
+	/** A puzzle room that is known by name shows its own puzzle in place of the question mark. */
+	private static final Map<String, String[]> PUZZLE_PICS = Map.ofEntries(
+		Map.entry("blaze", new String[]{"#.#...#.#", ".#######.", ".#.###.#.", ".#######.", ".##...##.", ".#######.", "#.......#", ".#.....#.", "#.......#"}),
+		Map.entry("water", new String[]{"....#....", "...###...", "..#####..", ".#######.", ".#.#####.", ".#.#####.", ".##.####.", "..#####..", "...###..."}),
+		Map.entry("quiz", new String[]{"..#####..", ".##...##.", ".##...##.", ".....##..", "....##...", "...##....", "...##....", ".........", "...##...."}),
+		Map.entry("tictactoe", new String[]{"..#...#..", "..#...#..", "#########", "..#...#..", "..#...#..", "..#...#..", "#########", "..#...#..", "..#...#.."}),
+		Map.entry("creeper", new String[]{".........", ".##...##.", ".##...##.", "...###...", "..#####..", "..#####..", "..#...#..", ".........", "........."}),
+		Map.entry("teleport", new String[]{"..#####..", ".#.....#.", "#..###..#", "#.#...#.#", "#.#.#.#.#", "#.#...#.#", "#..###..#", ".#.....#.", "..#####.."}),
+		Map.entry("icefill", new String[]{"....#....", ".#..#..#.", "..#.#.#..", "...###...", "#########", "...###...", "..#.#.#..", ".#..#..#.", "....#...."}),
+		Map.entry("icepath", new String[]{".........", ".........", "..#####..", ".########", "##.#####.", ".########", "..#.#.#..", ".........", "........."}),
+		Map.entry("boulder", new String[]{"...###...", ".#######.", ".##.####.", "#######.#", "###.#####", "#########", ".####.##.", ".#######.", "...###..."}),
+		Map.entry("weirdos", new String[]{".........", ".#######.", "#########", "#.......#", "####.####", "#..#.#..#", "#.......#", "#########", "........."}));
 
 	private static final String[][] DIGITS = {
 		{".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."}, {"..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."}, {".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"},
@@ -519,6 +542,8 @@ public final class Dungeon {
 		// It counts down, and at none left (or when Hypixel itself draws its green check) it becomes the green check mark.
 		float cell = (roomPx > 0 ? roomPx : 16) * w.zoom;
 		List<Object[]> labels = Extras.labels();
+		Map<Integer, String> puzzleOf = new HashMap<>();
+		Map<Integer, Integer> numberOf = new HashMap<>();
 		int[] rooms = new int[labels.size()];
 		float[] spots = new float[labels.size() * 2];
 		for (int i = 0; i < rooms.length; i++) {
@@ -527,15 +552,25 @@ public final class Dungeon {
 			if (l.length > 4) { float part = ((Number) l[4]).floatValue() / 2f - 2; lmx += part; lmy += part; }       // the add-on said how big the room is: the middle
 			spots[i * 2] = lmx; spots[i * 2 + 1] = lmy;
 			rooms[i] = signs.isEmpty() || left(String.valueOf(l[2])) < 0 ? -1 : ART.roomAt(lmx, lmy);
+			if (!signs.isEmpty() && String.valueOf(l[2]).startsWith("#")) puzzleOf.put(ART.roomAt(lmx, lmy), String.valueOf(l[2]).substring(1));    // an add-on knows which puzzle this room is
+			if (rooms[i] >= 0) numberOf.put(rooms[i], i);
+		}
+		// what Hypixel itself says about each room (a white check, a green one, a red cross), and which rooms show the picture of their kind
+		Map<Integer, Character> state = new HashMap<>();
+		Set<Integer> pictured = new HashSet<>();
+		for (MapArt.Mark m : signs) {
+			if (m.room() >= 0 && (m.kind() == 'W' || m.kind() == 'G' || m.kind() == 'X')) state.put(m.room(), m.kind());
+			if (ROOM_PICS.containsKey(m.kind())) pictured.add(m.room());
 		}
 		char[] says = new char[rooms.length];                                   // what Hypixel itself has drawn into that room
 		shownSigns = "";
 		next:
 		for (MapArt.Mark m : signs) {
-			if (m.kind() == 'B' && bloodOpen) continue;
+			if (m.kind() == 'B' && bloodOpen || ROOM_PICS.containsKey(m.kind())) continue;      // the pictures come last, when all about their room is known
 			if (m.room() >= 0 && (m.kind() == 'W' || m.kind() == 'G')) for (int i = 0; i < rooms.length; i++) if (rooms[i] == m.room()) { says[i] = m.kind(); continue next; }
 			if (m.room() >= 0 && m.kind() == 'X') for (int i = 0; i < rooms.length; i++) if (rooms[i] == m.room()) says[i] = 'X';
 			shownSigns += m.kind();
+			if (pictured.contains(m.room()) && (m.kind() == 'W' || m.kind() == 'G' || m.kind() == 'X')) continue;      // that room's picture says it with its color
 			float gx = w.x(m.x(), m.y()), gy = w.y(m.x(), m.y());
 			if (w.has(gx, gy, 3)) sign(g, m.kind(), gx, gy, cell);
 		}
@@ -545,12 +580,14 @@ public final class Dungeon {
 			float lx = w.x(spots[i * 2], spots[i * 2 + 1]), ly = w.y(spots[i * 2], spots[i * 2 + 1]);
 			String t = String.valueOf(l[2]);
 			int left = left(t);
-			if (says[i] == 'X') continue;                                         // a failed puzzle keeps its cross
+			if (says[i] == 'X' || t.startsWith("#")) continue;                    // a failed puzzle keeps its cross; a puzzle's name is shown as its picture
 			if (left >= 0) {
-				boolean done = left == 0 || says[i] == 'G';
+				boolean done = left == 0 || says[i] == 'G', picture = pictured.contains(rooms[i]);
 				shownSigns += done ? 'G' : (char) ('0' + Math.min(9, left));
 				if (!w.has(lx, ly, 3)) continue;
-				if (done) sign(g, 'G', lx, ly, cell); else number(g, left, (Integer) l[3], lx, ly, cell);
+				if (done) { if (!picture) sign(g, 'G', lx, ly, cell); }               // a room with a picture turns the picture green
+				else if (picture) number(g, left, (Integer) l[3], lx + cell * .21f, ly, cell * .72f);      // the picture stands to the left of it
+				else number(g, left, (Integer) l[3], lx, ly, cell);
 				continue;
 			}
 			if (!w.has(lx, ly, 6)) continue;                                      // any other text: small, as it is
@@ -561,6 +598,24 @@ public final class Dungeon {
 			g.text(mc.font, t, 0, 0, (Integer) l[3], true);
 			g.pose().popMatrix();
 		}
+		// the picture of each room's kind: white while the room is open, pale green when it is cleared, green when all is done, red when a puzzle failed
+		List<String> pictures = new ArrayList<>();
+		for (MapArt.Mark m : signs) {
+			String[] rows = ROOM_PICS.get(m.kind());
+			if (rows == null) continue;
+			String puzzle = m.kind() == 'p' ? puzzleOf.get(m.room()) : null;
+			if (puzzle != null && PUZZLE_PICS.containsKey(puzzle)) rows = PUZZLE_PICS.get(puzzle); else puzzle = null;
+			pictures.add(puzzle != null ? "p:" + puzzle : String.valueOf(m.kind()));
+			Character st = state.get(m.room());
+			Integer li = numberOf.get(m.room());
+			int color = st == null ? 0xFFFFFFFF : st == 'G' ? 0xFF57E05A : st == 'X' ? 0xFFFF5A4F : 0xFFC4F2C8;
+			boolean beside = false;
+			if (li != null && says[li] != 'X') { if (left(String.valueOf(labels.get(li)[2])) == 0 || says[li] == 'G') color = 0xFF57E05A; else beside = true; }
+			float gx = w.x(m.x(), m.y()), gy = w.y(m.x(), m.y());
+			if (w.has(gx, gy, 3)) dots(g, rows, color, beside ? gx - cell * .23f : gx, gy, cell * (beside ? .36f : .5f) / 9);
+		}
+		java.util.Collections.sort(pictures);
+		shownPictures = String.join(",", pictures);
 		if (round) {                                                         // the ring goes over the picture
 			g.pose().pushMatrix();
 			g.pose().translate(plateX, y);
@@ -703,6 +758,8 @@ public final class Dungeon {
 	/** Only for the tests: numbers on rooms as the Secrets add-on would hand them over (x, y on the map, text, color, room size). */
 	public static void testLabels(List<Object[]> labels) { Extras.testLabels = labels; }
 	/** The signs on the map as they were drawn last: one letter each (? L B W G X, and a digit for the secrets left in a room), sorted. */
+	/** The room pictures on the map as they were drawn last, sorted: e p t m f b for the kinds of room, and "p:water" for a puzzle known by name. */
+	public static String testPictures() { return shownPictures; }
 	public static String testSigns() { char[] c = shownSigns.toCharArray(); Arrays.sort(c); return new String(c); }
 	/** How far the round map is turned right now, in degrees (0 = north is up). */
 	public static int testTurn() { return Math.floorMod(Math.round((float) Math.toDegrees(turnNow)), 360); }
