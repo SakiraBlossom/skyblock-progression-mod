@@ -482,6 +482,11 @@ public final class Dungeon {
 	private static final float[] ROOMS_ACROSS = {0, 4.5f, 3.3f, 2.4f};
 	private static final float[] SIZES = {.8f, 1f, 1.3f, 1.65f};
 
+	private static int boxX, boxY, boxSize;
+	private static long boxAt;
+	/** Where the map is on the screen right now: left, top and how wide and high it is; null while no map is shown. Markers at the edge of the screen keep out of it. */
+	static int[] mapBox() { return System.currentTimeMillis() - boxAt < 300 ? new int[]{boxX, boxY, boxSize} : null; }
+
 	/** Returns the y under the map. */
 	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y, int space) {
 		MapItemSavedData d = data(mc);
@@ -525,9 +530,11 @@ public final class Dungeon {
 			g.pose().popMatrix();
 			picture(g, x + mid, y + mid, zoom / s, zoom, viewX, viewY, turn, (inner + band / 2f) / s);
 			w = new View(true, x + mid, y + mid, viewX, viewY, zoom / s, turn, (float) Math.cos(turn), (float) Math.sin(turn), inner / s, x, y, size);
+			boxX = x; boxY = y; boxSize = size; boxAt = System.currentTimeMillis();
 		} else {
 			n = Math.max(1, Math.min(Math.round(n * big), space * s / 128));
 			int size = (int) Math.ceil(128f * n / s), x = right - size;
+			boxX = x; boxY = y; boxSize = size; boxAt = System.currentTimeMillis();
 			g.fill(x - 2, y - 2, right + 2, y + size + 2, 0x70120D18);
 			g.outline(x - 3, y - 3, size + 6, size + 6, 0xB0000000 | k.soft & 0xFFFFFF);
 			g.pose().pushMatrix();

@@ -1007,6 +1007,9 @@ public final class Finders {
 				double high = 36, low = H - 22, wide = W / 2.0 - 16, tall = (low - high) / 2;    // not over the hotbar and the bars at the top
 				double reach = 1 / Math.max(Math.abs(sx) / wide, Math.abs(sy) / tall);
 				float ex = (float) (W / 2.0 + sx * reach), ey = (float) ((high + low) / 2 + sy * reach);
+				// not under the dungeon map: back towards the middle of the screen until the marker and its words are clear of it
+				int[] box = Dungeon.mapBox();
+				if (box != null) for (int step = 0; step < 80 && ex > box[0] - 14 && ex < box[0] + box[2] + 10 && ey > box[1] - 8 && ey < box[1] + box[2] + 30; step++) { ex -= (float) sx * 4; ey -= (float) sy * 4; }
 				marker(g, m, MarkerArt.PIN, ex, ey, 1f, true);
 				words(g, mc, m, ex, ey - 17);
 				g.pose().pushMatrix();                                      // the small arrow outside the plate, pointing the way
