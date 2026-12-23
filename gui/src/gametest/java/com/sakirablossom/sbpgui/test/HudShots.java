@@ -446,6 +446,16 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("  LAPIS CORPSE LOOT!  ")); context.waitTicks(15);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| corpses 0 |")) throw new AssertionError("A looted corpse needs no marker, but: " + found);
+			// the mobs you must kill: a name tag with a star in it, and a bat
+			context.runOnClient(mc -> GuiMod.config().mobMarkers = true);
+			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier\"}");
+			world.getServer().runCommand("/execute at @a run summon bat ~-1 ~1 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+			context.waitTicks(20);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS " + found);
+			context.takeScreenshot(found.contains("| mobs 2 |") ? "g5-starred-mobs" : "g5-starred-mobs-WRONG");
+			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark, but: " + found);
+			context.runOnClient(mc -> GuiMod.config().mobMarkers = false);
 			world.getServer().runCommand("/execute at @a run kill @e[type=!player,distance=..25]"); context.waitTicks(25);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Finders.testIsland(null); GuiMod.config().findMining = false; });
 			context.runOnClient(mc -> GuiMod.config().findCritters = false);

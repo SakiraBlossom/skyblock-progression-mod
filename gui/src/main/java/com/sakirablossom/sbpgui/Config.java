@@ -39,6 +39,8 @@ public final class Config {
 	public boolean findCritters = false;
 	/** Dungeon: a marker on screen for every secret of the room you are in, when an add-on knows them. */
 	public boolean secretMarkers = true;
+	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
+	public boolean mobMarkers = false;
 	/** Finders: ender nodes in The End and the corpses of the Glacite Mineshafts. */
 	public boolean findMining = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */

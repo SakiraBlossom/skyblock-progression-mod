@@ -243,8 +243,9 @@ final class Puzzles {
 
 	/**
 	 * The Water Board: there are four boards, and three of five doors are shut. For every such case there is a list of moments at which to
-	 * pull each lever so that one run of the water opens all three doors. Each lever gets a marker: CLICK when it is its turn, WAIT on the
-	 * water lever while others must be set first, and a countdown once the water runs.
+	 * pull each lever so that one run of the water opens all three doors. Each lever gets a marker: PULL when it is its turn, WAIT on the
+	 * water lever while others must be set first and START once it is the water's turn, "at 7.9s" on a lever whose turn comes later, and a
+	 * countdown once the water runs. A line of text says in plain words which step you are at.
 	 */
 	private static void water(Minecraft mc, List<Object[]> out, Turn turn) {
 		if (waterOver) return;
@@ -279,8 +280,11 @@ final class Puzzles {
 			} catch (Exception e) { waterOver = true; waterState = "water no times"; SecretsMod.LOG.warn("Couldn't read the lever times of the Water Board", e); return; }
 		}
 		if (waterStart != 0 && doors(mc, turn).isEmpty()) { waterOver = true; waterState = "water solved"; return; }
-		boolean setFirst = false;
-		for (Lever l : Lever.values()) if (l != Lever.WATER && !times.get(l).isEmpty() && times.get(l).getFirst() == 0.0) setFirst = true;
+		boolean setFirst = false, timed = false;
+		for (Lever l : Lever.values()) if (l != Lever.WATER && !times.get(l).isEmpty()) { if (times.get(l).getFirst() == 0.0) setFirst = true; else timed = true; }
+		// in plain words, what to do right now
+		out.add(new Object[]{"text", waterStart != 0 ? (timed || setFirst ? "Water: step 3, pull a lever when its timer says PULL" : "Water: all levers done, just wait")
+			: setFirst ? "Water: step 1, pull every lever marked PULL" : "Water: step 2, pull the water lever (START)", waterStart == 0 && setFirst ? YELLOW : GREEN});
 		StringBuilder state = new StringBuilder(waterStart == 0 ? "water waiting:" : "water running:");
 		for (Lever l : Lever.values()) {
 			List<Double> t = times.get(l);
@@ -289,10 +293,10 @@ final class Puzzles {
 			String words;
 			int color;
 			long due = 0;
-			if (waterStart != 0) { words = "CLICK"; color = GREEN; due = waterStart + (long) (first * 1000); }
-			else if (first != 0.0) { words = String.format(Locale.ROOT, "%.1f", first); color = YELLOW; }
-			else if (l == Lever.WATER && setFirst) { words = "WAIT"; color = RED; }
-			else { words = "CLICK"; color = GREEN; }
+			if (waterStart != 0) { words = "PULL"; color = GREEN; due = waterStart + (long) (first * 1000); }
+			else if (first != 0.0) { words = String.format(Locale.ROOT, "at %.1fs", first); color = 0xFFB8B2C4; }     // its turn comes that long after the water starts
+			else if (l == Lever.WATER) { words = setFirst ? "WAIT" : "START"; color = setFirst ? RED : GREEN; }
+			else { words = "PULL"; color = GREEN; }
 			BlockPos p = turn.at(l.x, l.y, l.z);
 			out.add(new Object[]{"mark", p.getX() + .5, p.getY() + .9, p.getZ() + .5, "lever", words, color, due});
 			state.append(' ').append(l.name().toLowerCase(Locale.ROOT)).append('=').append(words).append(due != 0 ? "@" + String.format(Locale.ROOT, "%.1f", first) : "");

@@ -67,6 +67,7 @@ import org.joml.Vector3fc;
  * <li>Lushlilacs and fully grown Sea Lumies on Galatea.</li>
  * <li>Ruby veilshrooms and full honey hives in the Torrhus Canyon.</li>
  * <li>The shy animals you hunt: hideonleaf, shellwise and coralot on Galatea, hideonsun and blue jay in the Torrhus Canyon, hideonfloor and sparkling critters in the Safari.</li>
+ * <li>In a dungeon: a star over every mob that must be killed, a skull over the mini-bosses, a bat over every bat; and, from an add-on that knows the rooms, a marker for every secret of the room.</li>
  * <li>Mining: ender nodes in The End (blocks that let purple sparks rise) and the corpses of the Glacite Mineshafts, once you have seen them yourself.</li>
  * </ul>
  * It only uses what the server has already sent to your game: the blocks and mobs around you, their name tags and the glitter
@@ -577,53 +578,99 @@ public final class Finders {
 
 	// ---------- Teleport Maze ----------
 
-	private static final Map<BlockPos, Boolean> PADS = new HashMap<>();          // a teleport pad of the room -> you have used it
-	private static BlockPos padStart, padLast;
+	private static final Map<BlockPos, Boolean> PADS = new HashMap<>();          // a teleport pad of the room -> it is used up
+	private static BlockPos padFirst, padLast;
 	private static Vec3 lastPlace;
 	private static String maze = "maze none";
 
-	/** The teleport pad (an end portal frame) you stand on at a place, or right next to it; null when there is none. */
-	private static BlockPos pad(Minecraft mc, Vec3 at) {
+	/** The teleport pad (an end portal frame) nearest to a place, about at the height of your feet and no further than this; null when there is none. */
+	private static BlockPos pad(Minecraft mc, Vec3 at, double reach) {
 		BlockPos best = null;
-		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(at.x - 1.2, at.y - 1, at.z - 1.2), BlockPos.containing(at.x + 1.2, at.y + .5, at.z + 1.2)))
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(at.x - reach, at.y - 1.2, at.z - reach), BlockPos.containing(at.x + reach, at.y + .5, at.z + reach)))
 			if (mc.level.getBlockState(p).is(Blocks.END_PORTAL_FRAME) && (best == null || p.distToCenterSqr(at) < best.distToCenterSqr(at))) best = p.immutable();
 		return best;
 	}
 
 	/**
-	 * The maze is a set of small rooms with teleport pads. A pad you step on throws you onto another pad; both are then known and of no more use.
-	 * So every hop crosses two pads off, and when a single one is left, that is the way out. A hop shows as a sudden jump of your own place.
+	 * The maze is a set of small rooms with teleport pads, all on one level. A pad you step on throws you next to another pad; both are then
+	 * known and of no more use. So every hop crosses two pads off, and when a single one is left, that is the way out.
+	 * A hop shows as a sudden jump of your own place: nobody walks two blocks in one tick. The pad you leave is the one under your feet, the
+	 * pad you land at is the one nearest to where you come out. The two pads in the middle of the room (the way in and the place you end up
+	 * at) don't count; they are the only ones on the room's middle line.
 	 */
 	private static void teleportMaze(Minecraft mc, List<Mark> out, boolean everywhere) {
 		Vec3 here = mc.player.position();
-		if (lastPlace != null && Math.abs(here.y - lastPlace.y) < 3 && (here.x - lastPlace.x) * (here.x - lastPlace.x) + (here.z - lastPlace.z) * (here.z - lastPlace.z) > 9) {
-			BlockPos from = pad(mc, lastPlace), to = pad(mc, here);
-			if (from != null && to != null && !from.equals(to)) {
-				if (PADS.isEmpty()) padStart = from;
+		if (lastPlace != null && here.distanceToSqr(lastPlace) > 4 && Math.abs(here.y - lastPlace.y) < 4) {
+			BlockPos from = pad(mc, lastPlace, 1.3);
+			if (from != null) {
+				if (PADS.isEmpty()) padFirst = from;
 				BlockPos o = BlockPos.containing(here);
-				for (BlockPos p : BlockPos.betweenClosed(o.offset(-34, -4, -34), o.offset(34, 4, 34))) if (mc.level.getBlockState(p).is(Blocks.END_PORTAL_FRAME)) PADS.putIfAbsent(p.immutable(), false);
-				PADS.put(from, true); PADS.put(to, true);
+				for (BlockPos p : BlockPos.betweenClosed(new BlockPos(o.getX() - 36, from.getY(), o.getZ() - 36), new BlockPos(o.getX() + 36, from.getY(), o.getZ() + 36)))
+					if (mc.level.getBlockState(p).is(Blocks.END_PORTAL_FRAME)) PADS.putIfAbsent(p.immutable(), false);
+				BlockPos to = null;
+				for (BlockPos p : PADS.keySet()) if (!p.equals(from) && (to == null || p.distToCenterSqr(here) < to.distToCenterSqr(here))) to = p;
+				PADS.put(from, true);
+				if (to != null && to.distToCenterSqr(here) < 6 * 6) PADS.put(to, true);
 			}
 		}
 		lastPlace = here;
 		if (PADS.isEmpty()) { maze = "maze none"; return; }
-		if (padStart != null && padStart.distToCenterSqr(here) > 70 * 70) { PADS.clear(); padStart = padLast = null; maze = "maze none"; return; }
+		if (padFirst != null && padFirst.distToCenterSqr(here) > 70 * 70) { PADS.clear(); padFirst = padLast = null; maze = "maze none"; return; }
+		int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+		for (BlockPos p : PADS.keySet()) { x0 = Math.min(x0, p.getX()); x1 = Math.max(x1, p.getX()); z0 = Math.min(z0, p.getZ()); z1 = Math.max(z1, p.getZ()); }
 		int used = 0, left = 0;
 		BlockPos open = null;
 		for (Map.Entry<BlockPos, Boolean> e : PADS.entrySet()) {
+			BlockPos p = e.getKey();
+			boolean middle = (x0 + x1) % 2 == 0 && p.getX() == (x0 + x1) / 2 || (z0 + z1) % 2 == 0 && p.getZ() == (z0 + z1) / 2;
 			if (e.getValue()) {
 				used++;
-				GizmoProperties g = Gizmos.cuboid(new AABB(e.getKey()).inflate(.02), GizmoStyle.strokeAndFill(0xFFFF5A4F, 2.5f, 0x55FF5A4F));
+				GizmoProperties g = Gizmos.cuboid(new AABB(p).inflate(.02), GizmoStyle.strokeAndFill(0xFFFF5A4F, 2.5f, 0x55FF5A4F));
 				if (everywhere) g.setAlwaysOnTop();
-			} else if (padStart == null || e.getKey().distSqr(padStart) > 6.5) { left++; open = e.getKey(); }       // the pad beside the first one is the way back out, not a way on
+			} else if (!middle) { left++; open = p; }
 		}
-		padLast = left == 1 ? open : null;
-		maze = "maze " + used + " used" + (padLast != null ? ", last one found" : "");
+		// the real room has 30 pads; with fewer in sight the last one can't be told yet
+		padLast = left == 1 && (PADS.size() >= 30 || GuiMod.pretend) ? open : null;
+		maze = "maze " + used + " used" + (padLast != null ? ", last one found" : "") + (GuiMod.pretend ? "" : " of " + PADS.size());
 		if (padLast != null) {
 			out.add(new Mark(top(mc, padLast), MarkerArt.PAD));
 			GizmoProperties g = Gizmos.cuboid(new AABB(padLast).inflate(.02), GizmoStyle.strokeAndFill(0xFF57E05A, 3f, 0x5557E05A));
 			if (everywhere) g.setAlwaysOnTop();
 		}
+	}
+
+	// ---------- the mobs you must kill ----------
+
+	private static int mobMarks;
+
+	/**
+	 * In a dungeon, the mobs that have to die before a room counts as cleared carry a star in front of their name. Each of them gets a
+	 * gold star over its name tag. The three mini-bosses that walk around looking like players get a skull, and every bat (a bat is
+	 * always a secret) gets the bat. Only the nearest one is also shown at the edge of the screen, so that the last mob of a room is easy to find.
+	 */
+	private static void mobs(Minecraft mc, List<Mark> out) {
+		List<Mark> found = new ArrayList<>();
+		List<Vec3> bosses = new ArrayList<>();
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (e == mc.player || e.distanceToSqr(mc.player) > 64 * 64) continue;
+			String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+			AABB b = e.getBoundingBox();
+			if (type.equals("bat")) found.add(new Mark(new Vec3(e.getX(), b.maxY + .2, e.getZ()), MarkerArt.SECRET_BAT));
+			else if (type.equals("player")) {
+				String name = e.getName().getString();
+				if (name.equals("Lost Adventurer") || name.equals("Shadow Assassin") || name.equals("Diamond Guy")) { found.add(new Mark(new Vec3(e.getX(), b.maxY + .6, e.getZ()), MarkerArt.MINIBOSS)); bosses.add(e.position()); }
+			}
+		}
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof ArmorStand a) || a.getCustomName() == null || e.distanceToSqr(mc.player) > 64 * 64 || !a.getCustomName().getString().contains("\u272F")) continue;
+			boolean boss = false;
+			for (Vec3 v : bosses) if ((v.x - a.getX()) * (v.x - a.getX()) + (v.z - a.getZ()) * (v.z - a.getZ()) < 4) boss = true;
+			if (!boss) found.add(new Mark(new Vec3(a.getX(), a.getBoundingBox().maxY + .7, a.getZ()), MarkerArt.STARRED));
+		}
+		Vec3 eye = mc.player.getEyePosition();
+		found.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
+		for (int i = 0; i < found.size(); i++) { Mark m = found.get(i); out.add(new Mark(m.at(), m.kind(), null, true, "", 0, 0, i == 0)); }
+		mobMarks = found.size();
 	}
 
 	// ---------- Ice Fill and Boulder: two boards that are read from the blocks of the room ----------
@@ -872,7 +919,7 @@ public final class Finders {
 		if (c.findPuzzles && (Side.dungeon || GuiMod.pretend)) { line = blaze(mc, out); weirdo(mc, out, now); ticTacToe(mc, out); creeperBeams(mc, c.findEverywhere); teleportMaze(mc, out, c.findEverywhere);
 			if (tick % 20 == 13) readRoom(mc);
 			iceFill(mc, c.findEverywhere); boulders(mc, out, c.findEverywhere); hints(out, c.findEverywhere); }
-		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padStart = padLast = null; lastPlace = null; maze = "maze none"; ices = List.of(); field = null; fieldKey = ""; iceState = "ice none"; boulderState = "boulder none"; hintLines = List.of(); hinted = 0; }
+		else { puzzle = ""; weirdo = ""; weirdoChest = null; tttMove = null; ttt = "ttt none"; beams = List.of(); beamState = "beams none"; PADS.clear(); padFirst = padLast = null; lastPlace = null; maze = "maze none"; ices = List.of(); field = null; fieldKey = ""; iceState = "ice none"; boulderState = "boulder none"; hintLines = List.of(); hinted = 0; }
 
 		if (c.findMushrooms) {
 			MUSHROOMS.entrySet().removeIf(e -> now - e.getValue() > MUSHROOM_STAYS || !mushroom(mc.level.getBlockState(e.getKey())));
@@ -900,6 +947,7 @@ public final class Finders {
 		} else PLANTS.clear();
 
 		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
+		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend)) mobs(mc, out); else mobMarks = 0;
 
 		Vec3 eye = mc.player.getEyePosition();
 		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
@@ -1069,6 +1117,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | mobs " + mobMarks + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }
