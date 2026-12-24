@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.sakirablossom.sbpopt.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["EntityDrawMixin", "ParticleAddMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

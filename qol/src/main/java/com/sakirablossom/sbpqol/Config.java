@@ -18,10 +18,12 @@ public final class Config {
 	public double zoomTimes = 4;
 	/** The buttons over the chat box that pick where you talk. */
 	public boolean chatButtons = true;
+	/** Chat tidy-up: for each kind of line, whether it is hidden. A kind that is not in here follows its own default. */
+	public java.util.Map<String, Boolean> tidy = new java.util.HashMap<>();
 
 	static Config load() {
 		try {
-			if (Files.exists(FILE)) { Config c = GSON.fromJson(Files.readString(FILE), Config.class); if (c != null) { c.zoomTimes = Math.clamp(c.zoomTimes, Zoom.LEAST, Zoom.MOST); return c; } }
+			if (Files.exists(FILE)) { Config c = GSON.fromJson(Files.readString(FILE), Config.class); if (c != null) { c.zoomTimes = Math.clamp(c.zoomTimes, Zoom.LEAST, Zoom.MOST); if (c.tidy == null) c.tidy = new java.util.HashMap<>(); return c; } }
 		} catch (Exception e) { QolMod.LOG.warn("Could not read {}: {}", FILE, e.toString()); }
 		return new Config();
 	}

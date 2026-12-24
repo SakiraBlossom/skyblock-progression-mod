@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression-optimizations-test",
+	"version": "1.0.0",
+	"name": "Optimizations test",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.sakirablossom.sbpopt.test.OptTest"
+		]
+	}
+}

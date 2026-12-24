@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.KeyMapping;
@@ -33,6 +34,7 @@ public final class QolMod implements ClientModInitializer {
 	/** For the tests: as if you were in Hypixel SkyBlock. */
 	public static boolean pretend;
 	private static int tick;
+	private static boolean openSettings;
 
 	public static Config config() { return config; }
 	static boolean onHypixel() { return onHypixel || pretend; }
@@ -44,18 +46,24 @@ public final class QolMod implements ClientModInitializer {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-qol", "main"));
 		Zoom.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.zoom", InputConstants.KEY_C, keys));
 
+		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.settings", InputConstants.UNKNOWN.getValue(), keys));
+
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (++tick % 20 == 0) { look(mc); ChatSwitch.check(); }
 			Zoom.tick(mc);
+			while (settings.consumeClick()) openSettings = true;
+			if (openSettings && mc.player != null) { openSettings = false; mc.gui.setScreen(new QolScreen()); }
 		});
+		// chat tidy-up: a line is shown or kept out; what stands above your hotbar is never touched
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !Tidy.hide(message.getString()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
 
-		// /sbpqol shows what is on; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
+		// /sbpqol opens the settings page; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpqol")
-				.executes(c -> { say("Zoom: " + (config.zoom ? "on" : "off") + " (hold " + Zoom.key.getTranslatedKeyMessage().getString() + ", scroll for more). Chat buttons: " + (config.chatButtons ? "on" : "off") + ". Switch with /sbpqol zoom or /sbpqol chat."); return Command.SINGLE_SUCCESS; })
+				.executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })
 				.then(ClientCommands.literal("zoom").executes(c -> { config.zoom = !config.zoom; config.save(); say("Zoom is now " + (config.zoom ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("chat").executes(c -> { config.chatButtons = !config.chatButtons; config.save(); ChatSwitch.reset(); say("Chat buttons are now " + (config.chatButtons ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))));
 	}

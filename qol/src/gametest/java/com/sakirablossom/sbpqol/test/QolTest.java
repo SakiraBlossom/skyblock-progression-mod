@@ -2,6 +2,8 @@ package com.sakirablossom.sbpqol.test;
 
 import com.sakirablossom.sbpqol.ChatSwitch;
 import com.sakirablossom.sbpqol.QolMod;
+import com.sakirablossom.sbpqol.QolScreen;
+import com.sakirablossom.sbpqol.Tidy;
 import com.sakirablossom.sbpqol.Zoom;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -9,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.network.chat.Component;
 
 /** Zooms in the real game and picks a chat with the buttons. */
 public final class QolTest implements FabricClientGameTest {
@@ -60,6 +63,24 @@ public final class QolTest implements FabricClientGameTest {
 			context.runOnClient(mc -> { ChatSwitch.testSent = ""; mc.gui.screen().mouseClicked(new MouseButtonEvent(all[0], all[1], new MouseButtonInfo(0, 0)), false); ((ChatScreen) mc.gui.screen()).handleChatInput("hello everyone", true); });
 			context.waitTicks(10);
 			if (!context.computeOnClient(mc -> ChatSwitch.testSent).isEmpty()) throw new AssertionError("In the All chat a message goes out as it is");
+			context.setScreen(() -> null);
+
+			// chat tidy-up: the lines that only repeat what you saw stay out, the rest comes through
+			String[] out = {"This ability is on cooldown for 3s.", "There are blocks in the way!", "Your Implosion hit 3 enemies for 1,234,567.8 damage.", "You healed yourself for 120.5 health!", "Notch healed you for 80 health!",
+				"Warped from the Spawn Teleport Pad to the Farm Teleport Pad!", "+5 Kill Combo +3% \u272F Magic Find", "Your Kill Combo has expired! You reached a 12 Kill Combo!"};
+			String[] in = {"Notch: This ability is on cooldown for 3s.", "New buff: Gain +100 Mining Speed.", "Autopet equipped your [Lvl 100] Sheep! VIEW RULE", "You healed yourself", "Welcome to Hypixel SkyBlock!"};
+			for (String s : out) if (!context.computeOnClient(mc -> Tidy.hide(s))) throw new AssertionError("Should stay out of the chat: " + s);
+			for (String s : in) if (context.computeOnClient(mc -> Tidy.hide(s))) throw new AssertionError("Should come through: " + s);
+			int before = context.computeOnClient(mc -> Tidy.testHidden);
+			for (String s : new String[]{"\u00A7cThis ability is on cooldown for 2s.", "\u00A7aA line that stays"}) world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal(s), false));
+			context.waitTicks(20);
+			int after = context.computeOnClient(mc -> Tidy.testHidden);
+			context.takeScreenshot("q7-chat-tidy");
+			if (after != before + 1) throw new AssertionError("One of the two lines from the server should have been kept out, but " + (after - before));
+
+			// the settings page
+			context.setScreen(QolScreen::new); context.waitTicks(20);
+			context.takeScreenshot("q8-settings");
 			context.setScreen(() -> null);
 		}
 	}
