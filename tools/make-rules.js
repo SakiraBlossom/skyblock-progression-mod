@@ -78,9 +78,29 @@ const minionRules = [[mk("cobble"), 4, "start:cobblestone-minion-i-to-iv"], [mk(
 const minionUnique = [{ min: 5, ids: need(["start:unlock-extra-minion-slots-by-crafting-unique-minions"]) }];
 const minionAll = [{ cat: "", ids: need(["z3:every-minion-crafted-at-its-top-tier"]) }, { cat: "Mining", ids: need(["m5:every-mining-minion-at-max-tier"]) }];
 
+// Pets: the same steps the website's Sync ticks (tracker.js). The key is the pet's name as the game shows it, as a slug ("Mooshroom Cow" -> "mooshroom-cow").
+// Owning a pet in any rarity ticks its step; a mythic one also ticks the "(Mythic)" step; one at level 100 ticks "a <skill> pet at level 100".
+const pets = {}, SKILL_OF_STAGE = { pt1: "farming", pt2: "mining", pt3: "combat", pt4: "combat", pt5: "foraging", pt6: "fishing" };
+const pet = k => (pets[k] = pets[k] || { ids: [], mythic: [], skill: "" });
+for (const n of c.N) {
+  if (!n.it || !/^pt\d$/.test(n.id)) continue;
+  for (const s of n.it) {
+    if (s[0] === "#") continue;
+    const [t, , k] = s.split("|"), key = k || slug(t), m = key.match(/^(.*?)(-mythic)?$/);
+    if (!/pet|dragon|golem|fish|crab|ferret|whale|yeti/i.test(t) || /cap/i.test(key)) continue;
+    const e = pet(m[1]);
+    (m[2] ? e.mythic : e.ids).push(need([n.id + ":" + key])[0]);
+    if (SKILL_OF_STAGE[n.id] && !e.skill) e.skill = SKILL_OF_STAGE[n.id];
+  }
+}
+for (const id of ["hub:silverfish-pet", "hub:chicken-pet", "hub:griffin-pet", "hub:ocelot-pet", "hub:squid-pet", "f4:elephant-pet", "f4:mooshroom-cow-pet", "f4:rabbit-pet", "m3:scatha-pet", "m3:bal-pet",
+  "d2:spirit-pet", "w1:flying-fish-pet", "w1:ammonite-pet", "r1:montezuma-pet", "e1:ender-dragon-pet"]) pet(id.split(":")[1].replace(/-pet$/, "")).ids.push(need([id])[0]);
+const pet100 = {};
+for (const s of ["mining", "farming", "combat", "fishing", "foraging"]) pet100[s] = need(["p2:a-" + s + "-pet-at-level-100"]);
+
 // Leaving your own island means the island tutorial is done (user's rule).
 const leftIsland = need(["start:finish-the-island-tutorial-quests"]);
-const out = { v: 2, made: new Date().toISOString().slice(0, 10), skills, skillAvg, collections, collRules, collAll, items, leftIsland, facts, factsAll, minions, minionRules, minionUnique, minionAll };
+const out = { v: 3, made: new Date().toISOString().slice(0, 10), skills, skillAvg, collections, collRules, collAll, items, leftIsland, facts, factsAll, minions, minionRules, minionUnique, minionAll, pets, pet100 };
 const dest = path.join(__dirname, "..", "src", "main", "resources", "sbp-rules.json");
 fs.writeFileSync(dest, JSON.stringify(out));
-console.log("wrote", dest, "items:", Object.keys(items).length, "collections:", collections.length, "facts:", facts.length, "minions:", minions.length, "bytes:", fs.statSync(dest).size);
+console.log("wrote", dest, "items:", Object.keys(items).length, "collections:", collections.length, "facts:", facts.length, "minions:", minions.length, "pets:", Object.keys(pets).length, "bytes:", fs.statSync(dest).size);

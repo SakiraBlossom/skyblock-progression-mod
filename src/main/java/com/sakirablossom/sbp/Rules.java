@@ -27,6 +27,8 @@ public final class Rules {
 	public static final class FactRule { public String key; public int min; public List<String> ids; }
 	public static final class AllRule { public List<String> keys; public int min; public List<String> ids; }
 	public static final class Minion { public String key, name, cat; public int max; }
+	/** A pet on the website: the steps owning it ticks, the steps a mythic one ticks, and the skill it belongs to ("" for none). */
+	public static final class Pet { public List<String> ids = new ArrayList<>(), mythic = new ArrayList<>(); public String skill = ""; }
 
 	public int v;
 	/** Slayers, dungeons, SkyBlock level and places: a number you have reached ticks these steps. */
@@ -43,6 +45,16 @@ public final class Rules {
 	public List<CollRule> collRules = new ArrayList<>();
 	public List<CollAll> collAll = new ArrayList<>();
 	public Map<String, List<String>> items = new HashMap<>();
+	/** Pets by the slug of their name in the game ("mooshroom-cow"), and the "a <skill> pet at level 100" steps by skill. */
+	public Map<String, Pet> pets = new HashMap<>();
+	public Map<String, List<String>> pet100 = new HashMap<>();
+
+	/** The website's key for a pet's name in the game, or null when the site has no step for it. Every kind of wisp is the one Wisp pet. */
+	public String petKey(String gameName) {
+		String k = gameName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+		if (k.endsWith("-wisp")) k = "wisp";
+		return pets.containsKey(k) ? k : null;
+	}
 	/** Steps proven by being somewhere other than your own island (the island tutorial). */
 	public List<String> leftIsland = new ArrayList<>();
 
@@ -122,6 +134,14 @@ public final class Rules {
 		// slayers, dungeons, SkyBlock level, places
 		for (FactRule r : facts) if (p.facts.getOrDefault(r.key, 0) >= r.min) out.addAll(r.ids);
 		for (AllRule r : factsAll) if (r.keys.stream().allMatch(k -> p.facts.getOrDefault(k, 0) >= r.min)) out.addAll(r.ids);
+		// pets: owning one, owning a mythic one, and one of a skill at level 100
+		pets.forEach((key, pet) -> {
+			int lvl = p.facts.getOrDefault("pet." + key, 0);
+			if (lvl <= 0) return;
+			out.addAll(pet.ids);
+			if (p.facts.getOrDefault("petm." + key, 0) > 0) out.addAll(pet.mythic);
+			if (lvl >= 100 && pet100.containsKey(pet.skill)) out.addAll(pet100.get(pet.skill));
+		});
 		// minions: every tier up to the one seen (the Codex on the website), counted like the website's Sync
 		int unique = 0;
 		for (Minion m : minions) {

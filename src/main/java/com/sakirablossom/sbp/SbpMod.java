@@ -219,6 +219,18 @@ public final class SbpMod implements ClientModInitializer {
 		if (t.contains("Skill")) for (String n : menu.names()) { Object[] s = Parse.skillItem(n); if (s != null) setSkill((String) s[0], (Integer) s[1], "Skills menu"); }
 		if (t.endsWith("Collections")) for (String n : menu.names()) { Object[] c = Parse.collectionItem(n); if (c != null) setColl((String) c[0], (Integer) c[1], "Collections menu"); }
 		if (Game.isStorage(t)) readItems(menu.names(), t);
+		// the Pets menu: every pet you own, its level, and whether it is a mythic one
+		if (t.equals("Pets") || t.endsWith(") Pets")) for (Game.Item it : Game.openItems(mc)) {
+			Object[] pet = Parse.petItem(it.name());
+			if (pet != null) setPet((String) pet[0], (Integer) pet[1], Parse.mythic(it.lore()), "Pets menu");
+		}
+	}
+
+	private static void setPet(String gameName, int level, boolean mythic, String where) {
+		String key = rules.petKey(gameName);
+		if (key == null) return;
+		setFact("pet." + key, level, where);
+		if (mythic) setFact("petm." + key, 1, where);
 	}
 
 	// ---------------------------------------------------------------- slayers, dungeons, level, minions, places
@@ -308,6 +320,8 @@ public final class SbpMod implements ClientModInitializer {
 		List<String> ids = new ArrayList<>();
 		for (String n : names) {
 			ids.addAll(rules.itemSteps(n));
+			Object[] pet = Parse.petItem(n);                      // a pet kept as an item is yours too
+			if (pet != null) setPet((String) pet[0], (Integer) pet[1], false, where);
 			Object[] mi = Parse.minionItem(n);                    // a minion you hold was crafted on this profile
 			if (mi != null) setMinion((String) mi[0], (Integer) mi[1], where);
 		}

@@ -118,6 +118,28 @@ public final class Game {
 		});
 	}
 
+	/** One item of an open menu: its name and the lines of its description, formatting removed. */
+	public record Item(String name, List<String> lore) {}
+
+	/** The items in the open menu's own slots (not the player's inventory), with their descriptions. */
+	public static List<Item> openItems(Minecraft mc) {
+		List<Item> out = new ArrayList<>();
+		try {
+			if (!(openScreen instanceof AbstractContainerScreen<?> s)) return out;
+			for (Slot slot : s.getMenu().slots) {
+				if (slot.container instanceof Inventory) continue;
+				ItemStack st = slot.getItem();
+				String n = itemName(st);
+				if (n.isEmpty()) continue;
+				List<String> lore = new ArrayList<>();
+				var lines = st.get(net.minecraft.core.component.DataComponents.LORE);
+				if (lines != null) for (var c : lines.lines()) lore.add(strip(c.getString()));
+				out.add(new Item(n, lore));
+			}
+		} catch (Throwable t) { SbpMod.once("menu-items", t); }
+		return out;
+	}
+
 	public static Menu openMenu(Minecraft mc) {
 		try {
 			if (!(openScreen instanceof AbstractContainerScreen<?> s)) return null;

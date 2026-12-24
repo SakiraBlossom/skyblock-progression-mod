@@ -150,6 +150,23 @@ public final class Parse {
 		return t > 0 ? new Object[]{m.group(1), t} : null;
 	}
 
+	private static final Pattern PET_ITEM = Pattern.compile("^\\[Lvl (\\d+)] (.+)$"), MYTHIC = Pattern.compile("^(?:\\S )?MYTHIC\\b.*");
+
+	/** A pet as the game names it, "[Lvl 87] Mooshroom Cow" -> ["Mooshroom Cow", 87]; signs after the name (a skin's star) are dropped. */
+	public static Object[] petItem(String itemName) {
+		Matcher m = PET_ITEM.matcher(itemName.trim());
+		if (!m.matches()) return null;
+		String name = m.group(2).replaceAll("[^\\p{L}\\p{N} '\\-]", "").trim();
+		int lvl = level(m.group(1));
+		return name.isEmpty() || lvl <= 0 ? null : new Object[]{name, lvl};
+	}
+
+	/** Does an item's description say it is MYTHIC? (The rarity stands on a line of its own, sometimes with one sign in front.) */
+	public static boolean mythic(java.util.List<String> lore) {
+		for (String l : lore) if (MYTHIC.matcher(l.trim()).matches()) return true;
+		return false;
+	}
+
 	/** A minion item you hold, "Cobblestone Minion IV" -> ["Cobblestone", 4]. */
 	public static Object[] minionItem(String itemName) {
 		Matcher m = MINION_ITEM.matcher(itemName.trim());

@@ -125,12 +125,18 @@ jobs:
         with:
           path: jars
           merge-multiple: true
+      - uses: actions/checkout@v6
+        with:
+          path: repo
+      - name: make the pack file (our mods plus links to the speed mods on Modrinth)
+        run: python3 repo/tools/make-pack.py jars pack 26.2 || echo "No pack file this time"
       - name: push the jars to the builds branch
         run: |
           ls jars
           git init -q out && cd out
           git checkout -q -b builds
           mkdir -p latest && cp ../jars/*.jar latest/
+          cp ../pack/*.mrpack ../pack/PACK.txt latest/ 2>/dev/null || true
           echo "Built from ${{ github.sha }} on $(date -u +%Y-%m-%dT%H:%MZ)" > latest/BUILD.txt
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Jars for ${{ github.sha }}"
