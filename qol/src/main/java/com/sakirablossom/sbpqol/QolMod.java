@@ -49,6 +49,7 @@ public final class QolMod implements ClientModInitializer {
 		Zoom.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.zoom", InputConstants.KEY_C, keys));
 
 		Wiki.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.wiki", InputConstants.KEY_I, keys));
+		Locks.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.lock", InputConstants.KEY_L, keys));
 		for (int i = 0; i < Shortcuts.KEYS; i++) Shortcuts.keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.command" + (i + 1), InputConstants.UNKNOWN.getValue(), keys));
 		Zoom.lockKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.mouselock", InputConstants.UNKNOWN.getValue(), keys));
 		Spots.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.place", InputConstants.UNKNOWN.getValue(), keys));
@@ -70,6 +71,7 @@ public final class QolMod implements ClientModInitializer {
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay) Spots.chat(message.getString()); });
 		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> Spots.chat(message.getString()));
 		Notes.register();
+		Locks.register();
 		Spots.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); Zoom.locked = false; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());

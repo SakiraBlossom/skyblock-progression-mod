@@ -20,6 +20,10 @@ public final class Config {
 	public boolean chatButtons = true;
 	/** A small number on the slot of everything that has a level in its name. */
 	public boolean slotLevels = true;
+	/** Item locks: the lock key in menus, the padlock, and the clicks a lock stops. */
+	public boolean locks = true;
+	/** What is locked (see Locks.keyOf). */
+	public java.util.Set<String> locked = new java.util.LinkedHashSet<>();
 	/** The wiki key in menus. */
 	public boolean wiki = true;
 	/** Pins for places written in the chat ("x: 1, y: 2, z: 3"), and the key that writes yours. */
@@ -52,7 +56,7 @@ public final class Config {
 
 	static Config load() {
 		try {
-			if (Files.exists(FILE)) { Config c = GSON.fromJson(Files.readString(FILE), Config.class); if (c != null) { c.zoomTimes = Math.clamp(c.zoomTimes, Zoom.LEAST, Zoom.MOST); if (c.tidy == null) c.tidy = new java.util.HashMap<>();
+			if (Files.exists(FILE)) { Config c = GSON.fromJson(Files.readString(FILE), Config.class); if (c != null) { c.zoomTimes = Math.clamp(c.zoomTimes, Zoom.LEAST, Zoom.MOST); if (c.tidy == null) c.tidy = new java.util.HashMap<>(); if (c.locked == null) c.locked = new java.util.LinkedHashSet<>();
 				c.shortFrom = sized(c.shortFrom, Shortcuts.COMMANDS); c.shortTo = sized(c.shortTo, Shortcuts.COMMANDS); c.keyCommand = sized(c.keyCommand, Shortcuts.KEYS); return c; } }
 		} catch (Exception e) { QolMod.LOG.warn("Could not read {}: {}", FILE, e.toString()); }
 		return new Config();

@@ -112,6 +112,53 @@ public final class QolTest implements FabricClientGameTest {
 			context.setScreen(() -> null); context.waitTicks(10);
 			context.takeScreenshot("q10-wiki-link-in-chat");
 
+			// item locks: the lock key puts a padlock on the item; a locked item cannot be dropped, thrown out or clicked into a menu that takes it
+			world.getServer().runCommand("/item replace entity @a hotbar.0 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"0b4e2f5a-1c7d-4e8a-9b3f-6d2a1c0e9f87\"}]");
+			world.getServer().runCommand("/item replace entity @a hotbar.1 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"7a1d9c3e-5b2f-4a6c-8e0d-3f9b1a2c4d5e\"}]");
+			world.getServer().runCommand("/item replace entity @a hotbar.2 with wheat[custom_name=\"Enchanted Hay Bale\",custom_data={id:\"ENCHANTED_HAY_BLOCK\"}] 5");
+			context.waitTicks(10);
+			String lockRun = context.computeOnClient(mc -> {
+				var inv = mc.player.getInventory();
+				var menu = mc.player.inventoryMenu;
+				var lKey = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_L, 0, 0);
+				StringBuilder out = new StringBuilder();
+				out.append(com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(0)).startsWith("u:0b4e") ? "own-id " : "NO-ID:" + com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(0)) + " ");
+				out.append(com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(2)).equals("i:ENCHANTED_HAY_BLOCK") ? "kind " : "NO-KIND:" + com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(2)) + " ");
+				out.append(com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(0)) && com.sakirablossom.sbpqol.Locks.locked(inv.getItem(0)) ? "locked " : "NOT-LOCKED ");
+				out.append(com.sakirablossom.sbpqol.Locks.locked(inv.getItem(1)) ? "TWIN-LOCKED " : "twin-free ");                  // the same sword with another id number stays free
+				com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(2));
+				com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(9));                                                      // the wolf, an item without SkyBlock data
+				net.minecraft.world.inventory.Slot sword = null, twin = null;
+				for (var sl : menu.slots) if (sl.container == inv && sl.getContainerSlot() == 0) sword = sl; else if (sl.container == inv && sl.getContainerSlot() == 1) twin = sl;
+				var pick = net.minecraft.world.inventory.ContainerInput.PICKUP;
+				com.sakirablossom.sbpqol.Locks.testDungeon = false;
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Ender Chest (1/2)", sword, sword.index, 0, pick) ? "STORAGE-STOPPED " : "storage-free ");
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", sword, sword.index, 0, pick) ? "salvage-stopped " : "SALVAGE-FREE ");
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", twin, twin.index, 0, pick) ? "TWIN-STOPPED " : "twin-salvage-free ");
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "You                  Steve", sword, sword.index, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE) ? "trade-stopped " : "TRADE-FREE ");
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Storage", sword, sword.index, 0, net.minecraft.world.inventory.ContainerInput.THROW) ? "throw-stopped " : "THROW-FREE ");
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Chest", sword, sword.index, 0, pick) ? "CHEST-STOPPED " : "chest-free ");
+				com.sakirablossom.sbpqol.Locks.testDungeon = true;
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Chest", sword, sword.index, 0, pick) ? "dungeon-chest-stopped " : "DUNGEON-CHEST-FREE ");
+				inv.setSelectedSlot(0);
+				out.append(com.sakirablossom.sbpqol.Locks.stopsDrop(inv.getSelectedItem()) ? "DUNGEON-DROP-STOPPED " : "dungeon-drop-free ");
+				com.sakirablossom.sbpqol.Locks.testDungeon = false;
+				out.append(!mc.player.drop(false) && !inv.getItem(0).isEmpty() ? "drop-stopped " : "DROPPED ");
+				menu.setCarried(inv.getItem(0).copy());
+				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, pick) ? "outside-stopped" : "OUTSIDE-FREE");
+				menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
+				return out.toString();
+			});
+			System.out.println("LOCKS " + lockRun);
+			if (!lockRun.equals("own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free drop-stopped outside-stopped")) throw new AssertionError("Item locks: " + lockRun);
+			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(20);
+			context.takeScreenshot("q10b-item-locks");
+			context.setScreen(() -> null); context.waitTicks(10);
+			context.runOnClient(mc -> { mc.player.drop(false); });
+			context.waitTicks(5);
+			context.takeScreenshot("q10c-drop-key-held-back");
+			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Locks.testDungeon = null; });
+
 			// shortcuts: a short command goes out as the long one, a command key sends its command once
 			String[][] shorts = {{"dh", "warp dungeon_hub"}, {"DH", "warp dungeon_hub"}, {"gd now", "warp garden now"}, {"dhx", "dhx"}, {"warp hub", "warp hub"}};
 			for (String[] s : shorts) { String got = context.computeOnClient(mc -> Shortcuts.expand(s[0])); if (!got.equals(s[1])) throw new AssertionError("Short command " + s[0] + " went out as " + got); }

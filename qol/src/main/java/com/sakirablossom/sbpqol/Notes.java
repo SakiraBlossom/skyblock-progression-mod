@@ -58,7 +58,7 @@ public final class Notes {
 		return out;
 	}
 
-	private static List<String> side(Minecraft mc) {
+	static List<String> side(Minecraft mc) {
 		if (testSide != null) return testSide;
 		List<String> out = new ArrayList<>();
 		if (mc.level == null) return out;
