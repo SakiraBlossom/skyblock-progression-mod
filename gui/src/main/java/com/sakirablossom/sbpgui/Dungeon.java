@@ -281,7 +281,8 @@ public final class Dungeon {
 				for (int x = 0; x < 128; x++) { int v = d.colors[x + y * 128] & 255; b.append(v == 0 ? ".." : String.format("%02x", v)); }
 				b.append('\n');
 			}
-			java.nio.file.Files.writeString(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve("skyblock-progression-dungeon-map.txt"), b);
+			// the score card at the end of a run is a map too: it gets a file of its own, so the note about the run's map stays
+			java.nio.file.Files.writeString(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(roomPx > 0 ? "skyblock-progression-dungeon-map.txt" : "skyblock-progression-dungeon-end.txt"), b);
 		} catch (Exception e) { /* only a note for later; never in the way of the game */ }
 	}
 
@@ -322,29 +323,43 @@ public final class Dungeon {
 		long now = System.currentTimeMillis();
 		if (now - doorsLooked < 1000 || mc.level == null) return;
 		doorsLooked = now;
-		if (!exact()) { shutDoors = List.of(); return; }
+		if (!exact()) { shutDoors = List.of(); doorNote("not lined up with the world yet (rooms " + roomPx + " wide, " + votes + " votes)"); return; }
 		boolean look = !GuiMod.pretend || testDoorCheck;
 		List<Door> shut = new ArrayList<>();
+		// for the log: every doorway Hypixel's map shows (which square, to the east or south, its color), and what was made of the black and red ones
+		StringBuilder gaps = new StringBuilder(), special = new StringBuilder();
 		int size = roomPx, pitch = size + 4;
 		for (int y = phaseY; y + size <= 128; y += pitch) for (int x = phaseX; x + size <= 128; x += pitch) for (int dir = 0; dir < 2; dir++) {
 			int mx = dir == 0 ? x + size + 1 : x + size / 2, my = dir == 0 ? y + size / 2 : y + size + 1;
 			if (mx >= 128 || my >= 128) continue;
 			int color = d.colors[mx + my * 128] & 255;
+			// rooms are 32 blocks apart; a door is three blocks wide and thick and four high (69 to 72), around the one row of blocks between two rooms, in the middle of their side
+			int i = Math.floorDiv(x - originX, pitch), j = Math.floorDiv(y - originY, pitch), wx = dir == 0 ? i * 32 + 23 : i * 32 + 7, wz = dir == 0 ? j * 32 + 7 : j * 32 + 23;
+			if (color != 0) gaps.append(' ').append(i + 6).append(',').append(j + 6).append(dir == 0 ? 'E' : 'S').append(color);
 			if (color != MapArt.WITHER && color != MapArt.BLOOD) continue;
 			boolean blood = color == MapArt.BLOOD;
 			long key = (long) mx << 32 | my;
-			if (blood ? bloodOpen : OPEN_DOORS.contains(key)) continue;
-			// rooms are 32 blocks apart; a door is three blocks wide and thick and four high (69 to 72), around the one row of blocks between two rooms, in the middle of their side
-			int i = Math.floorDiv(x - originX, pitch), j = Math.floorDiv(y - originY, pitch), wx = dir == 0 ? i * 32 + 23 : i * 32 + 7, wz = dir == 0 ? j * 32 + 7 : j * 32 + 23;
+			special.append(' ').append(blood ? "blood " : "wither ").append(i + 6).append(',').append(j + 6).append(dir == 0 ? 'E' : 'S').append(" at ").append(wx).append(' ').append(wz);
+			if (blood ? bloodOpen : OPEN_DOORS.contains(key)) { special.append(" (known open)"); continue; }
 			if (look && mc.level.hasChunk(wx >> 4, wz >> 4)) {
 				boolean there = false;
 				if (blood) { for (int wy = 69; wy <= 72; wy++) if (!mc.level.getBlockState(new net.minecraft.core.BlockPos(wx, wy, wz)).isAir()) there = true; }
 				else for (int wy = 68; wy <= 73; wy++) for (int o = -1; o <= 1; o++) if (mc.level.getBlockState(new net.minecraft.core.BlockPos(dir == 0 ? wx : wx + o, wy, dir == 0 ? wz + o : wz)).is(net.minecraft.world.level.block.Blocks.COAL_BLOCK)) there = true;
+				special.append(" [").append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(new net.minecraft.core.BlockPos(wx, 69, wz)).getBlock()).getPath()).append(there ? "] shut" : "] open");
 				if (!there) { if (blood) bloodOpen = true; else OPEN_DOORS.add(key); stamp = 0; continue; }
-			}
+			} else special.append(look ? " [not loaded] shut" : " [not looked at] shut");
 			shut.add(new Door(wx + .5, 73.3, wz + .5, blood));
 		}
 		shutDoors = shut;
+		doorNote("lined up (" + votes + " votes), rooms " + roomPx + " wide, grid " + phaseX + " " + phaseY + ", origin " + originX + " " + originY + "; doorways on the map:" + (gaps.isEmpty() ? " none" : gaps) + "; black and red ones:" + (special.isEmpty() ? " none" : special) + "; shut " + shut.size() + ", keys " + (witherKey ? "wither " : "") + (bloodKey ? "blood" : ""));
+	}
+
+	private static String doorNoted = "";
+	/** Says in the game's log what the mod makes of the doors, each time that changes: when a door is marked wrong, the log shows why. */
+	private static void doorNote(String what) {
+		if (what.equals(doorNoted) || GuiMod.pretend) return;
+		doorNoted = what;
+		GuiMod.LOG.info("[Skyblock Progression GUI] doors: {}", what);
 	}
 
 	/**

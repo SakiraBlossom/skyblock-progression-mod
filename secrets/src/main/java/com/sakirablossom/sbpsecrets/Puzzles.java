@@ -66,7 +66,7 @@ final class Puzzles {
 
 	static void reset() {
 		answers = List.of(); letter = ""; answer = "";
-		times = null; waterOver = false; waterStart = 0; waterTurn = null; PULLED.clear(); waterState = "water none";
+		times = null; waterOver = false; waterStart = 0; waterTurn = null; PULLED.clear(); CLICKED.clear(); beatOf = -1; waterState = "water none";
 		fishState = "fish none";
 	}
 
@@ -242,6 +242,13 @@ final class Puzzles {
 	private static long waterStart;
 	private static Turn waterTurn;
 	private static String waterState = "water none";
+	/** Your own click on a lever, by the server's clock. The times of a plan count from the click on the water lever to the click on each lever, not from the moments the server answers. */
+	private static final EnumMap<Lever, Long> CLICKED = new EnumMap<>(Lever.class);
+	/** How long the server takes to answer a click, measured on your own pulls: taken off when somebody else pulled a lever. */
+	private static long answerMs = 150;
+	/** The count-in for the next pull: which pull it belongs to, and the last beat that was played (3, 2, 1, then 0 for "now"). */
+	private static long beatOf = -1;
+	private static int beatDone = 4;
 
 	private static String name(BlockState s) { return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(); }
 
@@ -269,8 +276,18 @@ final class Puzzles {
 				: near.contains("quartz_block") && near.contains("diamond_block") ? 3 : near.contains("gold_block") && near.contains("quartz_block") ? 4 : 0;
 			if (board == 0) { waterState = "water board not known"; return; }                 // perhaps not everything is there yet: look again next time
 			String shut = doors(mc, turn);
-			if (shut.length() != 3) { waterOver = true; waterState = "water doors " + shut; return; }
-			for (int x = 6; x <= 24; x++) for (int y = 58; y <= 81; y++) if (name(mc.level.getBlockState(turn.at(x, y, 26))).equals("water")) { waterOver = true; waterState = "water already runs"; return; }
+			if (shut.isEmpty()) { waterOver = true; waterState = "water solved"; return; }
+			// water that still runs (a try that went wrong, or somebody was faster): wait for it to run out, then there is a new plan
+			for (int x = 6; x <= 24; x++) for (int y = 58; y <= 81; y++) if (name(mc.level.getBlockState(turn.at(x, y, 26))).equals("water")) {
+				waterState = "water already runs";
+				out.add(new Object[]{"text", "Water: switch the water off and let it run out, then you get a new plan", YELLOW, 0L});
+				return;
+			}
+			if (shut.length() != 3) {
+				waterState = "water doors " + shut;
+				out.add(new Object[]{"text", "Water: " + shut.length() + " of 5 doors are shut. There is only a plan for 3, so this one is by hand", 0xFFB8B2C4, 0L});
+				return;
+			}
 			try {
 				if (waterTimes == null) try (Reader r = new InputStreamReader(Puzzles.class.getResourceAsStream("/assets/skyblock-progression-secrets/dungeons/watertimes.json"), StandardCharsets.UTF_8)) {
 					waterTimes = JsonParser.parseReader(r).getAsJsonObject();
@@ -287,11 +304,15 @@ final class Puzzles {
 				}
 				times = made;
 				PULLED.clear();
-				SecretsMod.LOG.info("Water Board: board {}, doors {} shut", board, shut);
+				SecretsMod.LOG.info("Water Board: board {}, doors {} shut, plan {}", board, shut, made);
 				waterState = "water board " + board + " doors " + shut;
 			} catch (Exception e) { waterOver = true; waterState = "water no times"; SecretsMod.LOG.warn("Couldn't read the lever times of the Water Board", e); return; }
 		}
-		if (waterStart != 0 && doors(mc, turn).isEmpty()) { waterOver = true; waterState = "water solved"; return; }
+		if (waterStart != 0 && doors(mc, turn).isEmpty()) {
+			waterOver = true; waterState = "water solved";
+			SecretsMod.LOG.info("Water Board: solved {} s after the water started", String.format(Locale.ROOT, "%.2f", (serverMs - waterStart) / 1000.0));
+			return;
+		}
 		boolean setFirst = false;
 		for (Lever l : Lever.values()) if (l != Lever.WATER && !times.get(l).isEmpty() && times.get(l).getFirst() == 0.0) setFirst = true;
 		// every pull that is still to come once the water runs, the soonest first: a lever can be in here more than once
@@ -335,27 +356,64 @@ final class Puzzles {
 		if (++own >= 40) { byServer = heard >= 24; heard = 0; own = 0; }
 		if (times == null || waterOver || waterTurn == null || mc.level == null) return;
 		for (Lever l : Lever.values()) {
+			if (times == null) return;                                    // the water was switched off just now: the board is looked at afresh
 			BlockState s = mc.level.getBlockState(waterTurn.at(l.x, l.y, l.z));
 			if (!s.hasProperty(BlockStateProperties.POWERED)) { PULLED.remove(l); continue; }
 			boolean on = s.getValue(BlockStateProperties.POWERED);
 			Boolean was = PULLED.put(l, on);
-			if (was != null && was != on) pulled(l);
+			if (was == null || was == on) continue;
+			// your own pull counts from your click; somebody else's from the moment it shows, less the time the server takes to answer
+			Long click = CLICKED.remove(l);
+			if (click != null && serverMs - click <= 2000) { answerMs = Math.clamp((answerMs * 3 + (serverMs - click)) / 4, 0, 600); pulled(mc, l, click, true); }
+			else pulled(mc, l, serverMs - answerMs, false);
+		}
+		beat(mc);
+	}
+
+	/**
+	 * The count-in for the next timed pull: three short clicks, half a second apart, and a bright note at the moment itself. Pulling on the
+	 * beat is far more exact than waiting for a word to change and then reacting. Only sounds of the game itself, and only for you.
+	 */
+	private static void beat(Minecraft mc) {
+		if (times == null || waterStart == 0 || waterOver) return;
+		Lever next = null;
+		double first = Double.MAX_VALUE;
+		for (Lever l : Lever.values()) if (l != Lever.WATER && !times.get(l).isEmpty() && times.get(l).getFirst() < first) { first = times.get(l).getFirst(); next = l; }
+		if (next == null) return;
+		long left = waterStart + (long) (first * 1000) - serverMs, id = next.ordinal() * 1_000_000L + (long) (first * 100);
+		if (id != beatOf) { beatOf = id; beatDone = 4; }
+		int beat = left <= 0 ? 0 : left <= 500 ? 1 : left <= 1000 ? 2 : left <= 1500 ? 3 : 4;
+		if (beat >= beatDone) return;
+		beatDone = beat;
+		if (left < -400) return;                                              // long overdue: no late note on top
+		mc.getSoundManager().play(beat == 0 ? net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.5f)
+			: net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.2f));
+	}
+
+	/** You used a block: a lever of the board, perhaps. A real lever says by itself when it has moved; your click only gives the moment. */
+	static void used(Minecraft mc, BlockPos at) {
+		if (times == null || waterOver || waterTurn == null || mc.level == null) return;
+		for (Lever l : Lever.values()) if (waterTurn.at(l.x, l.y, l.z).equals(at)) {
+			if (mc.level.getBlockState(at).hasProperty(BlockStateProperties.POWERED)) CLICKED.put(l, serverMs); else pulled(mc, l, serverMs, true);
+			return;
 		}
 	}
 
-	/** You used a block. Only counts where the lever is not a real lever that says by itself whether it was pulled. */
-	static void used(Minecraft mc, BlockPos at) {
-		if (times == null || waterOver || waterTurn == null || mc.level == null) return;
-		for (Lever l : Lever.values()) if (waterTurn.at(l.x, l.y, l.z).equals(at) && !mc.level.getBlockState(at).hasProperty(BlockStateProperties.POWERED)) pulled(l);
-	}
-
-	private static void pulled(Lever l) {
+	private static void pulled(Minecraft mc, Lever l, long at, boolean yours) {
+		if (times == null) return;
 		List<Double> t = times.get(l);
-		SecretsMod.LOG.info("Water Board: the {} lever was pulled {}; its times were {}", LEVER_NAMES[l.ordinal()],
-			waterStart == 0 ? "before the water ran" : String.format(Locale.ROOT, "%.2f s after the water started", (serverMs - waterStart) / 1000.0), t);
+		SecretsMod.LOG.info("Water Board: the {} lever was pulled {} ({}); its times were {}; doors shut: {}", LEVER_NAMES[l.ordinal()],
+			waterStart == 0 ? "before the water ran" : String.format(Locale.ROOT, "%.2f s after the water started", (at - waterStart) / 1000.0),
+			yours ? "by you, counted from your click; the server answers in about " + answerMs + " ms" : "by somebody else", t, doors(mc, waterTurn));
+		if (waterStart != 0 && l == Lever.WATER) {
+			// the water was switched off: that try is over. The board is looked at afresh, so the next try gets a plan of its own.
+			SecretsMod.LOG.info("Water Board: the water was switched off; a new plan comes once it has run out");
+			times = null; waterStart = 0; PULLED.clear(); CLICKED.clear(); beatOf = -1; waterState = "water none";
+			return;
+		}
 		if (waterStart == 0 && l != Lever.WATER && (t.isEmpty() || t.getFirst() != 0.0)) { t.addFirst(0.0); return; }       // pulled although it wasn't its turn: it has to go back
 		if (!t.isEmpty()) t.removeFirst();
-		if (waterStart == 0 && l == Lever.WATER) { waterStart = serverMs; SecretsMod.LOG.info("Water Board: the water runs; time is kept by {}", byServer ? "the server's ticks" : "your own clock"); }
+		if (waterStart == 0 && l == Lever.WATER) { waterStart = at; beatOf = -1; SecretsMod.LOG.info("Water Board: the water runs; time is kept by {}", byServer ? "the server's ticks" : "your own clock"); }
 	}
 
 	/** For the tests. */

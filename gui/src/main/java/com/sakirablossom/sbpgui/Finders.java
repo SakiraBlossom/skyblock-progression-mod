@@ -666,14 +666,17 @@ public final class Finders {
 	 * gold star over its name tag. The three mini-bosses that walk around looking like players get a skull, and every bat (a bat is
 	 * always a secret) gets the bat. Only the nearest one is also shown at the edge of the screen, so that the last mob of a room is easy to find.
 	 */
+	private static int hiddenBats, hiddenBatsNoted;
 	private static void mobs(Minecraft mc, List<Mark> out) {
 		List<Mark> found = new ArrayList<>();
+		hiddenBats = 0;
 		List<Vec3> bosses = new ArrayList<>();
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e == mc.player || e.distanceToSqr(mc.player) > 64 * 64) continue;
 			String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
 			AABB b = e.getBoundingBox();
-			if (type.equals("bat")) found.add(new Mark(new Vec3(e.getX(), b.maxY + .2, e.getZ()), MarkerArt.SECRET_BAT));
+			// a door that opens is drawn by Hypixel with bats nobody sees, one under each of its blocks: those are no secrets
+			if (type.equals("bat")) { if (e.isInvisible() || e.isVehicle() || e.isPassenger()) hiddenBats++; else found.add(new Mark(new Vec3(e.getX(), b.maxY + .2, e.getZ()), MarkerArt.SECRET_BAT)); }
 			else if (type.equals("player")) {
 				String name = e.getName().getString();
 				if (name.equals("Lost Adventurer") || name.equals("Shadow Assassin") || name.equals("Diamond Guy")) { found.add(new Mark(new Vec3(e.getX(), b.maxY + .6, e.getZ()), MarkerArt.MINIBOSS)); bosses.add(e.position()); }
@@ -689,6 +692,7 @@ public final class Finders {
 		found.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
 		for (int i = 0; i < found.size(); i++) { Mark m = found.get(i); out.add(new Mark(m.at(), m.kind(), null, true, "", 0, 0, i == 0)); }
 		mobMarks = found.size();
+		if (hiddenBats != hiddenBatsNoted && !GuiMod.pretend) { hiddenBatsNoted = hiddenBats; if (hiddenBats > 0) GuiMod.LOG.info("[Skyblock Progression GUI] mobs: {} bats that cannot be seen or that carry something were left out", hiddenBats); }
 	}
 
 	private static int doorMarks, doorKeys, doorDrops;

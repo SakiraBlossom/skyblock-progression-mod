@@ -207,6 +207,24 @@ public final class SecretsShots implements FabricClientGameTest {
 			System.out.println("PUZZLES texts " + lines);
 			if (!lines.equals("Water: next Emerald lever in {t}  \u00B7  1 more after it")) throw new AssertionError("Once the water runs the text must name the next lever and how many follow, but: " + lines);
 			if (!puzzles.contains("| water running: quartz=PULL@10.0 emerald=PULL@7.9 |") || !puzzles.endsWith("1 texts 2 marks 0 lines")) throw new AssertionError("Once the water runs, two levers count down, but: " + puzzles);
+			// A try that went wrong: the water is switched off again. The board is read afresh, and there is a new plan for the next try.
+			world.getServer().runCommand("/setblock 415 60 205 lever[face=floor,facing=north]");
+			context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			System.out.println("PUZZLES " + puzzles);
+			if (!puzzles.contains("| water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT |")) throw new AssertionError("After the water is switched off there must be a new plan, but: " + puzzles);
+			// With another number of doors shut than three there is no plan, and the text says so instead of going quiet.
+			world.getServer().runCommand("/setblock 415 57 219 air");
+			world.getServer().runCommand("/setblock 415 60 205 lever[face=floor,facing=north,powered=true]"); context.waitTicks(15);
+			world.getServer().runCommand("/setblock 415 60 205 lever[face=floor,facing=north]"); context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			lines = context.computeOnClient(mc -> SecretsMod.testTexts());
+			System.out.println("PUZZLES " + puzzles + " texts " + lines);
+			if (!lines.equals("Water: 2 of 5 doors are shut. There is only a plan for 3, so this one is by hand") || !puzzles.contains("| water doors 12 |")) throw new AssertionError("With two doors shut the text must say that this one is by hand, but: " + lines + " / " + puzzles);
+			world.getServer().runCommand("/setblock 415 57 219 white_wool"); context.waitTicks(15);
+			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
+			if (!puzzles.contains("| water waiting: gold=PULL")) throw new AssertionError("With three doors shut again the plan must come back, but: " + puzzles);
+			world.getServer().runCommand("/setblock 415 60 205 lever[face=floor,facing=north,powered=true]"); context.waitTicks(15);
 			world.getServer().runCommand("/fill 415 57 217 415 57 219 air");
 			context.waitTicks(15);
 			puzzles = context.computeOnClient(mc -> SecretsMod.testPuzzles());
