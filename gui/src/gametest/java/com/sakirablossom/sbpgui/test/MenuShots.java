@@ -368,7 +368,9 @@ public final class MenuShots implements FabricClientGameTest {
 				int[] button = context.computeOnClient(mc -> SettingsScreen.testButton(mc.gui.screen(), other + " settings"));
 				if (button.length == 0) { System.out.println("OTHER SETTINGS " + other + ": no button (that mod is not installed here)"); context.setScreen(() -> null); continue; }
 				context.getInput().setCursorPos(button[0] * 3, button[1] * 3); context.waitTicks(2);
-				context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(8);
+				System.out.println("OTHER SETTINGS " + other + " before: button " + button[0] + "," + button[1] + " " + context.computeOnClient(mc -> SettingsScreen.testWhere(mc)));
+				context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+				for (int t = 0; t < 8; t++) { System.out.println("OTHER SETTINGS " + other + " tick " + t + ": " + context.computeOnClient(mc -> SettingsScreen.testWhere(mc))); context.waitTicks(1); }
 				String opened = context.computeOnClient(mc -> (mc.gui.screen() == null ? "no page" : mc.gui.screen().getClass().getSimpleName() + " '" + mc.gui.screen().getTitle().getString() + "'") + " fallbacks " + SettingsScreen.testFallbacks);
 				System.out.println("OTHER SETTINGS " + other + ": " + opened);
 				context.getInput().setCursorPos(20, 1000); context.waitTicks(2);

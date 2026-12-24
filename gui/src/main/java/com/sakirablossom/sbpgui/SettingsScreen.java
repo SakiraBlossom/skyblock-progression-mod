@@ -124,6 +124,14 @@ public final class SettingsScreen extends Screen {
 		if (screen != null) for (var c : screen.children()) if (c instanceof SkinButton b && text.equals(b.text())) return new int[]{b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2};
 		return new int[0];
 	}
+	/** For the tests: the open page, the open section, the mouse, and what is under it. */
+	public static String testWhere(net.minecraft.client.Minecraft mc) {
+		var screen = mc.gui.screen();
+		double scale = mc.getWindow().getGuiScale(), mx = mc.mouseHandler.xpos() / scale, my = mc.mouseHandler.ypos() / scale;
+		String under = "nothing";
+		if (screen != null) for (var c : screen.children()) if (c.isMouseOver(mx, my)) under = c instanceof SkinButton b ? "'" + b.text() + "'" : c.getClass().getSimpleName();
+		return (screen == null ? "no page" : screen.getClass().getSimpleName()) + " section " + tab + " mouse " + (int) mx + "," + (int) my + " over " + under + " scale " + scale;
+	}
 	/** For the tests: how often a page had to be opened by its command because the mod's own hook failed. */
 	public static int testFallbacks;
 
