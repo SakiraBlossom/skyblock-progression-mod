@@ -123,6 +123,21 @@ public final class Dungeon {
 		return b.toString().trim();
 	}
 
+	/** /sbpgui dungeon: what the mod has read of the run, on your own screen. Handy when a line of the dungeon corner does not show. */
+	static List<String> status() {
+		if (time.isEmpty() && team.isEmpty() && floor.isEmpty()) return List.of("\u00A7d[GUI] \u00A7fNo dungeon run is read right now (the board at the side shows no run).");
+		int solved = 0, shutWither = 0, shutBlood = 0;
+		for (String[] p : puzzles) if (p[1].equals("\u2714")) solved++;
+		for (Door d : shutDoors) if (d.blood()) shutBlood++; else shutWither++;
+		int sc = score();
+		String missing = scoreMissing(), next = next();
+		return List.of(
+			"\u00A7d[GUI] \u00A7fFloor " + (floor.isEmpty() ? "?" : floor) + ", time " + (time.isEmpty() ? "?" : time) + ", cleared " + (cleared.isEmpty() ? "?" : cleared) + ", rooms done " + roomsDone + ", secrets " + (secrets.isEmpty() ? "?" : secrets) + ", crypts " + (crypts.isEmpty() ? "?" : crypts) + ", deaths " + (deaths.isEmpty() ? "0" : deaths) + ", puzzles " + puzzles.size() + " (" + solved + " solved), team " + team.size() + ".",
+			"\u00A7d[GUI] \u00A7f" + (sc < 0 ? "No score yet (it needs the floor, the cleared percent and the rooms done)." : "Score about " + sc + " (" + Score.grade(sc) + ").") + (missing.isEmpty() ? "" : " Missing: " + missing + ".") + (next.isEmpty() ? "" : " " + next + "."),
+			"\u00A7d[GUI] \u00A7fShut doors seen: " + shutWither + " wither, " + shutBlood + " blood. Wither key: " + (witherKey ? "yes" : "no") + ", blood key: " + (bloodKey ? "yes" : "no") + ", blood door open: " + (bloodOpen ? "yes" : "no") + ", Watcher done: " + (watcherDone ? "yes" : "no") + ", boss begun: " + (bossBegun ? "yes" : "no") + ", mimic: " + (mimicDead ? "dead" : "not seen") + ", map: " + (drawn ? "found" : "not found") + ".");
+	}
+	public static String testStatus() { return String.join(" / ", status()).replaceAll("\u00A7.", ""); }
+
 	/** What still costs points in this run ("secrets 23/50%, 2 puzzles, crypts 3/5"), or nothing. */
 	static String scoreMissing() {
 		try {

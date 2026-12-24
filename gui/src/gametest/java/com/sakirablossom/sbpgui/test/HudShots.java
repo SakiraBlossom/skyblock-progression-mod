@@ -221,6 +221,9 @@ public final class HudShots implements FabricClientGameTest {
 			}
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorsReset());
 			System.out.println("TIPS " + tips);
+			String status = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testStatus());
+			System.out.println("STATUS " + status);
+			if (!status.startsWith("[GUI] Floor F3, time 05m 12s, cleared 45%, rooms done 9, secrets 7 (23.5%), crypts 3, deaths 2, puzzles 3 (1 solved), team 3. / [GUI] Score about 194 (B). Missing: secrets 23/50%, 2 puzzles, crypts 3/5. Next: find the key for the next door. / [GUI] Shut doors seen: ")) throw new AssertionError("/sbpgui dungeon: " + status);
 			if (!tips.toString().equals("Next: find the key for the next door | Next: open a wither door | Next: find the key for the next door | Next: open the blood door | Next: clear the blood room | Next: secrets and puzzles, then the boss | ")) throw new AssertionError("The tip line: " + tips);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
 			// everyone's head is on the map: the two living teammates at Hypixel's marks, and you where you really stand (inside the room of your mark)
