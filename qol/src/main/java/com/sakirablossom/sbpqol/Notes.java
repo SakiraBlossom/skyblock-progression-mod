@@ -128,6 +128,8 @@ public final class Notes {
 				break;
 			}
 		}
+		long clock = testNow > 0 ? testNow : System.currentTimeMillis() / 1000;
+		if (c.noteClock) list.add(new Row(Events.dateAndTime(clock), TEXT, -1));
 		if (c.noteEvents > 0) {
 			List<String[]> coming = Events.lines(testNow > 0 ? testNow : System.currentTimeMillis() / 1000, c.noteEvents);
 			if (!coming.isEmpty() && c.noteEvents >= 2) list.add(new Row("Coming up", TITLE, -1));

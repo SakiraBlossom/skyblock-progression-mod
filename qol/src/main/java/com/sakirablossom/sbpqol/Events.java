@@ -37,6 +37,18 @@ public final class Events {
 		return MONTHS[(int) (t % YEAR / MONTH)] + " " + (t % MONTH / DAY + 1) + ", Year " + (t / YEAR + 1);
 	}
 
+	/** The SkyBlock time of day as the game writes it, in steps of ten minutes: "3:40pm". */
+	public static String clock(long now) {
+		long t = Math.floorMod(now - EPOCH, DAY), hour = t * 24 / DAY, minute = t * 24 * 60 / DAY % 60 / 10 * 10;
+		return (hour % 12 == 0 ? 12 : hour % 12) + ":" + (minute < 10 ? "0" : "") + minute + (hour < 12 ? "am" : "pm");
+	}
+
+	/** The date without the year and the time, for one line: "Late Spring 27, 3:40pm". */
+	public static String dateAndTime(long now) {
+		String d = date(now);
+		return d.substring(0, d.indexOf(", Year")) + ", " + clock(now);
+	}
+
 	/** The next (or running) start of something that comes round every "every" seconds, first at "first". */
 	private static long round(long now, long first, long every, long lasts) {
 		long k = Math.floorDiv(now - first, every);

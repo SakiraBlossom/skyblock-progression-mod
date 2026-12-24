@@ -250,6 +250,8 @@ public final class QolTest implements FabricClientGameTest {
 			if (!rows.equals("Sven Packmaster III | Slay the boss! | bite")) throw new AssertionError("The list at the left edge with a bite: " + rows);
 
 			// the SkyBlock calendar, counted from the clock: the date the wiki gives for one moment, and the lines for the list
+			String[] times = {com.sakirablossom.sbpqol.Events.clock(1560275700L), com.sakirablossom.sbpqol.Events.clock(1560275700L + 600), com.sakirablossom.sbpqol.Events.clock(1560275700L + 675), com.sakirablossom.sbpqol.Events.clock(1560275700L + 1199), com.sakirablossom.sbpqol.Events.dateAndTime(1706800500L + 790)};
+			if (!String.join(" ", times).equals("12:00am 12:00pm 1:30pm 11:50pm Late Spring 27, 3:40pm")) throw new AssertionError("SkyBlock time of day: " + String.join(" ", times));
 			if (!com.sakirablossom.sbpqol.Events.date(1706800500L).equals("Late Spring 27, Year 329")) throw new AssertionError("SkyBlock date: " + com.sakirablossom.sbpqol.Events.date(1706800500L));
 			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); Notes.testNow = 1798091400L; });      // 24 Dec 2026, 05:50 UTC: five minutes before a Dark Auction
 			context.waitTicks(25);
