@@ -168,19 +168,19 @@ public final class Locks {
 
 	static void register() {
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("skyblock-progression-qol", "locks"), (g, t) -> {
-			if (Minecraft.getInstance().gui.screen() == null) note(g, g.guiWidth(), g.guiHeight());
+			if (Minecraft.getInstance().gui.screen() == null) note(g, g.guiWidth(), g.guiHeight() / 2 + 14);
 		});
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)
-				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterForeground(screen).register((sc, g, mouseX, mouseY, t) -> note(g, g.guiWidth(), g.guiHeight()));
+				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterForeground(screen).register((sc, g, mouseX, mouseY, t) -> note(g, g.guiWidth(), 6));
 		});
 	}
 
-	/** The line that says what a lock just did, over the middle of the screen's lower half (also over an open menu). */
-	static void note(GuiGraphicsExtractor g, int width, int height) {
+	/** The line that says what a lock just did: just under the crosshair while you play, at the top of the screen over an open menu. */
+	static void note(GuiGraphicsExtractor g, int width, int y) {
 		if (System.currentTimeMillis() >= noteUntil || note.isEmpty()) return;
 		var f = Minecraft.getInstance().font;
-		int w = f.width(note) + 16, x = (width - w) / 2, y = height - 62;
+		int w = f.width(note) + 16, x = (width - w) / 2;
 		g.fill(x, y, x + w, y + 13, 0xD0140E1A);
 		g.fill(x, y, x + w, y + 1, 0xFFF2C14E);
 		padlock(g, x + 3, y + 3, false);

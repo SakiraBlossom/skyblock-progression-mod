@@ -39,7 +39,7 @@ public final class Notes {
 	private static boolean bite, rang;
 	/** For the tests: the player list and the board at the side as they would be on Hypixel, and a fishing line that is out since this time. */
 	public static List<String> testTab, testSide;
-	public static long testCast;
+	public static long testCast, testNow;
 	public static boolean testBite;
 
 	static void register() {
@@ -124,6 +124,11 @@ public final class Notes {
 				else if (PROGRESS.matcher(p).matches()) list.add(new Row(" " + p, TEXT, -1));
 				break;
 			}
+		}
+		if (c.noteEvents > 0) {
+			List<String[]> coming = Events.lines(testNow > 0 ? testNow : System.currentTimeMillis() / 1000, c.noteEvents);
+			if (!coming.isEmpty() && c.noteEvents >= 2) list.add(new Row("Coming up", TITLE, -1));
+			for (String[] e : coming) list.add(new Row((c.noteEvents >= 2 ? " " : "") + e[0], e[1].equals("1") ? GOOD : e[1].equals("2") ? TITLE : TEXT, -1));
 		}
 		rows = list;
 	}

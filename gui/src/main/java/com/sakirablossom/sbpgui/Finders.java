@@ -691,12 +691,13 @@ public final class Finders {
 		mobMarks = found.size();
 	}
 
-	private static int doorMarks, doorKeys;
+	private static int doorMarks, doorKeys, doorDrops;
 
 	/**
 	 * The doors that are still shut: a lock over every wither door and a red lock over the blood door. Where they are comes from the map
 	 * Hypixel gives you (it draws a locked door black or red), so only doors next to a room your team has found are known. Once Hypixel
 	 * says a key was picked up, the door it fits says KEY. The nearest door also shows at the edge of the screen.
+	 * A key that a mob dropped and that still lies there gets a marker too ("PICK UP").
 	 */
 	private static void doors(Minecraft mc, List<Mark> out) {
 		List<Dungeon.Door> shut = Dungeon.shutDoors();
@@ -711,6 +712,16 @@ public final class Finders {
 		}
 		doorMarks = shut.size();
 		doorKeys = keys;
+		// a key that lies on the ground, by the name Hypixel floats over it: go and pick it up
+		int drops = 0;
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof ArmorStand a) || a.getCustomName() == null || e.distanceToSqr(mc.player) > 96 * 96) continue;
+			String name = a.getCustomName().getString().replaceAll("\u00A7.", "").trim();
+			if (!name.equals("Wither Key") && !name.equals("Blood Key")) continue;
+			drops++;
+			out.add(new Mark(new Vec3(a.getX(), a.getY() + 1.3, a.getZ()), MarkerArt.SECRET_KEY, null, true, "PICK UP", name.startsWith("Blood") ? 0xFFFF6B6B : 0xFFFFD75A, 0, true));
+		}
+		doorDrops = drops;
 	}
 
 	// ---------- Ice Fill and Boulder: two boards that are read from the blocks of the room ----------
@@ -992,7 +1003,7 @@ public final class Finders {
 
 		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
 		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend)) mobs(mc, out); else mobMarks = 0;
-		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = 0;
+		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = doorDrops = 0;
 
 		Vec3 eye = mc.player.getEyePosition();
 		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
@@ -1169,6 +1180,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | mobs " + mobMarks + " | doors " + doorMarks + (doorKeys > 0 ? " key " + doorKeys : "") + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | mobs " + mobMarks + " | doors " + doorMarks + (doorKeys > 0 ? " key " + doorKeys : "") + (doorDrops > 0 ? " drop " + doorDrops : "") + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }

@@ -260,6 +260,12 @@ public final class HudShots implements FabricClientGameTest {
 			String doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("DOOR MARKERS " + doorMarks);
 			if (!doorMarks.contains("| doors 3 |")) throw new AssertionError("Two locked wither doors and the blood door are three doors to mark, but: " + doorMarks);
+			// a key that lies on the ground has its own marker
+			world.getServer().runCommand("/execute at @a run summon armor_stand ~3 ~ ~6 {NoGravity:1b,Invisible:1b,CustomNameVisible:1b,CustomName:\"Wither Key\",Tags:[\"sbpkey\"]}"); context.waitTicks(30);
+			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			context.takeScreenshot("9-door-key-on-the-ground");
+			if (!doorMarks.contains("| doors 3 drop 1 |")) throw new AssertionError("A key on the ground should be marked, but: " + doorMarks);
+			world.getServer().runCommand("/kill @e[tag=sbpkey]"); context.waitTicks(30);
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("RIGHT CLICK on a WITHER door to open it. This key can only be used to open 1 door!")); context.waitTicks(20);
 			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			context.takeScreenshot(doorMarks.contains("| doors 3 key 2 |") ? "9-door-markers" : "9-door-markers-WRONG");

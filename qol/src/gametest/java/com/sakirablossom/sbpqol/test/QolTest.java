@@ -25,7 +25,7 @@ public final class QolTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			context.runOnClient(mc -> QolMod.pretend = true);
+			context.runOnClient(mc -> { QolMod.pretend = true; Notes.testNow = 1798088400L; });      // a quiet moment in the SkyBlock calendar, so no event line comes and goes with the real clock
 			world.getServer().runCommand("/time set noon");
 			world.getServer().runCommand("/execute at @a run fill ~-2 ~ ~8 ~2 ~4 ~8 minecraft:bricks");
 			world.getServer().runCommand("/execute at @a run setblock ~ ~2 ~7 minecraft:lantern");
@@ -206,7 +206,8 @@ public final class QolTest implements FabricClientGameTest {
 			String viewNow = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.now().name());
 			context.setScreen(() -> null); context.waitTicks(5);
 			System.out.println("CHATVIEW all " + allLines + " party " + partyLines + " still " + stillParty + " back " + backLines + " " + viewNow);
-			if (partyLines != 2 || stillParty != 2 || backLines != allLines + 1 || !viewNow.equals("ALL")) throw new AssertionError("Show button: all " + allLines + ", party " + partyLines + ", then " + stillParty + ", back " + backLines + " " + viewNow);
+			// in the party view: the two party lines and the mod's own lines; the co-op line that came meanwhile is back afterwards
+			if (partyLines < 2 || partyLines >= allLines || stillParty != partyLines || backLines != allLines + 1 || !viewNow.equals("ALL")) throw new AssertionError("Show button: all " + allLines + ", party " + partyLines + ", then " + stillParty + ", back " + backLines + " " + viewNow);
 
 			// full brightness: at midnight, off and on
 			world.getServer().runCommand("/time set midnight"); context.waitTicks(40);
@@ -234,6 +235,20 @@ public final class QolTest implements FabricClientGameTest {
 			rows = context.computeOnClient(mc -> Notes.testRows());
 			context.takeScreenshot("q12-notes-bite");
 			if (!rows.equals("Sven Packmaster III | Slay the boss! | bite")) throw new AssertionError("The list at the left edge with a bite: " + rows);
+
+			// the SkyBlock calendar, counted from the clock: the date the wiki gives for one moment, and the lines for the list
+			if (!com.sakirablossom.sbpqol.Events.date(1706800500L).equals("Late Spring 27, Year 329")) throw new AssertionError("SkyBlock date: " + com.sakirablossom.sbpqol.Events.date(1706800500L));
+			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); Notes.testNow = 1798091400L; });      // 24 Dec 2026, 05:50 UTC: five minutes before a Dark Auction
+			context.waitTicks(25);
+			rows = context.computeOnClient(mc -> Notes.testRows());
+			if (!rows.equals("Dark Auction in 5m |")) throw new AssertionError("Events, only what is soon: " + rows);
+			context.runOnClient(mc -> { QolMod.config().noteEvents = 2; Notes.testNow = 1706800500L; });
+			context.waitTicks(25);
+			rows = context.computeOnClient(mc -> Notes.testRows());
+			System.out.println("EVENTS " + rows);
+			context.takeScreenshot("q12b-notes-events");
+			if (!rows.equals("Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor in 0s | Traveling Zoo in 1h 40m | Election opens in 1d 7h |")) throw new AssertionError("Events, always: " + rows);
+			context.runOnClient(mc -> { QolMod.config().noteEvents = 1; Notes.testNow = 1798088400L; });
 			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); });
 			context.waitTicks(25);
 			if (!context.computeOnClient(mc -> Notes.testRows()).isEmpty()) throw new AssertionError("With nothing to say the list is gone");
@@ -261,7 +276,7 @@ public final class QolTest implements FabricClientGameTest {
 			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Zoom.locked = false; QolMod.config().noteAngles = false; });
 
 			// the settings page, section by section
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < 5; i++) {
 				int n = i;
 				context.runOnClient(mc -> QolScreen.tab = n);
 				context.setScreen(QolScreen::new); context.waitTicks(15);

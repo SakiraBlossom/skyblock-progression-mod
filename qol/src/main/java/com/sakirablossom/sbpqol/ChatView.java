@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 
-import java.util.function.Predicate;
 
 /**
  * Which chat you read. The "Show" button beside the chat buttons steps through All, Party, Co-op, Guild and Private; while one of
@@ -27,9 +26,8 @@ public final class ChatView {
 	public interface Hook { void sbpqol$refresh(); int sbpqol$visible(); }
 
 	private static View now = View.ALL;
-	/** The chat of the game (set by the mixin when the game makes it), and the game's own rule for which lines show. */
+	/** The chat of the game (set by the mixin when the game makes it). */
 	public static Hook chat;
-	public static Predicate<GuiMessage> base;
 
 	public static View now() { return now; }
 	static boolean on() { return QolMod.config().chatView && QolMod.config().chatButtons && QolMod.onHypixel(); }

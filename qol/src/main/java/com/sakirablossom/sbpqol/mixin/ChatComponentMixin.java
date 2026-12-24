@@ -16,34 +16,29 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.List;
-import java.util.function.Predicate;
 
 /**
  * The chat keeps more lines, a line that repeats the one before it is folded into it with a count, and the "Show" button can
- * leave only one chat's lines on screen (the game's own rule for which lines show still counts, ours is added to it).
+ * leave only one chat's lines on screen (the others are kept and come back).
  */
 @Mixin(ChatComponent.class)
 abstract class ChatComponentMixin implements ChatView.Hook {
 	@Shadow @Final private List<GuiMessage> allMessages;
 	@Shadow private void refreshTrimmedMessages() {}
 	@Shadow @Final private List<GuiMessage.Line> trimmedMessages;
-	@Shadow private Predicate<GuiMessage> visibleMessageFilter;
-	@Shadow public abstract void setVisibleMessageFilter(Predicate<GuiMessage> filter);
+	@Shadow public abstract void resetChatScroll();
 
 	@Inject(method = "<init>", at = @At("TAIL"))
-	private void sbpqol$made(CallbackInfo ci) { ChatView.chat = this; ChatView.base = null; }
+	private void sbpqol$made(CallbackInfo ci) { ChatView.chat = this; }
 
-	/** Whatever rule the game sets for which lines show, ours is added to it. */
-	@ModifyVariable(method = "setVisibleMessageFilter", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-	private Predicate<GuiMessage> sbpqol$view(Predicate<GuiMessage> filter) {
-		ChatView.base = filter;
-		return m -> filter.test(m) && ChatView.shows(m);
-	}
+	/**
+	 * A line of a chat that is not shown right now is kept, only not put on screen. (The game's own rule for which lines show is not
+	 * used for this: a line it turns away is thrown away for good.)
+	 */
+	@Inject(method = "addMessageToDisplayQueue", at = @At("HEAD"), cancellable = true)
+	private void sbpqol$view(GuiMessage message, CallbackInfo ci) { if (!ChatView.shows(message)) ci.cancel(); }
 
-	@Override public void sbpqol$refresh() {
-		setVisibleMessageFilter(ChatView.base != null ? ChatView.base : visibleMessageFilter);
-		refreshTrimmedMessages();
-	}
+	@Override public void sbpqol$refresh() { resetChatScroll(); refreshTrimmedMessages(); }
 
 	@Override public int sbpqol$visible() { return trimmedMessages.size(); }
 

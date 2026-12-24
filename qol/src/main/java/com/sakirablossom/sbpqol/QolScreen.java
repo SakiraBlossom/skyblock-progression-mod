@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** /sbpqol: every part of the mod with a button to switch it, in sections. Hover a button to read what it does. */
 public final class QolScreen extends Page {
 	private static final double[] TIMES = {2, 3, 4, 6, 8, 10};
-	private static final String[] TABS = {"General", "Chat", "Shortcuts", "HUD"};
+	private static final String[] TABS = {"General", "Chat", "Tidy", "Shortcuts", "HUD"};
 	/** The open section. Kept while the game runs, so the page comes back where you left it. For the tests it can be set. */
 	public static int tab;
 
@@ -14,8 +14,8 @@ public final class QolScreen extends Page {
 	@Override String[] tabs() { return TABS; }
 	@Override int tab() { return tab = Math.clamp(tab, 0, TABS.length - 1); }
 	@Override void pick(int t) { tab = t; }
-	@Override int rows() { return switch (tab()) { case 0 -> 3; case 1 -> 5; default -> 3; }; }
-	@Override int bodyHigh() { return tab() == 2 ? 34 + Shortcuts.COMMANDS * 19 : super.bodyHigh(); }
+	@Override int rows() { return switch (tab()) { case 0 -> 3; case 1 -> 2; default -> 4; }; }
+	@Override int bodyHigh() { return tab() == 3 ? 34 + Shortcuts.COMMANDS * 19 : super.bodyHigh(); }
 
 	@Override
 	void build() {
@@ -34,10 +34,12 @@ public final class QolScreen extends Page {
 				cell(() -> "Show button: " + (c.chatView ? "On" : "Off"), () -> { c.chatView = !c.chatView; ChatView.check(); }, "A button beside the chat buttons that picks which chat you READ: All, Party, Co-op, Guild or Private. While one is picked, only its lines show, and a small tag by the chat says so. No line is thrown away: back on All everything is there again. Right click the button to go straight back to All.");
 				cell(() -> "Chat keeps: " + c.chatLines + " lines", () -> c.chatLines = c.chatLines >= 2000 ? 100 : c.chatLines >= 1000 ? 2000 : c.chatLines >= 500 ? 1000 : 500, "How far back you can scroll in the chat. The game alone keeps 100 lines.");
 				cell(() -> "Repeats: " + (c.chatFold ? "Folded" : "Shown"), () -> c.chatFold = !c.chatFold, "Folded: a line that says exactly what the line before it says is not written again; the one that is there gets a count, like (x3).");
+			}
+			case 2 -> {
 				for (Tidy.Kind k : Tidy.KINDS.values())
 					cell(() -> k.label() + ": " + (Tidy.hidden(k) ? "Hidden" : "Shown"), () -> Tidy.flip(k), "Chat tidy-up, in SkyBlock. " + k.help());
 			}
-			case 2 -> {
+			case 3 -> {
 				cell(() -> "Shortcuts: " + (c.shortcuts ? "On" : "Off"), () -> c.shortcuts = !c.shortcuts, "On Hypixel. Short commands: type the short one and the long one goes out in its place. Command keys: press a key you bound in Options > Controls and its command goes out once. Nothing is ever sent without you typing or pressing.");
 				int x = left + 12, y = rowsTop() + 34;
 				for (int i = 0; i < Shortcuts.COMMANDS; i++) {
@@ -54,6 +56,7 @@ public final class QolScreen extends Page {
 				cell(() -> "Commissions: " + (c.noteCommissions ? "On" : "Off"), () -> c.noteCommissions = !c.noteCommissions, "In the mining islands: your commissions and how far each one is, in a small list. It is the same list Hypixel shows when you hold Tab.");
 				cell(() -> "Slayer quest: " + (c.noteSlayer ? "On" : "Off"), () -> c.noteSlayer = !c.noteSlayer, "While a slayer quest runs: the boss and your progress, in the small list. It is what the board at the right edge says.");
 				cell(() -> "Fishing timer: " + (c.noteFishing ? "On" : "Off"), () -> c.noteFishing = !c.noteFishing, "While your fishing line is out: how long it has been out, in the small list. It turns gold after 20 seconds. When Hypixel shows its !!! over the bobber, the line says so and you hear a short ring. It never reels in for you.");
+				cell(() -> "Events: " + (c.noteEvents >= 2 ? "Always" : c.noteEvents == 1 ? "Soon" : "Off"), () -> c.noteEvents = (Math.clamp(c.noteEvents, 0, 2) + 1) % 3, "The SkyBlock calendar in the small list. Soon: a line appears a few minutes before Jacob's Contest and the Dark Auction, an hour before a yearly event (Traveling Zoo, Spooky Festival, Season of Jerry, New Year, Hoppity's Hunt, Harvest Feast, the election), and while one runs. Always: the next ones are listed all the time. It is counted from your computer's clock, the same dates Hypixel's Calendar menu shows. Events that only run under a certain mayor are not in it.");
 				cell(() -> "Yaw and pitch: " + (c.noteAngles ? "On" : "Off"), () -> c.noteAngles = !c.noteAngles, "A line with the way you look, as two numbers. Handy to set up a farm. The mouse lock key (Options > Controls) keeps your view still while you farm; the list says Mouse locked while it is on.");
 				cell(() -> "List sits: " + (c.notePlace == 1 ? "Top left" : c.notePlace == 2 ? "Right" : "Free side"), () -> c.notePlace = (Math.clamp(c.notePlace, 0, 2) + 1) % 3, "Where the small list is drawn. Free side: at the right edge under your bars when the Skyblock Progression GUI mod is there, in the top left corner without it.");
 				cell(() -> "Places from chat: " + (c.spots ? "On" : "Off"), () -> c.spots = !c.spots, "When someone writes a place in the chat as x: 12, y: 80, z: -340, a small pin shows where it is for two minutes, with their name and how far it is. Your own key for it (Options > Controls) writes your place into the chat you talk in, once per press.");
@@ -63,7 +66,7 @@ public final class QolScreen extends Page {
 
 	@Override
 	protected void extras(GuiGraphicsExtractor g) {
-		if (tab() != 2) return;
+		if (tab() != 3) return;
 		int x = left + 12, y = rowsTop() + 34;
 		words(g, "Short", x, y - 10);
 		words(g, "What goes out", x + 44, y - 10);
