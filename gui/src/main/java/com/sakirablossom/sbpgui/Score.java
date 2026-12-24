@@ -79,13 +79,17 @@ final class Score {
 	 * What still costs points, in a few words: secrets under what the floor asks for, puzzles not solved, crypts under five.
 	 * Empty when none of that is missing (or the floor is not known).
 	 */
-	static String missing(String floor, double secretsPercent, int crypts, int openPuzzles) {
+	static String missing(String floor, double secretsPercent, int crypts, int openPuzzles) { return missing(floor, secretsPercent, crypts, openPuzzles, 0); }
+
+	/** The same, and the time: once the run is past the time the floor gives, it says by how much. */
+	static String missing(String floor, double secretsPercent, int crypts, int openPuzzles, int seconds) {
 		int[] f = floor(floor);
 		if (f == null) return "";
 		StringBuilder b = new StringBuilder();
 		if (secretsPercent < f[0]) b.append("secrets ").append((int) secretsPercent).append('/').append(f[0]).append('%');
 		if (openPuzzles > 0) b.append(b.isEmpty() ? "" : ", ").append(openPuzzles).append(openPuzzles == 1 ? " puzzle" : " puzzles");
 		if (crypts < 5) b.append(b.isEmpty() ? "" : ", ").append("crypts ").append(Math.max(0, crypts)).append("/5");
+		if (seconds >= f[1]) { int over = seconds - f[1]; b.append(b.isEmpty() ? "" : ", ").append("time +").append(over / 60).append(':').append(over % 60 < 10 ? "0" : "").append(over % 60); }
 		return b.toString();
 	}
 

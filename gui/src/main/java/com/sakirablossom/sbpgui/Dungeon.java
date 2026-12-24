@@ -111,7 +111,7 @@ public final class Dungeon {
 		try {
 			int cr = crypts.isEmpty() ? 0 : Integer.parseInt(crypts.replaceAll("[^0-9]", "")), open = 0;
 			for (String[] p : puzzles) if (!p[1].equals("\u2714")) open++;
-			return Score.missing(floor, secretsPart, cr, open);
+			return Score.missing(floor, secretsPart, cr, open, Score.seconds(time));
 		} catch (NumberFormatException e) { return ""; }
 	}
 

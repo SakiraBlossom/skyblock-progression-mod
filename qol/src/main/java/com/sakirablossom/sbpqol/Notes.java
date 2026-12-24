@@ -139,7 +139,7 @@ public final class Notes {
 				// the fight is timed: from the moment the board says "Slay the boss!" until it says "Boss slain!"
 				long now = System.currentTimeMillis();
 				if (p.equals("Slay the boss!")) { if (bossAt == 0) bossAt = now; bossTook = 0; list.add(new Row(" " + p + " " + minutes((now - bossAt) / 1000), BAD, -1)); }
-				else if (p.equals("Boss slain!")) { if (bossAt > 0) { bossTook = (now - bossAt) / 1000; bossAt = 0; } list.add(new Row(" " + p + (bossTook > 0 ? " in " + minutes(bossTook) : ""), GOOD, -1)); }
+				else if (p.equals("Boss slain!")) { if (bossAt > 0) { bossTook = Math.max(1, (now - bossAt) / 1000); bossAt = 0; } list.add(new Row(" " + p + (bossTook > 0 ? " in " + minutes(bossTook) : ""), GOOD, -1)); }
 				else { bossAt = 0; bossTook = 0; if (PROGRESS.matcher(p).matches()) list.add(new Row(" " + p, TEXT, -1)); }
 				break;
 			}
