@@ -5,6 +5,7 @@ fits the look of the Skyblock Progression GUI mod when that one is installed too
 
 Type `/sbpqol` in the game for the settings. Hover a button there to read what it does.
 `/sbpqol status` says what the mod sees right now (handy when something does not show up).
+`/sbpqol unlock` takes every item lock off.
 
 Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at your own risk.
 

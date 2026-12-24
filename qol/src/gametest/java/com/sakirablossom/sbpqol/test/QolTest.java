@@ -164,6 +164,12 @@ public final class QolTest implements FabricClientGameTest {
 			System.out.println("DROP KEY " + dropRun);
 			if (!dropRun.startsWith("kept / Aspect of the End is locked")) throw new AssertionError("The drop key with a locked item in the hand: " + dropRun);
 			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Locks.testDungeon = null; });
+			// /sbpqol unlock takes every lock off (typed like any command of the mod: it never leaves your game)
+			int lockedBefore = context.computeOnClient(mc -> QolMod.config().locked.size());
+			context.runOnClient(mc -> mc.player.connection.sendCommand("sbpqol unlock"));
+			context.waitTicks(5);
+			int lockedAfter = context.computeOnClient(mc -> QolMod.config().locked.size());
+			if (lockedBefore != 3 || lockedAfter != 0) throw new AssertionError("/sbpqol unlock: " + lockedBefore + " locks before, " + lockedAfter + " after");
 
 			// shortcuts: a short command goes out as the long one, a command key sends its command once
 			String[][] shorts = {{"dh", "warp dungeon_hub"}, {"DH", "warp dungeon_hub"}, {"gd now", "warp garden now"}, {"dhx", "dhx"}, {"warp hub", "warp hub"}};
