@@ -365,16 +365,16 @@ public final class MenuShots implements FabricClientGameTest {
 			for (String other : new String[]{"QOL", "Optimizations"}) {
 				context.runOnClient(mc -> SettingsScreen.testTab("EXTRAS"));
 				context.setScreen(SettingsScreen::new); context.waitTicks(4);
-				int[] at = context.computeOnClient(mc -> SettingsScreen.testButton(mc.gui.screen(), other + " settings"));
-				if (at.length == 0) { System.out.println("OTHER SETTINGS " + other + ": no button (that mod is not installed here)"); context.setScreen(() -> null); continue; }
-				context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(2);
+				int[] button = context.computeOnClient(mc -> SettingsScreen.testButton(mc.gui.screen(), other + " settings"));
+				if (button.length == 0) { System.out.println("OTHER SETTINGS " + other + ": no button (that mod is not installed here)"); context.setScreen(() -> null); continue; }
+				context.getInput().setCursorPos(button[0] * 3, button[1] * 3); context.waitTicks(2);
 				context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(8);
-				String open = context.computeOnClient(mc -> (mc.gui.screen() == null ? "no page" : mc.gui.screen().getClass().getSimpleName() + " '" + mc.gui.screen().getTitle().getString() + "'") + " fallbacks " + SettingsScreen.testFallbacks);
-				System.out.println("OTHER SETTINGS " + other + ": " + open);
+				String opened = context.computeOnClient(mc -> (mc.gui.screen() == null ? "no page" : mc.gui.screen().getClass().getSimpleName() + " '" + mc.gui.screen().getTitle().getString() + "'") + " fallbacks " + SettingsScreen.testFallbacks);
+				System.out.println("OTHER SETTINGS " + other + ": " + opened);
 				context.getInput().setCursorPos(20, 1000); context.waitTicks(2);
 				context.takeScreenshot("b9-extras-opens-" + other.toLowerCase());
-				if (!open.contains("Skyblock Progression " + other + "'")) throw new AssertionError("The " + other + " settings button in Extras should open that mod's page, but: " + open);
-				if (!open.endsWith("fallbacks 0")) throw new AssertionError("The " + other + " page only opened through its command: " + open);
+				if (!opened.contains("Skyblock Progression " + other + "'")) throw new AssertionError("The " + other + " settings button in Extras should open that mod's page, but: " + opened);
+				if (!opened.endsWith("fallbacks 0")) throw new AssertionError("The " + other + " page only opened through its command: " + opened);
 				context.setScreen(() -> null);
 			}
 			context.runOnClient(mc -> SettingsScreen.testTab("LOOK"));
