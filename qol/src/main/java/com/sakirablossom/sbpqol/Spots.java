@@ -43,8 +43,9 @@ public final class Spots {
 		Matcher m = PLACE.matcher(s);
 		if (!m.find()) return;
 		Matcher w = WHO.matcher(s.substring(0, m.start()));
-		String who = "";
-		while (w.find()) who = w.group(1);                                  // the name right in front of the message
+		String last = "";
+		while (w.find()) last = w.group(1);                                 // the name right in front of the message
+		String who = last;
 		Vec3 at = new Vec3(Integer.parseInt(m.group(1)) + .5, Integer.parseInt(m.group(2)) + 1.2, Integer.parseInt(m.group(3)) + .5);
 		SPOTS.removeIf(p -> p.who().equals(who) || p.at().distanceToSqr(at) < 4);
 		if (SPOTS.size() >= 8) SPOTS.remove(0);
