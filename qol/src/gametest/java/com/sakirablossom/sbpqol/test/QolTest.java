@@ -146,11 +146,13 @@ public final class QolTest implements FabricClientGameTest {
 				res.append(!mc.player.drop(false) && !inv.getItem(0).isEmpty() ? "drop-stopped " : "DROPPED ");
 				menu.setCarried(inv.getItem(0).copy());
 				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, pick) ? "outside-stopped" : "OUTSIDE-FREE");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, net.minecraft.world.inventory.ContainerInput.QUICK_CRAFT) ? " DRAG-STOPPED" : " drag-free");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, net.minecraft.world.inventory.ContainerInput.QUICK_CRAFT) ? " salvage-drag-stopped" : " SALVAGE-DRAG-FREE");
 				menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
 				return res.toString();
 			});
 			System.out.println("LOCKS " + lockRun);
-			if (!lockRun.equals("own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free drop-stopped outside-stopped")) throw new AssertionError("Item locks: " + lockRun);
+			if (!lockRun.equals("own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free drop-stopped outside-stopped drag-free salvage-drag-stopped")) throw new AssertionError("Item locks: " + lockRun);
 			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(20);
 			context.takeScreenshot("q10b-item-locks");
 			context.setScreen(() -> null); context.waitTicks(10);

@@ -115,6 +115,8 @@ public final class Locks {
 		Minecraft mc = Minecraft.getInstance();
 		title = plain(title);
 		ItemStack held = menu.getCarried();
+		// spreading a stack by dragging: every step of it is held back alike, and only in a menu that takes items
+		if (input == ContainerInput.QUICK_CRAFT) return locked(held) && takes(mc, menu, title) && refuse(held, "is locked");
 		if (slotId == AbstractContainerMenu.SLOT_CLICKED_OUTSIDE) return locked(held) && refuse(held, "would be thrown out");
 		if (slot == null) return false;
 		ItemStack st = slot.getItem();
