@@ -7,7 +7,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     permissions:
       contents: write
     steps:
@@ -18,21 +18,56 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
-      - name: play on 26.3
+      - name: play gui on 26.3
+        if: always()
+        timeout-minutes: 12
         run: |
-          for m in gui qol opt chart secrets; do
-            echo "=== $m on 26.3" | tee -a log.txt
-            if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :$m:runClientGameTest -Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3 --stacktrace >> log.txt 2>&1; then echo "RESULT $m: fine" | tee -a result.txt; else echo "RESULT $m: FAILED" | tee -a result.txt; fi
-          done
-          cat result.txt
+          echo "=== gui on 26.3" | tee -a log.txt
+          echo "RESULT gui: FAILED (did not finish in time)" > result-gui.txt
+          if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :gui:runClientGameTest -Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3 "-PgameArgs=--graphicsBackend opengl" --stacktrace >> log.txt 2>&1; then echo "RESULT gui: fine" > result-gui.txt; else echo "RESULT gui: FAILED" > result-gui.txt; fi
+          cat result-gui.txt
+      - name: play qol on 26.3
+        if: always()
+        timeout-minutes: 12
+        run: |
+          echo "=== qol on 26.3" | tee -a log.txt
+          echo "RESULT qol: FAILED (did not finish in time)" > result-qol.txt
+          if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :qol:runClientGameTest -Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3 "-PgameArgs=--graphicsBackend opengl" --stacktrace >> log.txt 2>&1; then echo "RESULT qol: fine" > result-qol.txt; else echo "RESULT qol: FAILED" > result-qol.txt; fi
+          cat result-qol.txt
+      - name: play opt on 26.3
+        if: always()
+        timeout-minutes: 12
+        run: |
+          echo "=== opt on 26.3" | tee -a log.txt
+          echo "RESULT opt: FAILED (did not finish in time)" > result-opt.txt
+          if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :opt:runClientGameTest -Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3 "-PgameArgs=--graphicsBackend opengl" --stacktrace >> log.txt 2>&1; then echo "RESULT opt: fine" > result-opt.txt; else echo "RESULT opt: FAILED" > result-opt.txt; fi
+          cat result-opt.txt
+      - name: play chart on 26.3
+        if: always()
+        timeout-minutes: 12
+        run: |
+          echo "=== chart on 26.3" | tee -a log.txt
+          echo "RESULT chart: FAILED (did not finish in time)" > result-chart.txt
+          if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :chart:runClientGameTest -Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3 "-PgameArgs=--graphicsBackend opengl" --stacktrace >> log.txt 2>&1; then echo "RESULT chart: fine" > result-chart.txt; else echo "RESULT chart: FAILED" > result-chart.txt; fi
+          cat result-chart.txt
+      - name: play secrets on 26.3
+        if: always()
+        timeout-minutes: 12
+        run: |
+          echo "=== secrets on 26.3" | tee -a log.txt
+          echo "RESULT secrets: FAILED (did not finish in time)" > result-secrets.txt
+          if xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :secrets:runClientGameTest -Pminecraft_version=26.3 -Pfabric_api_version=0.170.0+26.3 "-PgameArgs=--graphicsBackend opengl" --stacktrace >> log.txt 2>&1; then echo "RESULT secrets: fine" > result-secrets.txt; else echo "RESULT secrets: FAILED" > result-secrets.txt; fi
+          cat result-secrets.txt
       - name: save the pictures
         if: always()
         run: |
           mkdir -p shots
           for m in gui qol opt chart secrets; do for f in $(find $m -name '*.png' -path '*screenshots*'); do cp "$f" "shots/$m-$(basename "$f")"; done; done
+          cat result-*.txt > result.txt 2>/dev/null || true
           cp result.txt shots/ 2>/dev/null || true
           grep -a -n "=== \|AssertionError\|Mixin\|InjectionError\|NoSuch\|Exception in\|Caused by\|RESULT\|error:" log.txt | head -200 > shots/summary.txt || true
           tail -n 200 log.txt > shots/log.txt || true
+          grep -a -n -i "backend\|Using graphics\|ignored arguments" log.txt | head -40 > shots/backend.txt || true
           cd shots && git init -q . && git checkout -q -b screens-263 && git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures on 26.3 for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens-263

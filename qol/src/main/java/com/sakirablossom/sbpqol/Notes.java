@@ -36,7 +36,7 @@ public final class Notes {
 	private static final boolean WITH_GUI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");
 	private static List<Row> rows = List.of();
 	private static long castAt;
-	private static boolean bite, rang;
+	private static boolean bite, rang, dungeon;
 	/** For the tests: the player list and the board at the side as they would be on Hypixel, and a fishing line that is out since this time. */
 	public static List<String> testTab, testSide;
 	public static long testCast, testNow;
@@ -98,6 +98,9 @@ public final class Notes {
 		}
 		if (!slow) return;
 		List<Row> list = new ArrayList<>();
+		boolean inDungeon = false;
+		if (WITH_GUI) for (String l : side(mc)) if (l.contains("The Catacombs")) inDungeon = true;
+		dungeon = inDungeon;
 		if (c.noteCommissions) {
 			List<String> tab = tab(mc);
 			boolean in = false, title = false;
@@ -150,8 +153,9 @@ public final class Notes {
 		for (Row r : list) wide = Math.max(wide, mc.font.width(r.text()));
 		// Where it sits. With the GUI mod the left edge holds your hotbar, effects and pickups and the right edge is free under the bars;
 		// without it the top left corner is free and the right edge holds Hypixel's board.
-		int place = c.notePlace == 1 || c.notePlace == 2 ? c.notePlace : WITH_GUI ? 2 : 1;
-		int high = list.size() * 11 + 4, x = place == 2 ? g.guiWidth() - wide - 13 : 4, y = place == 2 ? 44 : 4;
+		// In a dungeon the GUI mod's map and team stand under the bars, so there the list moves to the middle of the left edge.
+		int place = c.notePlace == 1 || c.notePlace == 2 ? c.notePlace : WITH_GUI ? dungeon ? 3 : 2 : 1;
+		int high = list.size() * 11 + 4, x = place == 2 ? g.guiWidth() - wide - 13 : place == 3 ? 8 : 4, y = place == 2 ? (WITH_GUI ? 66 : 44) : place == 3 ? (g.guiHeight() - high) / 2 : 4;
 		g.fill(x, y, x + wide + 9, y + high, 0x90101016);
 		if (place == 2) g.fill(x + wide + 8, y, x + wide + 9, y + high, 0xFFE58CC2); else g.fill(x, y, x + 1, y + high, 0xFFE58CC2);
 		for (int i = 0; i < list.size(); i++) {

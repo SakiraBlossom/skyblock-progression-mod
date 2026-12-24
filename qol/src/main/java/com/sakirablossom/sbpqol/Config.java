@@ -26,6 +26,8 @@ public final class Config {
 	public boolean locks = true;
 	/** What is locked (see Locks.keyOf). */
 	public java.util.Set<String> locked = new java.util.LinkedHashSet<>();
+	/** Says which item Fetchur's riddle of the day means. A helper, so off until you switch it on. */
+	public boolean fetchur = false;
 	/** The wiki key in menus. */
 	public boolean wiki = true;
 	/** Pins for places written in the chat ("x: 1, y: 2, z: 3"), and the key that writes yours. */

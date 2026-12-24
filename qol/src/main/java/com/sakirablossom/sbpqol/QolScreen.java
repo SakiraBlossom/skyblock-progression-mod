@@ -14,7 +14,7 @@ public final class QolScreen extends Page {
 	@Override String[] tabs() { return TABS; }
 	@Override int tab() { return tab = Math.clamp(tab, 0, TABS.length - 1); }
 	@Override void pick(int t) { tab = t; }
-	@Override int rows() { return switch (tab()) { case 0 -> 3; case 1 -> 2; default -> 4; }; }
+	@Override int rows() { return switch (tab()) { case 0, 1 -> 3; default -> 4; }; }
 	@Override int bodyHigh() { return tab() == 3 ? 34 + Shortcuts.COMMANDS * 19 : super.bodyHigh(); }
 
 	@Override
@@ -34,6 +34,7 @@ public final class QolScreen extends Page {
 				cell(() -> "Show button: " + (c.chatView ? "On" : "Off"), () -> { c.chatView = !c.chatView; ChatView.check(); }, "A button beside the chat buttons that picks which chat you READ: All, Party, Co-op, Guild or Private. While one is picked, only its lines show, and a small tag by the chat says so. No line is thrown away: back on All everything is there again. Right click the button to go straight back to All.");
 				cell(() -> "Chat keeps: " + c.chatLines + " lines", () -> c.chatLines = c.chatLines >= 2000 ? 100 : c.chatLines >= 1000 ? 2000 : c.chatLines >= 500 ? 1000 : 500, "How far back you can scroll in the chat. The game alone keeps 100 lines.");
 				cell(() -> "Repeats: " + (c.chatFold ? "Folded" : "Shown"), () -> c.chatFold = !c.chatFold, "Folded: a line that says exactly what the line before it says is not written again; the one that is there gets a count, like (x3).");
+				cell(() -> "Fetchur's riddle: " + (c.fetchur ? "Answered" : "Off"), () -> c.fetchur = !c.fetchur, "Fetchur in the Dwarven Mines asks for a different item every day, as a riddle. With this on, a line under his says which item he means, with a link to the wiki for how many. Only you see the line. It is a helper, so it is off until you switch it on.");
 			}
 			case 2 -> {
 				for (Tidy.Kind k : Tidy.KINDS.values())

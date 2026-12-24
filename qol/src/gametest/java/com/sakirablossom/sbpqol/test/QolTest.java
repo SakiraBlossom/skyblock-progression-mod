@@ -181,6 +181,19 @@ public final class QolTest implements FabricClientGameTest {
 			if (context.computeOnClient(mc -> ChatLong.testFolded) != folded + 2) throw new AssertionError("Three equal lines in a row are one line with a count: folded " + (context.computeOnClient(mc -> ChatLong.testFolded) - folded));
 			if (context.computeOnClient(mc -> ChatLong.keep()) != 1000) throw new AssertionError("The chat should keep 1000 lines");
 
+			// Fetchur's riddle: off by default; switched on, the answer comes as a line of its own
+			if (!"Yellow Stained Glass (20 of it)".equals(com.sakirablossom.sbpqol.Hints.fetchur("\u00A7e[NPC] Fetchur\u00A7f: theyre yellow and see through")) || !"a Compass".equals(com.sakirablossom.sbpqol.Hints.fetchur("[NPC] Fetchur: its circular and sometimes moves"))
+				|| com.sakirablossom.sbpqol.Hints.fetchur("[NPC] Fetchur: thanks thats probably what i needed") != null) throw new AssertionError("Fetchur's riddles are read wrong");
+			world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7e[NPC] Fetchur\u00A7f: theyre red and soft"), false));
+			context.waitTicks(10);
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpqol.Hints.testLast).isEmpty()) throw new AssertionError("The Fetchur helper is off until it is switched on");
+			context.runOnClient(mc -> QolMod.config().fetchur = true);
+			world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7e[NPC] Fetchur\u00A7f: theyre red and soft"), false));
+			context.waitTicks(10);
+			context.takeScreenshot("q7e-fetchur");
+			if (!context.computeOnClient(mc -> com.sakirablossom.sbpqol.Hints.testLast).equals("Red Wool")) throw new AssertionError("Fetchur's answer: " + context.computeOnClient(mc -> com.sakirablossom.sbpqol.Hints.testLast));
+			context.runOnClient(mc -> QolMod.config().fetchur = false);
+
 			// the Show button: only one chat's lines stay on screen, and all are back afterwards
 			String[][] kinds = {{"Party > [MVP+] Notch: hi", "PARTY"}, {"\u00A79Party \u00A78> \u00A7b[MVP\u00A7c+\u00A7b] Notch\u00A7f: hi", "PARTY"}, {"Co-op > Alex: yo", "COOP"}, {"Guild > Steve [Member]: hey", "GUILD"}, {"From [VIP] Bob: psst", "PRIVATE"}, {"To Bob: hi", "PRIVATE"}, {"[NPC] Farmer: Party > hello", "ALL"}};
 			for (String[] k : kinds) if (!com.sakirablossom.sbpqol.ChatView.kind(k[0]).name().equals(k[1])) throw new AssertionError("Chat of the line " + k[0] + ": " + com.sakirablossom.sbpqol.ChatView.kind(k[0]));

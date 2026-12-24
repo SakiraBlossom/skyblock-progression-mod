@@ -68,3 +68,11 @@ if (project.hasProperty("packJars")) {
 		gametestRuntimeOnly files(project.property("packJars").toString().split(",").findAll { !it.trim().isEmpty() }.collect { it.trim() })
 	}
 }
+
+// Only on demand (-PgameArgs="--graphicsBackend opengl"): extra arguments for the game in the test run. Minecraft 26.3 tries Vulkan
+// first, which the build machines do not have; with this the game is told to use OpenGL straight away.
+if (project.hasProperty("gameArgs")) {
+	loom.runs.configureEach { run ->
+		if (run.name.toLowerCase().contains("gametest")) run.programArgs(project.property("gameArgs").toString().trim().split(" +") as List)
+	}
+}
