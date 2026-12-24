@@ -1,0 +1,30 @@
+# Skyblock Progression Chart
+
+The chart from [skyblockprogression.com](https://skyblockprogression.com) as a quest book inside the
+game, for **Hypixel SkyBlock Ironman** on Fabric (Minecraft 26.2 and newer).
+
+Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at your own risk.
+
+## What it does
+
+- **J** opens the quest book: your next steps, NPC quests and the whole chart. You can tick steps there.
+- **M** opens the map page: our own drawings of the islands with their characters and where you stand.
+  You have to open it; nothing of it stays on the screen while you play. In a dungeon the same key
+  makes the dungeon map of the GUI mod big.
+- It knows what you have done from the Skyblock Progression tracker mod on the same PC and from the
+  steps you tick yourself.
+
+Both keys can be changed in Options > Controls.
+
+## What it never does
+
+- It only shows things. It never clicks, moves or sends chat or commands.
+- It sends nothing to anyone. (Sending your ticks to the website is the tracker mod's job, and only
+  after you allowed it there.)
+- The map shows fixed places and yourself, never other players, mobs or anything read from the world.
+
+## License
+
+MIT. NPC names and positions come from
+[NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT license).
+All maps, frames and icons are drawn for this project.
