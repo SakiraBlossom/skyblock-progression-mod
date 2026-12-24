@@ -25,7 +25,7 @@ public final class SettingsScreen extends Screen {
 	@Override
 	protected void init() {
 		Config c = GuiMod.config();
-		left = width / 2 - W / 2; top = Math.max(10, height / 2 - H / 2);
+		left = width / 2 - W / 2; top = Math.max(10, height / 2 - (H + more()) / 2);
 		int[][] at = tabs();
 		for (Tab t : Tab.values())
 			addRenderableWidget(new SkinButton(at[t.ordinal()][0], top + TABS_Y, at[t.ordinal()][1], 18, () -> t.label, () -> { tab = t; rebuildWidgets(); }).lit(() -> tab == t));
@@ -58,6 +58,7 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Rooms: " + Dungeon.LOOK_NAMES[Math.clamp(c.mapLook, 0, 2)], () -> c.mapLook = (Math.clamp(c.mapLook, 0, 2) + 1) % 3, "How the rooms and doors are drawn. Stone: brick floors, raised walls, doorways, locked doors as a gate of bars. Ink: drawn by hand on parchment, with a wobbly ink line, watercolor and hatching. As Hypixel: the map's own picture, just bigger (switch to this if something looks wrong).");
 				cell(() -> "Secrets: " + (c.secretMarkers ? "Markers" : "Off"), () -> c.secretMarkers = !c.secretMarkers, "Needs the Secrets add-on. Every secret of the room you are in gets a marker on your screen with the picture of its kind (chest, item, bat, wither essence, lever, a wall to blow up, a way in...). The small number ties a lever or a way in to its secret. The nearest secret also shows at the edge of the screen when it is not in view. Hypixel's allowed list does not cover this: your own risk.");
 				cell(() -> "Mobs: " + (c.mobMarkers ? "Markers" : "Off"), () -> c.mobMarkers = !c.mobMarkers, "In a dungeon: a gold star over every mob that must be killed (the ones Hypixel marks with a star in their name), a skull over the mini-bosses, and a bat over every bat. The nearest one also shows at the edge of the screen when it is not in view, so the last mob of a room is easy to find. Hypixel's allowed list does not cover this: your own risk.");
+				cell(() -> "Doors: " + (c.doorMarkers ? "Markers" : "Off"), () -> c.doorMarkers = !c.doorMarkers, "In a dungeon: a gold lock over every wither door that is still shut and a red lock over the blood door, so you see where to bring the key. The places come from the map Hypixel gives you, so only doors next to a room your team has found are marked. When your team has picked up the key, the door says KEY. The nearest door also shows at the edge of the screen when it is not in view. Hypixel's allowed list does not cover this: your own risk.");
 			}
 			case FINDERS -> {
 				String risk = " It only shows a marker; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
@@ -72,8 +73,11 @@ public final class SettingsScreen extends Screen {
 			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
 		}
-		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4, 100, () -> "Done", this::onClose);
+		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4 + more(), 100, () -> "Done", this::onClose);
 	}
+
+	/** The dungeon section has a fifth row of buttons: how much taller the page is for it. */
+	private int more() { return tab == Tab.DUNGEONS ? 22 : 0; }
 
 	/** Where the button of every section is (x and width): as wide as its name needs, with the spare room shared out evenly. */
 	private int[][] tabs() {
@@ -120,7 +124,7 @@ public final class SettingsScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		Config c = GuiMod.config();
 		Skin k = Skin.now();
-		k.panel(g, left, top, W, H - 14);
+		k.panel(g, left, top, W, H - 14 + more());
 		k.plate(g, width / 2 - 60, top - 5, 120);
 		int mid = width / 2;
 		g.text(font, title, mid - font.width(title) / 2, top - 1, k.ribbonText(), false);

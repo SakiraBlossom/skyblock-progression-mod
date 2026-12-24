@@ -251,6 +251,18 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink");
 			context.runOnClient(mc -> GuiMod.config().mapNear = 2); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink-close");
 			context.runOnClient(mc -> { GuiMod.config().mapLook = 0; com.sakirablossom.sbpgui.Dungeon.testLabels(null); }); context.waitTicks(30); context.takeScreenshot("9-map-secrets-stone-close-none");
+			// the doors that are still shut get a marker: two wither doors and the blood door; with a wither key, the two wither doors say so
+			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.testDoorsReset(); GuiMod.config().doorMarkers = true; }); context.waitTicks(50);
+			String doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("DOOR MARKERS " + doorMarks);
+			if (!doorMarks.contains("| doors 3 |")) throw new AssertionError("Two locked wither doors and the blood door are three doors to mark, but: " + doorMarks);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("RIGHT CLICK on a WITHER door to open it. This key can only be used to open 1 door!")); context.waitTicks(20);
+			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			context.takeScreenshot(doorMarks.contains("| doors 3 key 2 |") ? "9-door-markers" : "9-door-markers-WRONG");
+			if (!doorMarks.contains("| doors 3 key 2 |")) throw new AssertionError("With a wither key the two wither doors should say so, but: " + doorMarks);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("[MVP+] Notch opened a WITHER door!")); context.waitTicks(20);
+			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!doorMarks.contains("| doors 3 |")) throw new AssertionError("A used key is gone, but: " + doorMarks);
 			// a wither door that is open stays black on Hypixel's map. The world is asked: here no doorway holds coal blocks, so the locks go away
 			String locked = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorCheck = true); context.waitTicks(50);
@@ -259,6 +271,10 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorCheck = false);
 			if (!locked.contains("L") || unlocked.contains("L")) throw new AssertionError("Open wither doors should lose their lock: " + locked + " -> " + unlocked);
 			context.takeScreenshot("9-map-doors-open");
+			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("DOOR MARKERS after " + doorMarks);
+			if (doorMarks.contains("| doors 3") || doorMarks.contains("| doors 2")) throw new AssertionError("Open doors need no marker, but: " + doorMarks);
+			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.testDoorsReset(); GuiMod.config().doorMarkers = false; }); context.waitTicks(30);
 			world.getServer().runCommand("/bossbar set test:friend name \"           \u00A7aC0s\u00A7aAKT\u00A7aBas          \u00A7c\u00A7l\u262C                      \""); context.waitTicks(10); context.takeScreenshot("9-run-0-three");
 			context.runOnClient(mc -> GuiMod.config().roundMap = false); context.waitTicks(6); context.takeScreenshot("9-run-0-square"); context.runOnClient(mc -> GuiMod.config().roundMap = true);
 			// the round map turns with you: looking north-west (yaw 135) turns it 45 degrees, so north-west is up

@@ -85,7 +85,12 @@ public final class Dungeon {
 	public static void chat(String text) {
 		String s = clean(text);
 		Matcher m;
-		if (s.equals("The BLOOD DOOR has been opened!")) bloodOpen = true;
+		if (s.equals("The BLOOD DOOR has been opened!")) { bloodOpen = true; bloodKey = false; }
+		else if (!s.contains(": ")) {                                   // not what a player wrote: a key was picked up, or used on a door
+			if (KEY_WITHER.matcher(s).find()) witherKey = true;
+			else if (KEY_BLOOD.matcher(s).find()) bloodKey = true;
+			else if (WITHER_OPENED.matcher(s).find()) witherKey = false;
+		}
 		if ((m = GHOST.matcher(s)).find()) GHOSTS.put(m.group(1).equals("You") ? me : m.group(1), System.currentTimeMillis());
 		else if ((m = REVIVED.matcher(s)).find()) GHOSTS.remove(m.group(1));
 	}
@@ -185,24 +190,51 @@ public final class Dungeon {
 	/** For the tests: look at the world for doors although the test world is no dungeon. */
 	public static boolean testDoorCheck;
 
-	/** Once a second: every black door on the map whose doorway is loaded and holds no coal block is open from now on, and the map is drawn again without its lock. */
+	/** A door that is still shut: the middle of its top edge in the world, and whether it is the blood door. */
+	record Door(double x, double y, double z, boolean blood) {}
+	private static List<Door> shutDoors = List.of();
+	/** Hypixel said in chat that the team picked up a key, and no door was opened with it yet. */
+	private static boolean witherKey, bloodKey;
+	private static final Pattern KEY_WITHER = Pattern.compile("has obtained Wither Key!$|^A Wither Key was picked up!$|^RIGHT CLICK on a WITHER door to open it\\."),
+		KEY_BLOOD = Pattern.compile("has obtained Blood Key!$|^A Blood Key was picked up!$|^RIGHT CLICK on the BLOOD DOOR to open it\\."),
+		WITHER_OPENED = Pattern.compile("^(?:\\[[^\\]]+\\] )?\\w{2,16} opened a WITHER door!$");
+	/** The doors Hypixel's map shows as locked and that are still shut, for the markers. */
+	static List<Door> shutDoors() { return shutDoors; }
+	static boolean keyFor(boolean blood) { return blood ? bloodKey : witherKey; }
+	/** For the tests: every door shut again and no key. */
+	public static void testDoorsReset() { OPEN_DOORS.clear(); bloodOpen = witherKey = bloodKey = false; shutDoors = List.of(); doorsLooked = 0; stamp = 0; }
+
+	/**
+	 * Once a second: the doors Hypixel's map shows as locked (black for a wither door, red for the blood door). One whose doorway is loaded
+	 * and empty is open from now on, and the map is drawn again without its lock; the others are kept, with their place in the world.
+	 */
 	private static void doors(Minecraft mc, MapItemSavedData d) {
 		long now = System.currentTimeMillis();
-		if (now - doorsLooked < 1000 || !exact() || mc.level == null || GuiMod.pretend && !testDoorCheck) return;
+		if (now - doorsLooked < 1000 || mc.level == null) return;
 		doorsLooked = now;
+		if (!exact()) { shutDoors = List.of(); return; }
+		boolean look = !GuiMod.pretend || testDoorCheck;
+		List<Door> shut = new ArrayList<>();
 		int size = roomPx, pitch = size + 4;
 		for (int y = phaseY; y + size <= 128; y += pitch) for (int x = phaseX; x + size <= 128; x += pitch) for (int dir = 0; dir < 2; dir++) {
 			int mx = dir == 0 ? x + size + 1 : x + size / 2, my = dir == 0 ? y + size / 2 : y + size + 1;
-			if (mx >= 128 || my >= 128 || (d.colors[mx + my * 128] & 255) != MapArt.WITHER) continue;
+			if (mx >= 128 || my >= 128) continue;
+			int color = d.colors[mx + my * 128] & 255;
+			if (color != MapArt.WITHER && color != MapArt.BLOOD) continue;
+			boolean blood = color == MapArt.BLOOD;
 			long key = (long) mx << 32 | my;
-			if (OPEN_DOORS.contains(key)) continue;
-			// rooms are 32 blocks apart; the doorway is the one row of blocks between two rooms, in the middle of their side
+			if (blood ? bloodOpen : OPEN_DOORS.contains(key)) continue;
+			// rooms are 32 blocks apart; a door is three blocks wide and thick and four high (69 to 72), around the one row of blocks between two rooms, in the middle of their side
 			int i = Math.floorDiv(x - originX, pitch), j = Math.floorDiv(y - originY, pitch), wx = dir == 0 ? i * 32 + 23 : i * 32 + 7, wz = dir == 0 ? j * 32 + 7 : j * 32 + 23;
-			if (!mc.level.hasChunk(wx >> 4, wz >> 4)) continue;
-			boolean coal = false;
-			for (int wy = 68; wy <= 73; wy++) for (int o = -1; o <= 1; o++) if (mc.level.getBlockState(new net.minecraft.core.BlockPos(dir == 0 ? wx : wx + o, wy, dir == 0 ? wz + o : wz)).is(net.minecraft.world.level.block.Blocks.COAL_BLOCK)) coal = true;
-			if (!coal) { OPEN_DOORS.add(key); stamp = 0; }
+			if (look && mc.level.hasChunk(wx >> 4, wz >> 4)) {
+				boolean there = false;
+				if (blood) { for (int wy = 69; wy <= 72; wy++) if (!mc.level.getBlockState(new net.minecraft.core.BlockPos(wx, wy, wz)).isAir()) there = true; }
+				else for (int wy = 68; wy <= 73; wy++) for (int o = -1; o <= 1; o++) if (mc.level.getBlockState(new net.minecraft.core.BlockPos(dir == 0 ? wx : wx + o, wy, dir == 0 ? wz + o : wz)).is(net.minecraft.world.level.block.Blocks.COAL_BLOCK)) there = true;
+				if (!there) { if (blood) bloodOpen = true; else OPEN_DOORS.add(key); stamp = 0; continue; }
+			}
+			shut.add(new Door(wx + .5, 73.3, wz + .5, blood));
 		}
+		shutDoors = shut;
 	}
 
 	/**
@@ -362,7 +394,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = false; OPEN_DOORS.clear(); }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; OPEN_DOORS.clear(); shutDoors = List.of(); }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {

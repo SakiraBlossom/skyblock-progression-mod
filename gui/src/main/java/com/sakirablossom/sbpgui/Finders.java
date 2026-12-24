@@ -673,6 +673,28 @@ public final class Finders {
 		mobMarks = found.size();
 	}
 
+	private static int doorMarks, doorKeys;
+
+	/**
+	 * The doors that are still shut: a lock over every wither door and a red lock over the blood door. Where they are comes from the map
+	 * Hypixel gives you (it draws a locked door black or red), so only doors next to a room your team has found are known. Once Hypixel
+	 * says a key was picked up, the door it fits says KEY. The nearest door also shows at the edge of the screen.
+	 */
+	private static void doors(Minecraft mc, List<Mark> out) {
+		List<Dungeon.Door> shut = Dungeon.shutDoors();
+		Vec3 eye = mc.player.getEyePosition();
+		Dungeon.Door near = null;
+		for (Dungeon.Door d : shut) if (near == null || eye.distanceToSqr(d.x(), d.y(), d.z()) < eye.distanceToSqr(near.x(), near.y(), near.z())) near = d;
+		int keys = 0;
+		for (Dungeon.Door d : shut) {
+			boolean key = Dungeon.keyFor(d.blood());
+			if (key) keys++;
+			out.add(new Mark(new Vec3(d.x(), d.y(), d.z()), d.blood() ? MarkerArt.DOOR_BLOOD : MarkerArt.DOOR_WITHER, null, true, key ? "KEY" : "", 0xFF57E05A, 0, d == near));
+		}
+		doorMarks = shut.size();
+		doorKeys = keys;
+	}
+
 	// ---------- Ice Fill and Boulder: two boards that are read from the blocks of the room ----------
 
 	/** One ice floor of the Ice Fill room: its height, its corner, how many squares wide it is, the squares you can't step on, and the way you walk across it. A square is row * size + column, rows along x. */
@@ -952,6 +974,7 @@ public final class Finders {
 
 		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
 		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend)) mobs(mc, out); else mobMarks = 0;
+		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = 0;
 
 		Vec3 eye = mc.player.getEyePosition();
 		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
@@ -959,7 +982,8 @@ public final class Finders {
 		if (!c.findEverywhere) for (int i = 0; i < out.size(); i++) {      // only what you could see: nothing solid between your eyes and the thing
 			Mark m = out.get(i);
 			var hit = mc.level.clip(new ClipContext(eye, m.at(), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
-			out.set(i, m.seen(hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(m.at()) < 2.25));
+			boolean door = m.kind() == MarkerArt.DOOR_WITHER || m.kind() == MarkerArt.DOOR_BLOOD;        // a door is three blocks thick: seeing its face is seeing it
+			out.set(i, m.seen(hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(m.at()) < (door ? 9 : 2.25)));
 		}
 		java.util.Collections.reverse(out);                               // the far ones first, so the near ones are drawn over them
 		shown = out.size();
@@ -1124,6 +1148,6 @@ public final class Finders {
 	public static String testState() {
 		int lilac = 0, lumie = 0, veil = 0, hive = 0;
 		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
-		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | mobs " + mobMarks + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
+		return puzzle + " | mushrooms " + MUSHROOMS.size() + " | bugs " + BUGS.size() + " | lilacs " + lilac + " | lumies " + lumie + " | markers " + shown + " | " + ttt + " | " + beamState + " | eggs " + EGGS.size() + " | " + maze + " | " + iceState + " | " + boulderState + " | critters " + critters + " | veilshrooms " + veil + " | hives " + hive + " | hints " + hinted + " | nodes " + NODES.size() + " | corpses " + CORPSES.size() + " | secrets " + secretMarks + " | mobs " + mobMarks + " | doors " + doorMarks + (doorKeys > 0 ? " key " + doorKeys : "") + " | chest " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " ?" : " found"));
 	}
 }

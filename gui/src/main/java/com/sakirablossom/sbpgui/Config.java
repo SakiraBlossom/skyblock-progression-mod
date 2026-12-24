@@ -41,6 +41,8 @@ public final class Config {
 	public boolean secretMarkers = true;
 	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
 	public boolean mobMarkers = false;
+	/** In a dungeon: a marker over every door that is still locked. */
+	public boolean doorMarkers = false;
 	/** Finders: ender nodes in The End and the corpses of the Glacite Mineshafts. */
 	public boolean findMining = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */

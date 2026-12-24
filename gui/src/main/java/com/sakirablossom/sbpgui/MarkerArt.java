@@ -25,7 +25,7 @@ final class MarkerArt {
 	static final int BLAZE = 0, BLAZE_AFTER = 1, MUSHROOM = 2, BUG = 3, LILAC = 4, LUMIE = 5, CHEST = 6, MOVE = 7, EGG_BREAKFAST = 8, EGG_LUNCH = 9, EGG_DINNER = 10, PAD = 11, BUTTON = 12,
 		HIDEONLEAF = 13, SHELLWISE = 14, CORALOT = 15, HIDEONSUN = 16, BLUEJAY = 17, VEILSHROOM = 18, HIVE = 19, ANSWER = 20, LEVER = 21,
 		CORPSE_LAPIS = 22, CORPSE_UMBER = 23, CORPSE_TUNGSTEN = 24, CORPSE_VANGUARD = 25, ENDNODE = 26, HIDEONFLOOR = 27, SPARKLE = 28,
-		SECRET_ITEM = 29, SECRET_BAT = 30, SECRET_WITHER = 31, SECRET_BOOM = 32, SECRET_ENTRANCE = 33, SECRET_STONK = 34, SECRET_AOTV = 35, SECRET_PEARL = 36, SECRET_PRINCE = 37, SECRET_KEY = 38, SECRET_FAIRY = 39, STARRED = 40, MINIBOSS = 41, KINDS = 42;
+		SECRET_ITEM = 29, SECRET_BAT = 30, SECRET_WITHER = 31, SECRET_BOOM = 32, SECRET_ENTRANCE = 33, SECRET_STONK = 34, SECRET_AOTV = 35, SECRET_PEARL = 36, SECRET_PRINCE = 37, SECRET_KEY = 38, SECRET_FAIRY = 39, STARRED = 40, MINIBOSS = 41, DOOR_WITHER = 42, DOOR_BLOOD = 43, KINDS = 44;
 	static final int PIN = 0, PICTURE = 1, LOOKS = 2;
 	static final String[] LOOK_NAMES = {"Pin", "Picture"};
 	static final int W = 13;
@@ -33,7 +33,7 @@ final class MarkerArt {
 	static final int[] FRAME = {0xFF57E05A, 0xFFE9E6F0, 0xFFFFE14A, 0xFF7CF0A0, 0xFFE08CFF, 0xFF5CE1E6, 0xFF57E05A, 0xFF57E05A, 0xFFFFB02E, 0xFF4C8DFF, 0xFF4FCB5E, 0xFF57E05A, 0xFFFF7A3D,
 		0xFF9BE07A, 0xFF5FD08A, 0xFFFF7EB0, 0xFFFFC531, 0xFF5AA8FF, 0xFFFF5C8A, 0xFFF4B63A, 0xFF57E05A, 0xFF4FC3FF,
 		0xFF5C8CFF, 0xFFE89A3C, 0xFFB9BEC8, 0xFF3FD6D0, 0xFFC06BFF, 0xFF6BD06B, 0xFFFFF1B8,
-		0xFFFFFFFF, 0xFF6FD8F2, 0xFFC79BFF, 0xFFFF5A4F, 0xFFFFB45C, 0xFF9FB4C8, 0xFFB06BFF, 0xFF2FC6A8, 0xFFFFD75A, 0xFFFFE96B, 0xFFFF8FD0, 0xFFFF9A3C, 0xFFE5484D};
+		0xFFFFFFFF, 0xFF6FD8F2, 0xFFC79BFF, 0xFFFF5A4F, 0xFFFFB45C, 0xFF9FB4C8, 0xFFB06BFF, 0xFF2FC6A8, 0xFFFFD75A, 0xFFFFE96B, 0xFFFF8FD0, 0xFFFF9A3C, 0xFFE5484D, 0xFFF0B429, 0xFFD81E2C};
 
 	/** The pin. F: the frame in the kind's color. D: the dark plate. d: the dark edge of the arrow. */
 	private static final String[] PIN_ROWS = {
@@ -85,8 +85,10 @@ final class MarkerArt {
 		{"..yyy....", ".y...y...", ".y...y...", "..yyy....", "...y.....", "...y.....", "...yy....", "...y.....", "...yy...."},
 		{".........", "ww.....ww", "www.h.www", "wwwhhhwww", ".wwhphww.", "..whhhw..", "...hhh...", "....h....", "........."},
 		{"....y....", "....y....", "...yly...", "yyyylyyyy", ".yyyyyyd.", "..yyydd..", "..yy.dd..", ".yy...dd.", ".y.....d."},
-		{".wwwwwww.", "wwwwwwwww", "wrrwwwrrw", "wrrwwwrrw", "wwwwkwwww", ".wwwwwww.", ".wkwkwkw.", ".w.w.w.w.", "........."}};
-	private static final String[] LETTERS = {"aber", "aber", "awcsg", "ofek", "glkpqt", "cky", "tbgy", "oh", "ehz", "ehz", "ehz", "skgw", "dlgskw", "glwkt", "dslgk", "plmkw", "oywkds", "blwkydt", "rpvs", "ydko", "gd", "rkwsd", "hld", "hld", "hld", "hld", "elkp", "gldwkt", "wy", "bldt", "ebwk", "kw", "rwkf", "sdg", "ps", "plw", "tlkd", "ydrgb", "y", "hpw", "yld", "wrk"};
+		{".wwwwwww.", "wwwwwwwww", "wrrwwwrrw", "wrrwwwrrw", "wwwwkwwww", ".wwwwwww.", ".wkwkwkw.", ".w.w.w.w.", "........."},
+		{"...sss...", "..s...s..", "..s...s..", ".yyyyyyy.", ".ylyyyyd.", ".yyykyyd.", ".yyykyyd.", ".yyyyyyd.", ".ddddddd."},
+		{"...sss...", "..s...s..", "..s...s..", ".rrrrrrr.", ".rlrwrrd.", ".rrwwwrd.", ".rrwwwrd.", ".rrrwrrd.", ".ddddddd."}};
+	private static final String[] LETTERS = {"aber", "aber", "awcsg", "ofek", "glkpqt", "cky", "tbgy", "oh", "ehz", "ehz", "ehz", "skgw", "dlgskw", "glwkt", "dslgk", "plmkw", "oywkds", "blwkydt", "rpvs", "ydko", "gd", "rkwsd", "hld", "hld", "hld", "hld", "elkp", "gldwkt", "wy", "bldt", "ebwk", "kw", "rwkf", "sdg", "ps", "plw", "tlkd", "ydrgb", "y", "hpw", "yld", "wrk", "sylkd", "srlwd"};
 	private static final int[][] COLORS = {
 		{0xFFF2B21D, 0xFFFFE272, 0xFF5A2A0C, 0xFFFF8A2A}, {0xFF9D98AB, 0xFFD9D5E4, 0xFF3A3644, 0xFF7F7A8E},
 		{0xFFE5484D, 0xFFFFF3A0, 0xFF9B2C30, 0xFFF1E4C3, 0xFFFFE14A},
@@ -103,7 +105,8 @@ final class MarkerArt {
 		{0xFFC98A4B, 0xFFE8B77A, 0xFF8A5A2B, 0xFFE8D7A0}, {0xFF5A4A42, 0xFF6B5A50, 0xFF3A2E2A, 0xFFFFFFFF}, {0xFF2B2B33, 0xFFE6E6F0}, {0xFFD9382E, 0xFFF2F2F2, 0xFF2B2B33, 0xFFFFC531},
 		{0xFF9A9DA6, 0xFF1B1622, 0xFF6B6E78}, {0xFF6FD8F2, 0xFF8A6A3E}, {0xFF8A3FE0, 0xFFC79BFF, 0xFFFFFFFF}, {0xFF2FC6A8, 0xFFA8F5E0, 0xFF0E4A40, 0xFF1B8A76},
 		{0xFFFFD75A, 0xFFB8891C, 0xFFE5484D, 0xFF57E05A, 0xFF4C8DFF}, {0xFFFFE96B}, {0xFFFF8FD0, 0xFFFFD6EC, 0xFFE6F1FF},
-		{0xFFFFD75A, 0xFFFFF1B8, 0xFFE0A320}, {0xFFE6E6F0, 0xFFE5484D, 0xFF2B2B33}};
+		{0xFFFFD75A, 0xFFFFF1B8, 0xFFE0A320}, {0xFFE6E6F0, 0xFFE5484D, 0xFF2B2B33},
+		{0xFFC3C8D4, 0xFFFFC531, 0xFFFFF1B8, 0xFF1B1622, 0xFFB8791C}, {0xFFC3C8D4, 0xFFD9382E, 0xFFFF8F86, 0xFFFFECEC, 0xFF7E1418}};
 	private static final int DARK = 0xF21B1622, EDGE = 0xFF17121C;
 
 	/** The color of one dot of a kind's own picture (9 by 9), or 0 where it is empty. */
