@@ -259,6 +259,12 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("RIGHT CLICK on a WITHER door to open it. This key can only be used to open 1 door!")); context.waitTicks(20);
 			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			context.takeScreenshot(doorMarks.contains("| doors 3 key 2 |") ? "9-door-markers" : "9-door-markers-WRONG");
+			// the same from the height a dungeon is at, so the doors are around you and not far above
+			world.getServer().runCommand("/execute at @a run fill ~-1 ~128 ~-1 ~1 ~128 ~1 minecraft:stone");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~129 ~"); context.waitTicks(30);
+			context.takeScreenshot("9-door-markers-at-height");
+			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~-129 ~"); context.waitTicks(10);
+			world.getServer().runCommand("/execute at @a run fill ~-1 ~128 ~-1 ~1 ~128 ~1 minecraft:air"); context.waitTicks(10);
 			if (!doorMarks.contains("| doors 3 key 2 |")) throw new AssertionError("With a wither key the two wither doors should say so, but: " + doorMarks);
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("[MVP+] Notch opened a WITHER door!")); context.waitTicks(20);
 			doorMarks = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 /** /sbpqol: every part of the mod with a button to switch it, in sections. Hover a button to read what it does. */
 public final class QolScreen extends Screen {
 	private static final double[] TIMES = {2, 3, 4, 6, 8, 10};
-	private static final String[] TABS = {"General", "Chat", "Shortcuts"};
+	private static final String[] TABS = {"General", "Chat", "Shortcuts", "HUD"};
 	/** The open section. Kept while the game runs, so the page comes back where you left it. For the tests it can be set. */
 	public static int tab;
 	private int cells;
@@ -28,7 +28,7 @@ public final class QolScreen extends Screen {
 		int tw = 74, tx = width / 2 - (TABS.length * (tw + 4) - 4) / 2;
 		for (int i = 0; i < TABS.length; i++) {
 			int n = i;
-			Button b = Button.builder(Component.literal(TABS[i]), x -> { tab = n; rebuildWidgets(); }).bounds(tx + i * (tw + 4), 24, tw, 18).build();
+			Button b = Button.builder(Component.literal(TABS[i]), x -> { tab = n; rebuildWidgets(); }).bounds(tx + i * (tw + 4), 22, tw, 18).build();
 			b.active = i != tab;
 			addRenderableWidget(b);
 		}
@@ -44,24 +44,29 @@ public final class QolScreen extends Screen {
 				for (Tidy.Kind k : Tidy.KINDS.values())
 					cell(() -> k.label() + ": " + (Tidy.hidden(k) ? "Hidden" : "Shown"), () -> Tidy.flip(k), "Chat tidy-up, in SkyBlock. " + k.help());
 			}
+			case 3 -> {
+				cell(() -> "Commissions: " + (c.noteCommissions ? "On" : "Off"), () -> c.noteCommissions = !c.noteCommissions, "In the mining islands: your commissions and how far each one is, in a small list at the left edge. It is the same list Hypixel shows when you hold Tab.");
+				cell(() -> "Slayer quest: " + (c.noteSlayer ? "On" : "Off"), () -> c.noteSlayer = !c.noteSlayer, "While a slayer quest runs: the boss and your progress, in the small list at the left edge. It is what the board at the right edge says.");
+				cell(() -> "Fishing timer: " + (c.noteFishing ? "On" : "Off"), () -> c.noteFishing = !c.noteFishing, "While your fishing line is out: how long it has been out, in the small list at the left edge. It turns gold after 20 seconds. When Hypixel shows its !!! over the bobber, the line says so and you hear a short ring. It never reels in for you.");
+			}
 			default -> {
 				cell(() -> "Shortcuts: " + (c.shortcuts ? "On" : "Off"), () -> c.shortcuts = !c.shortcuts, "On Hypixel. Short commands: type the short one and the long one goes out in its place. Command keys: press a key you bound in Options > Controls and its command goes out once. Nothing is ever sent without you typing or pressing.");
-				int left = width / 2 - 166, right = width / 2 + 8, y = top() + 52;
+				int left = width / 2 - 166, right = width / 2 + 8, y = top() + 38;
 				for (int i = 0; i < Shortcuts.COMMANDS; i++) {
 					int n = i;
-					box(left, y + i * 21, 44, c.shortFrom[i], "/short", s -> c.shortFrom[n] = s);
-					box(left + 48, y + i * 21, 116, c.shortTo[i], "/the full command", s -> c.shortTo[n] = s);
+					box(left, y + i * 20, 44, c.shortFrom[i], "/short", s -> c.shortFrom[n] = s);
+					box(left + 48, y + i * 20, 116, c.shortTo[i], "/the full command", s -> c.shortTo[n] = s);
 				}
 				for (int i = 0; i < Shortcuts.KEYS; i++) {
 					int n = i;
-					box(right + 36, y + i * 21, 120, c.keyCommand[i], "/command", s -> c.keyCommand[n] = s);
+					box(right + 36, y + i * 20, 120, c.keyCommand[i], "/command", s -> c.keyCommand[n] = s);
 				}
 			}
 		}
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 50, height - 28, 100, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 50, height - 24, 100, 20).build());
 	}
 
-	private int top() { return 50; }
+	private int top() { return 44; }
 
 	private void cell(Supplier<String> label, Runnable click, String help) {
 		int w = 150, i = cells++, x = width / 2 - w - 2 + i % 2 * (w + 4), y = top() + i / 2 * 24;
@@ -81,14 +86,15 @@ public final class QolScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		super.extractRenderState(g, mouseX, mouseY, a);
-		g.centeredText(font, title, width / 2, 9, 0xFFFFFFFF);
-		if (tab == 2) {
-			int left = width / 2 - 166, right = width / 2 + 8, y = top() + 52;
+		g.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
+		if (tab == 2 && QolMod.config() != null) {
+			int left = width / 2 - 166, right = width / 2 + 8, y = top() + 38;
 			g.text(font, "You type", left, y - 11, 0xFFB8B8C4, false);
 			g.text(font, "and this goes out", left + 48, y - 11, 0xFFB8B8C4, false);
 			g.text(font, "Command keys", right, y - 11, 0xFFB8B8C4, false);
-			for (int i = 0; i < Shortcuts.KEYS; i++) g.text(font, "Key " + (i + 1), right, y + i * 21 + 5, 0xFFFFFFFF, false);
-			g.text(font, "Bind the keys in Options > Controls.", right, y + Shortcuts.KEYS * 21 + 4, 0xFF8C8C98, false);
+			for (int i = 0; i < Shortcuts.KEYS; i++) g.text(font, "Key " + (i + 1), right, y + i * 20 + 5, 0xFFFFFFFF, false);
+			g.text(font, "Bind the keys in", right, y + Shortcuts.KEYS * 20 + 4, 0xFF8C8C98, false);
+			g.text(font, "Options > Controls.", right, y + Shortcuts.KEYS * 20 + 14, 0xFF8C8C98, false);
 		}
 	}
 

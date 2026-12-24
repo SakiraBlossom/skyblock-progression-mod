@@ -54,11 +54,13 @@ public final class QolMod implements ClientModInitializer {
 			if (++tick % 20 == 0) { look(mc); ChatSwitch.check(); }
 			Zoom.tick(mc);
 			Shortcuts.tick(mc);
+			Notes.tick(mc, tick % 10 == 0);
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings && mc.player != null) { openSettings = false; mc.gui.setScreen(new QolScreen()); }
 		});
 		// chat tidy-up: a line is shown or kept out; what stands above your hotbar is never touched
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !Tidy.hide(message.getString()));
+		Notes.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);

@@ -1,6 +1,7 @@
 package com.sakirablossom.sbpqol.test;
 
 import com.sakirablossom.sbpqol.ChatSwitch;
+import com.sakirablossom.sbpqol.Notes;
 import com.sakirablossom.sbpqol.QolMod;
 import com.sakirablossom.sbpqol.QolScreen;
 import com.sakirablossom.sbpqol.Shortcuts;
@@ -122,8 +123,28 @@ public final class QolTest implements FabricClientGameTest {
 			System.out.println("SHORTCUTS typed /fg -> " + typed + ", key -> " + key);
 			if (!typed.equals("warp forge") || !key.equals("pets")) throw new AssertionError("Shortcuts: typed /fg -> " + typed + ", key -> " + key);
 
+			// the small list at the left edge: commissions from the player list, the slayer quest from the board at the side, the fishing line
+			context.runOnClient(mc -> {
+				Notes.testTab = java.util.List.of("Info", "Commissions:", " Mithril Miner: 45.5%", " Goblin Slayer: DONE", " Titanium Miner: 0%", "Powders:", " Mithril: 1,234");
+				Notes.testSide = java.util.List.of("12/24/26 m12A", "Slayer Quest", "Revenant Horror IV", "(1,250/2,000) Combat XP", "www.hypixel.net");
+				Notes.testCast = System.currentTimeMillis() - 12_300;
+			});
+			context.waitTicks(25);
+			String rows = context.computeOnClient(mc -> Notes.testRows());
+			System.out.println("NOTES " + rows);
+			context.takeScreenshot("q11-notes");
+			if (!rows.equals("Commissions | Mithril Miner  45.5% | Goblin Slayer  done | Titanium Miner  0% | Revenant Horror IV | (1,250/2,000) Combat XP | fishing")) throw new AssertionError("The list at the left edge: " + rows);
+			context.runOnClient(mc -> { Notes.testBite = true; Notes.testSide = java.util.List.of("Slayer Quest", "Sven Packmaster III", "Slay the boss!"); Notes.testTab = java.util.List.of(); });
+			context.waitTicks(25);
+			rows = context.computeOnClient(mc -> Notes.testRows());
+			context.takeScreenshot("q12-notes-bite");
+			if (!rows.equals("Sven Packmaster III | Slay the boss! | bite")) throw new AssertionError("The list at the left edge with a bite: " + rows);
+			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); });
+			context.waitTicks(25);
+			if (!context.computeOnClient(mc -> Notes.testRows()).isEmpty()) throw new AssertionError("With nothing to say the list is gone");
+
 			// the settings page, section by section
-			for (int i = 0; i < 3; i++) {
+			for (int i = 0; i < 4; i++) {
 				int n = i;
 				context.runOnClient(mc -> QolScreen.tab = n);
 				context.setScreen(QolScreen::new); context.waitTicks(15);

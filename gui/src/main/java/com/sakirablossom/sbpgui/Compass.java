@@ -188,6 +188,11 @@ final class Compass {
 	/** Half width and height of the line just outside of the ring, and of the middle of the band where the marks sit. */
 	private static final double RING_X = 73, RING_Y = 36, BAND_X = 58.5, BAND_Y = 23.5;
 
+	private static long boxAt;
+	private static int boxX, boxY;
+	/** Where the compass is on the screen right now ({x, y, width, height}), or null while it is not shown. Markers at the edge keep clear of it. */
+	static int[] box() { return System.currentTimeMillis() - boxAt < 300 ? new int[]{boxX, boxY, 148, 48} : null; }
+
 	static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
@@ -200,6 +205,7 @@ final class Compass {
 		int mid = g.guiWidth() / 2, lo = HudView.HOTBAR_END + 2, hi = g.guiWidth() - 215, y = 1;
 		if (mid - 76 < lo || mid + 76 > hi) y = 44;
 		int cy = y + 37;
+		boxAt = now; boxX = mid - 74; boxY = y;
 		Skin.now().dial(g, mid - 74, y);
 		// the ring turns with you: a line every 15 degrees, longer ones every 45, and the four directions
 		for (int d = (int) Math.ceil((yaw - 88) / 15) * 15; d <= yaw + 88; d += 15) {

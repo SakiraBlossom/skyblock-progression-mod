@@ -22,6 +22,8 @@ public final class Config {
 	public boolean slotLevels = true;
 	/** The wiki key in menus. */
 	public boolean wiki = true;
+	/** The small list at the left edge: commissions, the slayer quest, the fishing line. */
+	public boolean noteCommissions = true, noteSlayer = true, noteFishing = true;
 	/** Your own short commands and command keys. */
 	public boolean shortcuts = true;
 	/** What you type (shortFrom) and what goes out in its place (shortTo), pair by pair. */
