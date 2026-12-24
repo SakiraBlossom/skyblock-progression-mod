@@ -367,7 +367,8 @@ public final class MenuShots implements FabricClientGameTest {
 				context.setScreen(SettingsScreen::new); context.waitTicks(4);
 				int[] button = context.computeOnClient(mc -> SettingsScreen.testButton(mc.gui.screen(), other + " settings"));
 				if (button.length == 0) { System.out.println("OTHER SETTINGS " + other + ": no button (that mod is not installed here)"); context.setScreen(() -> null); continue; }
-				context.getInput().setCursorPos(button[0] * 3, button[1] * 3); context.waitTicks(2);
+				double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());   // not always 3 here: the page of themes before this is drawn at another size
+				context.getInput().setCursorPos(button[0] * scale, button[1] * scale); context.waitTicks(2);
 				System.out.println("OTHER SETTINGS " + other + " before: button " + button[0] + "," + button[1] + " " + context.computeOnClient(mc -> SettingsScreen.testWhere(mc)));
 				context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 				for (int t = 0; t < 8; t++) { System.out.println("OTHER SETTINGS " + other + " tick " + t + ": " + context.computeOnClient(mc -> SettingsScreen.testWhere(mc))); context.waitTicks(1); }
