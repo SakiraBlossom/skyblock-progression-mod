@@ -58,6 +58,40 @@ public final class Dungeon {
 	private static List<Mate> team = List.of();
 	private static List<String[]> puzzles = List.of();
 	private static String time = "", cleared = "", secrets = "", crypts = "", deaths = "", me = "";
+	/** For the score: the floor ("F3"), the rooms done, the secrets in percent, and what chat said about the Watcher and the mimic. */
+	private static String floor = "";
+	private static int roomsDone;
+	private static double secretsPart;
+	private static boolean watcherDone, mimicDead, bossBegun;
+	private static final Pattern BOSS_TALKS = Pattern.compile("^\\[BOSS\\] (?:Bonzo|Scarf|The Professor|Thorn|Livid|Sadan|Maxor): ");
+
+	/**
+	 * Only looks: on the floors with a mimic (6 and 7), a baby zombie without any armor that dies near you is the mimic. Hypixel gives two
+	 * points for it and says so nowhere, so the score line has to see it for itself (or hear of it from a teammate's mod in party chat).
+	 */
+	static void watch(Minecraft mc) {
+		if (mimicDead || mc.level == null || !floor.matches("[FM][67]")) return;
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof net.minecraft.world.entity.monster.zombie.Zombie z) || !z.isBaby() || !z.isDeadOrDying()) continue;
+			boolean bare = true;
+			for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) if (slot.isArmor() && !z.getItemBySlot(slot).isEmpty()) bare = false;
+			if (bare) { mimicDead = true; return; }
+		}
+	}
+	private static final Pattern FLOOR = Pattern.compile("The Catacombs \\(([EFM]\\d?)\\)");
+
+	/** The score the run stands at right now by Hypixel's rules, or -1 while it cannot be told. */
+	static int score() {
+		try {
+			int pct = cleared.isEmpty() ? 0 : Integer.parseInt(cleared.replaceAll("[^0-9]", ""));
+			int cr = crypts.isEmpty() ? 0 : Integer.parseInt(crypts.replaceAll("[^0-9]", "")), dd = deaths.isEmpty() ? 0 : Integer.parseInt(deaths.replaceAll("[^0-9]", ""));
+			int open = 0;
+			for (String[] p : puzzles) if (!p[1].equals("\u2714")) open++;
+			// the blood room and the boss are sure to come: two rooms until the Watcher is done, one after (the entrance floor has no boss room)
+			int toCome = !watcherDone ? (floor.equals("E") ? 1 : 2) : bossBegun || floor.equals("E") ? 0 : 1;
+			return Score.total(floor, Score.seconds(time), pct, roomsDone, toCome, secretsPart, cr, dd, open, mimicDead && floor.matches("[FM][67]"));
+		} catch (NumberFormatException e) { return -1; }
+	}
 	private static final Map<String, Long> GHOSTS = new HashMap<>();
 	/** Set by the automatic tests, so the made-up run stays. */
 	private static boolean frozen = false;
@@ -79,13 +113,16 @@ public final class Dungeon {
 		feed(tab, Side.lines(mc), mc.player.getGameProfile().name());
 	}
 
-	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = ""; GHOSTS.clear(); last = null; unanchor(); }
+	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = false; GHOSTS.clear(); last = null; unanchor(); }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
 	public static void chat(String text) {
 		String s = clean(text);
 		Matcher m;
 		if (s.equals("The BLOOD DOOR has been opened!")) { bloodOpen = true; bloodKey = false; }
+		else if (s.startsWith("[BOSS] The Watcher: You have proven yourself")) watcherDone = true;      // the blood room is done
+		else if (BOSS_TALKS.matcher(s).find()) bossBegun = true;                                         // the floor's boss speaks: the fight has begun
+		else if (s.matches("^(?:Party > )?(?:\\[[^\\]]+\\] )?\\w{2,16}: .*Mimic (?:[Kk]illed|[Dd]ead)!?$")) mimicDead = true;     // what teammates' mods say in party chat
 		else if (!s.contains(": ")) {                                   // not what a player wrote: a key was picked up, or used on a door
 			if (KEY_WITHER.matcher(s).find()) witherKey = true;
 			else if (KEY_BLOOD.matcher(s).find()) bloodKey = true;
@@ -99,7 +136,8 @@ public final class Dungeon {
 		me = self;
 		Map<String, String> kinds = new LinkedHashMap<>(), health = new HashMap<>(), letters = new HashMap<>();
 		List<String[]> pz = new ArrayList<>();
-		String t = "", c = "", count = "", part = "", cr = "", dd = "";
+		String t = "", c = "", count = "", part = "", cr = "", dd = "", fl = "";
+		int rooms = 0;
 		for (String raw : tab) {
 			String l = clean(raw);
 			Matcher m = MATE.matcher(l);
@@ -107,11 +145,14 @@ public final class Dungeon {
 			m = PUZZLE.matcher(l);
 			if (m.find() && "\u2726\u2714\u2716".contains(m.group(2))) pz.add(new String[]{m.group(1).trim(), m.group(2)});
 			else if (l.startsWith("Secrets Found:")) { if (l.endsWith("%")) part = after(l); else count = after(l); }
+			else if (l.trim().startsWith("Completed Rooms:")) { try { rooms = Integer.parseInt(after(l).replaceAll("[^0-9]", "")); } catch (NumberFormatException e) { /* not a number this time */ } }
 			else if (l.startsWith("Crypts:")) cr = after(l);
 			else if (l.startsWith("Team Deaths:") || l.startsWith("Deaths:")) dd = after(l).replaceAll("[()]", "");
 		}
 		for (String raw : side) {
 			String l = clean(raw);
+			Matcher where = FLOOR.matcher(l);
+			if (where.find()) fl = where.group(1);
 			if (l.startsWith("Time Elapsed:")) t = after(l);
 			else if (l.startsWith("Cleared:")) c = after(l).split(" ")[0];
 			else { Matcher m = SIDE.matcher(l); if (m.find()) { health.put(m.group(2), m.group(4) != null ? "DEAD" : m.group(3)); letters.put(m.group(2), m.group(1)); } }
@@ -129,6 +170,8 @@ public final class Dungeon {
 			out.add(new Mate(n, k, dead, dead ? "" : hp));
 		}
 		team = out; puzzles = pz; time = t; cleared = c; crypts = cr; deaths = dd;
+		floor = fl; roomsDone = rooms;
+		try { secretsPart = part.isEmpty() ? 0 : Double.parseDouble(part.replace("%", "").trim()); } catch (NumberFormatException e) { secretsPart = 0; }
 		secrets = count.isEmpty() ? part : part.isEmpty() ? count : count + " (" + part + ")";
 	}
 
@@ -394,7 +437,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; OPEN_DOORS.clear(); shutDoors = List.of(); }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; watcherDone = mimicDead = bossBegun = false; OPEN_DOORS.clear(); shutDoors = List.of(); }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {
@@ -814,6 +857,8 @@ public final class Dungeon {
 		for (Object[] l : roomLines()) y = small(g, f, String.valueOf(l[0]), right, y, (Integer) l[1], low);      // the room you are in
 		y = small(g, f, join(time, cleared.isEmpty() ? "" : "Cleared " + cleared), right, y, 0xFFEDE4F4, low);
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
+		int score = GuiMod.config().dungeonScore ? score() : -1;
+		if (score >= 0) y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")", right, y, Score.color(score), low);
 		for (String[] p : puzzles) {
 			int col = p[1].equals("\u2714") ? 0xFF8FE36A : p[1].equals("\u2716") ? 0xFFFF7A6E : 0xFFFFD86B;
 			y = small(g, f, p[1] + " " + p[0], right, y, col, low);
@@ -844,6 +889,7 @@ public final class Dungeon {
 	public static String testTeam() { StringBuilder b = new StringBuilder(); for (Mate m : team) b.append(m.name).append(':').append(m.kind).append(':').append(m.dead ? "dead" : m.health).append(' '); return b.toString().trim() + " | " + time + " | " + cleared + " | " + secrets + " | " + crypts + " | " + deaths + " | " + puzzles.size(); }
 	public static boolean testMap() { return drawn; }
 	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
+	public static String testScore() { int sc = score(); return floor + " " + roomsDone + " rooms -> " + sc + (sc >= 0 ? " " + Score.grade(sc) : ""); }
 	public static String testSpots() { return String.join(" ", SPOTS) + (exact() ? " exact" : ""); }
 	/** Only for the tests: numbers on rooms as the Secrets add-on would hand them over (x, y on the map, text, color, room size). */
 	public static void testLabels(List<Object[]> labels) { Extras.testLabels = labels; }

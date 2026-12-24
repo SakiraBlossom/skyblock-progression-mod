@@ -40,12 +40,12 @@ public final class QolScreen extends Page {
 				int x = left + 12, y = rowsTop() + 34;
 				for (int i = 0; i < Shortcuts.COMMANDS; i++) {
 					int n = i;
-					box(x, y + i * 19, 44, c.shortFrom[i], "/short", s -> c.shortFrom[n] = s);
-					box(x + 48, y + i * 19, 92, c.shortTo[i], "/full command", s -> c.shortTo[n] = s);
+					box(x, y + i * 19, 40, c.shortFrom[i], "/short", s -> c.shortFrom[n] = s);
+					box(x + 44, y + i * 19, 112, c.shortTo[i], "/full command", s -> c.shortTo[n] = s);
 				}
 				for (int i = 0; i < Shortcuts.KEYS; i++) {
 					int n = i;
-					box(x + 148 + 32, y + i * 19, 96, c.keyCommand[i], "/command", s -> c.keyCommand[n] = s);
+					box(x + 164 + 30, y + i * 19, 82, c.keyCommand[i], "/command", s -> c.keyCommand[n] = s);
 				}
 			}
 			default -> {
@@ -64,11 +64,11 @@ public final class QolScreen extends Page {
 		if (tab() != 2) return;
 		int x = left + 12, y = rowsTop() + 34;
 		words(g, "You type", x, y - 10);
-		words(g, "and this goes out", x + 48, y - 10);
-		words(g, "Command keys", x + 148, y - 10);
-		for (int i = 0; i < Shortcuts.KEYS; i++) words(g, "Key " + (i + 1), x + 148, y + i * 19 + 5);
-		words(g, "Bind the keys in", x + 148, y + Shortcuts.KEYS * 19 + 4);
-		words(g, "Options > Controls.", x + 148, y + Shortcuts.KEYS * 19 + 14);
+		words(g, "and this goes out", x + 44, y - 10);
+		words(g, "Command keys", x + 164, y - 10);
+		for (int i = 0; i < Shortcuts.KEYS; i++) words(g, "Key " + (i + 1), x + 164, y + i * 19 + 5);
+		words(g, "Bind the keys in", x + 164, y + Shortcuts.KEYS * 19 + 4);
+		words(g, "Options > Controls.", x + 164, y + Shortcuts.KEYS * 19 + 14);
 	}
 
 	@Override

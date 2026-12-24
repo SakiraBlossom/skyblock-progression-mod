@@ -22,7 +22,7 @@ public final class OptScreen extends Page {
 			"In SkyBlock, when more players are around than this, only the nearest ones are drawn. The others are still there. Hypixel's own characters are always drawn, and a dungeon team is never cut. All: no limit.");
 		cell(() -> "Particles: " + (c.particles == 0 ? "No limit" : c.particles == 60 ? "Few" : c.particles == 150 ? "Normal" : "Many"), () -> c.particles = next(PARTICLES, c.particles),
 			"In SkyBlock, how many new particles may appear in one game tick (a twentieth of a second) before the far ones are left out. Few 60, Normal 150, Many 400. Particles close to you keep coming longest.");
-		cell(() -> "Others' fishing lines: " + (c.hideRods ? "Hidden" : "Shown"), () -> c.hideRods = !c.hideRods,
+		cell(() -> "Others' rods: " + (c.hideRods ? "Hidden" : "Shown"), () -> c.hideRods = !c.hideRods,
 			"In SkyBlock: the fishing lines and bobbers of other players are not drawn. Yours always is. Good at a crowded fishing spot.");
 	}
 

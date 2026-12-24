@@ -199,11 +199,15 @@ public final class HudShots implements FabricClientGameTest {
 				sv.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, map);
 			});
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of("Party (4)", "[212] \u00A7bPlayer0 \u00A7f(Mage XXIV)", "Ult Cooldown: READY", "Revives: 0", "", "[187] \u00A7b[MVP] Notch \u2620 \u00A7f(Berserk XXI)", "Ult Cooldown: 12s", "Revives: 1", "",
-				"[95] Alex \u00A7f(DEAD)", "[143] Steve_VeryLong16 \u00A7f(Archer XIX)", "Puzzles: (3)", " Three Weirdos: [\u2714] (Notch)", " Tic Tac Toe: [\u2716]", " ???: [\u2726]", "Team Deaths: 2", "Secrets Found: 7", "Crypts: 3", "Secrets Found: 23.5%"),
+				"[95] Alex \u00A7f(DEAD)", "[143] Steve_VeryLong16 \u00A7f(Archer XIX)", "Puzzles: (3)", " Three Weirdos: [\u2714] (Notch)", " Tic Tac Toe: [\u2716]", " ???: [\u2726]", "Team Deaths: 2", "Secrets Found: 7", "Crypts: 3", "Secrets Found: 23.5%", " Completed Rooms: 9"),
 				java.util.List.of("12/21/26 m12A", "The Catacombs (F3)", "Time Elapsed: 05m 12s", "Cleared: 45% (132)", "[B] Notch 1,234\u2764", "[H] Alex DEAD", "[A] Steve_VeryLong16 987\u2764"), "Player0"));
 			context.waitTicks(30);
 			String run = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTeam());
 			if (!run.equals("Notch:Berserk:1,234 Alex:Healer:dead Steve_VeryLong16:Archer:987 | 05m 12s | 45% | 7 (23.5%) | 3 | 2 | 3")) throw new AssertionError("The dungeon team was read wrong: " + run);
+			// the score by Hypixel's rules: 9 rooms done at 45% are 20 rooms, 11 count with the blood room and the boss; two puzzles open, two deaths, 3 crypts, 23.5% of the 50% of secrets F3 asks for
+			String score = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testScore());
+			System.out.println("SCORE " + score);
+			if (!score.equals("F3 9 rooms -> 194 B")) throw new AssertionError("The score of the run: " + score);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
 			// everyone's head is on the map: the two living teammates at Hypixel's marks, and you where you really stand (inside the room of your mark)
 			context.waitTicks(40);

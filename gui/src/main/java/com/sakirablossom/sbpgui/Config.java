@@ -20,6 +20,8 @@ public final class Config {
 	public boolean pickups = true;
 	/** In a dungeon run: your team and the run under your bars, and Hypixel's own map above them. */
 	public boolean dungeonInfo = true, dungeonMap = true;
+	/** A line with the score the run stands at, worked out by Hypixel's rules from what the player list shows. */
+	public boolean dungeonScore = true;
 	/** The map on a round plate (true) or as the plain square. */
 	public boolean roundMap = true;
 	/** How big the dungeon map is: 0 small, 1 normal, 2 large, 3 huge. */
