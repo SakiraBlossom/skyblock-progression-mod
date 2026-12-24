@@ -2,15 +2,20 @@ package com.sakirablossom.sbpqol;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** /sbpqol: every part of the mod with a button to switch it. Hover a button to read what it does. */
+/** /sbpqol: every part of the mod with a button to switch it, in sections. Hover a button to read what it does. */
 public final class QolScreen extends Screen {
 	private static final double[] TIMES = {2, 3, 4, 6, 8, 10};
+	private static final String[] TABS = {"General", "Chat", "Shortcuts"};
+	/** The open section. Kept while the game runs, so the page comes back where you left it. For the tests it can be set. */
+	public static int tab;
 	private int cells;
 
 	public QolScreen() { super(Component.literal("Skyblock Progression QOL")); }
@@ -19,17 +24,44 @@ public final class QolScreen extends Screen {
 	protected void init() {
 		Config c = QolMod.config();
 		cells = 0;
-		cell(() -> "Zoom: " + (c.zoom ? "On" : "Off"), () -> c.zoom = !c.zoom, "Hold the zoom key (" + Zoom.key.getTranslatedKeyMessage().getString() + ", change it in Options > Controls) and the world comes closer. The mouse wheel brings it closer still or lets it go back.");
-		cell(() -> "Zoom starts at: " + (int) c.zoomTimes + "x", () -> { int i = 0; for (int k = 0; k < TIMES.length; k++) if (TIMES[k] <= c.zoomTimes) i = k; c.zoomTimes = TIMES[(i + 1) % TIMES.length]; }, "How much closer things are the moment you press the zoom key.");
-		cell(() -> "Chat buttons: " + (c.chatButtons ? "On" : "Off"), () -> { c.chatButtons = !c.chatButtons; ChatSwitch.reset(); }, "All, Party and Co-op over the chat box, on Hypixel. Click one and what you type goes to that chat until you click another. Your message is sent with Hypixel's own /pc or /cc in front; nothing is sent when you only click.");
-		cell(() -> "Levels on slots: " + (c.slotLevels ? "On" : "Off"), () -> c.slotLevels = !c.slotLevels, "In menus, in SkyBlock: a small number on everything that has a level in its name. A pet shows its level, a minion its tier, a skill or collection its level, a potion and an enchanted book theirs.");
-		cell(() -> "Wiki key: " + (c.wiki ? "On" : "Off"), () -> c.wiki = !c.wiki, "In menus, in SkyBlock: point at an item and press " + Wiki.key.getTranslatedKeyMessage().getString() + " (change it in Options > Controls). A link to the item in the SkyBlock wiki appears in your chat. The mod never opens your browser by itself: you click the link.");
-		for (Tidy.Kind k : Tidy.KINDS.values())
-			cell(() -> k.label() + ": " + (Tidy.hidden(k) ? "Hidden" : "Shown"), () -> Tidy.flip(k), "Chat tidy-up, in SkyBlock. " + k.help());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 50, top() + (cells + 1) / 2 * 24 + 8, 100, 20).build());
+		tab = Math.clamp(tab, 0, TABS.length - 1);
+		int tw = 74, tx = width / 2 - (TABS.length * (tw + 4) - 4) / 2;
+		for (int i = 0; i < TABS.length; i++) {
+			int n = i;
+			Button b = Button.builder(Component.literal(TABS[i]), x -> { tab = n; rebuildWidgets(); }).bounds(tx + i * (tw + 4), 24, tw, 18).build();
+			b.active = i != tab;
+			addRenderableWidget(b);
+		}
+		switch (tab) {
+			case 0 -> {
+				cell(() -> "Zoom: " + (c.zoom ? "On" : "Off"), () -> c.zoom = !c.zoom, "Hold the zoom key (" + Zoom.key.getTranslatedKeyMessage().getString() + ", change it in Options > Controls) and the world comes closer. The mouse wheel brings it closer still or lets it go back.");
+				cell(() -> "Zoom starts at: " + (int) c.zoomTimes + "x", () -> { int i = 0; for (int k = 0; k < TIMES.length; k++) if (TIMES[k] <= c.zoomTimes) i = k; c.zoomTimes = TIMES[(i + 1) % TIMES.length]; }, "How much closer things are the moment you press the zoom key.");
+				cell(() -> "Levels on slots: " + (c.slotLevels ? "On" : "Off"), () -> c.slotLevels = !c.slotLevels, "In menus, in SkyBlock: a small number on everything that has a level in its name. A pet shows its level, a minion its tier, a skill or collection its level, a potion and an enchanted book theirs.");
+				cell(() -> "Wiki key: " + (c.wiki ? "On" : "Off"), () -> c.wiki = !c.wiki, "In menus, in SkyBlock: point at an item and press " + Wiki.key.getTranslatedKeyMessage().getString() + " (change it in Options > Controls). A link to the item in the SkyBlock wiki appears in your chat. The mod never opens your browser by itself: you click the link.");
+			}
+			case 1 -> {
+				cell(() -> "Chat buttons: " + (c.chatButtons ? "On" : "Off"), () -> { c.chatButtons = !c.chatButtons; ChatSwitch.reset(); }, "All, Party and Co-op over the chat box, on Hypixel. Click one and what you type goes to that chat until you click another. Your message is sent with Hypixel's own /pc or /cc in front; nothing is sent when you only click.");
+				for (Tidy.Kind k : Tidy.KINDS.values())
+					cell(() -> k.label() + ": " + (Tidy.hidden(k) ? "Hidden" : "Shown"), () -> Tidy.flip(k), "Chat tidy-up, in SkyBlock. " + k.help());
+			}
+			default -> {
+				cell(() -> "Shortcuts: " + (c.shortcuts ? "On" : "Off"), () -> c.shortcuts = !c.shortcuts, "On Hypixel. Short commands: type the short one and the long one goes out in its place. Command keys: press a key you bound in Options > Controls and its command goes out once. Nothing is ever sent without you typing or pressing.");
+				int left = width / 2 - 166, right = width / 2 + 8, y = top() + 52;
+				for (int i = 0; i < Shortcuts.COMMANDS; i++) {
+					int n = i;
+					box(left, y + i * 21, 44, c.shortFrom[i], "/short", s -> c.shortFrom[n] = s);
+					box(left + 48, y + i * 21, 116, c.shortTo[i], "/the full command", s -> c.shortTo[n] = s);
+				}
+				for (int i = 0; i < Shortcuts.KEYS; i++) {
+					int n = i;
+					box(right + 36, y + i * 21, 120, c.keyCommand[i], "/command", s -> c.keyCommand[n] = s);
+				}
+			}
+		}
+		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 50, height - 28, 100, 20).build());
 	}
 
-	private int top() { return Math.max(34, height / 2 - 100); }
+	private int top() { return 50; }
 
 	private void cell(Supplier<String> label, Runnable click, String help) {
 		int w = 150, i = cells++, x = width / 2 - w - 2 + i % 2 * (w + 4), y = top() + i / 2 * 24;
@@ -37,10 +69,27 @@ public final class QolScreen extends Screen {
 			.bounds(x, y, w, 20).tooltip(Tooltip.create(Component.literal(help))).build());
 	}
 
+	private void box(int x, int y, int w, String value, String hint, Consumer<String> changed) {
+		EditBox b = new EditBox(font, x, y, w, 18, Component.literal(hint));
+		b.setMaxLength(120);
+		b.setValue(value == null ? "" : value);
+		b.setHint(Component.literal(hint).withColor(0x808088));
+		b.setResponder(changed);
+		addRenderableWidget(b);
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		super.extractRenderState(g, mouseX, mouseY, a);
-		g.centeredText(font, title, width / 2, top() - 20, 0xFFFFFFFF);
+		g.centeredText(font, title, width / 2, 9, 0xFFFFFFFF);
+		if (tab == 2) {
+			int left = width / 2 - 166, right = width / 2 + 8, y = top() + 52;
+			g.text(font, "You type", left, y - 11, 0xFFB8B8C4, false);
+			g.text(font, "and this goes out", left + 48, y - 11, 0xFFB8B8C4, false);
+			g.text(font, "Command keys", right, y - 11, 0xFFB8B8C4, false);
+			for (int i = 0; i < Shortcuts.KEYS; i++) g.text(font, "Key " + (i + 1), right, y + i * 21 + 5, 0xFFFFFFFF, false);
+			g.text(font, "Bind the keys in Options > Controls.", right, y + Shortcuts.KEYS * 21 + 4, 0xFF8C8C98, false);
+		}
 	}
 
 	@Override

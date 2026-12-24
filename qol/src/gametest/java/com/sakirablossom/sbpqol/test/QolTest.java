@@ -3,6 +3,7 @@ package com.sakirablossom.sbpqol.test;
 import com.sakirablossom.sbpqol.ChatSwitch;
 import com.sakirablossom.sbpqol.QolMod;
 import com.sakirablossom.sbpqol.QolScreen;
+import com.sakirablossom.sbpqol.Shortcuts;
 import com.sakirablossom.sbpqol.SlotLevels;
 import com.sakirablossom.sbpqol.Wiki;
 import com.sakirablossom.sbpqol.Tidy;
@@ -107,10 +108,28 @@ public final class QolTest implements FabricClientGameTest {
 			context.setScreen(() -> null); context.waitTicks(10);
 			context.takeScreenshot("q10-wiki-link-in-chat");
 
-			// the settings page
-			context.setScreen(QolScreen::new); context.waitTicks(20);
-			context.takeScreenshot("q8-settings");
-			context.setScreen(() -> null);
+			// shortcuts: a short command goes out as the long one, a command key sends its command once
+			String[][] shorts = {{"dh", "warp dungeon_hub"}, {"DH", "warp dungeon_hub"}, {"gd now", "warp garden now"}, {"dhx", "dhx"}, {"warp hub", "warp hub"}};
+			for (String[] s : shorts) { String got = context.computeOnClient(mc -> Shortcuts.expand(s[0])); if (!got.equals(s[1])) throw new AssertionError("Short command " + s[0] + " went out as " + got); }
+			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(10);
+			context.runOnClient(mc -> { Shortcuts.testTyped = ""; ((ChatScreen) mc.gui.screen()).handleChatInput("/fg", false); });
+			context.waitTicks(10);
+			context.setScreen(() -> null); context.waitTicks(5);
+			String typed = context.computeOnClient(mc -> Shortcuts.testTyped);
+			context.runOnClient(mc -> { Shortcuts.press(mc, 0); Shortcuts.press(mc, 1); });      // the second comes right after the first: too soon, it does not go out
+			context.waitTicks(5);
+			String key = context.computeOnClient(mc -> Shortcuts.testKey);
+			System.out.println("SHORTCUTS typed /fg -> " + typed + ", key -> " + key);
+			if (!typed.equals("warp forge") || !key.equals("pets")) throw new AssertionError("Shortcuts: typed /fg -> " + typed + ", key -> " + key);
+
+			// the settings page, section by section
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				context.runOnClient(mc -> QolScreen.tab = n);
+				context.setScreen(QolScreen::new); context.waitTicks(15);
+				context.takeScreenshot("q8-settings-" + (i + 1));
+				context.setScreen(() -> null);
+			}
 		}
 	}
 }

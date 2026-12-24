@@ -47,11 +47,13 @@ public final class QolMod implements ClientModInitializer {
 		Zoom.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.zoom", InputConstants.KEY_C, keys));
 
 		Wiki.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.wiki", InputConstants.KEY_I, keys));
+		for (int i = 0; i < Shortcuts.KEYS; i++) Shortcuts.keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.command" + (i + 1), InputConstants.UNKNOWN.getValue(), keys));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.settings", InputConstants.UNKNOWN.getValue(), keys));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (++tick % 20 == 0) { look(mc); ChatSwitch.check(); }
 			Zoom.tick(mc);
+			Shortcuts.tick(mc);
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings && mc.player != null) { openSettings = false; mc.gui.setScreen(new QolScreen()); }
 		});
@@ -60,6 +62,7 @@ public final class QolMod implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
+		ClientSendMessageEvents.MODIFY_COMMAND.register(Shortcuts::expand);
 
 		// /sbpqol opens the settings page; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(

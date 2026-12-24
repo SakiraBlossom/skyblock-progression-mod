@@ -3,7 +3,7 @@
 	"id": "skyblock-progression-qol",
 	"version": "${version}",
 	"name": "Skyblock Progression QOL",
-	"description": "Small comforts for Hypixel SkyBlock: a zoom key, buttons to pick the chat you talk in (All, Party, Co-op) a tidier chat, level numbers on slots and a wiki key. It never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
+	"description": "Small comforts for Hypixel SkyBlock: a zoom key, buttons to pick the chat you talk in (All, Party, Co-op) a tidier chat, level numbers on slots, a wiki key and your own short commands. It never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
 	"authors": ["SakiraBlossom"],
 	"contact": {
 		"homepage": "https://skyblockprogression.com",

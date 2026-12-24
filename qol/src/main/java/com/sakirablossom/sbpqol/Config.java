@@ -22,12 +22,25 @@ public final class Config {
 	public boolean slotLevels = true;
 	/** The wiki key in menus. */
 	public boolean wiki = true;
+	/** Your own short commands and command keys. */
+	public boolean shortcuts = true;
+	/** What you type (shortFrom) and what goes out in its place (shortTo), pair by pair. */
+	public String[] shortFrom = {"/dh", "/gd", "/fg", "", "", ""}, shortTo = {"/warp dungeon_hub", "/warp garden", "/warp forge", "", "", ""};
+	/** The command of each command key. The keys themselves are bound in Options > Controls. */
+	public String[] keyCommand = {"/pets", "/wardrobe", "/storage", "/equipment"};
+
+	private static String[] sized(String[] a, int n) {
+		String[] out = new String[n];
+		for (int i = 0; i < n; i++) out[i] = a != null && i < a.length && a[i] != null ? a[i] : "";
+		return out;
+	}
 	/** Chat tidy-up: for each kind of line, whether it is hidden. A kind that is not in here follows its own default. */
 	public java.util.Map<String, Boolean> tidy = new java.util.HashMap<>();
 
 	static Config load() {
 		try {
-			if (Files.exists(FILE)) { Config c = GSON.fromJson(Files.readString(FILE), Config.class); if (c != null) { c.zoomTimes = Math.clamp(c.zoomTimes, Zoom.LEAST, Zoom.MOST); if (c.tidy == null) c.tidy = new java.util.HashMap<>(); return c; } }
+			if (Files.exists(FILE)) { Config c = GSON.fromJson(Files.readString(FILE), Config.class); if (c != null) { c.zoomTimes = Math.clamp(c.zoomTimes, Zoom.LEAST, Zoom.MOST); if (c.tidy == null) c.tidy = new java.util.HashMap<>();
+				c.shortFrom = sized(c.shortFrom, Shortcuts.COMMANDS); c.shortTo = sized(c.shortTo, Shortcuts.COMMANDS); c.keyCommand = sized(c.keyCommand, Shortcuts.KEYS); return c; } }
 		} catch (Exception e) { QolMod.LOG.warn("Could not read {}: {}", FILE, e.toString()); }
 		return new Config();
 	}
