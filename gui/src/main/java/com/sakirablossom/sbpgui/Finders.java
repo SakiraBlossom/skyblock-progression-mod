@@ -719,7 +719,7 @@ public final class Finders {
 			String name = a.getCustomName().getString().replaceAll("\u00A7.", "").trim();
 			if (!name.equals("Wither Key") && !name.equals("Blood Key")) continue;
 			drops++;
-			out.add(new Mark(new Vec3(a.getX(), a.getY() + 1.3, a.getZ()), MarkerArt.SECRET_KEY, null, true, "PICK UP", name.startsWith("Blood") ? 0xFFFF6B6B : 0xFFFFD75A, 0, true));
+			out.add(new Mark(new Vec3(a.getX(), a.getY() + 1.3, a.getZ()), name.startsWith("Blood") ? MarkerArt.KEY_BLOOD : MarkerArt.KEY_WITHER, null, true, "PICK UP", name.startsWith("Blood") ? 0xFFFF6B6B : 0xFFFFD75A, 0, true));
 		}
 		doorDrops = drops;
 	}
