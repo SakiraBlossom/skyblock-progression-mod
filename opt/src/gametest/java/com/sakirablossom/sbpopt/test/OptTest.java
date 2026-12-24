@@ -10,6 +10,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /** A row of figures as a crowd and a burst of particles, in the real game. */
 public final class OptTest implements FabricClientGameTest {
+	/** The game tells its particle count as text with letters in it; the last number is all of them. */
+	private static int count(String told) {
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(told);
+		int last = 0;
+		while (m.find()) last = Integer.parseInt(m.group());
+		return last;
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -46,14 +54,14 @@ public final class OptTest implements FabricClientGameTest {
 			context.runOnClient(mc -> OptMod.config().particles = 150);
 			world.getServer().runCommand("/execute at @a run particle minecraft:end_rod ~ ~3 ~20 1 1 1 0 3000 force");
 			context.waitTicks(6);
-			int with = context.computeOnClient(mc -> Integer.parseInt(mc.particleEngine.countParticles().trim()));
+			int with = context.computeOnClient(mc -> count(mc.particleEngine.countParticles()));
 			int dropped = context.computeOnClient(mc -> Sparks.dropped());
 			context.takeScreenshot("o3-particles-limited");
 			context.waitTicks(100);
 			context.runOnClient(mc -> OptMod.config().particles = 0);
 			world.getServer().runCommand("/execute at @a run particle minecraft:end_rod ~ ~3 ~20 1 1 1 0 3000 force");
 			context.waitTicks(6);
-			int without = context.computeOnClient(mc -> Integer.parseInt(mc.particleEngine.countParticles().trim()));
+			int without = context.computeOnClient(mc -> count(mc.particleEngine.countParticles()));
 			System.out.println("PARTICLES with the limit " + with + " (left out " + dropped + "), without " + without);
 			context.takeScreenshot("o4-particles-all");
 			if (with > 400 || dropped < 2000 || without < 2000) throw new AssertionError("Particles with the limit " + with + " (left out " + dropped + "), without " + without);
