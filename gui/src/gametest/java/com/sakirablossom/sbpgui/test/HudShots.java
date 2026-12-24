@@ -212,9 +212,13 @@ public final class HudShots implements FabricClientGameTest {
 			String reached = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(194, 271, 280, 301, 305)) + " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(250, 302, 275));
 			if (!reached.equals("194: 271:S 280: 301:S+ 305: / 250: 302:S+ 275:")) throw new AssertionError("Reaching S and S+: " + reached);
 			// the tip line: what the run needs next, step by step as Hypixel's chat tells it
-			StringBuilder tips = new StringBuilder(context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.testDoorsReset(); return com.sakirablossom.sbpgui.Dungeon.testNext(); }));
+			String firstTip = context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.testDoorsReset(); return com.sakirablossom.sbpgui.Dungeon.testNext(); });
+			StringBuilder tips = new StringBuilder(firstTip);
 			for (String line : new String[]{"[MVP+] Notch has obtained Wither Key!", "[MVP+] Notch opened a WITHER door!", "A Blood Key was picked up!", "The BLOOD DOOR has been opened!", "[BOSS] The Watcher: You have proven yourself. You may pass.", "[BOSS] The Professor: I was burdened with terrible news recently..."})
-				tips.append(" | ").append(context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.chat(line); return com.sakirablossom.sbpgui.Dungeon.testNext(); }));
+			{
+				String tip = context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.chat(line); return com.sakirablossom.sbpgui.Dungeon.testNext(); });
+				tips.append(" | ").append(tip);
+			}
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorsReset());
 			System.out.println("TIPS " + tips);
 			if (!tips.toString().equals("Next: find the key for the next door | Next: open a wither door | Next: find the key for the next door | Next: open the blood door | Next: clear the blood room | Next: secrets and puzzles, then the boss | ")) throw new AssertionError("The tip line: " + tips);
