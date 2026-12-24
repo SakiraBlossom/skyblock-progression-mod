@@ -1,5 +1,6 @@
 {
 	"key.category.skyblock-progression-qol.main": "Skyblock Progression QOL",
 	"key.skyblock-progression-qol.zoom": "Zoom (hold, scroll for more)",
-	"key.skyblock-progression-qol.settings": "Open QOL settings"
+	"key.skyblock-progression-qol.settings": "Open QOL settings",
+	"key.skyblock-progression-qol.wiki": "Wiki link for the item under the mouse (in menus)"
 }

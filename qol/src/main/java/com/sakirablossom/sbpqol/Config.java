@@ -18,6 +18,10 @@ public final class Config {
 	public double zoomTimes = 4;
 	/** The buttons over the chat box that pick where you talk. */
 	public boolean chatButtons = true;
+	/** A small number on the slot of everything that has a level in its name. */
+	public boolean slotLevels = true;
+	/** The wiki key in menus. */
+	public boolean wiki = true;
 	/** Chat tidy-up: for each kind of line, whether it is hidden. A kind that is not in here follows its own default. */
 	public java.util.Map<String, Boolean> tidy = new java.util.HashMap<>();
 

@@ -46,6 +46,7 @@ public final class QolMod implements ClientModInitializer {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-qol", "main"));
 		Zoom.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.zoom", InputConstants.KEY_C, keys));
 
+		Wiki.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.wiki", InputConstants.KEY_I, keys));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.settings", InputConstants.UNKNOWN.getValue(), keys));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

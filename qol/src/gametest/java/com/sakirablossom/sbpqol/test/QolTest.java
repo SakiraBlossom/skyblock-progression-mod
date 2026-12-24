@@ -3,6 +3,8 @@ package com.sakirablossom.sbpqol.test;
 import com.sakirablossom.sbpqol.ChatSwitch;
 import com.sakirablossom.sbpqol.QolMod;
 import com.sakirablossom.sbpqol.QolScreen;
+import com.sakirablossom.sbpqol.SlotLevels;
+import com.sakirablossom.sbpqol.Wiki;
 import com.sakirablossom.sbpqol.Tidy;
 import com.sakirablossom.sbpqol.Zoom;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -77,6 +79,33 @@ public final class QolTest implements FabricClientGameTest {
 			int after = context.computeOnClient(mc -> Tidy.testHidden);
 			context.takeScreenshot("q7-chat-tidy");
 			if (after != before + 1) throw new AssertionError("One of the two lines from the server should have been kept out, but " + (after - before));
+
+			// levels on slots: read from the name, shown as a number
+			String[][] levels = {{"[Lvl 87] Wolf", "", "87"}, {"[Lvl 100] Sheep", "", "!100"}, {"Cobblestone Minion XI", "", "11"}, {"Farming XXV", "", "25"}, {"Speed VIII Potion", "", "8"}, {"Combat LX", "", "60"},
+				{"Aspect of the End", "", ""}, {"Hyperion", "", ""}, {"Plan B", "", ""}, {"Vitamin C", "", ""}, {"Mining L", "", "50"}, {"MIX", "", ""}};
+			for (String[] l : levels) { String got = SlotLevels.of(l[0], l[1], false); if (!got.equals(l[2])) throw new AssertionError("Level of " + l[0] + ": " + got + ", should be " + l[2]); }
+			if (!SlotLevels.of("Enchanted Book", "Sharpness VII", true).equals("7")) throw new AssertionError("An enchanted book shows the level of its enchantment");
+			world.getServer().runCommand("/item replace entity @a container.9 with bone[custom_name=\"[Lvl 87] Wolf\"]");
+			world.getServer().runCommand("/item replace entity @a container.10 with bone[custom_name=\"[Lvl 100] Sheep\"]");
+			world.getServer().runCommand("/item replace entity @a container.11 with cobblestone[custom_name=\"Cobblestone Minion XI\"]");
+			world.getServer().runCommand("/item replace entity @a container.12 with golden_hoe[custom_name=\"Farming XXV\"]");
+			world.getServer().runCommand("/item replace entity @a container.13 with potion[custom_name=\"Speed VIII Potion\"]");
+			world.getServer().runCommand("/item replace entity @a container.14 with diamond_sword[custom_name=\"Aspect of the End\"]");
+			context.waitTicks(10);
+			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(20);
+			context.takeScreenshot("q9-slot-levels");
+
+			// the wiki key: a link in the chat for the item under the mouse, nothing opens by itself
+			String[][] terms = {{"\u00A76Heroic Aspect of the End \u00A76\u272A\u272A", "Heroic Aspect of the End"}, {"[Lvl 100] Sheep", "Sheep Pet"}, {"Cobblestone Minion XI", "Cobblestone Minion"}};
+			for (String[] t : terms) { String got = Wiki.term(t[0], "", false); if (!got.equals(t[1])) throw new AssertionError("Wiki term for " + t[0] + ": " + got); }
+			if (!Wiki.term("Enchanted Book", "Sharpness VII", true).equals("Sharpness")) throw new AssertionError("An enchanted book is looked up by its enchantment");
+			boolean linked = context.computeOnClient(mc -> Wiki.pressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_I, 0, 0), mc.player.getInventory().getItem(9)));
+			boolean other = context.computeOnClient(mc -> Wiki.pressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_K, 0, 0), mc.player.getInventory().getItem(9)));
+			String link = context.computeOnClient(mc -> Wiki.testLast);
+			System.out.println("WIKI " + link);
+			if (!linked || other || !link.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wolf+Pet")) throw new AssertionError("Wiki key: " + linked + " " + other + " " + link);
+			context.setScreen(() -> null); context.waitTicks(10);
+			context.takeScreenshot("q10-wiki-link-in-chat");
 
 			// the settings page
 			context.setScreen(QolScreen::new); context.waitTicks(20);
