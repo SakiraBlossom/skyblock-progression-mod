@@ -37,6 +37,8 @@ public final class QolMod implements ClientModInitializer {
 	private static boolean openSettings;
 
 	public static Config config() { return config; }
+	/** Asked by the GUI mod's settings page: open ours (on the next tick, when its own page has closed). */
+	public static void openSettings() { openSettings = true; }
 	static boolean onHypixel() { return onHypixel || pretend; }
 	static boolean onSkyblock() { return onSkyblock || pretend; }
 

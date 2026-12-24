@@ -70,8 +70,17 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 			}
-			case EXTRAS -> cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
+			case EXTRAS -> {
+				cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
+				// the settings pages of the other Skyblock Progression mods that are installed, each with a button
+				try {
+					for (var other : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("skyblock-progression:settings", Runnable.class)) {
+						String name = other.getProvider().getMetadata().getName().replace("Skyblock Progression ", "");
+						cell(() -> name + " settings", () -> { onClose(); other.getEntrypoint().run(); }, "Opens the settings page of the " + other.getProvider().getMetadata().getName() + " mod.");
+					}
+				} catch (RuntimeException e) { /* a mod that offers no page after all: no button */ }
+			}
 		}
 		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4 + more(), 100, () -> "Done", this::onClose);
 	}
@@ -102,7 +111,7 @@ public final class SettingsScreen extends Screen {
 	/** A few words under the buttons of a section that has room for them. */
 	private String[] note() {
 		return switch (tab) {
-			case EXTRAS -> new String[]{"These only show things. They never click.", "Hypixel gives no guarantee for any mod."};
+			case EXTRAS -> cells > 2 ? new String[0] : new String[]{"These only show things. They never click.", "Hypixel gives no guarantee for any mod."};
 			default -> new String[0];
 		};
 	}
@@ -139,7 +148,7 @@ public final class SettingsScreen extends Screen {
 		int[] here = tabs()[tab.ordinal()];
 		g.fill(here[0] + 4, top + TABS_Y + 19, here[0] + here[1] - 4, top + TABS_Y + 21, k.accent);
 		String[] note = note();
-		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + 30 + i * 11, k.soft, k.dark);
+		for (int i = 0; i < note.length; i++) center(g, note[i], mid, top + CELLS_Y + 30 + (cells > 1 ? 14 : 0) + i * 11, k.soft, k.dark);
 	}
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }

@@ -12,7 +12,8 @@
 	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["com.sakirablossom.sbpqol.QolMod"]
+		"client": ["com.sakirablossom.sbpqol.QolMod"],
+		"skyblock-progression:settings": ["com.sakirablossom.sbpqol.QolMod::openSettings"]
 	},
 	"mixins": ["skyblock-progression-qol.mixins.json"],
 	"depends": {

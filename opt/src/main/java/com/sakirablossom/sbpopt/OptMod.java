@@ -33,6 +33,8 @@ public final class OptMod implements ClientModInitializer {
 	private static int tick;
 
 	public static Config config() { return config; }
+	/** Asked by the GUI mod's settings page: open ours (on the next tick, when its own page has closed). */
+	public static void openSettings() { openSettings = true; }
 	static boolean onSkyblock() { return onSkyblock || pretend; }
 
 	@Override

@@ -12,7 +12,8 @@
 	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["com.sakirablossom.sbpopt.OptMod"]
+		"client": ["com.sakirablossom.sbpopt.OptMod"],
+		"skyblock-progression:settings": ["com.sakirablossom.sbpopt.OptMod::openSettings"]
 	},
 	"mixins": ["skyblock-progression-optimizations.mixins.json"],
 	"depends": {
