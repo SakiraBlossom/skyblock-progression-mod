@@ -207,7 +207,7 @@ public final class HudShots implements FabricClientGameTest {
 			// the score by Hypixel's rules: 9 rooms done at 45% are 20 rooms, 11 count with the blood room and the boss; two puzzles open, two deaths, 3 crypts, 23.5% of the 50% of secrets F3 asks for
 			String score = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testScore());
 			System.out.println("SCORE " + score);
-			if (!score.equals("F3 9 rooms -> 194 B")) throw new AssertionError("The score of the run: " + score);
+			if (!score.equals("F3 9 rooms -> 194 B | secrets 23/50%, 2 puzzles, crypts 3/5")) throw new AssertionError("The score of the run: " + score);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
 			// everyone's head is on the map: the two living teammates at Hypixel's marks, and you where you really stand (inside the room of your mark)
 			context.waitTicks(40);

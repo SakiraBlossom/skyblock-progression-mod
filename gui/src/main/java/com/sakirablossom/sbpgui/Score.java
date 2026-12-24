@@ -75,6 +75,20 @@ final class Score {
 		return speed + explore + skill + bonus;
 	}
 
+	/**
+	 * What still costs points, in a few words: secrets under what the floor asks for, puzzles not solved, crypts under five.
+	 * Empty when none of that is missing (or the floor is not known).
+	 */
+	static String missing(String floor, double secretsPercent, int crypts, int openPuzzles) {
+		int[] f = floor(floor);
+		if (f == null) return "";
+		StringBuilder b = new StringBuilder();
+		if (secretsPercent < f[0]) b.append("secrets ").append((int) secretsPercent).append('/').append(f[0]).append('%');
+		if (openPuzzles > 0) b.append(b.isEmpty() ? "" : ", ").append(openPuzzles).append(openPuzzles == 1 ? " puzzle" : " puzzles");
+		if (crypts < 5) b.append(b.isEmpty() ? "" : ", ").append("crypts ").append(Math.max(0, crypts)).append("/5");
+		return b.toString();
+	}
+
 	/** The letter Hypixel gives a score. */
 	static String grade(int score) { return score >= 300 ? "S+" : score >= 270 ? "S" : score >= 230 ? "A" : score >= 160 ? "B" : score >= 100 ? "C" : "D"; }
 	static int color(int score) { return score >= 300 ? 0xFFFFD75A : score >= 270 ? 0xFFFFF1B8 : score >= 230 ? 0xFFC79BFF : score >= 160 ? 0xFF8FE36A : 0xFFCFC4DA; }

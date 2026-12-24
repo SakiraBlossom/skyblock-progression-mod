@@ -80,6 +80,15 @@ public final class Dungeon {
 	}
 	private static final Pattern FLOOR = Pattern.compile("The Catacombs \\(([EFM]\\d?)\\)");
 
+	/** What still costs points in this run ("secrets 23/50%, 2 puzzles, crypts 3/5"), or nothing. */
+	static String scoreMissing() {
+		try {
+			int cr = crypts.isEmpty() ? 0 : Integer.parseInt(crypts.replaceAll("[^0-9]", "")), open = 0;
+			for (String[] p : puzzles) if (!p[1].equals("\u2714")) open++;
+			return Score.missing(floor, secretsPart, cr, open);
+		} catch (NumberFormatException e) { return ""; }
+	}
+
 	/** The score the run stands at right now by Hypixel's rules, or -1 while it cannot be told. */
 	static int score() {
 		try {
@@ -835,7 +844,7 @@ public final class Dungeon {
 		} else if (c.dungeonMap && !BossBars.fighting) {
 			int top = y, under = map(g, mc, right, y, g.guiHeight() - 46 - y, false);
 			// A big map leaves no room under it: then your team and the run stand to the left of it instead.
-			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + puzzles.size());
+			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + (c.dungeonScore ? 2 : 0) + puzzles.size());
 			if (under > top && c.dungeonInfo && under + lines > low) { right -= under - top - 7 + 8; y = top + 2; } else y = under;
 		}
 		if (!c.dungeonInfo) return;
@@ -858,7 +867,11 @@ public final class Dungeon {
 		y = small(g, f, join(time, cleared.isEmpty() ? "" : "Cleared " + cleared), right, y, 0xFFEDE4F4, low);
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
 		int score = GuiMod.config().dungeonScore ? score() : -1;
-		if (score >= 0) y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")", right, y, Score.color(score), low);
+		if (score >= 0) {
+			y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")", right, y, Score.color(score), low);
+			String missing = score < 300 ? scoreMissing() : "";
+			if (!missing.isEmpty()) y = small(g, f, "Missing: " + missing, right, y, 0xFFA89CB6, low);
+		}
 		for (String[] p : puzzles) {
 			int col = p[1].equals("\u2714") ? 0xFF8FE36A : p[1].equals("\u2716") ? 0xFFFF7A6E : 0xFFFFD86B;
 			y = small(g, f, p[1] + " " + p[0], right, y, col, low);
@@ -889,7 +902,7 @@ public final class Dungeon {
 	public static String testTeam() { StringBuilder b = new StringBuilder(); for (Mate m : team) b.append(m.name).append(':').append(m.kind).append(':').append(m.dead ? "dead" : m.health).append(' '); return b.toString().trim() + " | " + time + " | " + cleared + " | " + secrets + " | " + crypts + " | " + deaths + " | " + puzzles.size(); }
 	public static boolean testMap() { return drawn; }
 	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
-	public static String testScore() { int sc = score(); return floor + " " + roomsDone + " rooms -> " + sc + (sc >= 0 ? " " + Score.grade(sc) : ""); }
+	public static String testScore() { int sc = score(); return floor + " " + roomsDone + " rooms -> " + sc + (sc >= 0 ? " " + Score.grade(sc) : "") + " | " + scoreMissing(); }
 	public static String testSpots() { return String.join(" ", SPOTS) + (exact() ? " exact" : ""); }
 	/** Only for the tests: numbers on rooms as the Secrets add-on would hand them over (x, y on the map, text, color, room size). */
 	public static void testLabels(List<Object[]> labels) { Extras.testLabels = labels; }
