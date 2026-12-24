@@ -37,7 +37,8 @@ abstract class MenuScreenMixin {
 		if (hoveredSlot != null && hoveredSlot.hasItem() && (Wiki.pressed(e, hoveredSlot.getItem()) || Locks.pressed(e, hoveredSlot.getItem()))) cir.setReturnValue(true);
 	}
 
-	@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
+	// by its full signature: Minecraft 26.3 has a second method of this name (for the mouse), which hands over to this one
+	@Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
 	private void sbpqol$lock(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
 		if (Locks.stops(menu, ((net.minecraft.client.gui.screens.Screen) (Object) this).getTitle().getString(), slot, slotId, button, input)) ci.cancel();
 	}

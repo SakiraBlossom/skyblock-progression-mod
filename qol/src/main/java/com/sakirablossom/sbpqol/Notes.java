@@ -35,7 +35,7 @@ public final class Notes {
 	private static final int TITLE = 0xFFFFD75A, TEXT = 0xFFE8E8EE, GOOD = 0xFF57E05A, BAD = 0xFFFF6B6B;
 	private static final boolean WITH_GUI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");
 	private static List<Row> rows = List.of();
-	private static long castAt;
+	private static long castAt, bossAt, bossTook;
 	private static boolean bite, rang, dungeon;
 	/** For the tests: the player list and the board at the side as they would be on Hypixel, and a fishing line that is out since this time. */
 	public static List<String> testTab, testSide;
@@ -47,6 +47,8 @@ public final class Notes {
 	}
 
 	private static String plain(String s) { return s.replaceAll("\u00A7.", ""); }
+	/** "0:07", "1:23". */
+	static String minutes(long seconds) { return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60; }
 
 	static List<String> tab(Minecraft mc) {
 		if (testTab != null) return testTab;
@@ -122,9 +124,11 @@ public final class Notes {
 				if (!side.get(i).equals("Slayer Quest")) continue;
 				list.add(new Row(side.get(i + 1), TITLE, -1));
 				String p = i + 2 < side.size() ? side.get(i + 2) : "";
-				if (p.equals("Slay the boss!")) list.add(new Row(" " + p, BAD, -1));
-				else if (p.equals("Boss slain!")) list.add(new Row(" " + p, GOOD, -1));
-				else if (PROGRESS.matcher(p).matches()) list.add(new Row(" " + p, TEXT, -1));
+				// the fight is timed: from the moment the board says "Slay the boss!" until it says "Boss slain!"
+				long now = System.currentTimeMillis();
+				if (p.equals("Slay the boss!")) { if (bossAt == 0) bossAt = now; bossTook = 0; list.add(new Row(" " + p + " " + minutes((now - bossAt) / 1000), BAD, -1)); }
+				else if (p.equals("Boss slain!")) { if (bossAt > 0) { bossTook = (now - bossAt) / 1000; bossAt = 0; } list.add(new Row(" " + p + (bossTook > 0 ? " in " + minutes(bossTook) : ""), GOOD, -1)); }
+				else { bossAt = 0; bossTook = 0; if (PROGRESS.matcher(p).matches()) list.add(new Row(" " + p, TEXT, -1)); }
 				break;
 			}
 		}

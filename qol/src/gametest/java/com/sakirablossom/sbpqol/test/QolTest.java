@@ -143,7 +143,6 @@ public final class QolTest implements FabricClientGameTest {
 				inv.setSelectedSlot(0);
 				res.append(com.sakirablossom.sbpqol.Locks.stopsDrop(inv.getSelectedItem()) ? "DUNGEON-DROP-STOPPED " : "dungeon-drop-free ");
 				com.sakirablossom.sbpqol.Locks.testDungeon = false;
-				res.append(!mc.player.drop(false) && !inv.getItem(0).isEmpty() ? "drop-stopped " : "DROPPED ");
 				menu.setCarried(inv.getItem(0).copy());
 				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, pick) ? "outside-stopped" : "OUTSIDE-FREE");
 				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, net.minecraft.world.inventory.ContainerInput.QUICK_CRAFT) ? " DRAG-STOPPED" : " drag-free");
@@ -152,13 +151,18 @@ public final class QolTest implements FabricClientGameTest {
 				return res.toString();
 			});
 			System.out.println("LOCKS " + lockRun);
-			if (!lockRun.equals("own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free drop-stopped outside-stopped drag-free salvage-drag-stopped")) throw new AssertionError("Item locks: " + lockRun);
+			if (!lockRun.equals("own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free outside-stopped drag-free salvage-drag-stopped")) throw new AssertionError("Item locks: " + lockRun);
 			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(20);
 			context.takeScreenshot("q10b-item-locks");
 			context.setScreen(() -> null); context.waitTicks(10);
-			context.runOnClient(mc -> { mc.player.drop(false); });
-			context.waitTicks(5);
+			// the real drop key (Q): the locked sword in your hand stays, and the mod says why
+			context.runOnClient(mc -> { mc.player.getInventory().setSelectedSlot(0); com.sakirablossom.sbpqol.Locks.testNote = ""; });
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_Q);
+			context.waitTicks(8);
 			context.takeScreenshot("q10c-drop-key-held-back");
+			String dropRun = context.computeOnClient(mc -> (mc.player.getInventory().getItem(0).isEmpty() ? "DROPPED" : "kept") + " / " + com.sakirablossom.sbpqol.Locks.testNote);
+			System.out.println("DROP KEY " + dropRun);
+			if (!dropRun.startsWith("kept / Aspect of the End is locked")) throw new AssertionError("The drop key with a locked item in the hand: " + dropRun);
 			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Locks.testDungeon = null; });
 
 			// shortcuts: a short command goes out as the long one, a command key sends its command once
@@ -249,7 +253,11 @@ public final class QolTest implements FabricClientGameTest {
 			context.waitTicks(25);
 			rows = context.computeOnClient(mc -> Notes.testRows());
 			context.takeScreenshot("q12-notes-bite");
-			if (!rows.equals("Sven Packmaster III | Slay the boss! | bite")) throw new AssertionError("The list at the left edge with a bite: " + rows);
+			if (!rows.matches("Sven Packmaster III \\| Slay the boss! 0:\\d\\d \\| bite")) throw new AssertionError("The list at the left edge with a bite: " + rows);
+			context.runOnClient(mc -> Notes.testSide = java.util.List.of("Slayer Quest", "Sven Packmaster III", "Boss slain!"));
+			context.waitTicks(25);
+			rows = context.computeOnClient(mc -> Notes.testRows());
+			if (!rows.matches("Sven Packmaster III \\| Boss slain! in 0:\\d\\d \\| bite")) throw new AssertionError("The slayer fight is timed: " + rows);
 
 			// the SkyBlock calendar, counted from the clock: the date the wiki gives for one moment, and the lines for the list
 			String[] times = {com.sakirablossom.sbpqol.Events.clock(1560275700L), com.sakirablossom.sbpqol.Events.clock(1560275700L + 600), com.sakirablossom.sbpqol.Events.clock(1560275700L + 675), com.sakirablossom.sbpqol.Events.clock(1560275700L + 1199), com.sakirablossom.sbpqol.Events.dateAndTime(1706800500L + 790)};
