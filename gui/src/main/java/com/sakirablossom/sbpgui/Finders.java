@@ -258,8 +258,19 @@ public final class Finders {
 	/**
 	 * The shy animals you hunt are ordinary animals of the game that Hypixel uses for them: on Galatea a green shulker is a hideonleaf,
 	 * a turtle a shellwise and an axolotl a coralot; in the Torrhus Canyon a yellow, orange or brown shulker is a hideonsun and a blue parrot a blue jay.
-	 * In the Safari a green shulker is a hideonfloor, and a critter whose name tag says SPARKLING is a sparkling one.
+	 * In the Safari a green shulker (or a green shulker box on show) is a hideonfloor, and a critter whose name tag says SPARKLING is a sparkling one.
+	 * In the haunted part of the Safari every bat is a bloodbat, and an item on show that glides to its next place in three ticks is a duplico
+	 * (the heads and purple boxes on show there are other things).
 	 */
+	private static String biomeForTest;
+	public static void testBiome(String name) { biomeForTest = name; }
+	/** The name of the kind of land at a place, as Hypixel calls it ("haunted", "forest", "cavern"...). */
+	private static String land(Minecraft mc, Entity e) {
+		if (biomeForTest != null) return biomeForTest;
+		try { String name = mc.level.getBiome(e.blockPosition()).getRegisteredName(); return name.substring(name.indexOf(':') + 1); }
+		catch (RuntimeException ex) { return ""; }
+	}
+
 	private static void critters(Minecraft mc, List<Mark> out) {
 		critters = 0;
 		boolean galatea = galatea(), torrhus = torrhus(), safari = islandForTest != null ? islandForTest.equals("Safari") : island.equals("Safari");
@@ -278,6 +289,13 @@ public final class Finders {
 				if (galatea && color == DyeColor.GREEN) kind = MarkerArt.HIDEONLEAF;
 				else if (safari && color == DyeColor.GREEN) kind = MarkerArt.HIDEONFLOOR;
 				else if (torrhus && (color == DyeColor.YELLOW || color == DyeColor.ORANGE || color == DyeColor.BROWN)) kind = MarkerArt.HIDEONSUN;
+			} else if (safari && type.equals("bat")) { if (land(mc, e).equals("haunted")) kind = MarkerArt.BLOODBAT; }
+			else if (safari && type.equals("item_display")) {
+				ItemStack shown = e.getSlot(0).get();
+				String item = shown.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(shown.getItem()).getPath();
+				if (item.equals("green_shulker_box")) kind = MarkerArt.HIDEONFLOOR;
+				else if (!item.isEmpty() && !item.equals("player_head") && !item.equals("purple_shulker_box") && land(mc, e).equals("haunted")
+					&& ((com.sakirablossom.sbpgui.mixin.DisplayAccessor) e).sbpgui$turnTime() == 3) kind = MarkerArt.DUPLICO;
 			} else if (galatea && type.equals("turtle")) kind = MarkerArt.SHELLWISE;
 			else if (galatea && type.equals("axolotl")) kind = MarkerArt.CORALOT;
 			else if (torrhus && type.equals("parrot")) {

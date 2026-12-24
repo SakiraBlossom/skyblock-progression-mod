@@ -33,6 +33,7 @@ public final class Notes {
 
 	private static final Pattern COMMISSION = Pattern.compile("^(.+): (\\d+(?:\\.\\d+)?%|DONE)$"), PROGRESS = Pattern.compile("^\\(?[\\d,.kKmM]+/[\\d,.kKmM]+\\)? .+$");
 	private static final int TITLE = 0xFFFFD75A, TEXT = 0xFFE8E8EE, GOOD = 0xFF57E05A, BAD = 0xFFFF6B6B;
+	private static final boolean WITH_GUI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");
 	private static List<Row> rows = List.of();
 	private static long castAt;
 	private static boolean bite, rang;
@@ -140,9 +141,12 @@ public final class Notes {
 		if (list.isEmpty()) return;
 		int wide = 0;
 		for (Row r : list) wide = Math.max(wide, mc.font.width(r.text()));
-		int x = 4, high = list.size() * 11 + 4, y = g.guiHeight() / 2 - high / 2;
+		// Where it sits. With the GUI mod the left edge holds your hotbar, effects and pickups and the right edge is free under the bars;
+		// without it the top left corner is free and the right edge holds Hypixel's board.
+		int place = c.notePlace == 1 || c.notePlace == 2 ? c.notePlace : WITH_GUI ? 2 : 1;
+		int high = list.size() * 11 + 4, x = place == 2 ? g.guiWidth() - wide - 13 : 4, y = place == 2 ? 44 : 4;
 		g.fill(x, y, x + wide + 9, y + high, 0x90101016);
-		g.fill(x, y, x + 1, y + high, 0xFFE58CC2);
+		if (place == 2) g.fill(x + wide + 8, y, x + wide + 9, y + high, 0xFFE58CC2); else g.fill(x, y, x + 1, y + high, 0xFFE58CC2);
 		for (int i = 0; i < list.size(); i++) {
 			Row r = list.get(i);
 			int ry = y + 3 + i * 11;

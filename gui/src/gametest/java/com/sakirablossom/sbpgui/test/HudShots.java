@@ -483,6 +483,20 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("  LAPIS CORPSE LOOT!  ")); context.waitTicks(15);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!found.contains("| corpses 0 |")) throw new AssertionError("A looted corpse needs no marker, but: " + found);
+			// the haunted part of the Safari: a bat is a bloodbat, an item on show that glides in three ticks is a duplico (a head on show is not), a green box on show is a hideonfloor
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testBiome("haunted"));
+			world.getServer().runCommand("/execute at @a run summon bat ~-1 ~1 ~5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+			world.getServer().runCommand("/execute at @a run summon item_display ~1 ~1 ~5 {item:{id:\"minecraft:stone\"},teleport_duration:3}");
+			world.getServer().runCommand("/execute at @a run summon item_display ~3 ~1 ~5 {item:{id:\"minecraft:player_head\"},teleport_duration:3}");
+			world.getServer().runCommand("/execute at @a run summon item_display ~-3 ~1 ~5 {item:{id:\"minecraft:green_shulker_box\"}}");
+			context.waitTicks(40);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("FINDERS haunted " + found);
+			context.takeScreenshot(found.contains("| critters 5 |") ? "g4b-safari-haunted" : "g4b-safari-haunted-WRONG");
+			if (!found.contains("| critters 5 |")) throw new AssertionError("In the haunted part a bloodbat, a duplico and a hideonfloor on show join the two from before, but: " + found);
+			world.getServer().runCommand("/execute at @a run kill @e[type=bat,distance=..25]");
+			world.getServer().runCommand("/execute at @a run kill @e[type=item_display,distance=..25]");
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testBiome(null)); context.waitTicks(20);
 			// the mobs you must kill: a name tag with a star in it, and a bat
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = true);
 			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier\"}");

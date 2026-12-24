@@ -24,6 +24,8 @@ public final class Config {
 	public boolean wiki = true;
 	/** The small list at the left edge: commissions, the slayer quest, the fishing line. */
 	public boolean noteCommissions = true, noteSlayer = true, noteFishing = true;
+	/** Where the list sits: 0 the free side (right with the GUI mod, top left without), 1 top left, 2 right. */
+	public int notePlace = 0;
 	/** Your own short commands and command keys. */
 	public boolean shortcuts = true;
 	/** What you type (shortFrom) and what goes out in its place (shortTo), pair by pair. */

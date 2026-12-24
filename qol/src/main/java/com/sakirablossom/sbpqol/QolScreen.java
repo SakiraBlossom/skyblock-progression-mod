@@ -47,6 +47,7 @@ public final class QolScreen extends Screen {
 			case 3 -> {
 				cell(() -> "Commissions: " + (c.noteCommissions ? "On" : "Off"), () -> c.noteCommissions = !c.noteCommissions, "In the mining islands: your commissions and how far each one is, in a small list at the left edge. It is the same list Hypixel shows when you hold Tab.");
 				cell(() -> "Slayer quest: " + (c.noteSlayer ? "On" : "Off"), () -> c.noteSlayer = !c.noteSlayer, "While a slayer quest runs: the boss and your progress, in the small list at the left edge. It is what the board at the right edge says.");
+				cell(() -> "List sits: " + (c.notePlace == 1 ? "Top left" : c.notePlace == 2 ? "Right" : "Free side"), () -> c.notePlace = (Math.clamp(c.notePlace, 0, 2) + 1) % 3, "Where the small list is drawn. Free side: at the right edge under your bars when the Skyblock Progression GUI mod is there, in the top left corner without it.");
 				cell(() -> "Fishing timer: " + (c.noteFishing ? "On" : "Off"), () -> c.noteFishing = !c.noteFishing, "While your fishing line is out: how long it has been out, in the small list at the left edge. It turns gold after 20 seconds. When Hypixel shows its !!! over the bobber, the line says so and you hear a short ring. It never reels in for you.");
 			}
 			default -> {
