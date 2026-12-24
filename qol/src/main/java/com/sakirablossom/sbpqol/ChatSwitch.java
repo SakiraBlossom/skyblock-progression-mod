@@ -28,7 +28,7 @@ public final class ChatSwitch {
 	private static final int H = 12, GAP = 2, PAD = 5;
 
 	public static Channel now() { return now; }
-	static void reset() { now = Channel.ALL; }
+	static void reset() { now = Channel.ALL; ChatView.reset(); }
 
 	static boolean on() { return QolMod.config().chatButtons && QolMod.onHypixel(); }
 
@@ -40,7 +40,14 @@ public final class ChatSwitch {
 	}
 
 	/** Once a second: outside SkyBlock there is no co-op chat to talk in. */
-	static void check() { if (now == Channel.COOP && !QolMod.onSkyblock()) now = Channel.ALL; }
+	static void check() { if (now == Channel.COOP && !QolMod.onSkyblock()) now = Channel.ALL; ChatView.check(); }
+
+	/** The "Show" button, a little apart from the others: {x, y, width}. */
+	private static int[] viewBox(Minecraft mc, int screenHeight) {
+		int[][] b = boxes(mc, screenHeight);
+		int[] last = b[b.length - 1];
+		return new int[]{last[0] + last[2] + 8, last[1], mc.font.width(ChatView.label()) + PAD * 2};
+	}
 
 	/** Where the buttons are: {x, y, width} each, in a row just over the chat box. */
 	private static int[][] boxes(Minecraft mc, int screenHeight) {
@@ -64,6 +71,13 @@ public final class ChatSwitch {
 			if (lit) g.fill(b[i][0], b[i][1] + H - 1, b[i][0] + b[i][2], b[i][1] + H, c.color);
 			g.text(mc.font, c.label, b[i][0] + PAD, b[i][1] + 2, lit ? c.color : over ? 0xFFFFFFFF : 0xFFA4A4B0, false);
 		}
+		if (ChatView.on()) {
+			int[] v = viewBox(mc, screenHeight);
+			boolean lit = ChatView.now() != ChatView.View.ALL, over = mouseX >= v[0] && mouseX < v[0] + v[2] && mouseY >= v[1] && mouseY < v[1] + H;
+			g.fill(v[0], v[1], v[0] + v[2], v[1] + H, lit ? 0xE0101016 : over ? 0xB0303038 : 0x90101016);
+			if (lit) g.fill(v[0], v[1] + H - 1, v[0] + v[2], v[1] + H, ChatView.now().color);
+			g.text(mc.font, ChatView.label(), v[0] + PAD, v[1] + 2, lit ? ChatView.now().color : over ? 0xFFFFFFFF : 0xFFA4A4B0, false);
+		}
 		// the chat box itself carries the color of the chat you talk in, so you see it while you type
 		if (now != Channel.ALL) g.fill(2, screenHeight - 14, 4, screenHeight - 2, now.color);
 	}
@@ -71,7 +85,16 @@ public final class ChatSwitch {
 	/** A left click on the chat screen. True when it hit a button. */
 	public static boolean click(double mouseX, double mouseY, int button, int screenHeight, String typed) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!on() || button != 0 || typed.startsWith("/")) return false;
+		if (!on() || button > 1 || typed.startsWith("/")) return false;
+		if (ChatView.on()) {                                               // the Show button: left click the next chat, right click back to all
+			int[] v = viewBox(mc, screenHeight);
+			if (mouseX >= v[0] && mouseX < v[0] + v[2] && mouseY >= v[1] && mouseY < v[1] + H) {
+				if (button == 0) ChatView.next(); else ChatView.reset();
+				AbstractWidget.playButtonClickSound(mc.getSoundManager());
+				return true;
+			}
+		}
+		if (button != 0) return false;
 		List<Channel> list = channels();
 		int[][] b = boxes(mc, screenHeight);
 		for (int i = 0; i < b.length; i++) {
@@ -96,6 +119,9 @@ public final class ChatSwitch {
 		mc.player.connection.sendCommand(out);
 		return false;
 	}
+
+	/** For the tests: the middle of the Show button. */
+	public static int[] testViewSpot(int screenHeight) { int[] v = viewBox(Minecraft.getInstance(), screenHeight); return new int[]{v[0] + v[2] / 2, v[1] + H / 2}; }
 
 	/** For the tests: where the button of a chat is ({x, y} of its middle), or null. */
 	public static int[] testSpot(Channel c, int screenHeight) {

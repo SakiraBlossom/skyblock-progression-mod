@@ -121,33 +121,33 @@ public final class QolTest implements FabricClientGameTest {
 				var inv = mc.player.getInventory();
 				var menu = mc.player.inventoryMenu;
 				var lKey = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_L, 0, 0);
-				StringBuilder out = new StringBuilder();
-				out.append(com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(0)).startsWith("u:0b4e") ? "own-id " : "NO-ID:" + com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(0)) + " ");
-				out.append(com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(2)).equals("i:ENCHANTED_HAY_BLOCK") ? "kind " : "NO-KIND:" + com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(2)) + " ");
-				out.append(com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(0)) && com.sakirablossom.sbpqol.Locks.locked(inv.getItem(0)) ? "locked " : "NOT-LOCKED ");
-				out.append(com.sakirablossom.sbpqol.Locks.locked(inv.getItem(1)) ? "TWIN-LOCKED " : "twin-free ");                  // the same sword with another id number stays free
+				StringBuilder res = new StringBuilder();
+				res.append(com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(0)).startsWith("u:0b4e") ? "own-id " : "NO-ID:" + com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(0)) + " ");
+				res.append(com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(2)).equals("i:ENCHANTED_HAY_BLOCK") ? "kind " : "NO-KIND:" + com.sakirablossom.sbpqol.Locks.keyOf(inv.getItem(2)) + " ");
+				res.append(com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(0)) && com.sakirablossom.sbpqol.Locks.locked(inv.getItem(0)) ? "locked " : "NOT-LOCKED ");
+				res.append(com.sakirablossom.sbpqol.Locks.locked(inv.getItem(1)) ? "TWIN-LOCKED " : "twin-free ");                  // the same sword with another id number stays free
 				com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(2));
 				com.sakirablossom.sbpqol.Locks.pressed(lKey, inv.getItem(9));                                                      // the wolf, an item without SkyBlock data
 				net.minecraft.world.inventory.Slot sword = null, twin = null;
 				for (var sl : menu.slots) if (sl.container == inv && sl.getContainerSlot() == 0) sword = sl; else if (sl.container == inv && sl.getContainerSlot() == 1) twin = sl;
 				var pick = net.minecraft.world.inventory.ContainerInput.PICKUP;
 				com.sakirablossom.sbpqol.Locks.testDungeon = false;
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Ender Chest (1/2)", sword, sword.index, 0, pick) ? "STORAGE-STOPPED " : "storage-free ");
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", sword, sword.index, 0, pick) ? "salvage-stopped " : "SALVAGE-FREE ");
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", twin, twin.index, 0, pick) ? "TWIN-STOPPED " : "twin-salvage-free ");
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "You                  Steve", sword, sword.index, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE) ? "trade-stopped " : "TRADE-FREE ");
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Storage", sword, sword.index, 0, net.minecraft.world.inventory.ContainerInput.THROW) ? "throw-stopped " : "THROW-FREE ");
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Chest", sword, sword.index, 0, pick) ? "CHEST-STOPPED " : "chest-free ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Ender Chest (1/2)", sword, sword.index, 0, pick) ? "STORAGE-STOPPED " : "storage-free ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", sword, sword.index, 0, pick) ? "salvage-stopped " : "SALVAGE-FREE ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Salvage Items", twin, twin.index, 0, pick) ? "TWIN-STOPPED " : "twin-salvage-free ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "You                  Steve", sword, sword.index, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE) ? "trade-stopped " : "TRADE-FREE ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Storage", sword, sword.index, 0, net.minecraft.world.inventory.ContainerInput.THROW) ? "throw-stopped " : "THROW-FREE ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Chest", sword, sword.index, 0, pick) ? "CHEST-STOPPED " : "chest-free ");
 				com.sakirablossom.sbpqol.Locks.testDungeon = true;
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Chest", sword, sword.index, 0, pick) ? "dungeon-chest-stopped " : "DUNGEON-CHEST-FREE ");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Chest", sword, sword.index, 0, pick) ? "dungeon-chest-stopped " : "DUNGEON-CHEST-FREE ");
 				inv.setSelectedSlot(0);
-				out.append(com.sakirablossom.sbpqol.Locks.stopsDrop(inv.getSelectedItem()) ? "DUNGEON-DROP-STOPPED " : "dungeon-drop-free ");
+				res.append(com.sakirablossom.sbpqol.Locks.stopsDrop(inv.getSelectedItem()) ? "DUNGEON-DROP-STOPPED " : "dungeon-drop-free ");
 				com.sakirablossom.sbpqol.Locks.testDungeon = false;
-				out.append(!mc.player.drop(false) && !inv.getItem(0).isEmpty() ? "drop-stopped " : "DROPPED ");
+				res.append(!mc.player.drop(false) && !inv.getItem(0).isEmpty() ? "drop-stopped " : "DROPPED ");
 				menu.setCarried(inv.getItem(0).copy());
-				out.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, pick) ? "outside-stopped" : "OUTSIDE-FREE");
+				res.append(com.sakirablossom.sbpqol.Locks.stops(menu, "Crafting", null, net.minecraft.world.inventory.AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, pick) ? "outside-stopped" : "OUTSIDE-FREE");
 				menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
-				return out.toString();
+				return res.toString();
 			});
 			System.out.println("LOCKS " + lockRun);
 			if (!lockRun.equals("own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free drop-stopped outside-stopped")) throw new AssertionError("Item locks: " + lockRun);
@@ -180,6 +180,33 @@ public final class QolTest implements FabricClientGameTest {
 			context.takeScreenshot("q7b-chat-folded");
 			if (context.computeOnClient(mc -> ChatLong.testFolded) != folded + 2) throw new AssertionError("Three equal lines in a row are one line with a count: folded " + (context.computeOnClient(mc -> ChatLong.testFolded) - folded));
 			if (context.computeOnClient(mc -> ChatLong.keep()) != 1000) throw new AssertionError("The chat should keep 1000 lines");
+
+			// the Show button: only one chat's lines stay on screen, and all are back afterwards
+			String[][] kinds = {{"Party > [MVP+] Notch: hi", "PARTY"}, {"\u00A79Party \u00A78> \u00A7b[MVP\u00A7c+\u00A7b] Notch\u00A7f: hi", "PARTY"}, {"Co-op > Alex: yo", "COOP"}, {"Guild > Steve [Member]: hey", "GUILD"}, {"From [VIP] Bob: psst", "PRIVATE"}, {"To Bob: hi", "PRIVATE"}, {"[NPC] Farmer: Party > hello", "ALL"}};
+			for (String[] k : kinds) if (!com.sakirablossom.sbpqol.ChatView.kind(k[0]).name().equals(k[1])) throw new AssertionError("Chat of the line " + k[0] + ": " + com.sakirablossom.sbpqol.ChatView.kind(k[0]));
+			for (String s : new String[]{"\u00A79Party \u00A78> \u00A7b[MVP\u00A7c+\u00A7b] Notch\u00A7f: at the blood room", "\u00A7bCo-op > \u00A7aAlex\u00A7f: minions are full", "\u00A72Guild > \u00A77Steve \u00A7e[Member]\u00A7f: anyone for F3?", "\u00A7dFrom \u00A7a[VIP] Bob\u00A77: psst", "\u00A79Party \u00A78> \u00A7aAlex\u00A7f: key picked up"})
+				world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal(s), false));
+			context.waitTicks(20);
+			int allLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
+			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(10);
+			int[] show = context.computeOnClient(mc -> ChatSwitch.testViewSpot(mc.gui.screen().height));
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(show[0], show[1], new MouseButtonInfo(0, 0)), false));
+			context.waitTicks(10);
+			int partyLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
+			context.takeScreenshot("q7c-chat-show-party");
+			context.setScreen(() -> null); context.waitTicks(10);
+			context.takeScreenshot("q7d-chat-show-party-tag");
+			world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7bCo-op > \u00A7aAlex\u00A7f: hidden for now"), false));
+			context.waitTicks(10);
+			int stillParty = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
+			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(10);
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(show[0], show[1], new MouseButtonInfo(1, 0)), false));      // right click: back to all
+			context.waitTicks(10);
+			int backLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
+			String viewNow = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.now().name());
+			context.setScreen(() -> null); context.waitTicks(5);
+			System.out.println("CHATVIEW all " + allLines + " party " + partyLines + " still " + stillParty + " back " + backLines + " " + viewNow);
+			if (partyLines != 2 || stillParty != 2 || backLines != allLines + 1 || !viewNow.equals("ALL")) throw new AssertionError("Show button: all " + allLines + ", party " + partyLines + ", then " + stillParty + ", back " + backLines + " " + viewNow);
 
 			// full brightness: at midnight, off and on
 			world.getServer().runCommand("/time set midnight"); context.waitTicks(40);

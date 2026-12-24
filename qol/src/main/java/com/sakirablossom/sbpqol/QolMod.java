@@ -72,6 +72,7 @@ public final class QolMod implements ClientModInitializer {
 		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> Spots.chat(message.getString()));
 		Notes.register();
 		Locks.register();
+		ChatView.register();
 		Spots.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); Zoom.locked = false; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());

@@ -31,6 +31,7 @@ public final class QolScreen extends Page {
 			}
 			case 1 -> {
 				cell(() -> "Chat buttons: " + (c.chatButtons ? "On" : "Off"), () -> { c.chatButtons = !c.chatButtons; ChatSwitch.reset(); }, "All, Party and Co-op over the chat box, on Hypixel. Click one and what you type goes to that chat until you click another. Your message is sent with Hypixel's own /pc or /cc in front; nothing is sent when you only click.");
+				cell(() -> "Show button: " + (c.chatView ? "On" : "Off"), () -> { c.chatView = !c.chatView; ChatView.check(); }, "A button beside the chat buttons that picks which chat you READ: All, Party, Co-op, Guild or Private. While one is picked, only its lines show, and a small tag by the chat says so. No line is thrown away: back on All everything is there again. Right click the button to go straight back to All.");
 				cell(() -> "Chat keeps: " + c.chatLines + " lines", () -> c.chatLines = c.chatLines >= 2000 ? 100 : c.chatLines >= 1000 ? 2000 : c.chatLines >= 500 ? 1000 : 500, "How far back you can scroll in the chat. The game alone keeps 100 lines.");
 				cell(() -> "Repeats: " + (c.chatFold ? "Folded" : "Shown"), () -> c.chatFold = !c.chatFold, "Folded: a line that says exactly what the line before it says is not written again; the one that is there gets a count, like (x3).");
 				for (Tidy.Kind k : Tidy.KINDS.values())
@@ -41,7 +42,7 @@ public final class QolScreen extends Page {
 				int x = left + 12, y = rowsTop() + 34;
 				for (int i = 0; i < Shortcuts.COMMANDS; i++) {
 					int n = i;
-					box(x, y + i * 19, 40, c.shortFrom[i], "/short", s -> c.shortFrom[n] = s);
+					box(x, y + i * 19, 40, c.shortFrom[i], "/dh", s -> c.shortFrom[n] = s);
 					box(x + 44, y + i * 19, 112, c.shortTo[i], "/full command", s -> c.shortTo[n] = s);
 				}
 				for (int i = 0; i < Shortcuts.KEYS; i++) {
@@ -64,8 +65,8 @@ public final class QolScreen extends Page {
 	protected void extras(GuiGraphicsExtractor g) {
 		if (tab() != 2) return;
 		int x = left + 12, y = rowsTop() + 34;
-		words(g, "You type", x, y - 10);
-		words(g, "and this goes out", x + 44, y - 10);
+		words(g, "Short", x, y - 10);
+		words(g, "What goes out", x + 44, y - 10);
 		words(g, "Command keys", x + 164, y - 10);
 		for (int i = 0; i < Shortcuts.KEYS; i++) words(g, "Key " + (i + 1), x + 164, y + i * 19 + 5);
 		words(g, "Bind the keys in", x + 164, y + Shortcuts.KEYS * 19 + 4);

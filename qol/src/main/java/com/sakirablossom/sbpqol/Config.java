@@ -18,6 +18,8 @@ public final class Config {
 	public double zoomTimes = 4;
 	/** The buttons over the chat box that pick where you talk. */
 	public boolean chatButtons = true;
+	/** The "Show" button beside them: only one chat's lines stay on screen while it is on. */
+	public boolean chatView = true;
 	/** A small number on the slot of everything that has a level in its name. */
 	public boolean slotLevels = true;
 	/** Item locks: the lock key in menus, the padlock, and the clicks a lock stops. */
