@@ -35,7 +35,19 @@ public final class Notes {
 	private static final int TITLE = 0xFFFFD75A, TEXT = 0xFFE8E8EE, GOOD = 0xFF57E05A, BAD = 0xFFFF6B6B;
 	private static final boolean WITH_GUI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");
 	private static List<Row> rows = List.of();
-	private static long castAt, bossAt, bossTook;
+	private static long castAt, bossAt, bossTook, miniUntil;
+	private static String miniName = "";
+	private static final Pattern MINI = Pattern.compile("^SLAYER MINI-BOSS (.+) has spawned!$");
+
+	/** A line arrives in the chat: Hypixel says so when a slayer mini-boss has spawned. The list shows it for a few seconds, with a ring. */
+	static void chat(String line) {
+		if (!QolMod.config().noteSlayer || !QolMod.onSkyblock()) return;
+		Matcher m = MINI.matcher(plain(line).trim());
+		if (!m.find()) return;
+		miniName = m.group(1);
+		miniUntil = System.currentTimeMillis() + 8000;
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, .7f));
+	}
 	private static boolean bite, rang, dungeon;
 	/** For the tests: the player list and the board at the side as they would be on Hypixel, and a fishing line that is out since this time. */
 	public static List<String> testTab, testSide;
@@ -132,6 +144,7 @@ public final class Notes {
 				break;
 			}
 		}
+		if (c.noteSlayer && System.currentTimeMillis() < miniUntil) list.add(new Row("Mini-boss: " + miniName, BAD, -1));
 		long clock = testNow > 0 ? testNow : System.currentTimeMillis() / 1000;
 		if (c.noteClock) list.add(new Row(Events.dateAndTime(clock), TEXT, -1));
 		if (c.noteEvents > 0) {
@@ -176,6 +189,9 @@ public final class Notes {
 	static String status(Minecraft mc) {
 		return "player list " + tab(mc).size() + " lines, board at the side " + side(mc).size() + " lines, list " + rows.size() + " rows" + (dungeon ? ", in a dungeon" : "");
 	}
+
+	/** For the tests: the mini-boss line goes away at once. */
+	public static void testQuiet() { miniUntil = 0; }
 
 	/** For the tests: the rows as text. */
 	public static String testRows() {

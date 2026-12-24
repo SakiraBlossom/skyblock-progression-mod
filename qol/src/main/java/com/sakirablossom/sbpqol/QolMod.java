@@ -69,7 +69,7 @@ public final class QolMod implements ClientModInitializer {
 		// chat tidy-up: a line is shown or kept out; what stands above your hotbar is never touched
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !Tidy.hide(message.getString()));
 		// a place written in the chat ("x: 1, y: 2, z: 3") gets a pin; lines of the game and lines of players both count
-		ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay) { Spots.chat(message.getString()); Hints.chat(message.getString()); } });
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay) { Spots.chat(message.getString()); Hints.chat(message.getString()); Notes.chat(message.getString()); } });
 		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> Spots.chat(message.getString()));
 		Notes.register();
 		Locks.register();
