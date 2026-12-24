@@ -243,7 +243,14 @@ public final class MenuShots implements FabricClientGameTest {
 					// one real click takes the necklace out of its slot
 					context.getInput().setCursorPos((n[0] + 8) * 3, (n[1] + 8) * 3); context.waitTicks(2); context.getInput().pressMouse(0); context.waitTicks(4);
 					boolean took = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(10).getItem().isEmpty() && !mc.player.containerMenu.getCarried().isEmpty());
-					if (!took) throw new AssertionError("The necklace slot did not react to a click");
+					if (!took) {
+						// give it a moment more, and say what the menu looks like if it still did not happen
+						context.waitTicks(20);
+						String state = context.computeOnClient(mc -> { var m = mc.player.containerMenu; return "slot 10: " + m.getSlot(10).getItem() + ", in the hand: " + m.getCarried() + ", screen: " + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()) + ", menu: " + m.getClass().getSimpleName() + " with " + m.slots.size() + " slots"; });
+						System.out.println("NECKLACE CLICK " + state);
+						took = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(10).getItem().isEmpty() && !mc.player.containerMenu.getCarried().isEmpty());
+						if (!took) throw new AssertionError("The necklace slot did not react to a click (" + state + ")");
+					}
 					context.getInput().pressMouse(0); context.waitTicks(4);
 				}
 				close(context);
