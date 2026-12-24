@@ -6,8 +6,11 @@ usage: make-pack.py <folder with our jars> <output folder> [minecraft version] [
 """
 import glob, json, os, sys, time, urllib.parse, urllib.request, zipfile
 
-JARS, OUT = sys.argv[1], sys.argv[2]
-MC = sys.argv[3] if len(sys.argv) > 3 else "26.2"
+# "--list <minecraft version>" only prints the Modrinth mods the pack would hold, one per line, in the form Modrinth's own maven
+# understands (maven.modrinth:<project>:<version>). CI uses it to start the game with them next to our mods.
+LIST = len(sys.argv) > 1 and sys.argv[1] == "--list"
+JARS, OUT = ("", "") if LIST else (sys.argv[1], sys.argv[2])
+MC = (sys.argv[2] if len(sys.argv) > 2 else "26.2") if LIST else (sys.argv[3] if len(sys.argv) > 3 else "26.2")
 LOADER = sys.argv[4] if len(sys.argv) > 4 else "0.20.1"
 AGENT = "SakiraBlossom/skyblock-progression-mod (modpack builder)"
 # What the pack asks Modrinth for. Fabric API is needed by our mods; the rest make the game faster or are small comforts.
@@ -54,6 +57,13 @@ while queue:
     for d in v.get("dependencies", []):  # what a mod needs to run comes along
         if d.get("dependency_type") == "required" and d.get("project_id") and d["project_id"] not in chosen:
             queue.append(d["project_id"])
+
+if LIST:
+    for name, v in chosen.values():
+        print(f"maven.modrinth:{v['project_id']}:{v['id']}")
+    for m in missing:
+        print("left out:", m, file=sys.stderr)
+    sys.exit(0)
 
 files, lines = [], []
 for name, v in chosen.values():
