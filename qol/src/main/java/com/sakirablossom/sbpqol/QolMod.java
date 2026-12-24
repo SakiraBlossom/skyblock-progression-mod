@@ -38,6 +38,18 @@ public final class QolMod implements ClientModInitializer {
 
 	public static Config config() { return config; }
 	/** Asked by the GUI mod's settings page: open ours (on the next tick, when its own page has closed). */
+	static final String FETCHUR_HELP = "Fetchur in the Dwarven Mines asks for a different item every day, as a riddle. With this on, a line under his says which item he means, with a link to the wiki for how many. Only you see the line. It is a helper, so it is off until you switch it on.";
+
+	/**
+	 * The helpers of this mod, for the Finders page of the GUI mod (entry "skyblock-progression:finder-cells"): for each one the text on its
+	 * button, what a click does, and the words shown when you hover it. No field may have this method's name (see openSettings).
+	 */
+	public static java.util.List<Object[]> finderCells() {
+		java.util.function.Supplier<String> text = () -> "Fetchur's riddle: " + (config.fetchur ? "Answered" : "Off");
+		Runnable click = () -> { config.fetchur = !config.fetchur; config.save(); };
+		return java.util.List.of(new Object[][]{{text, click, FETCHUR_HELP}});
+	}
+
 	/** Other mods open this page through the "skyblock-progression:settings" entry. No field may have this name: Fabric Loader refuses an entry that names both a field and a method. */
 	public static void openSettings() { settingsAsked = true; }
 	static boolean onHypixel() { return onHypixel || pretend; }

@@ -34,7 +34,8 @@ public final class QolScreen extends Page {
 				cell(() -> "Show button: " + (c.chatView ? "On" : "Off"), () -> { c.chatView = !c.chatView; ChatView.check(); }, "A button beside the chat buttons that picks which chat you READ: All, Party, Co-op, Guild or Private. While one is picked, only its lines show, and a small tag by the chat says so. No line is thrown away: back on All everything is there again. Right click the button to go straight back to All.");
 				cell(() -> "Chat keeps: " + c.chatLines + " lines", () -> c.chatLines = c.chatLines >= 2000 ? 100 : c.chatLines >= 1000 ? 2000 : c.chatLines >= 500 ? 1000 : 500, "How far back you can scroll in the chat. The game alone keeps 100 lines.");
 				cell(() -> "Repeats: " + (c.chatFold ? "Folded" : "Shown"), () -> c.chatFold = !c.chatFold, "Folded: a line that says exactly what the line before it says is not written again; the one that is there gets a count, like (x3).");
-				cell(() -> "Fetchur's riddle: " + (c.fetchur ? "Answered" : "Off"), () -> c.fetchur = !c.fetchur, "Fetchur in the Dwarven Mines asks for a different item every day, as a riddle. With this on, a line under his says which item he means, with a link to the wiki for how many. Only you see the line. It is a helper, so it is off until you switch it on.");
+				// with the GUI mod installed this switch sits in its Finders page (H), next to the other helpers
+				if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui")) cell(() -> "Fetchur's riddle: " + (c.fetchur ? "Answered" : "Off"), () -> c.fetchur = !c.fetchur, QolMod.FETCHUR_HELP);
 			}
 			case 2 -> {
 				for (Tidy.Kind k : Tidy.KINDS.values())

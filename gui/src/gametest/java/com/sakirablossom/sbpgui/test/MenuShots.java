@@ -80,6 +80,17 @@ public final class MenuShots implements FabricClientGameTest {
 		if (!now.equals(want)) throw new AssertionError("The experiment notes should be " + want + " but are " + now);
 	}
 
+	/** Clicks the button with this text on the open settings page for real, with the mouse. Says whether there was such a button. */
+	private static boolean press(ClientGameTestContext context, String text) {
+		int[] at = context.computeOnClient(mc -> SettingsScreen.testButton(mc.gui.screen(), text));
+		if (at.length == 0) return false;
+		double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(at[0] * scale, at[1] * scale); context.waitTicks(2);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(3);
+		context.getInput().setCursorPos(20, 1000); context.waitTicks(1);
+		return true;
+	}
+
 	private static void click(ClientGameTestContext context, int slot) { context.runOnClient(mc -> com.sakirablossom.sbpgui.Experiments.testClick(slot)); context.waitTicks(2); }
 
 	private static void experiments(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -361,6 +372,42 @@ public final class MenuShots implements FabricClientGameTest {
 				context.runOnClient(mc -> SettingsScreen.testTab(t));
 				context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-" + t.toLowerCase()); context.setScreen(() -> null);
 			}
+			// The settings page never grows: Done sits at the same height in every section, and a section with more than eight buttons has a second page.
+			int[] doneAt = new int[2];
+			for (int n = 0; n < 2; n++) {
+				String section = n == 0 ? "LOOK" : "DUNGEONS";
+				context.runOnClient(mc -> SettingsScreen.testTab(section));
+				context.setScreen(SettingsScreen::new); context.waitTicks(3);
+				doneAt[n] = context.computeOnClient(mc -> SettingsScreen.testButton(mc.gui.screen(), "Done"))[1];
+				context.setScreen(() -> null);
+			}
+			if (doneAt[0] != doneAt[1]) throw new AssertionError("The settings page must have one size in every section, but Done sits at " + doneAt[0] + " in Look and at " + doneAt[1] + " in Dungeon");
+			context.runOnClient(mc -> SettingsScreen.testTab("FINDERS"));
+			context.setScreen(SettingsScreen::new); context.waitTicks(4);
+			String finders = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen()));
+			System.out.println("FINDERS PAGE 1 " + finders);
+			for (String must : new String[]{"|Secrets: ", "|Mobs: ", "|Doors: ", "|Puzzles: ", "|Plants: ", "|Critters: ", "|Mining: ", "|Eggs: ", "|Page 1/2|", "|Done|"})
+				if (!finders.contains(must)) throw new AssertionError("The first page of Finders should have " + must + " but: " + finders);
+			if (finders.contains("|Markers: ") || finders.contains("|Experiments: ")) throw new AssertionError("The first page of Finders holds eight helpers and no more, but: " + finders);
+			if (!press(context, "Page 1/2")) throw new AssertionError("No button for the second page of Finders");
+			finders = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen()));
+			System.out.println("FINDERS PAGE 2 " + finders);
+			context.takeScreenshot("b9-settings-finders-2");
+			for (String must : new String[]{"|Experiments: ", "|Look: ", "|Markers: ", "|Page 2/2|", "|Done|"})
+				if (!finders.contains(must)) throw new AssertionError("The second page of Finders should have " + must + " but: " + finders);
+			if (finders.contains("|Secrets: ")) throw new AssertionError("The second page of Finders still shows the first, but: " + finders);
+			// With the QOL mod installed (the pack check) its Fetchur helper has its switch here, and the switch works.
+			String riddle = finders.contains("|Fetchur's riddle: Off|") ? "Off" : finders.contains("|Fetchur's riddle: Answered|") ? "Answered" : "";
+			if (!riddle.isEmpty()) {
+				String other = riddle.equals("Off") ? "Answered" : "Off";
+				press(context, "Fetchur's riddle: " + riddle);
+				finders = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen()));
+				System.out.println("FINDERS FETCHUR " + finders);
+				if (!finders.contains("|Fetchur's riddle: " + other + "|")) throw new AssertionError("A click on the Fetchur switch in Finders should turn it to " + other + ", but: " + finders);
+				press(context, "Fetchur's riddle: " + other);
+			} else System.out.println("FINDERS FETCHUR no switch (the QOL mod is not installed here)");
+			context.setScreen(() -> null);
+			context.runOnClient(mc -> SettingsScreen.testTab("FINDERS"));
 			// With the other Skyblock Progression mods installed (the pack check), their buttons in Extras must really open their pages.
 			for (String other : new String[]{"QOL", "Optimizations"}) {
 				context.runOnClient(mc -> SettingsScreen.testTab("EXTRAS"));

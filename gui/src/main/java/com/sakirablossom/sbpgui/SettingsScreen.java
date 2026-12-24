@@ -25,7 +25,7 @@ public final class SettingsScreen extends Screen {
 	@Override
 	protected void init() {
 		Config c = GuiMod.config();
-		left = width / 2 - W / 2; top = Math.max(10, height / 2 - (H + more()) / 2);
+		left = width / 2 - W / 2; top = Math.max(10, height / 2 - H / 2);
 		int[][] at = tabs();
 		for (Tab t : Tab.values())
 			addRenderableWidget(new SkinButton(at[t.ordinal()][0], top + TABS_Y, at[t.ordinal()][1], 18, () -> t.label, () -> { tab = t; rebuildWidgets(); }).lit(() -> tab == t));
@@ -56,24 +56,29 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Zoom: " + Dungeon.ZOOM_NAMES[Math.clamp(c.mapNear, 0, 3)], () -> c.mapNear = (Math.clamp(c.mapNear, 0, 3) + 1) % 4, "How close the round map looks. All rooms: every room found so far, as big as fits. Close, Closer and Closest: bigger rooms; the picture then follows you, and teammates further away wait at the rim in their direction.");
 				cell(() -> "Turns: " + (c.mapTurn ? "With you" : "North up"), () -> c.mapTurn = !c.mapTurn, "With you: the round map turns, so the way you look is always up; a small red N on the rim shows north. North up: the map stays still.");
 				cell(() -> "Rooms: " + Dungeon.LOOK_NAMES[Math.clamp(c.mapLook, 0, 2)], () -> c.mapLook = (Math.clamp(c.mapLook, 0, 2) + 1) % 3, "How the rooms and doors are drawn. Stone: brick floors, raised walls, doorways, locked doors as a gate of bars. Ink: drawn by hand on parchment, with a wobbly ink line, watercolor and hatching. As Hypixel: the map's own picture, just bigger (switch to this if something looks wrong).");
-				cell(() -> "Secrets: " + (c.secretMarkers ? "Markers" : "Off"), () -> c.secretMarkers = !c.secretMarkers, "Needs the Secrets add-on. Every secret of the room you are in gets a marker on your screen with the picture of its kind (chest, item, bat, wither essence, lever, a wall to blow up, a way in...). The small number ties a lever or a way in to its secret. The nearest secret also shows at the edge of the screen when it is not in view. Hypixel's allowed list does not cover this: your own risk.");
-				cell(() -> "Mobs: " + (c.mobMarkers ? "Markers" : "Off"), () -> c.mobMarkers = !c.mobMarkers, "In a dungeon: a gold star over every mob that must be killed (the ones Hypixel marks with a star in their name), a skull over the mini-bosses, and a bat over every bat. The nearest one also shows at the edge of the screen when it is not in view, so the last mob of a room is easy to find. Hypixel's allowed list does not cover this: your own risk.");
-				cell(() -> "Doors: " + (c.doorMarkers ? "Markers" : "Off"), () -> c.doorMarkers = !c.doorMarkers, "In a dungeon: a gold lock over every wither door that is still shut and a red lock over the blood door, so you see where to bring the key. The places come from the map Hypixel gives you, so only doors next to a room your team has found are marked. A key that a mob dropped and that still lies on the ground gets a marker that says PICK UP. When your team has picked up the key, the door says KEY. The nearest door also shows at the edge of the screen when it is not in view. Hypixel's allowed list does not cover this: your own risk.");
 				cell(() -> "Score: " + (c.dungeonScore ? c.dungeonTips ? "With tips" : "On" : c.dungeonTips ? "Tips only" : "Off"), () -> { if (c.dungeonScore && c.dungeonTips) c.dungeonTips = false; else if (c.dungeonScore) { c.dungeonScore = false; c.dungeonTips = true; } else if (c.dungeonTips) c.dungeonTips = false; else c.dungeonScore = c.dungeonTips = true; }, "With tips: one more line says what the run needs next (find the key, open the door, clear the blood room, the boss), put together from what Hypixel told your team in the chat. A line under the run's numbers with the score the run stands at right now and its letter (S+ from 300, S from 270, A from 230). It is Hypixel's own sum, made from what the player list already shows: rooms done, secrets, time, crypts, deaths and puzzles. When the score first gets to S (270) and to S+ (300) you hear a ring and the line blinks, so you know when it is time for the boss. A second line says what still costs points (secrets under what the floor asks for, puzzles not solved, crypts under five, time over what the floor gives). Early in a run it can move by a few points, and a mimic only counts once a teammate's mod says so in party chat.");
 			}
 			case FINDERS -> {
 				String risk = " It only shows a marker; it never aims or clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.";
+				cell(() -> "Secrets: " + (c.secretMarkers ? "Markers" : "Off"), () -> c.secretMarkers = !c.secretMarkers, "Needs the Secrets add-on. Every secret of the room you are in gets a marker on your screen with the picture of its kind (chest, item, bat, wither essence, lever, a wall to blow up, a way in...). The small number ties a lever or a way in to its secret. The nearest secret also shows at the edge of the screen when it is not in view. Hypixel's allowed list does not cover this: your own risk.");
+				cell(() -> "Mobs: " + (c.mobMarkers ? "Markers" : "Off"), () -> c.mobMarkers = !c.mobMarkers, "In a dungeon: a gold star over every mob that must be killed (the ones Hypixel marks with a star in their name), a skull over the mini-bosses, and a bat over every bat. The nearest one also shows at the edge of the screen when it is not in view, so the last mob of a room is easy to find. Hypixel's allowed list does not cover this: your own risk.");
+				cell(() -> "Doors: " + (c.doorMarkers ? "Markers" : "Off"), () -> c.doorMarkers = !c.doorMarkers, "In a dungeon: a gold lock over every wither door that is still shut and a red lock over the blood door, so you see where to bring the key. The places come from the map Hypixel gives you, so only doors next to a room your team has found are marked. A key that a mob dropped and that still lies on the ground gets a marker that says PICK UP. When your team has picked up the key, the door says KEY. The nearest door also shows at the edge of the screen when it is not in view. Hypixel's allowed list does not cover this: your own risk.");
 				cell(() -> "Puzzles: " + (c.findPuzzles ? "On" : "Off"), () -> c.findPuzzles = !c.findPuzzles, "Dungeon puzzles. Blaze: a blaze marker in a green frame over the blaze to shoot next, a grey one over the blaze after it, and a line between them. Three Weirdos: a chest marker over the chest of the one who tells the truth. Tic Tac Toe: a marker on the square to take next. Creeper Beams: a colored line between every two lanterns that belong together. Teleport Maze: pads you have used turn red, the one that is left gets a marker. Ice Fill: the walk over every ice square. Boulder: the button to press next. With the Secrets add-on also Quiz (the right answer), Ice Path (the silverfish's way) and Water Board (when to pull which lever)." + risk);
 				cell(() -> "Plants: " + (c.findPlants ? "On" : "Off"), () -> { c.findPlants = !c.findPlants; c.findMushrooms = c.findPlants; }, "Things to pick. Glowing Mushroom Cave: the mushrooms that glitter right now. Galatea: lushlilacs and fully grown sea lumies. Torrhus Canyon: ruby veilshrooms and honey hives that are full. Where the thing is an item of the game, the marker shows that item." + risk);
 				cell(() -> "Critters: " + (c.findCritters ? "On" : "Off"), () -> { c.findCritters = !c.findCritters; c.findBugs = c.findCritters; }, "The shy animals you hunt. Galatea: hideonleaf, shellwise, coralot, and the place where an invisibug's sparks were seen last. Torrhus Canyon: hideonsun and blue jay. Safari: hideonfloor, sparkling critters, and in its haunted part duplicos and bloodbats. Each gets a marker with its own face." + risk);
 				cell(() -> "Mining: " + (c.findMining ? "On" : "Off"), () -> c.findMining = !c.findMining, "The End: a marker on ender nodes, the blocks that let purple sparks rise. Glacite Mineshafts: a helmet marker over each corpse, in the color of its kind, but only once you have really seen the corpse; it goes away when the corpse is looted." + risk);
 				cell(() -> "Eggs: " + (c.findEggs ? "On" : "Off"), () -> c.findEggs = !c.findEggs, "Hoppity's Hunt: a marker over the breakfast, lunch and dinner egg near you (gold, blue and green), until you have collected it." + risk);
+				cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
+				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
+				// helpers of the other Skyblock Progression mods that are installed (Fetchur's riddle of the QOL mod, for one): each hands over its own switch
+				try {
+					for (var other : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("skyblock-progression:finder-cells", Supplier.class))
+						for (Object o : (java.util.List<?>) other.getEntrypoint().get()) { Object[] one = (Object[]) o; @SuppressWarnings("unchecked") Supplier<String> text = (Supplier<String>) one[0]; cell(text, (Runnable) one[1], (String) one[2]); }
+				} catch (RuntimeException | LinkageError e) { GuiMod.LOG.warn("[Skyblock Progression GUI] a helper of another mod could not be listed", e); }
 				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 			}
 			case EXTRAS -> {
-				cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
-				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
 				// the settings pages of the other Skyblock Progression mods that are installed, each with a button
 				try {
 					for (var other : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("skyblock-progression:settings", Runnable.class)) {
@@ -83,11 +88,18 @@ public final class SettingsScreen extends Screen {
 				} catch (RuntimeException e) { /* a mod that offers no page after all: no button */ }
 			}
 		}
-		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4 + more(), 100, () -> "Done", this::onClose);
+		// The page never grows: a section with more buttons than fit gets a second page, and a button next to Done turns the pages.
+		int pages = Math.max(1, (cells + PER_PAGE - 1) / PER_PAGE);
+		if (page() >= pages) { PAGE[tab.ordinal()] = 0; rebuildWidgets(); return; }
+		button(left + W / 2 - 50, top + CELLS_Y + 4 * 22 + 4, 100, () -> "Done", this::onClose);
+		if (pages > 1) button(left + W / 2 + 54, top + CELLS_Y + 4 * 22 + 4, W / 2 - 54 - 12, () -> "Page " + (page() + 1) + "/" + pages, () -> { PAGE[tab.ordinal()] = (page() + 1) % pages; rebuildWidgets(); },
+			"This section has more buttons than fit on one page. Click to see the next page.");
 	}
 
-	/** The dungeon section has a fifth row of buttons: how much taller the page is for it. */
-	private int more() { return tab == Tab.DUNGEONS ? 22 : 0; }
+	/** How many buttons fit on a page (four rows of two), and the page that is open in each section. */
+	private static final int PER_PAGE = 8;
+	private static final int[] PAGE = new int[Tab.values().length];
+	private int page() { return PAGE[tab.ordinal()]; }
 
 	/** Where the button of every section is (x and width): as wide as its name needs, with the spare room shared out evenly. */
 	private int[][] tabs() {
@@ -105,20 +117,23 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private void cell(Supplier<String> label, Runnable click, String help) {
-		int w = (W - 24 - 4) / 2, i = cells++, x = left + 12 + i % 2 * (w + 4), y = top + CELLS_Y + i / 2 * 22;
+		int w = (W - 24 - 4) / 2, n = cells++, i = n % PER_PAGE, x = left + 12 + i % 2 * (w + 4), y = top + CELLS_Y + i / 2 * 22;
+		if (n / PER_PAGE != page()) return;                             // on another page of this section
 		if (help == null) button(x, y, w, label, click); else button(x, y, w, label, click, help);
 	}
 
 	/** A few words under the buttons of a section that has room for them. */
 	private String[] note() {
 		return switch (tab) {
-			case EXTRAS -> cells > 2 ? new String[0] : new String[]{"These only show things. They never click.", "Hypixel gives no guarantee for any mod."};
+			case EXTRAS -> cells > 0 ? new String[0] : new String[]{"The settings of the QOL and Optimizations mods", "open from here once those mods are installed."};
 			default -> new String[0];
 		};
 	}
 
 	/** For the tests: open a section by its name. */
-	public static void testTab(String name) { tab = Tab.valueOf(name); }
+	public static void testTab(String name) { tab = Tab.valueOf(name); PAGE[tab.ordinal()] = 0; }
+	/** For the tests: open a page of a section (0 is the first). */
+	public static void testPage(String name, int page) { tab = Tab.valueOf(name); PAGE[tab.ordinal()] = page; }
 	/** For the tests: the middle of the button with this text on the open page, or an empty list when there is no such button. */
 	public static int[] testButton(net.minecraft.client.gui.screens.Screen screen, String text) {
 		if (screen != null) for (var c : screen.children()) if (c instanceof SkinButton b && text.equals(b.text())) return new int[]{b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2};
@@ -131,6 +146,12 @@ public final class SettingsScreen extends Screen {
 		String under = "nothing";
 		if (screen != null) for (var c : screen.children()) if (c.isMouseOver(mx, my)) under = c instanceof SkinButton b ? "'" + b.text() + "'" : c.getClass().getSimpleName();
 		return (screen == null ? "no page" : screen.getClass().getSimpleName()) + " section " + tab + " mouse " + (int) mx + "," + (int) my + " over " + under + " scale " + scale;
+	}
+	/** For the tests: the texts of all buttons on the open page, each between two bars. */
+	public static String testButtons(net.minecraft.client.gui.screens.Screen screen) {
+		StringBuilder all = new StringBuilder("|");
+		if (screen != null) for (var c : screen.children()) if (c instanceof SkinButton b) all.append(b.text()).append('|');
+		return all.toString();
 	}
 	/** For the tests: how often a page had to be opened by its command because the mod's own hook failed. */
 	public static int testFallbacks;
@@ -164,7 +185,7 @@ public final class SettingsScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		Config c = GuiMod.config();
 		Skin k = Skin.now();
-		k.panel(g, left, top, W, H - 14 + more());
+		k.panel(g, left, top, W, H - 14);
 		k.plate(g, width / 2 - 60, top - 5, 120);
 		int mid = width / 2;
 		g.text(font, title, mid - font.width(title) / 2, top - 1, k.ribbonText(), false);
