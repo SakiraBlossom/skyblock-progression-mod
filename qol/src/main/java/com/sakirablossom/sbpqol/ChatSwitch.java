@@ -85,16 +85,18 @@ public final class ChatSwitch {
 	/** A left click on the chat screen. True when it hit a button. */
 	public static boolean click(double mouseX, double mouseY, int button, int screenHeight, String typed) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!on() || button > 1 || typed.startsWith("/")) return false;
+		// the game's own numbers for the buttons: they are not the same on every Minecraft version
+		boolean leftClick = button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, rightClick = button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
+		if (!on() || !leftClick && !rightClick || typed.startsWith("/")) return false;
 		if (ChatView.on()) {                                               // the Show button: left click the next chat, right click back to all
 			int[] v = viewBox(mc, screenHeight);
 			if (mouseX >= v[0] && mouseX < v[0] + v[2] && mouseY >= v[1] && mouseY < v[1] + H) {
-				if (button == 0) ChatView.next(); else ChatView.reset();
+				if (leftClick) ChatView.next(); else ChatView.reset();
 				AbstractWidget.playButtonClickSound(mc.getSoundManager());
 				return true;
 			}
 		}
-		if (button != 0) return false;
+		if (!leftClick) return false;
 		List<Channel> list = channels();
 		int[][] b = boxes(mc, screenHeight);
 		for (int i = 0; i < b.length; i++) {

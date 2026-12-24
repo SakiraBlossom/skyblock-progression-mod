@@ -42,7 +42,7 @@ public final class ChartShots implements FabricClientGameTest {
 			open(context, "m3:enter-the-crystal-hollows", "m3");
 			context.takeScreenshot("4-step");
 			context.runOnClient(mc -> { Skin.use(Skin.STORYBOOK); ((ChartScreen) mc.gui.screen()).show("start:library-card-librarian", null); });
-			context.getInput().setCursorPos(400, 36); context.waitTicks(1); context.getInput().pressMouse(0); context.waitTicks(4);
+			context.getInput().setCursorPos(400, 36); context.waitTicks(1); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4);
 			context.takeScreenshot("5-quests-storybook");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.CRYSTAL); ((ChartScreen) mc.gui.screen()).show(null, null); });
 			context.waitTicks(4);
@@ -65,9 +65,9 @@ public final class ChartShots implements FabricClientGameTest {
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.AMETHYST); ChartMod.testMap("rift", null, 1); }); context.waitTicks(4); context.takeScreenshot("9-map-rift-scale4");
 			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); Skin.use(Skin.WOOD); ChartMod.open(); });
 			context.getInput().setCursorPos(1160, 440); context.waitTicks(4); context.takeScreenshot("9-peek");
-			context.getInput().holdMouse(0); context.waitTicks(1); for (int i = 1; i <= 6; i++) { context.getInput().setCursorPos(1160 + i * 15, 440 + i * 8); context.waitTicks(1); } context.getInput().releaseMouse(0); context.waitTicks(3);
+			context.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(1); for (int i = 1; i <= 6; i++) { context.getInput().setCursorPos(1160 + i * 15, 440 + i * 8); context.waitTicks(1); } context.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(3);
 			context.takeScreenshot("9-after-drag");
-			context.getInput().pressMouse(0); context.waitTicks(4); context.takeScreenshot("9-after-click");
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4); context.takeScreenshot("9-after-click");
 			context.setScreen(() -> null);
 			// both mods together: track a step with a real click, then look at the box while playing and in the inventory
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.GuiMod.pretend = true; com.sakirablossom.sbpgui.Side.area = "Village"; com.sakirablossom.sbpgui.Side.purse = "12,480"; ChartMod.testGuide("start:buy-a-rookie-pickaxe", "Hub"); });
@@ -75,7 +75,7 @@ public final class ChartShots implements FabricClientGameTest {
 			String step = "m3:enter-the-crystal-hollows";
 			open(context, step, "m3"); context.waitTicks(3); context.takeScreenshot("a-goal-step");
 			int[] at = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testButton("Track this"));
-			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(2); context.getInput().pressMouse(0); context.waitTicks(3); context.takeScreenshot("a-goal-tracked");
+			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(3); context.takeScreenshot("a-goal-tracked");
 			Object now = context.computeOnClient(mc -> ChartMod.next());
 			System.out.println("TRACKED " + now);
 			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BAR); context.waitTicks(4); context.takeScreenshot("a-goal-bar"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BOX);

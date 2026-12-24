@@ -31,9 +31,13 @@ fabricApi {
 
 processResources {
 	def version = project.version
+	// Each jar only loads on the Minecraft version it was built for: 26.3 numbers its keys and mouse buttons differently from 26.2,
+	// and those numbers are fixed into the jar when it is built.
+	def mcRange = "~" + project.minecraft_version.toString().split("\\.").take(2).join(".")
 	inputs.property "version", version
+	inputs.property "mcRange", mcRange
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "mc_range": mcRange
 	}
 }
 

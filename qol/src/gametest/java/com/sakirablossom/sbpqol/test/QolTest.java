@@ -52,7 +52,7 @@ public final class QolTest implements FabricClientGameTest {
 			context.takeScreenshot("q4-chat-all");
 			int high = context.computeOnClient(mc -> mc.gui.screen().height);
 			int[] party = context.computeOnClient(mc -> ChatSwitch.testSpot(ChatSwitch.Channel.PARTY, mc.gui.screen().height));
-			boolean hit = context.computeOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(party[0], party[1], new MouseButtonInfo(0, 0)), false));
+			boolean hit = context.computeOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(party[0], party[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
 			context.waitTicks(10);
 			context.takeScreenshot("q5-chat-party");
 			if (!hit || context.computeOnClient(mc -> ChatSwitch.now()) != ChatSwitch.Channel.PARTY) throw new AssertionError("A click on Party should pick the party chat (screen height " + high + ")");
@@ -61,13 +61,13 @@ public final class QolTest implements FabricClientGameTest {
 			System.out.println("CHAT sent " + sent);
 			if (!sent.equals("pc hello team")) throw new AssertionError("In the party chat a message goes out as /pc, but: " + sent);
 			int[] coop = context.computeOnClient(mc -> ChatSwitch.testSpot(ChatSwitch.Channel.COOP, mc.gui.screen().height));
-			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(coop[0], coop[1], new MouseButtonInfo(0, 0)), false));
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(coop[0], coop[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
 			context.runOnClient(mc -> ((ChatScreen) mc.gui.screen()).handleChatInput("hello island", true)); context.waitTicks(10);
 			sent = context.computeOnClient(mc -> ChatSwitch.testSent);
 			context.takeScreenshot("q6-chat-coop");
 			if (!sent.equals("cc hello island")) throw new AssertionError("In the co-op chat a message goes out as /cc, but: " + sent);
 			int[] all = context.computeOnClient(mc -> ChatSwitch.testSpot(ChatSwitch.Channel.ALL, mc.gui.screen().height));
-			context.runOnClient(mc -> { ChatSwitch.testSent = ""; mc.gui.screen().mouseClicked(new MouseButtonEvent(all[0], all[1], new MouseButtonInfo(0, 0)), false); ((ChatScreen) mc.gui.screen()).handleChatInput("hello everyone", true); });
+			context.runOnClient(mc -> { ChatSwitch.testSent = ""; mc.gui.screen().mouseClicked(new MouseButtonEvent(all[0], all[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false); ((ChatScreen) mc.gui.screen()).handleChatInput("hello everyone", true); });
 			context.waitTicks(10);
 			if (!context.computeOnClient(mc -> ChatSwitch.testSent).isEmpty()) throw new AssertionError("In the All chat a message goes out as it is");
 			context.setScreen(() -> null);
@@ -209,7 +209,7 @@ public final class QolTest implements FabricClientGameTest {
 			int allLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
 			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(10);
 			int[] show = context.computeOnClient(mc -> ChatSwitch.testViewSpot(mc.gui.screen().height));
-			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(show[0], show[1], new MouseButtonInfo(0, 0)), false));
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(show[0], show[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
 			context.waitTicks(10);
 			int partyLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
 			context.takeScreenshot("q7c-chat-show-party");
@@ -219,7 +219,7 @@ public final class QolTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			int stillParty = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
 			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(10);
-			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(show[0], show[1], new MouseButtonInfo(1, 0)), false));      // right click: back to all
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(show[0], show[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT, 0)), false));      // right click: back to all
 			context.waitTicks(10);
 			int backLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
 			String viewNow = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.now().name());

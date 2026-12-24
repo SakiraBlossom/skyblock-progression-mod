@@ -241,7 +241,7 @@ public final class MenuShots implements FabricClientGameTest {
 				context.getInput().setCursorPos(20, 1000);
 				if (armor) {
 					// one real click takes the necklace out of its slot
-					context.getInput().setCursorPos((n[0] + 8) * 3, (n[1] + 8) * 3); context.waitTicks(2); context.getInput().pressMouse(0); context.waitTicks(4);
+					context.getInput().setCursorPos((n[0] + 8) * 3, (n[1] + 8) * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4);
 					boolean took = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(10).getItem().isEmpty() && !mc.player.containerMenu.getCarried().isEmpty());
 					if (!took) {
 						// give it a moment more, and say what the menu looks like if it still did not happen
@@ -251,7 +251,7 @@ public final class MenuShots implements FabricClientGameTest {
 						took = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(10).getItem().isEmpty() && !mc.player.containerMenu.getCarried().isEmpty());
 						if (!took) throw new AssertionError("The necklace slot did not react to a click (" + state + ")");
 					}
-					context.getInput().pressMouse(0); context.waitTicks(4);
+					context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4);
 				}
 				close(context);
 			}
@@ -263,9 +263,9 @@ public final class MenuShots implements FabricClientGameTest {
 			context.runOnClient(mc -> Screens.testAsk()); menu(context, world, "Stats & Equipment", c -> { gear(c, true); c.setItem(22, item("diamond_sword", "Combat Stats")); }); context.takeScreenshot("b0-gear-quiet");
 			if (!context.computeOnClient(mc -> { var m = ((MenuScreen) mc.gui.screen()).getMenu(); return m.getSlot(22).x < -1000 && m.getSlot(10).x > 0; })) throw new AssertionError("Only the gear slots should show");
 			int[] cl = context.computeOnClient(mc -> { for (var sl : mc.player.containerMenu.slots) if (sl.getItem().getHoverName().getString().contains("Molten Cloak")) return new int[]{sl.x, sl.y}; return new int[]{-1, -1}; });
-			context.getInput().setCursorPos((cl[0] + 8) * 3, (cl[1] + 8) * 3); context.waitTicks(2); context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT); context.getInput().pressMouse(0); context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT); context.waitTicks(4);
+			context.getInput().setCursorPos((cl[0] + 8) * 3, (cl[1] + 8) * 3); context.waitTicks(2); context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT); context.waitTicks(4);
 			if (!context.computeOnClient(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().contains("Molten Cloak"))) throw new AssertionError("Shift-click should arrive as a normal click");
-			context.getInput().pressMouse(0); context.waitTicks(4); context.getInput().setCursorPos(20, 1000); close(context);
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4); context.getInput().setCursorPos(20, 1000); close(context);
 			context.runOnClient(mc -> Gear.testReload());
 			if (!context.computeOnClient(mc -> Side.EQUIPMENT[0].getHoverName().getString().contains("Lapis Necklace") && Side.EQUIPMENT[1].isEmpty() && Side.EQUIPMENT[2].getHoverName().getString().contains("Farmer Belt"))) throw new AssertionError("The equipment should be remembered");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); }); menu(context, world, "Your Equipment and Stats", c -> gear(c, true)); context.takeScreenshot("b0-gear-live-scale4"); close(context); context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
@@ -335,10 +335,10 @@ public final class MenuShots implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("b6-bag-scale4");
 			context.getInput().setCursorPos((8 + 11) * 4, (30 + 11) * 4); context.waitTicks(2);
-			context.getInput().pressMouse(0); context.waitTicks(3);
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(3);
 			context.getInput().setCursorPos((8 + 24 * 3 + 11) * 4, (30 + 11) * 4); context.waitTicks(2);
 			context.takeScreenshot("b7-carrying");
-			context.getInput().pressMouse(0); context.waitTicks(5);
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(5);
 			String moved = context.computeOnClient(mc -> mc.player.getInventory().getItem(9).isEmpty() + " " + mc.player.getInventory().getItem(12).getCount());
 			if (!moved.endsWith(" 64")) throw new AssertionError("Moving an item: " + moved);
 			context.setScreen(() -> null); context.waitTicks(3);
