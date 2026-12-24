@@ -156,6 +156,7 @@ public final class Finders {
 
 	/** Not more markers than this at once; the nearest ones win. */
 	private static final int MOST = 48;
+	private static final int MOST_MOBS = 20;
 	/** How long a glitter counts: a glowing mushroom glitters again and again; an invisibug moves on. */
 	private static final long MUSHROOM_STAYS = 5000, BUG_STAYS = 3000;
 	/** "[Lv15] Blaze 12,000/12,000": the number after the slash is what the puzzle goes by. */
@@ -690,8 +691,10 @@ public final class Finders {
 		}
 		Vec3 eye = mc.player.getEyePosition();
 		found.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
-		for (int i = 0; i < found.size(); i++) { Mark m = found.get(i); out.add(new Mark(m.at(), m.kind(), null, true, "", 0, 0, i == 0)); }
-		mobMarks = found.size();
+		// a dungeon is full of mobs: only the nearest get a marker, so they never crowd out the doors, the keys and the secrets
+		int shownMobs = Math.min(found.size(), MOST_MOBS);
+		for (int i = 0; i < shownMobs; i++) { Mark m = found.get(i); out.add(new Mark(m.at(), m.kind(), null, true, "", 0, 0, i == 0)); }
+		mobMarks = shownMobs;
 		if (hiddenBats != hiddenBatsNoted && !GuiMod.pretend) { hiddenBatsNoted = hiddenBats; if (hiddenBats > 0) GuiMod.LOG.info("[Skyblock Progression GUI] mobs: {} bats that cannot be seen or that carry something were left out", hiddenBats); }
 	}
 
@@ -1011,7 +1014,12 @@ public final class Finders {
 
 		Vec3 eye = mc.player.getEyePosition();
 		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
-		if (out.size() > MOST) out = new ArrayList<>(out.subList(0, MOST));
+		if (out.size() > MOST) {
+			// too many to draw: the nearest stay. Doors and keys always stay, however far they are: they are what you are looking for.
+			List<Mark> keep = new ArrayList<>(out.subList(0, MOST));
+			for (Mark m : out.subList(MOST, out.size())) if (m.kind() == MarkerArt.DOOR_WITHER || m.kind() == MarkerArt.DOOR_BLOOD || m.kind() == MarkerArt.KEY_WITHER || m.kind() == MarkerArt.KEY_BLOOD) keep.add(m);
+			out = keep;
+		}
 		if (!c.findEverywhere) for (int i = 0; i < out.size(); i++) {      // only what you could see: nothing solid between your eyes and the thing
 			Mark m = out.get(i);
 			var hit = mc.level.clip(new ClipContext(eye, m.at(), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));

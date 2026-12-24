@@ -532,11 +532,13 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = true);
 			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier\"}");
 			world.getServer().runCommand("/execute at @a run summon bat ~-1 ~1 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+			// Hypixel draws a door that opens with bats nobody sees, one under each block: a bat that carries a block is no mob to mark
+			world.getServer().runCommand("/execute at @a run summon bat ~0 ~2 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Passengers:[{id:\"minecraft:block_display\",block_state:{Name:\"minecraft:coal_block\"}}]}");
 			context.waitTicks(20);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("FINDERS " + found);
 			context.takeScreenshot(found.contains("| mobs 2 |") ? "g5-starred-mobs" : "g5-starred-mobs-WRONG");
-			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark, but: " + found);
+			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark (the bat that carries a block is none), but: " + found);
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = false);
 			world.getServer().runCommand("/execute at @a run kill @e[type=!player,distance=..25]"); context.waitTicks(25);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Finders.testIsland(null); GuiMod.config().findMining = false; });
