@@ -263,10 +263,10 @@ public final class QolTest implements FabricClientGameTest {
 			String[] times = {com.sakirablossom.sbpqol.Events.clock(1560275700L), com.sakirablossom.sbpqol.Events.clock(1560275700L + 600), com.sakirablossom.sbpqol.Events.clock(1560275700L + 675), com.sakirablossom.sbpqol.Events.clock(1560275700L + 1199), com.sakirablossom.sbpqol.Events.dateAndTime(1706800500L + 790)};
 			if (!String.join(" ", times).equals("12:00am 12:00pm 1:30pm 11:50pm Late Spring 27, 3:40pm")) throw new AssertionError("SkyBlock time of day: " + String.join(" ", times));
 			if (!com.sakirablossom.sbpqol.Events.date(1706800500L).equals("Late Spring 27, Year 329")) throw new AssertionError("SkyBlock date: " + com.sakirablossom.sbpqol.Events.date(1706800500L));
-			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); Notes.testNow = 1798091400L; });      // 24 Dec 2026, 05:50 UTC: five minutes before a Dark Auction
+			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); Notes.testNow = 1798093500L; });      // 24 Dec 2026, 06:25 UTC: half an hour before the Traveling Zoo (and five minutes into a Jacob's Contest, which the quiet setting leaves out)
 			context.waitTicks(25);
 			rows = context.computeOnClient(mc -> Notes.testRows());
-			if (!rows.equals("Dark Auction in 5m |")) throw new AssertionError("Events, only what is soon: " + rows);
+			if (!rows.equals("Traveling Zoo in 30m |")) throw new AssertionError("Events, the yearly ones: " + rows);
 			context.runOnClient(mc -> { QolMod.config().noteEvents = 2; Notes.testNow = 1706800500L; });
 			context.waitTicks(25);
 			rows = context.computeOnClient(mc -> Notes.testRows());

@@ -83,8 +83,8 @@ public final class Events {
 	}
 
 	/**
-	 * The lines for the list. mode 1 (soon): only what starts within a few minutes (the hourly ones) or within the hour (the yearly
-	 * ones), and what is running. mode 2 (always): the two hourly ones and the next two of the year as well.
+	 * The lines for the list. mode 1 (the yearly ones): an event of the year from an hour before it starts, and while it runs.
+	 * mode 2 (all): the two hourly ones (Jacob's Contest, the Dark Auction) with their countdown and the next two of the year as well.
 	 * A line is {text, kind}: kind 0 comes up, 1 is running, 2 starts within a minute.
 	 */
 	public static List<String[]> lines(long now, int mode) {
@@ -94,13 +94,14 @@ public final class Events {
 		for (Coming c : coming(now)) {
 			boolean hourly = i++ < 2, longOne = c.end() - c.start() > 3 * DAY;
 			long until = c.start() - now;
+			if (hourly && mode < 2) continue;                               // every hour is too often for a list that should stay quiet
 			if (c.running(now)) {
 				// a long one (a whole season) is only news in its first hour; in "always" it has no line at all after that
 				if (longOne && now - c.start() >= 3600) continue;
 				out.add(new String[]{c.name() + (longOne ? " has begun" : c.end() - c.start() <= MOMENT ? " now" : " now, " + span(c.end() - now) + " left"), "1"});
 				continue;
 			}
-			boolean soon = until <= (hourly ? 300 : 3600);
+			boolean soon = !hourly && until <= 3600;
 			boolean show = soon || mode >= 2 && (hourly || yearly < 2);
 			if (!hourly && mode >= 2 && !soon) yearly++;
 			if (show) out.add(new String[]{c.name() + " in " + span(until), until < 60 ? "2" : "0"});

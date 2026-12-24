@@ -43,7 +43,7 @@ public final class Config {
 	public boolean chatFold = true;
 	/** The small list at the left edge: commissions, the slayer quest, the fishing line. */
 	public boolean noteCommissions = true, noteSlayer = true, noteFishing = true;
-	/** Events of the SkyBlock calendar on the list: 0 none, 1 only what starts soon or is running, 2 always the next ones. */
+	/** Events of the SkyBlock calendar on the list: 0 none, 1 the yearly ones when they are near or running, 2 all of them all the time (the hourly ones too). */
 	public int noteEvents = 1;
 	/** A line with the SkyBlock date and time of day (counted from the clock). */
 	public boolean noteClock = false;
