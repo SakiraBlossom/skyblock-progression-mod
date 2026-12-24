@@ -80,6 +80,32 @@ public final class Dungeon {
 	}
 	private static final Pattern FLOOR = Pattern.compile("The Catacombs \\(([EFM]\\d?)\\)");
 
+	private static boolean reachedS, reachedSPlus;
+	private static long reachedAt;
+
+	/**
+	 * The first time in a run that the score gets to S (270) and to S+ (300): a ring, and the score line blinks for a moment, so
+	 * you know when the run is good enough to go to the boss. Says which was reached just now ("S", "S+"), or nothing.
+	 */
+	static String reach(int score) {
+		String what = "";
+		if (score >= 300 && !reachedSPlus) { reachedSPlus = reachedS = true; what = "S+"; }
+		else if (score >= 270 && !reachedS) { reachedS = true; what = "S"; }
+		if (!what.isEmpty()) {
+			reachedAt = System.currentTimeMillis();
+			Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, what.equals("S+") ? 1.3f : 1f));
+		}
+		return what;
+	}
+	/** Only for the tests: a new run, and what reaching these scores one after the other does. */
+	public static String testReach(int... scores) {
+		reachedS = reachedSPlus = false;
+		StringBuilder b = new StringBuilder();
+		for (int s : scores) b.append(s).append(':').append(reach(s)).append(' ');
+		reachedS = reachedSPlus = false; reachedAt = 0;
+		return b.toString().trim();
+	}
+
 	/** What still costs points in this run ("secrets 23/50%, 2 puzzles, crypts 3/5"), or nothing. */
 	static String scoreMissing() {
 		try {
@@ -122,7 +148,7 @@ public final class Dungeon {
 		feed(tab, Side.lines(mc), mc.player.getGameProfile().name());
 	}
 
-	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = false; GHOSTS.clear(); last = null; unanchor(); }
+	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; GHOSTS.clear(); last = null; unanchor(); }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
 	public static void chat(String text) {
@@ -446,7 +472,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; watcherDone = mimicDead = bossBegun = false; OPEN_DOORS.clear(); shutDoors = List.of(); }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; OPEN_DOORS.clear(); shutDoors = List.of(); }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {
@@ -868,7 +894,10 @@ public final class Dungeon {
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
 		int score = GuiMod.config().dungeonScore ? score() : -1;
 		if (score >= 0) {
-			y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")", right, y, Score.color(score), low);
+			reach(score);
+			long since = System.currentTimeMillis() - reachedAt;
+			boolean blink = since < 4000 && since / 250 % 2 == 0;      // just reached S or S+
+			y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")" + (since < 4000 ? " reached" : ""), right, y, blink ? 0xFFFFFFFF : Score.color(score), low);
 			String missing = score < 300 ? scoreMissing() : "";
 			if (!missing.isEmpty()) y = small(g, f, "Missing: " + missing, right, y, 0xFFA89CB6, low);
 		}

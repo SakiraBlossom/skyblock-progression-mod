@@ -208,6 +208,9 @@ public final class HudShots implements FabricClientGameTest {
 			String score = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testScore());
 			System.out.println("SCORE " + score);
 			if (!score.equals("F3 9 rooms -> 194 B | secrets 23/50%, 2 puzzles, crypts 3/5")) throw new AssertionError("The score of the run: " + score);
+			// the ring when a run gets to S and to S+: once each, and S+ straight away also counts as S
+			String reached = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(194, 271, 280, 301, 305)) + " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(250, 302, 275));
+			if (!reached.equals("194: 271:S 280: 301:S+ 305: / 250: 302:S+ 275:")) throw new AssertionError("Reaching S and S+: " + reached);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
 			// everyone's head is on the map: the two living teammates at Hypixel's marks, and you where you really stand (inside the room of your mark)
 			context.waitTicks(40);
