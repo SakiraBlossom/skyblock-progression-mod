@@ -80,12 +80,20 @@ public final class QolMod implements ClientModInitializer {
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
 		ClientSendMessageEvents.MODIFY_COMMAND.register(Shortcuts::expand);
 
-		// /sbpqol opens the settings page; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
+		// /sbpqol opens the settings page; /sbpqol status says what the mod sees; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpqol")
 				.executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })
+				.then(ClientCommands.literal("status").executes(c -> { status(); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("zoom").executes(c -> { config.zoom = !config.zoom; config.save(); say("Zoom is now " + (config.zoom ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("chat").executes(c -> { config.chatButtons = !config.chatButtons; config.save(); ChatSwitch.reset(); say("Chat buttons are now " + (config.chatButtons ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))));
+	}
+
+	/** /sbpqol status: what the mod sees right now, on your own screen. Handy when something does not show up. */
+	private static void status() {
+		Minecraft mc = Minecraft.getInstance();
+		say("Hypixel: " + (onHypixel ? "yes" : "no") + ", SkyBlock: " + (onSkyblock ? "yes" : "no") + ". " + Notes.status(mc) + ".");
+		say("You talk in: " + ChatSwitch.now().label + ". You read: " + ChatView.now().label + ". Locked items: " + config.locked.size() + ". SkyBlock time: " + Events.dateAndTime(System.currentTimeMillis() / 1000) + ".");
 	}
 
 	/** Once, the first time you are in SkyBlock with the mod: one line that says where its settings are. */

@@ -48,7 +48,7 @@ public final class Notes {
 
 	private static String plain(String s) { return s.replaceAll("\u00A7.", ""); }
 
-	private static List<String> tab(Minecraft mc) {
+	static List<String> tab(Minecraft mc) {
 		if (testTab != null) return testTab;
 		List<String> out = new ArrayList<>();
 		if (mc.getConnection() == null) return out;
@@ -166,6 +166,11 @@ public final class Notes {
 			g.text(mc.font, r.text(), x + 5, ry, r.color(), false);
 			if (r.bar() >= 0) { g.fill(x + 9, ry + 9, x + 5 + wide, ry + 10, 0xFF2A2A34); g.fill(x + 9, ry + 9, x + 9 + Math.round((wide - 4) * r.bar()), ry + 10, r.bar() >= 1 ? GOOD : TITLE); }
 		}
+	}
+
+	/** For /sbpqol status: how much the list could read just now. */
+	static String status(Minecraft mc) {
+		return "player list " + tab(mc).size() + " lines, board at the side " + side(mc).size() + " lines, list " + rows.size() + " rows" + (dungeon ? ", in a dungeon" : "");
 	}
 
 	/** For the tests: the rows as text. */
