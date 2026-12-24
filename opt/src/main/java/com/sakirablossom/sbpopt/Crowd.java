@@ -30,7 +30,9 @@ public final class Crowd {
 	private static boolean counts(Entity e, Minecraft mc) {
 		if (e == mc.player) return false;
 		if (testAll) return e instanceof LivingEntity;
-		return e instanceof AbstractClientPlayer p && p.getUUID().version() == 4;
+		// Only a figure that is sure to be a player counts: an id of the players' make and a name a player can have.
+		// Anything else (a shop keeper, a quest giver) is never left out.
+		return e instanceof AbstractClientPlayer p && p.getUUID().version() == 4 && p.getGameProfile().name().matches("[A-Za-z0-9_]{2,16}");
 	}
 
 	/** Twice a second: who are the nearest? */
@@ -49,8 +51,12 @@ public final class Crowd {
 		leftOut = all.size() - most;
 	}
 
-	/** Asked for everything the game is about to draw: true when it is a player beyond the nearest ones. */
+	/** Asked for everything the game is about to draw: true when it is a player beyond the nearest ones, or (when you want that) another player's fishing line. */
 	public static boolean hide(Entity e) {
+		if (e instanceof net.minecraft.world.entity.projectile.FishingHook hook && OptMod.config().hideRods && OptMod.onSkyblock()) {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.player != null && hook.getPlayerOwner() != mc.player;
+		}
 		Set<Integer> keep = near;
 		return keep != null && !keep.contains(e.getId()) && counts(e, Minecraft.getInstance());
 	}

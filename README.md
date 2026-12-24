@@ -6,7 +6,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 
 ## What it does
 
-- Reads what the game already shows you: chat lines like `SKILL LEVEL UP` and `COLLECTION LEVEL UP`, the sidebar, the tab list, and menus **you** open (Skills, Collections, Accessory Bag, Ender Chest, Backpacks).
+- Reads what the game already shows you: chat lines like `SKILL LEVEL UP` and `COLLECTION LEVEL UP`, the sidebar, the tab list, and menus **you** open (Skills, Collections, Pets, Accessory Bag, Ender Chest, Backpacks).
 - Turns that into step IDs and sends **only those step IDs** (plus your Minecraft name/ID and the SkyBlock profile ID) to skyblockprogression.com.
 - Only works on Ironman profiles, and only ever **adds** ticks.
 

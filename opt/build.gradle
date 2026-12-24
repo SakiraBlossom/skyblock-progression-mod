@@ -34,6 +34,17 @@ processResources {
 	}
 }
 
+// The themes are drawn once, in the GUI mod. The settings page here uses the same pictures and the same drawing code.
+def themeCode = tasks.register("themeCode", Copy) {
+	from(rootProject.file("gui/src/main/java/com/sakirablossom/sbpgui")) { include "Skin.java", "SkinButton.java" }
+	into layout.buildDirectory.dir("themes/com/sakirablossom/sbpopt")
+	filter { it.replace("sbpgui", "sbpopt").replace("skyblock-progression-gui", "skyblock-progression-optimizations") }
+}
+sourceSets.main.java.srcDir themeCode.map { layout.buildDirectory.dir("themes").get() }
+processResources {
+	from(rootProject.file("gui/src/main/resources/assets/skyblock-progression-gui/textures")) { into "assets/skyblock-progression-optimizations/textures" }
+}
+
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 }
