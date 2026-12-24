@@ -34,11 +34,12 @@ public final class QolMod implements ClientModInitializer {
 	/** For the tests: as if you were in Hypixel SkyBlock. */
 	public static boolean pretend;
 	private static int tick;
-	private static boolean openSettings;
+	private static boolean settingsAsked;
 
 	public static Config config() { return config; }
 	/** Asked by the GUI mod's settings page: open ours (on the next tick, when its own page has closed). */
-	public static void openSettings() { openSettings = true; }
+	/** Other mods open this page through the "skyblock-progression:settings" entry. No field may have this name: Fabric Loader refuses an entry that names both a field and a method. */
+	public static void openSettings() { settingsAsked = true; }
 	static boolean onHypixel() { return onHypixel || pretend; }
 	static boolean onSkyblock() { return onSkyblock || pretend; }
 
@@ -63,8 +64,8 @@ public final class QolMod implements ClientModInitializer {
 			Spots.tick(mc);
 			Hints.tick(mc);
 			while (Zoom.lockKey.consumeClick()) Zoom.locked = !Zoom.locked && onSkyblock();
-			while (settings.consumeClick()) openSettings = true;
-			if (openSettings && mc.player != null) { openSettings = false; mc.gui.setScreen(new QolScreen()); }
+			while (settings.consumeClick()) settingsAsked = true;
+			if (settingsAsked && mc.player != null) { settingsAsked = false; mc.gui.setScreen(new QolScreen()); }
 		});
 		// chat tidy-up: a line is shown or kept out; what stands above your hotbar is never touched
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !Tidy.hide(message.getString()));
@@ -83,7 +84,7 @@ public final class QolMod implements ClientModInitializer {
 		// /sbpqol opens the settings page; /sbpqol status says what the mod sees; /sbpqol unlock takes every item lock off; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpqol")
-				.executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })
+				.executes(c -> { settingsAsked = true; return Command.SINGLE_SUCCESS; })
 				.then(ClientCommands.literal("status").executes(c -> { status(); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("unlock").executes(c -> { int n = config.locked.size(); config.locked.clear(); config.save(); say(n == 0 ? "No item is locked." : n == 1 ? "The lock is off." : "All " + n + " locks are off."); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("zoom").executes(c -> { config.zoom = !config.zoom; config.save(); say("Zoom is now " + (config.zoom ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))

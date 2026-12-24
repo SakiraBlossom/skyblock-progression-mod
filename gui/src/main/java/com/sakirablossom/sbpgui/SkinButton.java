@@ -30,6 +30,9 @@ public final class SkinButton extends AbstractWidget {
 		setTooltip(Tooltip.create(Component.literal(name)));
 	}
 
+	/** The text on the button right now (nothing for an icon button). */
+	public String text() { return label == null ? "" : label.get(); }
+
 	/** Stays lit while this says yes: the open section of a page, for example. */
 	public SkinButton lit(java.util.function.BooleanSupplier on) { this.on = on; return this; }
 

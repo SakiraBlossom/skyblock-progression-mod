@@ -78,7 +78,7 @@ public final class SettingsScreen extends Screen {
 				try {
 					for (var other : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("skyblock-progression:settings", Runnable.class)) {
 						String name = other.getProvider().getMetadata().getName().replace("Skyblock Progression ", "");
-						cell(() -> name + " settings", () -> { onClose(); other.getEntrypoint().run(); }, "Opens the settings page of the " + other.getProvider().getMetadata().getName() + " mod.");
+						cell(() -> name + " settings", () -> { onClose(); openOther(other); }, "Opens the settings page of the " + other.getProvider().getMetadata().getName() + " mod.");
 					}
 				} catch (RuntimeException e) { /* a mod that offers no page after all: no button */ }
 			}
@@ -119,6 +119,28 @@ public final class SettingsScreen extends Screen {
 
 	/** For the tests: open a section by its name. */
 	public static void testTab(String name) { tab = Tab.valueOf(name); }
+	/** For the tests: the middle of the button with this text on the open page, or an empty list when there is no such button. */
+	public static int[] testButton(net.minecraft.client.gui.screens.Screen screen, String text) {
+		if (screen != null) for (var c : screen.children()) if (c instanceof SkinButton b && text.equals(b.text())) return new int[]{b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2};
+		return new int[0];
+	}
+	/** For the tests: how often a page had to be opened by its command because the mod's own hook failed. */
+	public static int testFallbacks;
+
+	/**
+	 * Opens the settings page of another Skyblock Progression mod. If that mod's hook fails, its own command opens the same page
+	 * (one command for this one click, and it never leaves your game: the mod itself answers it).
+	 */
+	private static void openOther(net.fabricmc.loader.api.entrypoint.EntrypointContainer<Runnable> other) {
+		try { other.getEntrypoint().run(); }
+		catch (RuntimeException | LinkageError e) {
+			String id = other.getProvider().getMetadata().getId();
+			String command = id.equals("skyblock-progression-qol") ? "sbpqol" : id.equals("skyblock-progression-optimizations") ? "sbpopt" : null;
+			GuiMod.LOG.warn("[Skyblock Progression GUI] the settings hook of {} failed{}", id, command == null ? "" : ", using /" + command, e);
+			var me = net.minecraft.client.Minecraft.getInstance().player;
+			if (command != null && me != null) { testFallbacks++; me.connection.sendCommand(command); }
+		}
+	}
 
 	/** The preview shows the health and mana looks of the same rank together. */
 	private Bars.ManaLook manaShown() { return Bars.ManaLook.values()[shown.ordinal()]; }

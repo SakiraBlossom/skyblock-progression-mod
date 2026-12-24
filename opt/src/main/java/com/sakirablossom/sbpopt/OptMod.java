@@ -27,14 +27,15 @@ import java.util.Locale;
 public final class OptMod implements ClientModInitializer {
 	static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-optimizations");
 	private static Config config = new Config();
-	private static boolean onSkyblock, openSettings;
+	private static boolean onSkyblock, settingsAsked;
 	/** For the tests: as if you were in Hypixel SkyBlock. */
 	public static boolean pretend;
 	private static int tick;
 
 	public static Config config() { return config; }
 	/** Asked by the GUI mod's settings page: open ours (on the next tick, when its own page has closed). */
-	public static void openSettings() { openSettings = true; }
+	/** Other mods open this page through the "skyblock-progression:settings" entry. No field may have this name: Fabric Loader refuses an entry that names both a field and a method. */
+	public static void openSettings() { settingsAsked = true; }
 	static boolean onSkyblock() { return onSkyblock || pretend; }
 
 	/** Once, the first time you are in SkyBlock with the mod: one line that says where its settings are. */
@@ -55,13 +56,13 @@ public final class OptMod implements ClientModInitializer {
 			if (++tick % 20 == 0) { look(mc); hello(mc); }
 			if (tick % 10 == 0) Crowd.tick(mc);
 			Sparks.tick();
-			while (settings.consumeClick()) openSettings = true;
-			if (openSettings && mc.player != null) { openSettings = false; mc.gui.setScreen(new OptScreen()); }
+			while (settings.consumeClick()) settingsAsked = true;
+			if (settingsAsked && mc.player != null) { settingsAsked = false; mc.gui.setScreen(new OptScreen()); }
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
-			ClientCommands.literal("sbpopt").executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })));
+			ClientCommands.literal("sbpopt").executes(c -> { settingsAsked = true; return Command.SINGLE_SUCCESS; })));
 	}
 
 	/** Are you in Hypixel SkyBlock? Read from the server address and the title of the board at the side, nothing else. */
