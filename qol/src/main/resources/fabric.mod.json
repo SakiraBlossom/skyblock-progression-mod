@@ -13,7 +13,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": ["com.sakirablossom.sbpqol.QolMod"],
-		"skyblock-progression:settings": ["com.sakirablossom.sbpqol.QolMod::openSettings"]
+		"skyblock-progression:settings": ["com.sakirablossom.sbpqol.QolMod::openSettings"],
+		"modmenu": ["com.sakirablossom.sbpqol.ModMenuHook"]
 	},
 	"mixins": ["skyblock-progression-qol.mixins.json"],
 	"depends": {

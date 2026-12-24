@@ -56,7 +56,7 @@ public final class QolMod implements ClientModInitializer {
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.settings", InputConstants.UNKNOWN.getValue(), keys));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			if (++tick % 20 == 0) { look(mc); ChatSwitch.check(); }
+			if (++tick % 20 == 0) { look(mc); ChatSwitch.check(); hello(mc); }
 			Zoom.tick(mc);
 			Shortcuts.tick(mc);
 			Notes.tick(mc, tick % 10 == 0);
@@ -86,6 +86,15 @@ public final class QolMod implements ClientModInitializer {
 				.executes(c -> { openSettings = true; return Command.SINGLE_SUCCESS; })
 				.then(ClientCommands.literal("zoom").executes(c -> { config.zoom = !config.zoom; config.save(); say("Zoom is now " + (config.zoom ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("chat").executes(c -> { config.chatButtons = !config.chatButtons; config.save(); ChatSwitch.reset(); say("Chat buttons are now " + (config.chatButtons ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))));
+	}
+
+	/** Once, the first time you are in SkyBlock with the mod: one line that says where its settings are. */
+	private static void hello(Minecraft mc) {
+		if (config.greeted || mc.player == null || !onSkyblock()) return;
+		config.greeted = true;
+		config.save();
+		mc.player.sendSystemMessage(Component.literal("\u00A7d[QOL] \u00A7fSkyblock Progression QOL is on. Its settings: ").append(Component.literal("/sbpqol")
+			.setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x6FD8F2).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/sbpqol")))));
 	}
 
 	private static void say(String text) {

@@ -37,13 +37,22 @@ public final class OptMod implements ClientModInitializer {
 	public static void openSettings() { openSettings = true; }
 	static boolean onSkyblock() { return onSkyblock || pretend; }
 
+	/** Once, the first time you are in SkyBlock with the mod: one line that says where its settings are. */
+	private static void hello(Minecraft mc) {
+		if (config.greeted || mc.player == null || !onSkyblock()) return;
+		config.greeted = true;
+		config.save();
+		mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("\u00A7b[Optimizations] \u00A7fSkyblock Progression Optimizations is on. Its settings: ").append(net.minecraft.network.chat.Component.literal("/sbpopt")
+			.setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x6FD8F2).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/sbpopt")))));
+	}
+
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-optimizations", "main"));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-optimizations.settings", InputConstants.UNKNOWN.getValue(), keys));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			if (++tick % 20 == 0) look(mc);
+			if (++tick % 20 == 0) { look(mc); hello(mc); }
 			if (tick % 10 == 0) Crowd.tick(mc);
 			Sparks.tick();
 			while (settings.consumeClick()) openSettings = true;

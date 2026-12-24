@@ -166,7 +166,16 @@ public final class Locks {
 		g.fill(x + 3, y + 4, x + 4, y + 6, edge);                            // the keyhole
 	}
 
+	private static final boolean WITH_GUI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");
+
 	static void register() {
+		// The GUI mod draws its own hotbar: it asks this check and puts the padlock on its slots. Without it, the game's hotbar gets them here.
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("skyblock-progression-qol:locked", (java.util.function.Predicate<ItemStack>) Locks::locked);
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("skyblock-progression-qol", "hotbar_locks"), (g, t) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (WITH_GUI || mc.player == null || !on()) return;
+			for (int i = 0; i < 9; i++) if (locked(mc.player.getInventory().getItem(i))) padlock(g, g.guiWidth() / 2 - 88 + i * 20, g.guiHeight() - 19 + 9, false);
+		});
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("skyblock-progression-qol", "locks"), (g, t) -> {
 			if (Minecraft.getInstance().gui.screen() == null) note(g, g.guiWidth(), g.guiHeight() / 2 + 14);
 		});

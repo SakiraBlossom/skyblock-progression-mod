@@ -15,6 +15,8 @@ public final class Config {
 	/** In a crowd, how many of the nearest players are drawn. 0: everyone. */
 	public int players = 30;
 	/** Other players' fishing lines and bobbers are not drawn. */
+	/** The one line that says where the settings are has been shown. */
+	public boolean greeted = false;
 	public boolean hideRods = false;
 	/** How many new particles a game tick may bring before the far ones are left out. 0: no limit. */
 	public int particles = 150;

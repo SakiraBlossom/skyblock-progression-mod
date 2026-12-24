@@ -13,7 +13,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": ["com.sakirablossom.sbpgui.GuiMod"],
-		"skyblock-progression:dungeon-map": ["com.sakirablossom.sbpgui.Dungeon::toggleBig"]
+		"skyblock-progression:dungeon-map": ["com.sakirablossom.sbpgui.Dungeon::toggleBig"],
+		"modmenu": ["com.sakirablossom.sbpgui.ModMenuHook"]
 	},
 	"mixins": ["skyblock-progression-gui.mixins.json"],
 	"depends": {

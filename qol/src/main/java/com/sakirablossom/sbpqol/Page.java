@@ -24,7 +24,12 @@ abstract class Page extends Screen {
 	protected int left, top, cells, high;
 	private final List<int[]> boxes = new ArrayList<>();
 
+	/** The screen to go back to when this one closes (Mod Menu's list), or none. */
+	net.minecraft.client.gui.screens.Screen back;
+
 	Page(String title) { super(Component.literal(title)); }
+
+	@Override public void onClose() { if (back != null) minecraft.gui.setScreen(back); else super.onClose(); }
 
 	/** The names of the sections, the open one, and what happens when another is picked. */
 	abstract String[] tabs();

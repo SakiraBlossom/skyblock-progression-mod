@@ -95,6 +95,7 @@ public final class HudView {
 				Items.glow(g, st, x + 3, SLOTS_Y + 3);
 				g.item(st, x + 3, SLOTS_Y + 3);
 				g.itemDecorations(mc.font, st, x + 3, SLOTS_Y + 3);
+				if (lockedByQol(st)) padlock(g, x + 3, SLOTS_Y + 12);
 			}
 			g.pose().popMatrix();
 		}
@@ -110,6 +111,30 @@ public final class HudView {
 	}
 
 	private static final float[] grow = new float[9];
+
+	/**
+	 * The item locks of the Skyblock Progression QOL mod, when that mod is there: it shares a check ("is this item locked?") and the
+	 * hotbar shows its small padlock, the same one the QOL mod draws in menus.
+	 */
+	@SuppressWarnings("unchecked")
+	private static boolean lockedByQol(ItemStack st) {
+		try {
+			Object check = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("skyblock-progression-qol:locked");
+			return check instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<ItemStack>) p).test(st);
+		} catch (RuntimeException e) { return false; }
+	}
+
+	private static void padlock(GuiGraphicsExtractor g, int x, int y) {
+		int edge = 0xFF2A1C08, steel = 0xFFE4E0EC, body = 0xFFF2C14E, shade = 0xFFC8922A;
+		g.fill(x + 1, y, x + 6, y + 1, edge);
+		g.fill(x + 1, y + 1, x + 2, y + 3, edge); g.fill(x + 5, y + 1, x + 6, y + 3, edge);
+		g.fill(x + 2, y + 1, x + 5, y + 2, steel);
+		g.fill(x + 2, y + 2, x + 3, y + 3, steel); g.fill(x + 4, y + 2, x + 5, y + 3, steel);
+		g.fill(x, y + 3, x + 7, y + 7, edge);
+		g.fill(x + 1, y + 3, x + 6, y + 6, body);
+		g.fill(x + 1, y + 5, x + 6, y + 6, shade);
+		g.fill(x + 3, y + 4, x + 4, y + 6, edge);
+	}
 
 	/** Small key number in the corner of a hotbar slot. */
 	static void number(GuiGraphicsExtractor g, int i, int x, int y) {

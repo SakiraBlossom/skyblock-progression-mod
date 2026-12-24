@@ -13,7 +13,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": ["com.sakirablossom.sbpopt.OptMod"],
-		"skyblock-progression:settings": ["com.sakirablossom.sbpopt.OptMod::openSettings"]
+		"skyblock-progression:settings": ["com.sakirablossom.sbpopt.OptMod::openSettings"],
+		"modmenu": ["com.sakirablossom.sbpopt.ModMenuHook"]
 	},
 	"mixins": ["skyblock-progression-optimizations.mixins.json"],
 	"depends": {

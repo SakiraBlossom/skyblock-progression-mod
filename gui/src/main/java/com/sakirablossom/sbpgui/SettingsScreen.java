@@ -154,6 +154,9 @@ public final class SettingsScreen extends Screen {
 
 	private void center(GuiGraphicsExtractor g, String t, int x, int y, int color, boolean shadow) { g.text(font, t, x - font.width(t) / 2, y, color, shadow); }
 
-	@Override public void onClose() { GuiMod.config().save(); super.onClose(); }
+	/** The screen to go back to when this one closes (Mod Menu's list), or none. */
+	public net.minecraft.client.gui.screens.Screen back;
+
+	@Override public void onClose() { GuiMod.config().save(); if (back != null) minecraft.gui.setScreen(back); else super.onClose(); }
 	@Override public boolean isPauseScreen() { return false; }
 }

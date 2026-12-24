@@ -60,6 +60,18 @@ jar {
 	}
 }
 
+// Mod Menu's gear button opens our settings page. Only its two small interfaces are needed to compile; the mod itself is not required.
+repositories {
+	maven {
+		name = "Modrinth"
+		url = "https://api.modrinth.com/maven"
+		content { includeGroup "maven.modrinth" }
+	}
+}
+dependencies {
+	compileOnly("maven.modrinth:modmenu:tYTaNv6M") { transitive = false }
+}
+
 // Only for the check with the pack's mods next to ours (-PpackMods=a,b,c): they come from Modrinth's own maven and only join the game test.
 if (project.hasProperty("packMods")) {
 	repositories {
