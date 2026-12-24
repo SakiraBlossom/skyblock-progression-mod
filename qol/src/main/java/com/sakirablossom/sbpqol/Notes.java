@@ -138,6 +138,8 @@ public final class Notes {
 			if (bite) list.add(new Row("!!! Reel in", BAD, -1));
 			else list.add(new Row(String.format(java.util.Locale.ROOT, "Fishing %.1fs", s), s >= 20 ? TITLE : TEXT, -1));
 		}
+		if (Zoom.locked) list.add(new Row("Mouse locked", BAD, -1));
+		if (c.noteAngles) list.add(new Row(String.format(java.util.Locale.ROOT, "Yaw %.1f  Pitch %.1f", net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot()), mc.player.getXRot()), TEXT, -1));
 		if (list.isEmpty()) return;
 		int wide = 0;
 		for (Row r : list) wide = Math.max(wide, mc.font.width(r.text()));

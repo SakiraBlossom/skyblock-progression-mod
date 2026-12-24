@@ -52,6 +52,10 @@ public final class Zoom {
 		return (float) Math.toDegrees(2 * Math.atan(Math.tan(Math.toRadians(fov) / 2) / t));
 	}
 
+	/** The mouse lock: while it is on, moving the mouse does not turn your view (for farming in a straight line). A key of yours switches it. */
+	public static boolean locked;
+	static KeyMapping lockKey;
+
 	/** For the tests. */
 	public static String testState() { return String.format(java.util.Locale.ROOT, "zoom %.2f wanted %.2f", now, wanted); }
 }

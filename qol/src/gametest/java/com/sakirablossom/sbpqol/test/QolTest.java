@@ -7,6 +7,7 @@ import com.sakirablossom.sbpqol.Notes;
 import com.sakirablossom.sbpqol.QolMod;
 import com.sakirablossom.sbpqol.QolScreen;
 import com.sakirablossom.sbpqol.Shortcuts;
+import com.sakirablossom.sbpqol.Spots;
 import com.sakirablossom.sbpqol.SlotLevels;
 import com.sakirablossom.sbpqol.Wiki;
 import com.sakirablossom.sbpqol.Tidy;
@@ -162,6 +163,28 @@ public final class QolTest implements FabricClientGameTest {
 			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); });
 			context.waitTicks(25);
 			if (!context.computeOnClient(mc -> Notes.testRows()).isEmpty()) throw new AssertionError("With nothing to say the list is gone");
+
+			// places from the chat: a pin for "x: .., y: .., z: .." with the name of who wrote it; your own key writes yours
+			context.runOnClient(mc -> {
+				int x = mc.player.getBlockX(), y = mc.player.getBlockY(), z = mc.player.getBlockZ();
+				Spots.chat("Party > [MVP+] Notch: come here x: " + x + ", y: " + (y + 1) + ", z: " + (z + 6));
+				Spots.chat("Co-op > Alex: x: " + (x + 3) + " y: " + (y + 2) + " z: " + (z + 9) + " chest");
+				Spots.chat("Notch: nothing to see x 1 y 2 z 3");
+			});
+			context.waitTicks(10);
+			String pins = context.computeOnClient(mc -> Spots.testSpots());
+			int[] me = context.computeOnClient(mc -> new int[]{mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()});
+			System.out.println("SPOTS " + pins);
+			context.takeScreenshot("q13-places");
+			if (!pins.equals("Notch@" + me[0] + "," + (me[1] + 1) + "," + (me[2] + 6) + " Alex@" + (me[0] + 3) + "," + (me[1] + 2) + "," + (me[2] + 9))) throw new AssertionError("Pins: " + pins);
+			context.runOnClient(mc -> Spots.send(mc)); context.waitTicks(10);
+			String place = context.computeOnClient(mc -> Spots.testSent);
+			if (!place.equals("x: " + me[0] + ", y: " + me[1] + ", z: " + me[2])) throw new AssertionError("Your place went out as: " + place);
+
+			// the mouse lock and the yaw and pitch line
+			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Zoom.locked = true; QolMod.config().noteAngles = true; }); context.waitTicks(15);
+			context.takeScreenshot("q14-mouse-lock");
+			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Zoom.locked = false; QolMod.config().noteAngles = false; });
 
 			// the settings page, section by section
 			for (int i = 0; i < 4; i++) {

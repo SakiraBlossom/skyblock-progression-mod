@@ -22,6 +22,10 @@ public final class Config {
 	public boolean slotLevels = true;
 	/** The wiki key in menus. */
 	public boolean wiki = true;
+	/** Pins for places written in the chat ("x: 1, y: 2, z: 3"), and the key that writes yours. */
+	public boolean spots = true;
+	/** A line with the way you look (yaw and pitch), for farming. */
+	public boolean noteAngles = false;
 	/** Full brightness: dark places are lit as with Night Vision. */
 	public boolean bright = false;
 	/** How many lines the chat keeps (the game's own number is 100), and whether a line that repeats the one before it is folded into it. */

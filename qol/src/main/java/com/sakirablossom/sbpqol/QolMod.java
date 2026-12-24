@@ -48,6 +48,8 @@ public final class QolMod implements ClientModInitializer {
 
 		Wiki.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.wiki", InputConstants.KEY_I, keys));
 		for (int i = 0; i < Shortcuts.KEYS; i++) Shortcuts.keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.command" + (i + 1), InputConstants.UNKNOWN.getValue(), keys));
+		Zoom.lockKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.mouselock", InputConstants.UNKNOWN.getValue(), keys));
+		Spots.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.place", InputConstants.UNKNOWN.getValue(), keys));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.settings", InputConstants.UNKNOWN.getValue(), keys));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -55,13 +57,19 @@ public final class QolMod implements ClientModInitializer {
 			Zoom.tick(mc);
 			Shortcuts.tick(mc);
 			Notes.tick(mc, tick % 10 == 0);
+			Spots.tick(mc);
+			while (Zoom.lockKey.consumeClick()) Zoom.locked = !Zoom.locked && onSkyblock();
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings && mc.player != null) { openSettings = false; mc.gui.setScreen(new QolScreen()); }
 		});
 		// chat tidy-up: a line is shown or kept out; what stands above your hotbar is never touched
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !Tidy.hide(message.getString()));
+		// a place written in the chat ("x: 1, y: 2, z: 3") gets a pin; lines of the game and lines of players both count
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay) Spots.chat(message.getString()); });
+		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> Spots.chat(message.getString()));
 		Notes.register();
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); });
+		Spots.register();
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); Zoom.locked = false; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
 		ClientSendMessageEvents.MODIFY_COMMAND.register(Shortcuts::expand);

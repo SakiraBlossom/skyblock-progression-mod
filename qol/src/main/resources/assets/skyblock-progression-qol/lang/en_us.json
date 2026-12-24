@@ -3,6 +3,8 @@
 	"key.skyblock-progression-qol.zoom": "Zoom (hold, scroll for more)",
 	"key.skyblock-progression-qol.settings": "Open QOL settings",
 	"key.skyblock-progression-qol.wiki": "Wiki link for the item under the mouse (in menus)",
+	"key.skyblock-progression-qol.mouselock": "Mouse lock on/off (your view stays still)",
+	"key.skyblock-progression-qol.place": "Write my place into the chat",
 	"key.skyblock-progression-qol.command1": "Command key 1 (its command: /sbpqol, Shortcuts)",
 	"key.skyblock-progression-qol.command2": "Command key 2",
 	"key.skyblock-progression-qol.command3": "Command key 3",

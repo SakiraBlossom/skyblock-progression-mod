@@ -21,6 +21,7 @@ abstract class MouseMixin {
 
 	@Inject(method = "turnPlayer", at = @At("HEAD"))
 	private void sbpqol$slower(double time, CallbackInfo ci) {
+		if (Zoom.locked) { accumulatedDX = 0; accumulatedDY = 0; return; }
 		float times = Zoom.times(1f);
 		if (times > 1.001f) { accumulatedDX /= times; accumulatedDY /= times; }
 	}
