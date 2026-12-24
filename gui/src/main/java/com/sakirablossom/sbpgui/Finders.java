@@ -1174,6 +1174,24 @@ public final class Finders {
 		}
 	}
 
+	/** /sbpgui finders: which finders are on and what they see right now, on your own screen. Handy when a marker does not show up. */
+	static List<String> status() {
+		Config c = GuiMod.config();
+		String[] names = {"Puzzles", "Plants", "Critters", "Mining", "Eggs", "Secrets", "Mobs", "Doors"};
+		boolean[] set = {c.findPuzzles, c.findPlants || c.findMushrooms, c.findCritters || c.findBugs, c.findMining, c.findEggs, c.secretMarkers, c.mobMarkers, c.doorMarkers};
+		List<String> on = new ArrayList<>(), off = new ArrayList<>();
+		for (int i = 0; i < names.length; i++) (set[i] ? on : off).add(names[i]);
+		int lilac = 0, lumie = 0, veil = 0, hive = 0;
+		for (int kind : PLANTS.values()) if (kind == MarkerArt.LILAC) lilac++; else if (kind == MarkerArt.LUMIE) lumie++; else if (kind == MarkerArt.VEILSHROOM) veil++; else hive++;
+		List<String> out = new ArrayList<>();
+		out.add("\u00A7d[GUI] \u00A7fFinders on: " + (on.isEmpty() ? "none" : String.join(", ", on)) + ". Off: " + (off.isEmpty() ? "none" : String.join(", ", off)) + ". Markers: " + (c.findEverywhere ? "Everywhere" : "In sight") + ". You change them in the settings, tabs Dungeon and Finders.");
+		out.add("\u00A7d[GUI] \u00A7fArea in the player list: " + (island.isEmpty() ? "not read" : island) + (Side.dungeon ? " (a dungeon)" : "") + ". Markers on your screen: " + shown + ".");
+		out.add("\u00A7d[GUI] \u00A7fSeen now: mushrooms " + MUSHROOMS.size() + ", lushlilacs " + lilac + ", sea lumies " + lumie + ", veilshrooms " + veil + ", hives " + hive + ", invisibug sparks " + BUGS.size() + ", critters " + critters + ", eggs " + EGGS.size() + ", ender nodes " + NODES.size() + ", corpses " + CORPSES.size() + ", secrets " + secretMarks + ", mobs " + mobMarks + ", shut doors " + doorMarks + ", keys on the ground " + doorDrops + ".");
+		if (c.findPuzzles) out.add("\u00A7d[GUI] \u00A7fPuzzle helpers: " + (puzzle.isEmpty() ? "blaze none" : puzzle) + ", " + ttt + ", " + beamState + ", " + maze + ", " + iceState + ", " + boulderState + ", weirdos " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " (chest not found)" : " (chest found)")) + ".");
+		return out;
+	}
+	public static String testStatus() { return String.join(" / ", status()).replaceAll("\u00A7.", ""); }
+
 	/** For the tests: a line of chat, as the server would send it. */
 	public static void testChat(String text) { chat(text); }
 	/** For the tests: what is found right now. */

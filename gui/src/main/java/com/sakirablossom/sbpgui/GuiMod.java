@@ -99,6 +99,11 @@ public final class GuiMod implements ClientModInitializer {
 					if (me != null) for (String s : Dungeon.status()) me.sendSystemMessage(Component.literal(s));
 					return Command.SINGLE_SUCCESS;
 				}))
+				.then(ClientCommands.literal("finders").executes(c -> {
+					var me = Minecraft.getInstance().player;
+					if (me != null) for (String s : Finders.status()) me.sendSystemMessage(Component.literal(s));
+					return Command.SINGLE_SUCCESS;
+				}))
 				.then(ClientCommands.literal("off").executes(c -> { config.enabled = false; config.save(); return Command.SINGLE_SUCCESS; }))
 		));
 		LOG.info("[Skyblock Progression GUI] ready");

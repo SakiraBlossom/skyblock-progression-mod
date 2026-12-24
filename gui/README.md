@@ -7,6 +7,7 @@ It only changes what you see. All frames, icons, ornaments and maps are drawn fo
 Press **H** in the game for the settings (change the key in Options > Controls). Hover a button there to
 read what it does.
 `/sbpgui dungeon` says what the mod has read of a dungeon run (handy when something does not show up).
+`/sbpgui finders` says which finders are on and what they see right now.
 
 Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at your own risk.
 

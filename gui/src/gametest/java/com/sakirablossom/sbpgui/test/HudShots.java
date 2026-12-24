@@ -363,6 +363,9 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("FINDERS " + found);
 			context.takeScreenshot("f0-finders");
 			if (!found.startsWith("blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 |")) throw new AssertionError("The finders should see three blazes (strongest first, as they hover low), one glowing mushroom and one invisibug, but: " + found);
+			String finderStatus = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testStatus());
+			System.out.println("FINDER STATUS " + finderStatus);
+			if (!finderStatus.startsWith("[GUI] Finders on: ") || !finderStatus.contains("Puzzles") || !finderStatus.contains(" / [GUI] Seen now: mushrooms 1, ") || !finderStatus.contains(", invisibug sparks 1, ") || !finderStatus.contains(" / [GUI] Puzzle helpers: blaze 3: 12000 then 9000, ")) throw new AssertionError("/sbpgui finders: " + finderStatus);
 			context.waitTicks(40);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("FINDERS " + found);
