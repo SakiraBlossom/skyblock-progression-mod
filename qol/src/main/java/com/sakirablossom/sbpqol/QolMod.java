@@ -1,0 +1,78 @@
+package com.sakirablossom.sbpqol;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.Command;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Locale;
+
+/**
+ * Skyblock Progression QOL: small comforts. A zoom key, and buttons that pick the chat you talk in.
+ * It never plays for you: the zoom only changes the picture, and the chat buttons only put Hypixel's own chat command in front of a
+ * message you send yourself.
+ */
+public final class QolMod implements ClientModInitializer {
+	static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-qol");
+	private static Config config = new Config();
+	private static boolean onHypixel, onSkyblock;
+	/** For the tests: as if you were in Hypixel SkyBlock. */
+	public static boolean pretend;
+	private static int tick;
+
+	public static Config config() { return config; }
+	static boolean onHypixel() { return onHypixel || pretend; }
+	static boolean onSkyblock() { return onSkyblock || pretend; }
+
+	@Override
+	public void onInitializeClient() {
+		config = Config.load();
+		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-qol", "main"));
+		Zoom.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.zoom", InputConstants.KEY_C, keys));
+
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (++tick % 20 == 0) { look(mc); ChatSwitch.check(); }
+			Zoom.tick(mc);
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); });
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
+		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
+
+		// /sbpqol shows what is on; /sbpqol zoom and /sbpqol chat switch a part off or on. Typed by you, answered only on your own screen.
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
+			ClientCommands.literal("sbpqol")
+				.executes(c -> { say("Zoom: " + (config.zoom ? "on" : "off") + " (hold " + Zoom.key.getTranslatedKeyMessage().getString() + ", scroll for more). Chat buttons: " + (config.chatButtons ? "on" : "off") + ". Switch with /sbpqol zoom or /sbpqol chat."); return Command.SINGLE_SUCCESS; })
+				.then(ClientCommands.literal("zoom").executes(c -> { config.zoom = !config.zoom; config.save(); say("Zoom is now " + (config.zoom ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("chat").executes(c -> { config.chatButtons = !config.chatButtons; config.save(); ChatSwitch.reset(); say("Chat buttons are now " + (config.chatButtons ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))));
+	}
+
+	private static void say(String text) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) mc.player.sendSystemMessage(Component.literal("\u00A7d[QOL] \u00A7f" + text));
+	}
+
+	/** Are you on Hypixel, and in SkyBlock? Read from the server address and the title of the board at the side, nothing else. */
+	private static void look(Minecraft mc) {
+		try {
+			var server = mc.getCurrentServer();
+			String ip = server == null ? "" : server.ip.toLowerCase(Locale.ROOT);
+			onHypixel = mc.level != null && (ip.contains("hypixel.net") || ip.contains("hypixel.io"));
+			Objective o = onHypixel ? mc.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR) : null;
+			onSkyblock = o != null && o.getDisplayName().getString().replaceAll("\u00A7.", "").toUpperCase(Locale.ROOT).contains("SKYBLOCK");
+		} catch (RuntimeException e) { onHypixel = onSkyblock = false; }
+	}
+}

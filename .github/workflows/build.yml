@@ -45,6 +45,7 @@ jobs:
           for f in chart/build/libs/skyblock-progression-chart-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
           for f in dubbing/build/libs/great-dubbing-project-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
           for f in secrets/build/libs/skyblock-progression-secrets-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
+          for f in qol/build/libs/skyblock-progression-qol-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
           ls out
       - name: upload the mod (.jar)
         uses: actions/upload-artifact@v7
@@ -75,6 +76,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :chart:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee -a log.txt
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :dubbing:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee -a log.txt
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :secrets:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee -a log.txt
+          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :qol:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 --stacktrace 2>&1 | tee -a log.txt
       - name: save the pictures
         if: always()
         run: |
@@ -82,6 +84,7 @@ jobs:
           find gui -name '*.png' -path '*screenshots*' -exec cp {} shots/ \; || true
           for f in $(find chart -name '*.png' -path '*screenshots*'); do cp "$f" "shots/chart-$(basename "$f")"; done
           for f in $(find secrets -name '*.png' -path '*screenshots*'); do cp "$f" "shots/secrets-$(basename "$f")"; done
+          for f in $(find qol -name '*.png' -path '*screenshots*'); do cp "$f" "shots/qol-$(basename "$f")"; done
           tail -n 400 log.txt > shots/log.txt || true
           cd shots && git init -q . && git checkout -q -b screens && git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures for ${{ github.sha }}"

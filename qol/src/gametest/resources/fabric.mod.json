@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression-qol-test",
+	"version": "1.0.0",
+	"name": "QOL test",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.sakirablossom.sbpqol.test.QolTest"
+		]
+	}
+}

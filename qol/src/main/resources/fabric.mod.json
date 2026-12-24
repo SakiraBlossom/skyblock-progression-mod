@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblock-progression-qol",
+	"version": "${version}",
+	"name": "Skyblock Progression QOL",
+	"description": "Small comforts for Hypixel SkyBlock: a zoom key and buttons to pick the chat you talk in (All, Party, Co-op). It never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
+	"authors": ["SakiraBlossom"],
+	"contact": {
+		"homepage": "https://skyblockprogression.com",
+		"sources": "https://github.com/SakiraBlossom/skyblock-progression-mod"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.sakirablossom.sbpqol.QolMod"]
+	},
+	"mixins": ["skyblock-progression-qol.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": ">=26.2 <26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
