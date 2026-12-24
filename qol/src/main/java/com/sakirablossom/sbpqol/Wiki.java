@@ -49,7 +49,7 @@ public final class Wiki {
 		String url = url(term);
 		testLast = url;
 		Minecraft mc = Minecraft.getInstance();
-		mc.gui.getChat().addClientSystemMessage(Component.literal("\u00A7d[QOL] \u00A7fWiki: ").append(Component.literal(term + " (click to open)")
+		if (mc.player != null) mc.player.sendSystemMessage(Component.literal("\u00A7d[QOL] \u00A7fWiki: ").append(Component.literal(term + " (click to open)")
 			.setStyle(Style.EMPTY.withColor(0x6FD8F2).withUnderlined(true).withClickEvent(new ClickEvent.OpenUrl(URI.create(url))).withHoverEvent(new HoverEvent.ShowText(Component.literal(url))))));
 		return true;
 	}
