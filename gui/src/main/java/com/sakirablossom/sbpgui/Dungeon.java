@@ -84,6 +84,23 @@ public final class Dungeon {
 	private static long reachedAt;
 
 	/**
+	 * One short line with what the run needs next, for people who are new to dungeons. It is put together from what Hypixel has
+	 * already told your team in the chat (a key was picked up, the blood door is open, the Watcher is done) and the score line.
+	 */
+	static String next() {
+		if (time.isEmpty() || bossBegun) return "";
+		if (!bloodOpen) {
+			if (bloodKey) return "Next: open the blood door";
+			if (witherKey) return "Next: open a wither door";
+			return "Next: find the key for the next door";
+		}
+		if (!watcherDone) return "Next: clear the blood room";
+		int sc = score();
+		return sc >= 270 ? "Next: the boss" : "Next: secrets and puzzles, then the boss";
+	}
+	public static String testNext() { return next(); }
+
+	/**
 	 * The first time in a run that the score gets to S (270) and to S+ (300): a ring, and the score line blinks for a moment, so
 	 * you know when the run is good enough to go to the boss. Says which was reached just now ("S", "S+"), or nothing.
 	 */
@@ -280,7 +297,7 @@ public final class Dungeon {
 	static List<Door> shutDoors() { return shutDoors; }
 	static boolean keyFor(boolean blood) { return blood ? bloodKey : witherKey; }
 	/** For the tests: every door shut again and no key. */
-	public static void testDoorsReset() { OPEN_DOORS.clear(); bloodOpen = witherKey = bloodKey = false; shutDoors = List.of(); doorsLooked = 0; stamp = 0; }
+	public static void testDoorsReset() { OPEN_DOORS.clear(); bloodOpen = witherKey = bloodKey = watcherDone = bossBegun = false; shutDoors = List.of(); doorsLooked = 0; stamp = 0; }
 
 	/**
 	 * Once a second: the doors Hypixel's map shows as locked (black for a wither door, red for the blood door). One whose doorway is loaded
@@ -870,7 +887,7 @@ public final class Dungeon {
 		} else if (c.dungeonMap && !BossBars.fighting) {
 			int top = y, under = map(g, mc, right, y, g.guiHeight() - 46 - y, false);
 			// A big map leaves no room under it: then your team and the run stand to the left of it instead.
-			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + (c.dungeonScore ? 2 : 0) + puzzles.size());
+			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + (c.dungeonScore ? 2 : 0) + (c.dungeonTips ? 1 : 0) + puzzles.size());
 			if (under > top && c.dungeonInfo && under + lines > low) { right -= under - top - 7 + 8; y = top + 2; } else y = under;
 		}
 		if (!c.dungeonInfo) return;
@@ -901,6 +918,8 @@ public final class Dungeon {
 			String missing = score < 300 ? scoreMissing() : "";
 			if (!missing.isEmpty()) y = small(g, f, "Missing: " + missing, right, y, 0xFFA89CB6, low);
 		}
+		String next = GuiMod.config().dungeonTips ? next() : "";
+		if (!next.isEmpty()) y = small(g, f, next, right, y, 0xFF8FD8F0, low);
 		for (String[] p : puzzles) {
 			int col = p[1].equals("\u2714") ? 0xFF8FE36A : p[1].equals("\u2716") ? 0xFFFF7A6E : 0xFFFFD86B;
 			y = small(g, f, p[1] + " " + p[0], right, y, col, low);

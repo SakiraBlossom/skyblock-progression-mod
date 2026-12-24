@@ -22,6 +22,8 @@ public final class Config {
 	public boolean dungeonInfo = true, dungeonMap = true;
 	/** A line with the score the run stands at, worked out by Hypixel's rules from what the player list shows. */
 	public boolean dungeonScore = true;
+	/** A line that says what the run needs next ("Next: clear the blood room"), for people who are new to dungeons. */
+	public boolean dungeonTips = true;
 	/** The map on a round plate (true) or as the plain square. */
 	public boolean roundMap = true;
 	/** How big the dungeon map is: 0 small, 1 normal, 2 large, 3 huge. */
