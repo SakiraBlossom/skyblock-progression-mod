@@ -37,10 +37,13 @@ public final class QolScreen extends Screen {
 				cell(() -> "Zoom: " + (c.zoom ? "On" : "Off"), () -> c.zoom = !c.zoom, "Hold the zoom key (" + Zoom.key.getTranslatedKeyMessage().getString() + ", change it in Options > Controls) and the world comes closer. The mouse wheel brings it closer still or lets it go back.");
 				cell(() -> "Zoom starts at: " + (int) c.zoomTimes + "x", () -> { int i = 0; for (int k = 0; k < TIMES.length; k++) if (TIMES[k] <= c.zoomTimes) i = k; c.zoomTimes = TIMES[(i + 1) % TIMES.length]; }, "How much closer things are the moment you press the zoom key.");
 				cell(() -> "Levels on slots: " + (c.slotLevels ? "On" : "Off"), () -> c.slotLevels = !c.slotLevels, "In menus, in SkyBlock: a small number on everything that has a level in its name. A pet shows its level, a minion its tier, a skill or collection its level, a potion and an enchanted book theirs.");
+				cell(() -> "Full brightness: " + (c.bright ? "On" : "Off"), () -> c.bright = !c.bright, "Dark places are lit as if you had drunk a Night Vision potion. Only the light of your picture changes. Hypixel lists brightness changes as allowed.");
 				cell(() -> "Wiki key: " + (c.wiki ? "On" : "Off"), () -> c.wiki = !c.wiki, "In menus, in SkyBlock: point at an item and press " + Wiki.key.getTranslatedKeyMessage().getString() + " (change it in Options > Controls). A link to the item in the SkyBlock wiki appears in your chat. The mod never opens your browser by itself: you click the link.");
 			}
 			case 1 -> {
 				cell(() -> "Chat buttons: " + (c.chatButtons ? "On" : "Off"), () -> { c.chatButtons = !c.chatButtons; ChatSwitch.reset(); }, "All, Party and Co-op over the chat box, on Hypixel. Click one and what you type goes to that chat until you click another. Your message is sent with Hypixel's own /pc or /cc in front; nothing is sent when you only click.");
+				cell(() -> "Chat keeps: " + c.chatLines + " lines", () -> c.chatLines = c.chatLines >= 2000 ? 100 : c.chatLines >= 1000 ? 2000 : c.chatLines >= 500 ? 1000 : 500, "How far back you can scroll in the chat. The game alone keeps 100 lines.");
+				cell(() -> "Repeats: " + (c.chatFold ? "Folded" : "Shown"), () -> c.chatFold = !c.chatFold, "Folded: a line that says exactly what the line before it says is not written again; the one that is there gets a count, like (x3).");
 				for (Tidy.Kind k : Tidy.KINDS.values())
 					cell(() -> k.label() + ": " + (Tidy.hidden(k) ? "Hidden" : "Shown"), () -> Tidy.flip(k), "Chat tidy-up, in SkyBlock. " + k.help());
 			}

@@ -1,5 +1,7 @@
 package com.sakirablossom.sbpqol.test;
 
+import com.sakirablossom.sbpqol.Bright;
+import com.sakirablossom.sbpqol.ChatLong;
 import com.sakirablossom.sbpqol.ChatSwitch;
 import com.sakirablossom.sbpqol.Notes;
 import com.sakirablossom.sbpqol.QolMod;
@@ -122,6 +124,24 @@ public final class QolTest implements FabricClientGameTest {
 			String key = context.computeOnClient(mc -> Shortcuts.testKey);
 			System.out.println("SHORTCUTS typed /fg -> " + typed + ", key -> " + key);
 			if (!typed.equals("warp forge") || !key.equals("pets")) throw new AssertionError("Shortcuts: typed /fg -> " + typed + ", key -> " + key);
+
+			// the chat: a line that repeats the one before it is folded into it, and more than a hundred lines are kept
+			int folded = context.computeOnClient(mc -> ChatLong.testFolded);
+			for (String s : new String[]{"The same line", "The same line", "The same line", "Another line"}) world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal(s), false));
+			context.waitTicks(20);
+			context.takeScreenshot("q7b-chat-folded");
+			if (context.computeOnClient(mc -> ChatLong.testFolded) != folded + 2) throw new AssertionError("Three equal lines in a row are one line with a count: folded " + (context.computeOnClient(mc -> ChatLong.testFolded) - folded));
+			if (context.computeOnClient(mc -> ChatLong.keep()) != 1000) throw new AssertionError("The chat should keep 1000 lines");
+
+			// full brightness: at midnight, off and on
+			world.getServer().runCommand("/time set midnight"); context.waitTicks(40);
+			context.takeScreenshot("q7c-night");
+			int raised = context.computeOnClient(mc -> Bright.testRaised);
+			context.runOnClient(mc -> QolMod.config().bright = true); context.waitTicks(40);
+			context.takeScreenshot("q7d-night-bright");
+			if (context.computeOnClient(mc -> Bright.testRaised) <= raised) throw new AssertionError("Full brightness did not reach the game's light");
+			context.runOnClient(mc -> QolMod.config().bright = false);
+			world.getServer().runCommand("/time set noon"); context.waitTicks(20);
 
 			// the small list at the left edge: commissions from the player list, the slayer quest from the board at the side, the fishing line
 			context.runOnClient(mc -> {

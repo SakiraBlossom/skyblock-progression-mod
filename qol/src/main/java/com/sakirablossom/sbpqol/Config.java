@@ -22,6 +22,11 @@ public final class Config {
 	public boolean slotLevels = true;
 	/** The wiki key in menus. */
 	public boolean wiki = true;
+	/** Full brightness: dark places are lit as with Night Vision. */
+	public boolean bright = false;
+	/** How many lines the chat keeps (the game's own number is 100), and whether a line that repeats the one before it is folded into it. */
+	public int chatLines = 1000;
+	public boolean chatFold = true;
 	/** The small list at the left edge: commissions, the slayer quest, the fishing line. */
 	public boolean noteCommissions = true, noteSlayer = true, noteFishing = true;
 	/** Where the list sits: 0 the free side (right with the GUI mod, top left without), 1 top left, 2 right. */
