@@ -14,7 +14,9 @@ MC = (sys.argv[2] if len(sys.argv) > 2 else "26.2") if LIST else (sys.argv[3] if
 LOADER = sys.argv[4] if len(sys.argv) > 4 else "0.20.1"
 AGENT = "SakiraBlossom/skyblock-progression-mod (modpack builder)"
 # What the pack asks Modrinth for. Fabric API is needed by our mods; the rest make the game faster or are small comforts.
-WANT = ["fabric-api", "sodium", "lithium", "ferrite-core", "immediatelyfast", "entityculling", "ebe", "moreculling", "modelfix",
+# More Culling is not on the list: its newest version (1.8.2) crashes with the newest Sodium (0.9.4) on 26.2 as soon as an item frame
+# is drawn (found by the pack check in CI, 24 Dec 2026). Try it again when either of them has a new version.
+WANT = ["fabric-api", "sodium", "lithium", "ferrite-core", "immediatelyfast", "entityculling", "ebe", "modelfix",
         "sodium-extra", "reeses-sodium-options", "modmenu"]
 # Our own mods that go into the pack (the dubbing test mod stays out until it has voices).
 OURS = ["skyblock-progression-gui-", "skyblock-progression-chart-", "skyblock-progression-secrets-", "skyblock-progression-qol-",

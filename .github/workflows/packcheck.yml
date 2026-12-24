@@ -23,12 +23,23 @@ jobs:
           python3 tools/make-pack.py --list 26.2 > packmods.txt
           cat packmods.txt
           echo "MODS=$(paste -sd, packmods.txt)" >> "$GITHUB_ENV"
-      - name: play with the pack's mods
+      - name: build our mods
+        run: ./gradlew build -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -q
+      - name: play with the pack's mods and our other mods
         run: |
           set -o pipefail
+          jar() { ls "$1"/build/libs/*.jar | grep -v sources | head -1; }
+          ROOT=$(ls build/libs/skyblock-progression-*.jar | grep -v sources | head -1)
           for m in gui qol opt chart secrets; do
-            echo "=== $m with the pack's mods" | tee -a log.txt
-            xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :$m:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -PpackMods="$MODS" --stacktrace 2>&1 | tee -a log.txt
+            # every other mod of ours joins as its finished jar. The GUI mod's own test plays without the Secrets add-on (it has its own test with it).
+            OTHERS="$PWD/$ROOT"
+            for o in gui qol opt chart secrets; do
+              [ "$o" = "$m" ] && continue
+              [ "$m" = "gui" ] && [ "$o" = "secrets" ] && continue
+              OTHERS="$OTHERS,$PWD/$(jar $o)"
+            done
+            echo "=== $m with the pack's mods and $OTHERS" | tee -a log.txt
+            xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :$m:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -PpackMods="$MODS" -PpackJars="$OTHERS" --stacktrace 2>&1 | tee -a log.txt
           done
       - name: save the pictures
         if: always()
