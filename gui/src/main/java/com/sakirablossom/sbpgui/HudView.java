@@ -168,7 +168,7 @@ public final class HudView {
 	}
 
 	private static void drawBars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
-		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)), 62))) bars(g, mc, mouseX, mouseY);
+		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)) - (vat() ? Bars.VAT_MORE : 0), 62))) bars(g, mc, mouseX, mouseY);
 	}
 
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
@@ -184,6 +184,14 @@ public final class HudView {
 			if (s.knowsMana() && (c.numbers || in(x, y + 21, 184, 27, mouseX, mouseY))) outlined(g, mc, mp, x - 2 - mc.font.width(mp), y + 28);
 			return;
 		}
+		if (vat()) {
+			// the mana vat hangs at the end of the health bar; its number stands under the bar, next to the glass
+			int x = g.guiWidth() - Bars.width(seg) - Bars.VAT_MORE - 9, y = 8, vx = Bars.vatX(x, seg), vy = Bars.vatY(y);
+			Bars.withVat(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
+			if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
+			if (s.knowsMana() && (c.numbers || in(vx, vy, ManaVat.W, ManaVat.H, mouseX, mouseY))) outlined(g, mc, mp, vx + 1 - mc.font.width(mp), y + 27);
+			return;
+		}
 		int x = g.guiWidth() - Bars.width(seg) - 11, y = 6, small = Bars.small(seg), mx = x + 10 * (seg - small), my = y + 24;
 		Bars.both(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
 		if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
@@ -195,9 +203,12 @@ public final class HudView {
 		return s instanceof BagScreen || s instanceof MenuScreen m && m.showsBag();
 	}
 
+	/** The mana vat takes the place of the mana bar: only with framed bars. */
+	static boolean vat() { Config c = GuiMod.config(); return c.manaVat && !c.style.hearts(); }
+
 	/** With the bag open there is less room next to it. */
 	private static int segments(GuiGraphicsExtractor g) {
-		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bagOpen() ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 19);
+		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bagOpen() ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 19 - (vat() ? Bars.VAT_MORE : 0));
 	}
 
 	private static boolean in(int x, int y, int w, int h, int mouseX, int mouseY) { return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h; }

@@ -121,6 +121,17 @@ public final class Bars {
 		Skin.now().joint(g, cx, cy, true);
 	}
 	static int small(int seg) { return Math.round(seg * .75f); }
+
+	/** How far the holder of the mana vat reaches over the end of the health bar, and how much wider the two are together than the bar alone. */
+	static final int VAT_OVER = 8, VAT_MORE = ManaVat.W - VAT_OVER;
+	/** Where the vat's picture starts when the health bar is drawn at x, y. Its glass is level with the round window of the bar. */
+	static int vatX(int x, int seg) { return x + width(seg) - VAT_OVER; }
+	static int vatY(int y) { return y + 13 - ManaVat.CY; }
+	/** The health bar with the mana vat at its end, in place of a mana bar: its holder clasps the round window of the bar. */
+	static void withVat(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
+		health(g, x, y, seg, look, part, fadeStart, 0);
+		ManaVat.draw(g, vatX(x, seg), vatY(y), mana, manaPart);
+	}
 	/** left: how much of this heart and the ones after it is still there. The heartbeat runs through the row like a wave. */
 	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, int beat) {
 		if (left <= .02f) return;
