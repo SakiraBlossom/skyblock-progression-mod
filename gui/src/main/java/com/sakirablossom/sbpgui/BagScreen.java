@@ -27,6 +27,7 @@ public final class BagScreen extends SbScreen<InventoryMenu> {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+		blurBehind(g);
 		drawBag(g);
 		drawMoney(g, BAG_Y + BAG_H + 6);
 		drawGear(g, false, mx, my);

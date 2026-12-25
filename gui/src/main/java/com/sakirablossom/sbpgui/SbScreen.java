@@ -106,6 +106,11 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		super.slotClicked(s, id, button, input);
 	}
 
+	/** The world behind the open inventory or menu is blurred a little, the way the game blurs it behind the pause menu, so menu and world are easy to tell apart. */
+	protected void blurBehind(GuiGraphicsExtractor g) {
+		if (GuiMod.config().menuBlur && minecraft != null && minecraft.level != null) extractBlurredBackground(g);
+	}
+
 	@Override protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) { }
 
 	@Override

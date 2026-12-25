@@ -212,6 +212,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+		blurBehind(g);
 		place();
 		Skin k = Skin.now();
 		if (showsBag()) { drawBag(g); drawQuick(g); }

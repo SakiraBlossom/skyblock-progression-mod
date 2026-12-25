@@ -34,6 +34,7 @@ public final class SettingsScreen extends Screen {
 			case LOOK -> {
 				cell(() -> "New look: " + (c.enabled ? "On" : "Off"), () -> c.enabled = !c.enabled, "Off brings the normal Minecraft look back. Key H opens this page again.");
 				cell(() -> "Themes...", () -> minecraft.gui.setScreen(new ThemeScreen(this)), null);
+				cell(() -> "Blur behind menus: " + (c.menuBlur ? "On" : "Off"), () -> c.menuBlur = !c.menuBlur, "With an inventory or a menu open, the world behind it is blurred a little, like behind the pause menu. How strong the blur is you set in Options > Accessibility Settings > Menu Background Blurriness.");
 				cell(() -> "Character: " + (c.character ? "Shown" : "Hidden"), () -> c.character = !c.character, "Shows your character next to your armor in the inventory.");
 				cell(() -> "Sidebar: " + (c.sidebar ? "Shown" : "Hidden"), () -> c.sidebar = !c.sidebar, "Hypixel's own list at the right edge. It also shows the date, slayer quests, events and dungeon info.");
 				cell(() -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
@@ -186,6 +187,7 @@ public final class SettingsScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		Config c = GuiMod.config();
+		if (c.menuBlur && minecraft != null && minecraft.level != null) extractBlurredBackground(g);
 		Skin k = Skin.now();
 		k.panel(g, left, top, W, H - 14);
 		k.plate(g, width / 2 - 60, top - 5, 120);
