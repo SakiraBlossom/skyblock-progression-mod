@@ -123,6 +123,71 @@ public final class Finders {
 		}
 	}
 
+	// ---------- the Bouncy Beach Ball of the Year of the Seal: where it flies and where it comes down ----------
+	/**
+	 * How the ball flies, measured on a recording of a real game (tools/ball/fit.py; twelve whole bounces): every tick it loses BALL_FALL of its
+	 * speed upward, without any drag, and keeps BALL_SIDE of its speed sideways. The ball is an unseen small slime with an unseen stand right
+	 * under it that wears the ball as a head. BALL_HEAD: how high over your feet the ball is when it bounces off your head.
+	 */
+	private static final double BALL_FALL = .072, BALL_SIDE = .93, BALL_HEAD = 1.9, BALL_REACH = .75;
+	private static final ArrayDeque<Vec3> BALL_TRACK = new ArrayDeque<>();
+	private static int ballId = -1;
+	/** For the tests and the status line: how many points the last path had (0: no ball in flight). */
+	public static int ballPoints = 0;
+	private static void ball(Minecraft mc, boolean onTop) {
+		ballPoints = 0;
+		Entity ball = null;
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (!e.isInvisible() || e.distanceToSqr(mc.player) > 32 * 32 || e.getBoundingBox().getXsize() > .7 || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("slime")) continue;
+			boolean head = false;
+			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, AABB.ofSize(e.position(), 1, 5, 1)))
+				if (a.isInvisible() && a.getItemBySlot(EquipmentSlot.HEAD).is(Items.PLAYER_HEAD) && Math.abs(a.getX() - e.getX()) + Math.abs(a.getZ() - e.getZ()) < .4 && e.getY() - a.getY() > .9 && e.getY() - a.getY() < 2.1) head = true;
+			if (head && (ball == null || e.distanceToSqr(mc.player) < ball.distanceToSqr(mc.player))) ball = e;
+		}
+		if (ball == null) { BALL_TRACK.clear(); ballId = -1; return; }
+		Vec3 here = ball.position();
+		if (ball.getId() != ballId) { BALL_TRACK.clear(); ballId = ball.getId(); }
+		Vec3 last = BALL_TRACK.peekLast();
+		if (last != null && BALL_TRACK.size() >= 2) {                      // it was falling and now rises: it bounced, what came before says nothing about the new flight
+			Vec3 before = null;
+			for (Vec3 p : BALL_TRACK) { if (p == last) break; before = p; }
+			if (before != null && last.y < before.y - .05 && here.y > last.y + .05) BALL_TRACK.clear();
+		}
+		BALL_TRACK.addLast(here);
+		while (BALL_TRACK.size() > 5) BALL_TRACK.removeFirst();
+		double floor = mc.player.getY(), catchAt = floor + BALL_HEAD;
+		if (BALL_TRACK.size() < 4 || here.y < catchAt + .5) return;
+		Vec3 first = BALL_TRACK.peekFirst();
+		int span = BALL_TRACK.size() - 1;
+		// the speed now, from the last few places: sideways it has already lost a little since the middle of that stretch, upward it has lost BALL_FALL per tick
+		double vx = (here.x - first.x) / span * Math.pow(BALL_SIDE, span / 2.0), vz = (here.z - first.z) / span * Math.pow(BALL_SIDE, span / 2.0), vy = (here.y - first.y) / span - BALL_FALL * span / 2.0;
+		Vec3 at = here, drawn = here;
+		for (int i = 1; i <= 120; i++) {
+			vy -= BALL_FALL;
+			at = at.add(vx, vy, vz);
+			vx *= BALL_SIDE; vz *= BALL_SIDE;
+			boolean down = vy < 0 && at.y <= catchAt;
+			if (i % 2 == 0 || down) {
+				GizmoProperties g = Gizmos.line(drawn, at, 0xFFFFFFFF, 3f);
+				if (onTop) g.setAlwaysOnTop();
+				drawn = at; ballPoints++;
+			}
+			if (down) break;
+		}
+		// the ring on the ground where it comes down: green when you stand under it, orange when you still have to walk
+		double away = Math.hypot(at.x - mc.player.getX(), at.z - mc.player.getZ());
+		int color = away <= BALL_REACH ? 0xFF57E05A : 0xFFFFB02E;
+		Vec3 rim = null;
+		for (int i = 0; i <= 16; i++) {
+			double turn = Math.PI * 2 * i / 16;
+			Vec3 p = new Vec3(at.x + Math.cos(turn) * BALL_REACH, floor + .06, at.z + Math.sin(turn) * BALL_REACH);
+			if (rim != null) { GizmoProperties g = Gizmos.line(rim, p, color, 4f); if (onTop) g.setAlwaysOnTop(); }
+			rim = p;
+		}
+		GizmoProperties drop = Gizmos.line(new Vec3(at.x, catchAt, at.z), new Vec3(at.x, floor + .06, at.z), color, 2f);
+		if (onTop) drop.setAlwaysOnTop();
+	}
+
 	// ---------- the game's own item as a marker's picture ----------
 
 	/** The names Hypixel gives the items of three kinds; a stack with that name, seen in your inventory, a menu or on the ground, becomes the kind's picture. */
@@ -1031,6 +1096,7 @@ public final class Finders {
 
 		if (c.findCritters) critters(mc, out); else critters = 0;
 		if (c.findMyths) myths(mc, out); else myths = 0;
+		if (c.findBall) ball(mc, c.findEverywhere); else { BALL_TRACK.clear(); ballPoints = 0; }
 
 		if (c.findMining) {
 			NODES.entrySet().removeIf(e -> now - e.getValue() > 5000 || mc.level.getBlockState(e.getKey()).isAir());

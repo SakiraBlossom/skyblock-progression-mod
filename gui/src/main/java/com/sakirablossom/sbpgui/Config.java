@@ -43,6 +43,8 @@ public final class Config {
 	public boolean findCritters = false;
 	/** Markers on the creatures of the Mythological Ritual (Cretan Bull, Minotaur, Minos Inquisitor ...). */
 	public boolean findMyths = false;
+	/** The Bouncy Beach Ball (Year of the Seal): a line for where it flies and a ring where it comes down. */
+	public boolean findBall = false;
 	/** Dungeon: a marker on screen for every secret of the room you are in, when an add-on knows them. */
 	public boolean secretMarkers = true;
 	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
