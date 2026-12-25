@@ -47,7 +47,21 @@ def final():
     stud(v,-15.4,0); stud(v,15.4,0)
     v.metal(v.box(-3,15,3,16),spec=[(-2,15)]); v.metal(v.box(-1,17,1,18)|v.box(0,19,0,20))
     return v.save('vat-final.json')
+def final2():
+    """The same shapes as final(), pixel for pixel, with light and color worked over by the help sheets: every part lit as what it is."""
+    v=Vat(41,62,20,34); v.look=2; v.relight_rim()
+    v.band(v.box(-4,-17,4,-15)|v.box(-5,-15,5,-14),-5,5)                       # collar
+    v.gem(-1,-17,["HGg","Ggg"])
+    v.band(v.box(-1,-23+3.4-1,1,-23+3.4+2),-1,1); v.torus(0,-23,1.5,3.4)         # neck and ring
+    v.ball(-15.4,0,1.45); v.ball(15.4,0,1.45)                                   # studs
+    v.band(v.box(-3,15,3,16),-3,3)                                              # the small collar under the rim
+    m=v.box(-1,17,1,18)|v.box(0,19,0,20); v.outline(m)                          # the drop: a cone, light on its left, dark on its right, darkest at the tip
+    for y in range(v.h):
+        for x in range(v.w):
+            if m[y,x]: v.k[y,x]='L' if v.dx[y,x]<0 else 'D' if v.dx[y,x]>0 else ('M' if v.dy[y,x]<19 else 'D' if v.dy[y,x]<20 else 'd')
+    v.selout()
+    return v.save('vat-final2.json')
 if __name__=='__main__':
-    for f in (pendant,cradle,plain,final):
+    for f in (pendant,cradle,plain,final,final2):
         V=f(); print(f.__name__,V['w'],V['h'],V['cx'],V['cy'])
         if len(sys.argv)>1: print('\n'.join(V['rows']))

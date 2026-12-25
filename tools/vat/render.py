@@ -8,7 +8,8 @@ MET=json.load(open('metals.json'))
 def theme(name):
     m=dict(MET)[name]; h=lambda c: tuple(int(c[i:i+2],16) for i in (0,2,4))
     O,K,k,mm,M,Wc=[h(c) for c in m[:6]]
-    p=dict(PAL); p.update({'#':O,'s':O,'D':k,'M':mm,'L':M,'W':Wc,'d':K}); return p
+    mixc=lambda a,b,t: tuple(int(a[i]*(1-t)+b[i]*t) for i in range(3))
+    p=dict(PAL); p.update({'#':O,'s':O,'D':k,'M':mm,'L':M,'W':Wc,'d':K,'B':mixc(k,(16,150,254),.42),'o':mixc(O,K,.65),'n':(10,16,36)}); return p
 GLASS=(22,28,48)
 TEAL=(2,115,133); TEAL2=(28,128,132); DEEP=(11,52,151); ROYAL=(10,70,232); BRIGHT=(16,150,254); SURF=(23,149,209); SHINE=(197,231,238)
 def tint(c,hue):
@@ -39,6 +40,32 @@ def liquid(x,y,surface,t,hue=None):
         rr=((x-xx)**2+(y-yy)**2)**.5
         if abs(rr-br)<0.55 and c==TEAL and y>surface+1: c=TEAL2
     return tint(c,hue)
+LOOK=V.get('look',1); MIDW=(6,84,142); LIGHTW=(34,158,150)
+def liquid2(x,y,surface,t,hue=None):
+    """the water lit from the upper left (potion sheets): a glow under the line on the lit side, the shadow as a clean crescent on the far side with a deeper core,
+    and on the very edge there the bright backlight; one clean step between the tones instead of a checkerboard"""
+    dx=x-CXF; dy=y-CYF; dist=(dx*dx+dy*dy)**.5 or 1; edge=RIN-dist
+    if y==surface: return tint(SHINE if round(dx) in (-9,-8) else SURF,hue)
+    low=max(0.0,(dx*.75+dy*.65)/dist); lit=max(0.0,(-dx*.75-dy*.65)/dist); band=.4+5.0*low
+    if edge>band+1.2:
+        c=TEAL
+        if y==surface+1 and dx<-1: c=LIGHTW
+        if lit>.3 and edge<1.7: c=LIGHTW
+    elif edge>band: c=MIDW
+    else:
+        c=DEEP
+        if low>.6 and edge<band-1.7: c=ROYAL
+        if low>.7 and edge<1.15: c=BRIGHT
+    for i,(bx,br) in enumerate(((-6,2.0),(1,1.5),(-10,1.5))):
+        yy=BOT-2-((t*0.2+i*9)%22); xx=CXF+bx; rr=((x-xx)**2+(y-yy)**2)**.5
+        if abs(rr-br)<0.55 and c in (TEAL,LIGHTW) and y>surface+1: c=TEAL2
+    return tint(c,hue)
+def glass2(x,y):
+    dx=x-CXF; dy=y-CYF; d=math.hypot(dx,dy) or 1; lit=(-dx-dy)/d/1.414
+    if d>RIN-1.4 and -lit>.62: return (40,54,92)            # far edge: light comes back through the glass
+    if RIN-2.4<d<=RIN-1.2 and lit>.72: return (58,78,122)   # a thin reflection just inside the edge on the lit side
+    if math.hypot(dx+4.5,dy+4.5)>13.6: return (27,35,62)   # a little lighter toward the far side, in a soft crescent
+    return GLASS
 def draw(part,t=0,hue=None,scale=1,pal=None):
     pal=pal or PAL
     im=Image.new('RGBA',(W,H),(0,0,0,0)); px=im.load()
@@ -48,12 +75,15 @@ def draw(part,t=0,hue=None,scale=1,pal=None):
             k=rows[y][x]
             if k!='.': px[x,y]=pal[k]+(255,)
             elif inside(x,y):
-                px[x,y]=(liquid(x,y,surface,t,hue) if filled and y>=surface else GLASS)+(255,)
+                px[x,y]=((liquid2 if LOOK==2 else liquid)(x,y,surface,t,hue) if filled and y>=surface else (glass2(x,y) if LOOK==2 else GLASS))+(255,)
     # the shine on the glass, as in the design: a square of four and a dot
     sx,sy=V.get('shine',(6,-8))
     for (dx,dy) in ((sx,sy),(sx+1,sy),(sx,sy+1),(sx+1,sy+1)):
         if 0<=CX+dx<W: px[CX+dx,CY+dy]=(243,250,253,255)
-    if V.get('glow'):
+    if V.get('glow') and LOOK!=2:
+        pass
+    if LOOK==2 and CY+sy+3<surface: px[CX+sx+3,CY+sy+3]=(150,170,205,255)
+    if V.get('glow') and LOOK!=2:
         # glass help sheets: a second, small light under the big one, and a pale edge on the far side where light comes back through the glass
         if px[CX+sx+3,CY+sy+3][:3]==GLASS: px[CX+sx+3,CY+sy+3]=(150,170,205,255)
         for y in range(H):

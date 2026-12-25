@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * kit (tools: the vat folder's kit.py and designs.py) by the rules of pixel art help sheets for gold and glass: one light from the upper left,
  * on a ring the light sits on the outer edge toward the light and on the inner edge on the far side, with the dark right next to it.
  * The vat is an odd number of pixels wide (its tip below is one pixel), the bar's round window an even number, so it hangs half a pixel beside the exact middle.
- * The water inside is made here, in the colors and the shading of the first design, so it can stand at any height.
+ * Light and color of every part were then worked over by the same sheets and by potion sheets (shapes unchanged): the studs are lit as balls, collar and neck as
+ * gold tubes, the drop as a cone; the far edges catch a cool light that comes back from the water; the dark line is softer along lit metal.
+ * The water inside is made here, in the colors of the first design, so it can stand at any height.
  */
 public final class ManaVat {
 	public static final int W = 35, H = 49;
@@ -18,62 +20,63 @@ public final class ManaVat {
 	private static final float INSIDE = 12.6f;
 	private static final int TOP = CY - 12, BOTTOM = CY + 12;
 
-	/** The holder and the rim of the glass. # line, D M L W metal from dark to white, d its darkest tone, g G h H the gem. */
+	/** The holder and the rim of the glass. # line, o the softer line along lit metal, n the line between rim and glass (it has the color of the glass),
+	 * D M L W metal from dark to white, d its darkest tone, B the cool light that comes back from the water on the far edges, g G h H the gem. */
 	private static final String[] ROWS = {
-		"................###................",
-		"...............#LLM#...............",
-		"..............#WDDDM#..............",
-		".............#LD###LM#.............",
-		".............#LD#.#LD#.............",
-		".............#MD###Ld#.............",
-		"..............#MLLLd#..............",
-		"...............#MDd#...............",
+		"................ooo................",
+		"...............oWLL#...............",
+		"..............oWWLLM#..............",
+		".............oWW###DD#.............",
+		".............oLL#.#DD#.............",
+		".............oLL###BD#.............",
+		"..............#MDDBB#..............",
+		"...............#DDD#...............",
 		"...............#####...............",
-		".............###MDd###.............",
-		"............#LW#####LM#............",
-		"............#LM#gGh#MD#............",
-		"...........#LMMM###MMMM#...........",
-		".........###MDDDDDDDDDd###.........",
-		"........#WWD###########DMM#........",
-		".......#WDD###.......###MMM#.......",
-		"......#WDD#.............#MMM#......",
-		".....#WD##...............##MM#.....",
-		"....#WD##.................##MM#....",
-		"...#WDD#...................#MMM#...",
-		"...#WD#.....................#MM#...",
-		"..#WD#.......................#MD#..",
-		"..#WD#.......................#LD#..",
-		"..#LD#.......................#LD#..",
-		".#LD#.........................#LD#.",
-		".##D#.........................#L##.",
-		"#LM##.........................##LM#",
-		"#WMM#.........................#MWD#",
-		"#Md##.........................##Md#",
-		".##D#.........................#L##.",
-		".#LD#.........................#LD#.",
-		"..#LD#.......................#LD#..",
-		"..#LD#.......................#Ld#..",
-		"..#LD#.......................#Ld#..",
-		"...#MM#.....................#Wd#...",
-		"...#MMM#...................#WWd#...",
-		"....#MM##.................##Wd#....",
-		".....#MM##...............##Wd#.....",
-		"......#MMM#.............#WWd#......",
-		".......#MMM###.......###WWd#.......",
-		"........#MMMLL#######LLLdd#........",
-		".........##DDD#######Ddd##.........",
-		"...........###LWLLLLM###...........",
-		".............#MD###Dd#.............",
-		"..............##LLM##..............",
-		"...............#MMd#...............",
-		"................#M#................",
-		"................#M#................",
+		".............oo#DDB###.............",
+		"............oWW#####MM#............",
+		"............oLW#Ggg#DD#............",
+		"...........oLLWW###DDDM#...........",
+		".........oo#DMLLMDDdddB###.........",
+		"........oLLd###########DMM#........",
+		".......oWddnnn.......nnnMMM#.......",
+		"......oWddn.............nMMM#......",
+		".....oWdnn...............nnMM#.....",
+		"....oWdnn.................nnMM#....",
+		"...oLddn...................nMMD#...",
+		"...oLdn.....................nMD#...",
+		"..oLdn.......................nMD#..",
+		"..oLdn.......................nLD#..",
+		"..oLdn.......................nLD#..",
+		".oLdn.........................nLD#.",
+		".##dn.........................nL##.",
+		"oWL#n.........................n#WL#",
+		"oLMB#.........................oLLM#",
+		"#MD#n.........................n#MD#",
+		".##Dn.........................nL##.",
+		".oLDn.........................nLd#.",
+		"..oLDn.......................nLd#..",
+		"..oLDn.......................nLB#..",
+		"..#MDn.......................nLB#..",
+		"...#MMn.....................nLB#...",
+		"...#MMMn...................nWLB#...",
+		"....#MMnn.................nnWB#....",
+		".....#MMnn...............nnWB#.....",
+		"......#MMMn.............nWWB#......",
+		".......#MMMnnn.......nnnLLB#.......",
+		"........#DDMLLnnnnnnnLLLBB#........",
+		".........##DDD#######dBB##.........",
+		"...........###LWWLMMM###...........",
+		".............#DM###dB#.............",
+		"..............##LMD##..............",
+		"...............oLMD#...............",
+		"................#D#................",
+		"................#d#................",
 		".................#.................",
 	};
-	private static final String KEYS = "#sDMLWdgGhH";
+	private static final String KEYS = "#sDMLWdBongGhH";
 	/** The design's own colors: silver. In the game the holder takes the metal of your theme instead, so it matches the frame of the bar it hangs from. */
-	private static final int[] COLORS = {0xFF01040C, 0xFF222038, 0xFF484F5C, 0xFF75777D, 0xFF91B1AE, 0xFFEFF7F8, 0xFF43516A, 0xFF1A5786, 0xFF4184BE, 0xFF3393C0, 0xFFCDE9F0};
-	private static final int GEM_FROM = 7;
+	private static final int[] COLORS = {0xFF01040C, 0xFF222038, 0xFF484F5C, 0xFF75777D, 0xFF91B1AE, 0xFFEFF7F8, 0xFF43516A, 0xFF336FA0, 0xFF16182A, 0xFF0A1024, 0xFF1A5786, 0xFF4184BE, 0xFF3393C0, 0xFFCDE9F0};
+	private static final int GEM_FROM = 10, BACK = 7;
 	/** For every theme (in the order of Skin) the colors of its bar frame: line, the two dark tones of the metal, then mid, light and shine. From the same list the frames are painted with. */
 	private static final int[][] METAL = {
 		{0x261418, 0x553230, 0x895A3C, 0xCB9152, 0xEEB56E, 0xFDE7B6},   // wood,
@@ -91,24 +94,26 @@ public final class ManaVat {
 		{0x1E0616, 0x5A3828, 0x91652F, 0xD8A040, 0xFAC25C, 0xFFEBB1},   // dragon,
 		{0x302426, 0x62432B, 0xA07934, 0xF0C04A, 0xFFDE63, 0xFFF3B3},   // superior
 	};
-	/** The holder's colors in the metal of a theme: # line, s shadow (the line, see-through), D, M, L, W, d. */
+	/** The holder's colors in the metal of a theme: # line, s shadow (the line, see-through), D, M, L, W, d, then B (set anew for every vat from the water's color), o and n. */
 	private static final int[][] HOLDER = new int[METAL.length][];
 	private static int[] holder(Skin skin) {
 		int at = Math.min(skin.ordinal(), METAL.length - 1);
 		int[] h = HOLDER[at];
 		if (h != null) return h;
 		int[] m = METAL[at];
-		return HOLDER[at] = new int[]{0xFF000000 | m[0], 0x99000000 | m[0], 0xFF000000 | m[2], 0xFF000000 | m[3], 0xFF000000 | m[4], 0xFF000000 | m[5], 0xFF000000 | m[1]};
+		return HOLDER[at] = new int[]{0xFF000000 | m[0], 0x99000000 | m[0], 0xFF000000 | m[2], 0xFF000000 | m[3], 0xFF000000 | m[4], 0xFF000000 | m[5], 0xFF000000 | m[1], 0xFF000000 | m[2], mix(0xFF000000 | m[0], 0xFF000000 | m[1], .65f), 0xFF0A1024};
 	}
 
-	/** The water: sea green, lighter sea green (air rising), deep blue, royal blue, bright blue, the line on top, the shine on that line. */
-	private static final int[] WATER = {0xFF027385, 0xFF1C8084, 0xFF0B3497, 0xFF0A46E8, 0xFF1096FE, 0xFF1795D1, 0xFFC5E7EE};
-	private static final int GREEN = 0, AIR = 1, DEEP = 2, ROYAL = 3, BRIGHT = 4, LINE = 5, SHINE = 6;
+	/** The water: sea green, lighter sea green (air rising), deep blue, royal blue, bright blue, the line on top, the shine on that line, the step between green and deep blue, the lit green. */
+	private static final int[] WATER = {0xFF027385, 0xFF1C8084, 0xFF0B3497, 0xFF0A46E8, 0xFF1096FE, 0xFF1795D1, 0xFFC5E7EE, 0xFF06548E, 0xFF229E96};
+	private static final int GREEN = 0, AIR = 1, DEEP = 2, ROYAL = 3, BRIGHT = 4, LINE = 5, SHINE = 6, MID = 7, LIGHT = 8;
 	/** The empty part of the glass: dark, and a little of the world shows through. */
 	private static final int GLASS = 0xE6161C30;
 	/** The far side of the empty glass, where a little light comes back through it; and the small second light under the big one (glass help sheets). */
 	private static final int GLASS_FAR = 0xE628365C, SECOND_LIGHT = 0xFF96AACD;
-	private static final float[][] BUBBLES = {{7, 2f}, {1, 1.5f}, {11, 1.5f}};
+	/** A thin reflection just inside the edge on the side of the light, and the soft lighter part toward the far side. */
+	private static final int GLASS_EDGE = 0xE63A4E7A, GLASS_SOFT = 0xE61B233E;
+	private static final float[][] BUBBLES = {{-6, 2f}, {1, 1.5f}, {-10, 1.5f}};
 
 	/** The holder as runs of one color: x, y, length, which color. Made once. */
 	private static final int[][] FRAME;
@@ -134,7 +139,8 @@ public final class ManaVat {
 	/** x, y: the top left corner of the picture (W by H). part: how full, from 0 to 1. */
 	public static void draw(GuiGraphicsExtractor g, int ox, int oy, Bars.ManaLook look, float part) {
 		int[] tint = tinted(look), metal = holder(Skin.now());
-		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : metal[r[3]]);
+		int back = mix(metal[BACK], tint[BRIGHT], .42f);         // the light that comes back from the water has the water's color
+		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : r[3] == BACK ? back : metal[r[3]]);
 		int rows = BOTTOM - TOP + 1, filled = part <= 0 ? 0 : Math.max(1, Math.round(rows * Math.min(1f, part))), surface = BOTTOM - filled + 1;
 		testFilled = filled;
 		float time = System.currentTimeMillis() % 3_600_000 / 250f;
@@ -157,33 +163,43 @@ public final class ManaVat {
 	/** The color of the empty glass at a pixel: dark, and a paler edge on the side away from the light. */
 	private static int glass(int x, int y) {
 		float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
-		return far > INSIDE - 1.4f && dx + dy > .877f * far ? GLASS_FAR : GLASS;
+		if (far > INSIDE - 1.4f && dx + dy > .877f * far) return GLASS_FAR;
+		if (far > INSIDE - 2.4f && far <= INSIDE - 1.2f && -dx - dy > 1.018f * far) return GLASS_EDGE;
+		return Math.hypot(dx + 4.5, dy + 4.5) > 13.6 ? GLASS_SOFT : GLASS;
 	}
 
 	/**
-	 * Which water color a pixel has. As in the design: sea green, with a band of deep blue along the glass at the left and the bottom,
-	 * widest and brightest at the lower left, a bright line on top, and small rings of air that rise slowly.
+	 * Which water color a pixel has. Lit from the upper left, by the potion help sheets: a glow under the line and along the glass on the lit side,
+	 * the shadow as a clean crescent on the far side with a deeper core, and on the very edge there the bright light that comes back through the glass.
+	 * One clean step lies between the tones (no checkerboard). Small rings of air rise slowly.
 	 */
 	private static int water(int x, int y, int surface, float time) {
-		if (y == surface) return x - CX == 8 || x - CX == 9 ? SHINE : LINE;
+		if (y == surface) return x - CX == -9 || x - CX == -8 ? SHINE : LINE;
 		float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
 		if (far == 0) far = 1;
-		float low = Math.max(0f, (-dx * .75f + dy * .65f) / far), edge = INSIDE - far, band = .6f + 5.2f * low;
+		float edge = INSIDE - far, low = Math.max(0f, (dx * .75f + dy * .65f) / far), lit = Math.max(0f, (-dx * .75f - dy * .65f) / far), band = .4f + 5f * low;
 		int c;
-		if (edge > band + 1.1f) c = GREEN;
-		else if (edge > band) c = (x + y) % 2 == 0 ? GREEN : DEEP;
+		if (edge > band + 1.2f) {
+			c = GREEN;
+			if (y == surface + 1 && dx < -1) c = LIGHT;
+			if (lit > .3f && edge < 1.7f) c = LIGHT;
+		} else if (edge > band) c = MID;
 		else {
 			c = DEEP;
-			if (low > .55f && (x * 3 + y * 5) % 7 < 3) c = ROYAL;
-			if (low > .8f && edge < band - 1.5f && (x + y) % 2 == 0) c = ROYAL;
-			if (low > .9f && edge < 1.6f && (x + 2 * y) % 4 == 0) c = BRIGHT;
+			if (low > .6f && edge < band - 1.7f) c = ROYAL;
+			if (low > .7f && edge < 1.15f) c = BRIGHT;
 		}
-		if (c == GREEN && y > surface + 1) for (int i = 0; i < BUBBLES.length; i++) {
+		if ((c == GREEN || c == LIGHT) && y > surface + 1) for (int i = 0; i < BUBBLES.length; i++) {
 			float by = BOTTOM - 2 - (time * .2f + i * 9) % 22, bx = CX + BUBBLES[i][0];
 			float ring = (float) Math.sqrt((x - bx) * (x - bx) + (y - by) * (y - by));
 			if (Math.abs(ring - BUBBLES[i][1]) < .55f) return AIR;
 		}
 		return c;
+	}
+
+	private static int mix(int a, int b, float t) {
+		int r = Math.round((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t), g = Math.round((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t), bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+		return 0xFF000000 | r << 16 | g << 8 | bl;
 	}
 
 	/** The water and gem colors turned to the color of a mana look (more maximum mana gives another look). */
