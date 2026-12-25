@@ -66,10 +66,35 @@ public enum Skin {
 		}
 	}
 
+	/**
+	 * The gems of a panel's frame. They are not part of the frame's picture, which repeats from the left: the game sets them itself, one in the
+	 * middle of each side and then pairs every 24 pixels outward, so they always mirror (SakiraBlossom's wish). A side with an odd length gets
+	 * the gem that is one pixel longer, so it sits exactly on the middle pixel. They keep clear of the corner pieces.
+	 */
+	private void gems(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		if (w >= 48) for (int k = 0; ; k++) {
+			int long_ = 4 + (w & 1), middle = x + (w - long_) / 2, u = (w & 1) == 0 ? 224 : 234;
+			if (middle - k * 24 < x + 20) break;
+			for (int side = k == 0 ? 1 : -1; side <= 1; side += 2) {
+				part(g, middle + side * k * 24, y + 1, u, 0, long_ * 2, 8);
+				part(g, middle + side * k * 24, y + h - 5, u, 0, long_ * 2, 8);
+			}
+		}
+		if (h >= 48) for (int k = 0; ; k++) {
+			int long_ = 4 + (h & 1), middle = y + (h - long_) / 2, u = (h & 1) == 0 ? 224 : 246;
+			if (middle - k * 24 < y + 20) break;
+			for (int side = k == 0 ? 1 : -1; side <= 1; side += 2) {
+				part(g, x + 1, middle + side * k * 24, u, 0, 8, long_ * 2);
+				part(g, x + w - 5, middle + side * k * 24, u, 0, 8, long_ * 2);
+			}
+		}
+	}
+
 	/** Panel with everything its rank brings: from Apprentice on, art grows out of the frame, more of it with every rank. */
 	public void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		if (rank == 0) { plainPanel(g, x, y, w, h); return; }
 		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
+		gems(g, x, y, w, h);
 		grow(g, x, y, w, h);
 	}
 
@@ -134,6 +159,7 @@ public enum Skin {
 	/** The panel without art growing out of it. */
 	public void plainPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
+		gems(g, x, y, w, h);
 		int o = 1;
 		part(g, x - o, y - o, 0, 144, 32, 32); part(g, x + w - 16 + o, y - o, 32, 144, 32, 32);
 		part(g, x - o, y + h - 16 + o, 64, 144, 32, 32); part(g, x + w - 16 + o, y + h - 16 + o, 96, 144, 32, 32);
