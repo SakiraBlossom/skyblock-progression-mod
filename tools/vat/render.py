@@ -15,14 +15,15 @@ def tint(c,hue):
     if hue is None: return c
     h,s,v=colorsys.rgb_to_hsv(*(x/255 for x in c)); 
     r,g,b=colorsys.hsv_to_rgb((h+hue)%1,s,v); return (int(r*255),int(g*255),int(b*255))
-def inside(x,y): return (x-CX)**2+(y-CY)**2<=RIN*RIN
+CXF=CX-(.5 if V.get('half') else 0); CYF=CY-(.5 if V.get('half') else 0)        # the middle of the glass may lie between four pixels
+def inside(x,y): return (x-CXF)**2+(y-CYF)**2<=RIN*RIN
 TOP=min(y for y in range(H) for x in range(W) if inside(x,y)); BOT=max(y for y in range(H) for x in range(W) if inside(x,y))
 def liquid(x,y,surface,t,hue=None):
     if y==surface:
-        c=SHINE if (x-CX) in (8,9) else SURF
+        c=SHINE if round(x-CXF+.01) in (8,9) else SURF
         return tint(c,hue)
     # as in the design: sea green, and a band of deep blue along the glass at the left and the bottom, widest at the lower left
-    dx=x-CX; dy=y-CY; dist=(dx*dx+dy*dy)**.5 or 1
+    dx=x-CXF; dy=y-CYF; dist=(dx*dx+dy*dy)**.5 or 1
     w=max(0.0,(-dx*0.75+dy*0.65)/dist)       # 1 at the lower left, 0 at the right and the top
     edge=RIN-dist; band=0.6+5.2*w
     if edge>band+1.1: c=TEAL
@@ -34,7 +35,7 @@ def liquid(x,y,surface,t,hue=None):
         if w>0.9 and edge<1.6 and (x+2*y)%4==0: c=BRIGHT
     # small rings of air that rise slowly through the green
     for i,(bx,br) in enumerate(((7,2.0),(1,1.5),(11,1.5))):
-        yy=BOT-2-((t*0.2+i*9)%22); xx=CX+bx
+        yy=BOT-2-((t*0.2+i*9)%22); xx=CXF+bx
         rr=((x-xx)**2+(y-yy)**2)**.5
         if abs(rr-br)<0.55 and c==TEAL and y>surface+1: c=TEAL2
     return tint(c,hue)
@@ -49,8 +50,16 @@ def draw(part,t=0,hue=None,scale=1,pal=None):
             elif inside(x,y):
                 px[x,y]=(liquid(x,y,surface,t,hue) if filled and y>=surface else GLASS)+(255,)
     # the shine on the glass, as in the design: a square of four and a dot
-    for (dx,dy) in ((6,-8),(7,-8),(6,-7),(7,-7)):
+    sx,sy=V.get('shine',(6,-8))
+    for (dx,dy) in ((sx,sy),(sx+1,sy),(sx,sy+1),(sx+1,sy+1)):
         if 0<=CX+dx<W: px[CX+dx,CY+dy]=(243,250,253,255)
+    if V.get('glow'):
+        # glass help sheets: a second, small light under the big one, and a pale edge on the far side where light comes back through the glass
+        if px[CX+sx+3,CY+sy+3][:3]==GLASS: px[CX+sx+3,CY+sy+3]=(150,170,205,255)
+        for y in range(H):
+            for x in range(W):
+                d=math.hypot(x-CXF,y-CYF)
+                if RIN-1.4<d<=RIN and (x-CXF)+(y-CYF)>.62*d*1.414 and rows[y][x]=='.' and px[x,y][:3]==GLASS: px[x,y]=(40,54,92,255)
     return im.resize((W*scale,H*scale),Image.NEAREST) if scale>1 else im
 if __name__=='__main__':
     S=8; parts=[0.0,0.4,0.64,1.0]
