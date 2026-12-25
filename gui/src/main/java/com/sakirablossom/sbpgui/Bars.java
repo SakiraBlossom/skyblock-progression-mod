@@ -123,7 +123,7 @@ public final class Bars {
 	static int small(int seg) { return Math.round(seg * .75f); }
 
 	/** The mana vat hangs under the health bar: how far down its picture starts, and how far it sticks out past the right end of the bar. */
-	static final int VAT_DOWN = 25, VAT_MORE = 3;
+	static final int VAT_DOWN = 25, VAT_MORE = 5;
 	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs exactly under the middle of the round window; its ring starts on the row where the window's frame ends, so the window stays a whole circle. */
 	static int vatX(int x, int seg) { return x + 18 + 10 * seg - ManaVat.CX; }
 	static int vatY(int y) { return y + VAT_DOWN; }

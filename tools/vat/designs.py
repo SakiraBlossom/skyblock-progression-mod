@@ -38,11 +38,13 @@ def plain():
     bail(v,-23,r=3.4)
     return v.save('vat-plain.json',hook=20)
 def final():
-    """The user's pick: the plain top (ring, small collar with the gem), the rim, and the pendant's tip below. Even width, so it hangs exactly under the middle of the bar's round window."""
+    """The user's pick: the plain top (ring, small collar with the gem), the rim, and from the pendant its studs at the sides and its tip below. Even width, so it hangs exactly under the middle of the bar's round window."""
     v=Vat(40,60,20,30,half=True,rin=12.0)
     v.metal(v.box(-5,-15.6,5,-14.4)|v.box(-4,-16.6,4,-15.4),spec=[(-4,-16.5)])
     v.gem(-1,-17,["GH","gh"])
     v.metal(v.ring(0,-21,1.0,3.05),spec=[(-2,-23.5)])               # the ring it hangs from sits right on the collar
+    # the studs left and right of the rim, also from the pendant design
+    for sgn in (-1,1): v.metal(v.disc(sgn*15,0,1.6),spec=[(sgn*15-.5,-.5)])
     # the tip below, which the user liked on the pendant design: a small collar under the rim and a drop
     v.metal(v.box(-3,14.4,3,15.6),spec=[(-3,14.5)]); v.metal(v.box(-2,16.4,2,16.6)|v.box(-1,17.4,1,18.6))
     return v.save('vat-final.json')
