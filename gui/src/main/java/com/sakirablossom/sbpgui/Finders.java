@@ -1050,17 +1050,17 @@ public final class Finders {
 		farBeams = 0;
 		if (mc.level != beamWorld) { beamWorld = mc.level; STILL.clear(); REMEMBERED.clear(); }
 		if (c.markerBeams) {
-			java.util.Set<Vec3> now = new java.util.HashSet<>();
+			java.util.Set<Vec3> stillThere = new java.util.HashSet<>();
 			for (Mark m : c.findEverywhere ? everything : out) {      // in sight only: just the markers that were checked for being in sight
 				int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
-				now.add(m.at()); REMEMBERED.remove(m.at());
+				stillThere.add(m.at()); REMEMBERED.remove(m.at());
 				STILL.computeIfAbsent(m.at(), k -> new int[]{0, color})[0]++;
 				if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || farBeams >= 64) continue;
 				beam(m.at(), color, c.findEverywhere);
 			}
 			for (var it = STILL.entrySet().iterator(); it.hasNext(); ) {
 				var e = it.next();
-				if (now.contains(e.getKey())) continue;
+				if (stillThere.contains(e.getKey())) continue;
 				it.remove();
 				if (e.getValue()[0] >= 8 && e.getKey().distanceToSqr(eye) > 40 * 40 && REMEMBERED.size() < 200) REMEMBERED.put(e.getKey(), e.getValue()[1]);
 			}
