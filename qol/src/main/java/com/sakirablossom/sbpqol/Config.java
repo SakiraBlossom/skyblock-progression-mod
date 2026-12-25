@@ -24,6 +24,8 @@ public final class Config {
 	public boolean slotLevels = true;
 	/** Item locks: the lock key in menus, the padlock, and the clicks a lock stops. */
 	public boolean locks = true;
+	/** More lines under an item's text: its Bazaar and NPC price (read from Hypixel's public lists), and the date it was made. */
+	public boolean prices = true, obtained = true;
 	/** What is locked (see Locks.keyOf). */
 	public java.util.Set<String> locked = new java.util.LinkedHashSet<>();
 	/** Says which item Fetchur's riddle of the day means. A helper, so off until you switch it on. */

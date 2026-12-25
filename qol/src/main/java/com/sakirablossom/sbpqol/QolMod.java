@@ -54,6 +54,8 @@ public final class QolMod implements ClientModInitializer {
 	public static void openSettings() { settingsAsked = true; }
 	static boolean onHypixel() { return onHypixel || pretend; }
 	static boolean onSkyblock() { return onSkyblock || pretend; }
+	/** Without the pretending of the tests: only then may anything be fetched from the internet. */
+	static boolean reallyOnSkyblock() { return onSkyblock; }
 
 	@Override
 	public void onInitializeClient() {
@@ -88,6 +90,7 @@ public final class QolMod implements ClientModInitializer {
 		Locks.register();
 		ChatView.register();
 		Spots.register();
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> Tips.add(stack, lines));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); Zoom.locked = false; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
@@ -98,6 +101,7 @@ public final class QolMod implements ClientModInitializer {
 			ClientCommands.literal("sbpqol")
 				.executes(c -> { settingsAsked = true; return Command.SINGLE_SUCCESS; })
 				.then(ClientCommands.literal("status").executes(c -> { status(); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("item").executes(c -> { say(Tips.note(Minecraft.getInstance())); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("unlock").executes(c -> { int n = config.locked.size(); config.locked.clear(); config.save(); say(n == 0 ? "No item is locked." : n == 1 ? "The lock is off." : "All " + n + " locks are off."); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("zoom").executes(c -> { config.zoom = !config.zoom; config.save(); say("Zoom is now " + (config.zoom ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("chat").executes(c -> { config.chatButtons = !config.chatButtons; config.save(); ChatSwitch.reset(); say("Chat buttons are now " + (config.chatButtons ? "on" : "off") + "."); return Command.SINGLE_SUCCESS; }))));
@@ -106,7 +110,7 @@ public final class QolMod implements ClientModInitializer {
 	/** /sbpqol status: what the mod sees right now, on your own screen. Handy when something does not show up. */
 	private static void status() {
 		Minecraft mc = Minecraft.getInstance();
-		say("Hypixel: " + (onHypixel ? "yes" : "no") + ", SkyBlock: " + (onSkyblock ? "yes" : "no") + ". " + Notes.status(mc) + ".");
+		say("Hypixel: " + (onHypixel ? "yes" : "no") + ", SkyBlock: " + (onSkyblock ? "yes" : "no") + ". " + Notes.status(mc) + "; " + Tips.status() + ".");
 		say("You talk in: " + ChatSwitch.now().label + ". You read: " + ChatView.now().label + ". Locked items: " + config.locked.size() + ". SkyBlock time: " + Events.dateAndTime(System.currentTimeMillis() / 1000) + ".");
 	}
 
