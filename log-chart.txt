@@ -1,0 +1,120 @@
+[22:53:19] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[22:53:19] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[22:53:20] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[22:53:24] [Worker-Main-1/INFO] (Minecraft) Loaded 1866 advancements
+[22:53:24] [Render thread/WARN] (Minecraft) Couldn't acquire next surface texture with config Optional[Configuration[width=854, height=480, presentMode=FIFO]]
+
+com.mojang.renderpearl.api.device.SurfaceException: Failed to acquire image, swapchain out of date
+	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+	at knot//com.mojang.renderpearl.frontend.FrontendGpuSurface.acquireNextTexture(FrontendGpuSurface.java:71)
+	at knot//net.minecraft.client.Minecraft.renderFrame(Minecraft.java:1330)
+	at knot//net.minecraft.client.Minecraft.setScreenAndShow(Minecraft.java:2321)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.queueLoadScreen(CreateWorldScreen.java:471)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.createNewWorld(CreateWorldScreen.java:514)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.lambda$openFresh$0(CreateWorldScreen.java:302)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.createWorldAndCleanup(CreateWorldScreen.java:504)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.lambda$onCreate$0(CreateWorldScreen.java:500)
+	at knot//net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.confirmWorldCreation(WorldOpenFlows.java:249)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.onCreate(CreateWorldScreen.java:500)
+	at knot//net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.lambda$init$0(CreateWorldScreen.java:435)
+	at knot//net.minecraft.client.gui.components.Button.onPress(Button.java:109)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.pressMatchingButton(ClientGameTestContextImpl.java:283)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.tryClickScreenButtonImpl(ClientGameTestContextImpl.java:256)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.lambda$clickScreenButton$0(ClientGameTestContextImpl.java:230)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.lambda$runOnClient$0(ClientGameTestContextImpl.java:537)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.runTaskOnThisThread(ThreadingImpl.java:229)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTaskOnOtherThread$0(ThreadingImpl.java:210)
+	at knot//net.minecraft.client.Minecraft.postRunTasks(Minecraft.java:3808)
+	at knot//net.minecraft.client.Minecraft.handler$zco000$fabric-client-gametest-api-v1$postRunTasksHook(Minecraft.java:3760)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1240)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$270(Minecraft.java:967)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$270$271(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zco000$fabric-client-gametest-api-v1$onRun(Minecraft.java:3728)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[22:53:25] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@3138e851
+[22:53:25] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.258 ms
+[22:53:25] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[22:53:25] [Server thread/INFO] (Minecraft) Generating keypair
+[22:53:25] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[22:53:26] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[22:53:26] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:53:26] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:53:26] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:53:26] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:53:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:27] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[22:53:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:53:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:53:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:28] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:53:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:28] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:53:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:28] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[22:53:28] [Server thread/INFO] (Minecraft) Time elapsed: 2865 ms
+[22:53:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:29] [Server thread/INFO] (Minecraft) Player0[local:E:6692dfab] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[22:53:29] [Server thread/INFO] (Minecraft) System chat: Player0 joined the game
+[22:53:29] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[22:53:29] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[22:53:29] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[22:53:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:29] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[22:53:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[22:53:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[22:53:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:30] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[22:53:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:30] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[22:53:30] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[22:53:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:30] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[22:53:30] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[22:53:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@159cc91d
+[22:53:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[22:53:31] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[22:53:31] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[22:53:31] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[22:53:31] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[22:53:33] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[22:53:33] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[22:53:33] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[22:53:34] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[22:53:34] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[22:53:35] [Test thread/INFO] (Minecraft) [STDOUT]: RANK 2 NEXT Buy a Rookie Pickaxe
+[22:53:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5753ms or 115 ticks behind
+[22:53:38] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 14.500000, -60.000000, -79.500000
+[22:53:38] [Server thread/INFO] (Minecraft) System chat: Successfully filled 52 block(s)
+[22:53:38] [Server thread/INFO] (Minecraft) System chat: Successfully filled 60 block(s)
+[22:53:38] [Server thread/INFO] (Minecraft) System chat: That position is not loaded
+[22:53:53] [Test thread/INFO] (Minecraft) [STDOUT]: TRACKED Enter the Crystal Hollows
+[22:53:58] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 41.500000, -60.000000, -44.500000
+[22:54:02] [Test thread/INFO] (Minecraft) [STDOUT]: PLACES 187 of 188 quests, 86 of 846 steps; without: start:hub-explorer | 
+[22:54:02] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[22:54:02] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[22:54:02] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[22:54:02] [Server thread/INFO] (Minecraft) Stopping server
+[22:54:02] [Server thread/INFO] (Minecraft) Saving players
+[22:54:02] [Server thread/INFO] (Minecraft) Saving worlds
+[22:54:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:54:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:54:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:54:04] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1798239178943.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/skyblock-progression-mod/skyblock-progression-mod/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 6s
+15 actionable tasks: 14 executed, 1 up-to-date
+Configuration cache entry stored.

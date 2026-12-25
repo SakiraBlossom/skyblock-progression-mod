@@ -1,0 +1,5 @@
+RESULT chart: fine
+RESULT gui: fine
+RESULT opt: fine
+RESULT qol: fine
+RESULT secrets: fine

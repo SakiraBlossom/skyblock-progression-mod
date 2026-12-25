@@ -1,0 +1,172 @@
+1:=== gui on 26.3
+105:[22:55:14] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+110:[22:55:14] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+112:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+113:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+114:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+126:[22:55:14] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+127:[22:55:14] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+128:[22:55:14] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+144:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+170:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+172:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+174:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+175:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+178:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+180:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+182:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+183:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+229:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+369:[22:57:55] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES off
+370:[22:58:08] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|WATCH|red,blue,red,red,lime|0|sure
+371:[22:58:09] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime|0|sure
+372:[22:58:11] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime|2|sure
+373:[22:58:25] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime,orange|0|sure
+374:[22:58:31] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue|0|unsure
+375:[22:58:34] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|WATCH|12,30,19,25,14|1
+376:[22:58:36] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|PLAY|12,30,19,25,14|1
+377:[22:58:38] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|PLAY|12,30,19,25,14|3
+378:[22:58:41] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY||0|0
+379:[22:58:42] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:KNOWN 20:KNOWN |2|0
+380:[22:58:43] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:NOW 20:KNOWN |2|0
+381:[22:58:45] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:PAIR1 11:PAIR1 20:KNOWN |3|1
+383:[22:59:40] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS PAGE 1 |Look|Bars|Dungeon|Finders|Extras|Secrets: Markers|Mobs: Off|Doors: Off|Puzzles: Off|Plants: Off|Critters: Off|Mining: Off|Eggs: Off|Done|Page 1/2|
+384:[22:59:42] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS PAGE 2 |Look|Bars|Dungeon|Finders|Extras|Experiments: Off|Look: Pin|Markers: Everywhere|Beams: On|Mythological: Off|Beach ball: Off|Done|Page 2/2|
+385:[22:59:42] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS FETCHUR no switch (the QOL mod is not installed here)
+386:[22:59:43] [Test thread/INFO] (Minecraft) [STDOUT]: OTHER SETTINGS QOL: no button (that mod is not installed here)
+387:[22:59:44] [Test thread/INFO] (Minecraft) [STDOUT]: OTHER SETTINGS Optimizations: no button (that mod is not installed here)
+473:[23:00:15] [Test thread/INFO] (Minecraft) [STDOUT]: ALL KEYS key.attack=key.mouse.left key.use=key.mouse.right key.forward=key.keyboard.w key.left=key.keyboard.a key.back=key.keyboard.s key.right=key.keyboard.d key.jump=key.keyboard.space key.sneak=key.keyboard.left.shift key.sprint=key.keyboard
+486:[23:00:40] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 0/300 -> 0 rows of water
+489:[23:00:44] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 100/300 -> 8 rows of water
+491:[23:00:47] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 190/300 -> 16 rows of water
+493:[23:00:51] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 300/300 -> 25 rows of water
+495:[23:00:54] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 450/600 -> 19 rows of water
+497:[23:00:57] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 700/1,200 -> 15 rows of water
+499:[23:01:01] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 2,400/3,000 -> 20 rows of water
+502:[23:01:04] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 1,500/6,000 -> 6 rows of water
+504:[23:01:08] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 11,000/12,000 -> 23 rows of water
+571:[23:01:28] [Test thread/INFO] (Minecraft) [STDOUT]: HEAD by name: true
+592:[23:01:35] [Test thread/INFO] (Minecraft) [STDOUT]: SCORE F3 9 rooms -> 194 B | secrets 23/50%, 2 puzzles, crypts 3/5
+593:[23:01:35] [Test thread/INFO] (Minecraft) [STDOUT]: TIPS Next: find the key for the next door | Next: open a wither door | Next: find the key for the next door | Next: open the blood door | Next: clear the blood room | Next: secrets and puzzles, then the boss | 
+594:[23:01:35] [Test thread/INFO] (Minecraft) [STDOUT]: STATUS [GUI] Floor F3, time 05m 12s, cleared 45%, rooms done 9, secrets 7 (23.5%), crypts 3, deaths 2, puzzles 3 (1 solved), team 3. / [GUI] Score about 194 (B). Missing: secrets 23/50%, 2 puzzles, crypts 3/5. Next: find the key for the next do
+595:[23:01:38] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch:78,39 Steve_VeryLong16:39,78 Player0:55,55 exact
+597:[23:01:50] [Test thread/INFO] (Minecraft) [STDOUT]: MAP numbers 125???GGLLX
+598:[23:01:50] [Test thread/INFO] (Minecraft) [STDOUT]: MAP pictures b,e,f,m,p,t
+600:[23:02:04] [Test thread/INFO] (Minecraft) [STDOUT]: DOOR MARKERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 3 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 3 
+608:[23:02:17] [Test thread/INFO] (Minecraft) [STDOUT]: DOORS ???BGLLWWX -> ???GWWX
+609:[23:02:18] [Test thread/INFO] (Minecraft) [STDOUT]: DOOR MARKERS after  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | do
+678:[23:02:56] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 | lilacs 1 | lumies 1 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 
+679:[23:02:56] [Test thread/INFO] (Minecraft) [STDOUT]: FINDER STATUS [GUI] Finders on: Puzzles, Plants, Critters, Secrets. Off: Mining, Eggs, Mobs, Doors. Markers: Everywhere. You change them in the settings, tabs Dungeon and Finders. / [GUI] Area in the player list: not read. Markers on your scree
+681:[23:02:59] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 
+692:[23:03:13] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 
+714:[23:03:18] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt 3 move 0,2 | beams 2/2 | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secre
+734:[23:03:25] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze 5 used, last one found | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corp
+743:[23:03:31] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice 2 of 2 floors, 30 steps | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mob
+758:[23:03:37] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 1 | ttt none | beams none | eggs 0 | maze none | ice none | boulder 2 pushes | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 |
+771:[23:03:43] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 1 | hives 1 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | che
+779:[23:03:47] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 1 | secrets 0 | mobs 0 | doors 0 | che
+785:[23:03:51] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS haunted  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 0 | secrets 0 | mobs 0 | doors
+793:[23:03:53] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 2 | doors 0 | che
+811:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+1:=== qol on 26.3
+106:[22:51:16] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+111:[22:51:17] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+113:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+114:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+115:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+127:[22:51:17] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+128:[22:51:17] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+129:[22:51:17] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+145:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+171:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+173:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+175:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+176:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+179:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+181:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+183:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+184:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+293:[22:51:37] [Test thread/INFO] (Minecraft) [STDOUT]: ZOOM 70.0 -> 19.85826 -> 9.650858 | zoom 8.29 wanted 8.29
+296:[22:51:40] [Test thread/INFO] (Minecraft) [STDOUT]: CHAT sent pc hello team
+314:[22:51:44] [Test thread/INFO] (Minecraft) [STDOUT]: WIKI https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wolf+Pet
+319:[22:51:45] [Test thread/INFO] (Minecraft) [STDOUT]: LOCKS own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free outside-stopped drag-free salvage-drag-stopped
+320:[22:51:47] [Test thread/INFO] (Minecraft) [STDOUT]: DROP KEY kept / Aspect of the End is locked (the lock key in a menu unlocks it)
+326:[22:51:49] [Test thread/INFO] (Minecraft) [STDOUT]: SHORTCUTS typed /fg -> warp forge, key -> pets
+352:[22:51:56] [Test thread/INFO] (Minecraft) [STDOUT]: CHATVIEW all 23 party 6 still 6 back 24 ALL
+355:[22:52:02] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES Commissions | Mithril Miner  45.5% | Goblin Slayer  done | Titanium Miner  0% | Revenant Horror IV | (1,250/2,000) Combat XP | fishing
+358:[22:52:08] [Test thread/INFO] (Minecraft) [STDOUT]: EVENTS Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor now | Traveling Zoo in 1h 40m | Election opens in 1d 7h |
+359:[22:52:10] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch@0,-59,6 Alex@3,-58,9
+1:=== opt on 26.3
+105:[22:52:31] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+110:[22:52:31] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+112:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+113:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+114:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+126:[22:52:31] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+127:[22:52:31] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+128:[22:52:31] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+144:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+170:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+172:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+174:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+175:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+178:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+180:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+182:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+183:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+297:[22:52:48] [Test thread/INFO] (Minecraft) [STDOUT]: CROWD left out 3, nearest hidden false, farthest hidden true
+301:[22:52:55] [Test thread/INFO] (Minecraft) [STDOUT]: PARTICLES with the limit 150 (left out 2850), without 3000
+1:=== chart on 26.3
+116:[22:53:14] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+121:[22:53:15] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+123:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+124:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+125:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+137:[22:53:15] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+138:[22:53:15] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+139:[22:53:15] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+155:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+181:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+183:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+185:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+186:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+189:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+191:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+193:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+194:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+240:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+327:[22:53:35] [Test thread/INFO] (Minecraft) [STDOUT]: RANK 2 NEXT Buy a Rookie Pickaxe
+333:[22:53:53] [Test thread/INFO] (Minecraft) [STDOUT]: TRACKED Enter the Crystal Hollows
+335:[22:54:02] [Test thread/INFO] (Minecraft) [STDOUT]: PLACES 187 of 188 quests, 86 of 846 steps; without: start:hub-explorer | 
+1:=== secrets on 26.3
+111:[22:54:19] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+116:[22:54:19] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+118:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+119:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+120:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+132:[22:54:19] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+133:[22:54:19] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+134:[22:54:19] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+150:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+176:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+178:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+180:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+181:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+184:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+186:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+188:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+189:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+299:[22:54:36] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS trinity-4|NE|9|-7,76,11|-1/-1|9
+300:[22:54:37] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS shown Trinity  ·  0/4 secrets | 4
+304:[22:54:37] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 9 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 9 | mobs 0 | doors 0 | che
+308:[22:54:38] [Test thread/INFO] (Minecraft) [STDOUT]: PICTURES e,p
+310:[22:54:40] [Test thread/INFO] (Minecraft) [STDOUT]: LABELS #water,✔
+324:[22:54:43] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz ⓑ Kat | fish none | water none | 1 texts 1 marks 0 lines
+335:[22:54:45] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz ⓒ 81 Fairy Souls | fish none | water none | 1 texts 1 marks 0 lines
+344:[22:54:49] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish 2 pushes | water none | 0 texts 0 marks 2 lines
+365:[22:54:52] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT | 2 texts 6 marks 0 lines
+366:[22:54:52] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES texts Water: step 1, pull every lever marked PULL / Then 2 timed pulls: Emerald 7.9s, Quartz 10.0s
+378:[22:54:53] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water running: quartz=PULL@10.0 emerald=PULL@7.9 | 1 texts 2 marks 0 lines
+379:[22:54:53] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES texts Water: next Emerald lever in {t}  ·  1 more after it
+384:[22:54:54] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT | 2 texts 6 marks 0 lines
+392:[22:54:55] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water doors 12 | 1 texts 0 marks 0 lines texts Water: 2 of 5 doors are shut. There is only a plan for 3, so this one is by hand
