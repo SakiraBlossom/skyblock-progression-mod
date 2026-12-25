@@ -15,10 +15,10 @@ class Vat:
         # a ring of gold is a bent tube: the light (upper left) sits on its OUTER edge where the ring faces the light, and on its INNER edge on the far side;
         # the dark sits right next to the light, which is what makes metal look like metal (gold help sheets)
         l=(-s.dx-s.dy)/np.maximum(s.d,1e-6)/math.sqrt(2); outer=ring&(s.d>r1-1.02) if rim>1 else ring
-        tone=np.where(l>.972,'W',np.where(l>.35,'L',np.where(l>-.3,'M',np.where(l>-.9,'D','d'))))
+        tone=np.where(l>.9,'W',np.where(l>.35,'L',np.where(l>-.3,'M',np.where(l>-.9,'D','d'))))
         s.k[ring]=tone[ring]
         if rim>1:
-            inner=ring&~outer; t2=np.where(l>.3,'D',np.where(l>-.35,'M',np.where(l>-.985,'L','W'))); s.k[inner]=t2[inner]
+            inner=ring&~outer; t2=np.where(l>.3,'D',np.where(l>-.35,'M',np.where(l>-.94,'L','W'))); s.k[inner]=t2[inner]
         s.rim=ring; s.r1=r1
     def outline(s,m):
         e=(sh(m,1,0)|sh(m,-1,0)|sh(m,0,1)|sh(m,0,-1))&~m; s.k[e]='#'
@@ -57,5 +57,5 @@ class Vat:
         ys=[y for y in range(s.h) if (s.k[y]!='.').any()]; xs=[x for x in range(s.w) if (s.k[:,x]!='.').any()]
         y0,y1,x0,x1=min(ys),max(ys),min(xs),max(xs); s.k=s.k[y0:y1+1,x0:x1+1]; s.cx-=x0; s.cy-=y0; s.h,s.w=s.k.shape
     def save(s,path,hook=None):
-        s.crop(); V=json.load(open('vat.json')); V.update(rows=[''.join(r) for r in s.k],w=s.w,h=s.h,cx=int(s.cx),cy=int(s.cy),rin=s.RIN,hook=int(s.cx) if hook is None else hook,shine=[-7,-8],glow=1,half=1 if s.half else 0)
+        s.crop(); V=json.load(open('vat.json')); V.update(rows=[''.join(r) for r in s.k],w=s.w,h=s.h,cx=int(s.cx),cy=int(s.cy),rin=s.RIN,hook=(int(s.cx) if s.half else int(s.cx)+1) if hook is None else hook,shine=[-7,-8],glow=1,half=1 if s.half else 0)
         json.dump(V,open(path,'w'),indent=0); return V

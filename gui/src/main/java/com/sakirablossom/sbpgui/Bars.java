@@ -123,9 +123,9 @@ public final class Bars {
 	static int small(int seg) { return Math.round(seg * .75f); }
 
 	/** The mana vat hangs under the health bar: how far down its picture starts, and how far it sticks out past the right end of the bar. */
-	static final int VAT_DOWN = 25, VAT_MORE = 5;
-	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs exactly under the middle of the round window; its ring starts on the row where the window's frame ends, so the window stays a whole circle. */
-	static int vatX(int x, int seg) { return x + 18 + 10 * seg - ManaVat.CX; }
+	static final int VAT_DOWN = 25, VAT_MORE = 4;
+	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs under the middle of the round window (half a pixel beside it: the window is an even number of pixels wide, the vat an odd number); its ring starts on the row where the window's frame ends, so the window stays a whole circle. */
+	static int vatX(int x, int seg) { return x + 18 + 10 * seg - ManaVat.CX - 1; }
 	static int vatY(int y) { return y + VAT_DOWN; }
 	/** The health bar with the mana vat dangling from it, in place of a mana bar. */
 	static void withVat(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {

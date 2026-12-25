@@ -5,66 +5,70 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /**
  * The mana vat: a round glass of water that hangs under the health bar and shows the mana by how high the water stands.
  * The idea is SakiraBlossom's own (their picture of a vat with a holder and a gem). The holder was rebuilt from scratch at their wish, and they
- * picked the parts they liked from three: a ring to hang from, a small collar with the gem, a rim of metal round the glass with a stud at each side, and a drop below. It is drawn with a small
+ * picked the parts they liked from three: a ring to hang from, a small collar with the gem, a rim of metal round the glass with a stud at each side, and a pointed drop below. It is drawn with a small
  * kit (tools: the vat folder's kit.py and designs.py) by the rules of pixel art help sheets for gold and glass: one light from the upper left,
  * on a ring the light sits on the outer edge toward the light and on the inner edge on the far side, with the dark right next to it.
- * The vat has an even width and its middle lies between pixels, like the bar's round window, so it hangs exactly under the middle of that window.
+ * The vat is an odd number of pixels wide (its tip below is one pixel), the bar's round window an even number, so it hangs half a pixel beside the exact middle.
  * The water inside is made here, in the colors and the shading of the first design, so it can stand at any height.
  */
 public final class ManaVat {
-	public static final int W = 36, H = 45;
-	/** The middle of the glass, counted in pixel EDGES from the left and the top: it lies between four pixels. Its inside reaches INSIDE pixels from there, over the rows TOP to BOTTOM. */
-	public static final int CX = 18, CY = 25;
-	private static final float INSIDE = 12f;
-	private static final int TOP = CY - 12, BOTTOM = CY + 11;
+	public static final int W = 35, H = 49;
+	/** The middle pixel of the glass. Its inside reaches INSIDE pixels from there, over the rows TOP to BOTTOM. */
+	public static final int CX = 17, CY = 27;
+	private static final float INSIDE = 12.6f;
+	private static final int TOP = CY - 12, BOTTOM = CY + 12;
 
 	/** The holder and the rim of the glass. # line, D M L W metal from dark to white, d its darkest tone, g G h H the gem. */
 	private static final String[] ROWS = {
-		"................####................",
-		"...............#WLLM#...............",
-		"..............#LMDDMM#..............",
-		"..............#LD##LD#..............",
-		"..............#LD##LD#..............",
-		"..............#MMLLMd#..............",
-		"...............#MDDd#...............",
-		"..............########..............",
-		".............#WL#GH#LM#.............",
-		"............#LMM#gh#MMM#............",
-		"............#MDDD##DDDd#............",
-		"..........##L##########L##..........",
-		".........#LLDD########DDMM#.........",
-		".......##WDD###......###MMM##.......",
-		"......#WWD##............##MMM#......",
-		"......#WD##..............##MM#......",
-		".....#WD##................##MM#.....",
-		"....#LD##..................##MM#....",
-		"....#LD#....................#MD#....",
-		"...#LD#......................#LD#...",
-		"...#LD#......................#LD#...",
-		"...#L##......................##D#...",
-		"..##D#........................#L##..",
-		".#LM##........................##LM#.",
-		"#LWMM#........................#LWMM#",
-		"#MMMd#........................#MMMd#",
-		".#Md##........................##Md#.",
-		"..##D#........................#L##..",
-		"...#L##......................##D#...",
-		"...#LD#......................#LD#...",
-		"...#LD#......................#Ld#...",
-		"....#MM#....................#Ld#....",
-		"....#MM##..................##Ld#....",
-		".....#MM##................##Wd#.....",
-		"......#MM##..............##Wd#......",
-		"......#MMM##............##Wdd#......",
-		".......##MMM###......###LLd##.......",
-		".........#MDLL########LLdd#.........",
-		"..........##DDD######DDd##..........",
-		"............###WLLLLM###............",
-		"..............#M####d#..............",
-		"...............#MLLM#...............",
-		"................#LD#................",
-		"................#Md#................",
-		".................##.................",
+		"................###................",
+		"...............#LLM#...............",
+		"..............#WDDDM#..............",
+		".............#LD###LM#.............",
+		".............#LD#.#LD#.............",
+		".............#MD###Ld#.............",
+		"..............#MLLLd#..............",
+		"...............#MDd#...............",
+		"...............#####...............",
+		".............###MDd###.............",
+		"............#LW#####LM#............",
+		"............#LM#gGh#MD#............",
+		"...........#LMMM###MMMM#...........",
+		".........###MDDDDDDDDDd###.........",
+		"........#WWD###########DMM#........",
+		".......#WDD###.......###MMM#.......",
+		"......#WDD#.............#MMM#......",
+		".....#WD##...............##MM#.....",
+		"....#WD##.................##MM#....",
+		"...#WDD#...................#MMM#...",
+		"...#WD#.....................#MM#...",
+		"..#WD#.......................#MD#..",
+		"..#WD#.......................#LD#..",
+		"..#LD#.......................#LD#..",
+		".#LD#.........................#LD#.",
+		".##D#.........................#L##.",
+		"#LM##.........................##LM#",
+		"#WMM#.........................#MWD#",
+		"#Md##.........................##Md#",
+		".##D#.........................#L##.",
+		".#LD#.........................#LD#.",
+		"..#LD#.......................#LD#..",
+		"..#LD#.......................#Ld#..",
+		"..#LD#.......................#Ld#..",
+		"...#MM#.....................#Wd#...",
+		"...#MMM#...................#WWd#...",
+		"....#MM##.................##Wd#....",
+		".....#MM##...............##Wd#.....",
+		"......#MMM#.............#WWd#......",
+		".......#MMM###.......###WWd#.......",
+		"........#MMMLL#######LLLdd#........",
+		".........##DDD#######Ddd##.........",
+		"...........###LWLLLLM###...........",
+		".............#MD###Dd#.............",
+		"..............##LLM##..............",
+		"...............#MMd#...............",
+		"................#M#................",
+		"................#M#................",
+		".................#.................",
 	};
 	private static final String KEYS = "#sDMLWdgGhH";
 	/** The design's own colors: silver. In the game the holder takes the metal of your theme instead, so it matches the frame of the bar it hangs from. */
@@ -124,7 +128,7 @@ public final class ManaVat {
 
 	private ManaVat() {}
 
-	/** For the tests: how many rows of water the last vat had (0 to 24), or -1 when none was drawn. */
+	/** For the tests: how many rows of water the last vat had (0 to 25), or -1 when none was drawn. */
 	public static int testFilled = -1;
 
 	/** x, y: the top left corner of the picture (W by H). part: how full, from 0 to 1. */
@@ -135,8 +139,7 @@ public final class ManaVat {
 		testFilled = filled;
 		float time = System.currentTimeMillis() % 3_600_000 / 250f;
 		for (int y = TOP; y <= BOTTOM; y++) {
-			float dy = y + .5f - CY;
-			int half = (int) Math.floor(Math.sqrt(INSIDE * INSIDE - dy * dy) + .5), from = CX - half, to = CX + half - 1;
+			int half = (int) Math.floor(Math.sqrt(INSIDE * INSIDE - (y - CY) * (y - CY))), from = CX - half, to = CX + half;
 			boolean water = y >= surface;
 			int start = from, now = water ? water(from, y, surface, time) : glass(from, y);
 			for (int x = from + 1; x <= to + 1; x++) {
@@ -153,7 +156,7 @@ public final class ManaVat {
 
 	/** The color of the empty glass at a pixel: dark, and a paler edge on the side away from the light. */
 	private static int glass(int x, int y) {
-		float dx = x + .5f - CX, dy = y + .5f - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
+		float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
 		return far > INSIDE - 1.4f && dx + dy > .877f * far ? GLASS_FAR : GLASS;
 	}
 
@@ -162,8 +165,8 @@ public final class ManaVat {
 	 * widest and brightest at the lower left, a bright line on top, and small rings of air that rise slowly.
 	 */
 	private static int water(int x, int y, int surface, float time) {
-		if (y == surface) return x - CX == 7 || x - CX == 8 ? SHINE : LINE;
-		float dx = x + .5f - CX, dy = y + .5f - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
+		if (y == surface) return x - CX == 8 || x - CX == 9 ? SHINE : LINE;
+		float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
 		if (far == 0) far = 1;
 		float low = Math.max(0f, (-dx * .75f + dy * .65f) / far), edge = INSIDE - far, band = .6f + 5.2f * low;
 		int c;

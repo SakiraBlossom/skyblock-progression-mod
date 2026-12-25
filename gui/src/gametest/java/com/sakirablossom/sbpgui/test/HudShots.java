@@ -143,7 +143,7 @@ public final class HudShots implements FabricClientGameTest {
 			boolean keptBest = context.computeOnClient(mc -> GuiMod.config().keepBestLook);
 			context.runOnClient(mc -> { GuiMod.config().manaVat = true; GuiMod.config().numbers = true; GuiMod.config().style = Bars.Style.FRAMED; GuiMod.config().keepBestLook = false; });
 			String[][] vats = {{"0", "300"}, {"100", "300"}, {"190", "300"}, {"300", "300"}, {"450", "600"}, {"700", "1,200"}, {"2,400", "3,000"}, {"1,500", "6,000"}, {"11,000", "12,000"}};
-			int[] rowsOfWater = {0, 8, 15, 24};
+			int[] rowsOfWater = {0, 8, 16, 25};
 			for (int i = 0; i < vats.length; i++) {
 				final int n = i;
 				context.runOnClient(mc -> { Skin.use(Skin.values()[n % Skin.values().length]); com.sakirablossom.sbpgui.ManaVat.testFilled = -1; });
@@ -152,7 +152,7 @@ public final class HudShots implements FabricClientGameTest {
 				context.takeScreenshot("9-vat-" + i);
 				int water = context.computeOnClient(mc -> com.sakirablossom.sbpgui.ManaVat.testFilled);
 				System.out.println("VAT " + vats[i][0] + "/" + vats[i][1] + " -> " + water + " rows of water");
-				if (i < rowsOfWater.length && Math.abs(water - rowsOfWater[i]) > 1) throw new AssertionError("With " + vats[i][0] + " of " + vats[i][1] + " mana the vat should hold about " + rowsOfWater[i] + " of its 24 rows of water, but it holds " + water);
+				if (i < rowsOfWater.length && Math.abs(water - rowsOfWater[i]) > 1) throw new AssertionError("With " + vats[i][0] + " of " + vats[i][1] + " mana the vat should hold about " + rowsOfWater[i] + " of its 25 rows of water, but it holds " + water);
 			}
 			context.runOnClient(mc -> { Skin.use(Skin.WOOD); SettingsScreen.testTab("BARS"); });
 			context.setScreen(SettingsScreen::new); context.waitTicks(8); context.takeScreenshot("9-vat-settings"); context.setScreen(() -> null);
