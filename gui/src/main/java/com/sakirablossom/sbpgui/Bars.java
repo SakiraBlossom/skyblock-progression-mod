@@ -123,23 +123,44 @@ public final class Bars {
 	static int small(int seg) { return Math.round(seg * .75f); }
 
 	/**
-	 * The slim defense bar (SakiraBlossom's wish, after a picture of such a bar): the bar frame's own top and bottom, a thin strip of steel between
-	 * them, the shield at its start and the number on it. The strip shows how much damage the defense takes off: defense / (defense + 100).
-	 * It is lit like the liquid of the other bars: a shaded row under the edge, the light row, the base, the dark row.
+	 * The slim defense bar (SakiraBlossom's wish, after a picture of such a bar): the bar frame's own top and bottom, a thin strip between them and
+	 * an end piece of its own on each side. The strip shows how much damage the defense takes off: defense / (defense + 100).
+	 * Its color tells the defense without a number: one color for every hundred (the colors of the item rarities, which every player knows:
+	 * iron grey, white, green, blue, purple, gold, pink, aqua, red, dark red), and one small light pip on the frame for every full thousand.
+	 * So green with three pips is 3,200 to 3,299. The end pieces carry a small gem in the same color.
+	 * The strip is lit like the liquid of the other bars: a shaded row under the edge, the light row, the base, the dark row.
 	 */
-	static final int DEFENSE_HIGH = 12;
-	static int defensePieces(int seg) { return Math.max(3, Math.min(7, (10 * seg - 16) / 8)); }
+	static final int DEFENSE_HIGH = 12, DEFENSE_END = 7;
+	static final int[] DEFENSE_COLORS = {0x6E7686, 0xE8ECF2, 0x5BE36B, 0x5B7CFF, 0xB45CF0, 0xFFB52E, 0xFF6FE0, 0x5AF0FF, 0xFF5555, 0xC62B2B};
+	private static final String[] END_LEFT = {".....#", "....#L", "...#LM", "..#LMM", ".#LMMM", "#WLMgM", "#LMMgD", ".#MMDD", "..#MDD", "...#DD", "....#d", ".....#"};
+	private static final String[] END_RIGHT = {"#.....", "M#....", "MM#...", "MMM#..", "MMMM#.", "MgMMM#", "DgMDD#", "DDDD#.", "DDD#..", "Dd#...", "d#....", "#....."};
+	static int defensePieces(int seg) { return Math.max(3, Math.min(8, (10 * seg - 20) / 8)); }
+	static int defenseColor(int defense) { return DEFENSE_COLORS[defense / 100 % 10]; }
 	static void defense(GuiGraphicsExtractor g, int x, int y, int pieces, int defense) {
-		int w = pieces * 8, filled = Math.max(1, Math.round(w * (defense / (defense + 100f)))), line = ManaVat.line(Skin.now());
+		int w = pieces * 8, filled = Math.max(1, Math.round(w * (defense / (defense + 100f)))), color = defenseColor(defense);
+		int[] metal = ManaVat.metal(Skin.now());
 		Skin.now().slimFrame(g, x, y, pieces);
 		g.fill(x, y + 4, x + w, y + 8, 0xFF000000 | HOLE);
-		g.fill(x, y + 4, x + filled, y + 5, 0xFFAEB8C6);
-		g.fill(x, y + 5, x + filled, y + 6, 0xFFE6ECF4);
-		g.fill(x, y + 6, x + filled, y + 7, 0xFF9AA5B6);
-		g.fill(x, y + 7, x + filled, y + 8, 0xFF5A6476);
-		g.fill(x - 1, y, x, y + DEFENSE_HIGH, line);
-		g.fill(x + w, y, x + w + 1, y + DEFENSE_HIGH, line);
-		Skin.shield(g, x - 18, y - 2);
+		g.fill(x, y + 4, x + filled, y + 5, 0xFF000000 | Skin.mix(color, 0x1B1438, .22f));
+		g.fill(x, y + 5, x + filled, y + 6, 0xFF000000 | Skin.mix(color, 0xFFFFFF, .5f));
+		g.fill(x, y + 6, x + filled, y + 7, 0xFF000000 | color);
+		g.fill(x, y + 7, x + filled, y + 8, 0xFF000000 | Skin.mix(color, 0x1B1438, .5f));
+		for (int i = 0; i < Math.min(defense / 1000, (w - 4) / 5); i++) {            // a white pip in a dark box, so it shows on every theme's frame
+			g.fill(x + 2 + i * 5, y + 1, x + 6 + i * 5, y + 3, metal[0]);
+			g.fill(x + 3 + i * 5, y + 1, x + 5 + i * 5, y + 3, 0xFFFFFFFF);
+		}
+		g.fill(x - 1, y, x, y + DEFENSE_HIGH, metal[0]);
+		g.fill(x + w, y, x + w + 1, y + DEFENSE_HIGH, metal[0]);
+		end(g, END_LEFT, x - DEFENSE_END, y, metal, color);
+		end(g, END_RIGHT, x + w + 1, y, metal, color);
+	}
+	private static void end(GuiGraphicsExtractor g, String[] rows, int x, int y, int[] metal, int gem) {
+		for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++) {
+			char k = rows[j].charAt(i);
+			if (k == '.') continue;
+			int color = k == '#' ? metal[0] : k == 'g' ? 0xFF000000 | gem : k == 'W' ? metal[5] : k == 'L' ? metal[4] : k == 'M' ? metal[3] : k == 'D' ? metal[2] : metal[6];
+			g.fill(x + i, y + j, x + i + 1, y + j + 1, color);
+		}
 	}
 
 	/** The mana vat hangs under the health bar: how far down its picture starts, and how far it sticks out past the right end of the bar. */

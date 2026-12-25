@@ -190,20 +190,23 @@ public final class HudView {
 			Bars.withVat(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
 			if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
 			if (s.knowsMana() && (c.numbers || in(vx, vy, ManaVat.W, ManaVat.H, mouseX, mouseY))) outlined(g, mc, mp, vx - 1 - mc.font.width(mp), vy + ManaVat.CY - 4);
-			defense(g, mc, s.defense, x + 18, y + 27, Bars.defensePieces(seg));          // under the health bar, left of the vat
+			int dp = Bars.defensePieces(seg);                                           // under the health bar, left of the vat
+			defense(g, mc, s.defense, x + 12, y + 27, dp, c.numbers || in(x + 5, y + 27, dp * 8 + 14, 12, mouseX, mouseY));
 			return;
 		}
 		int x = g.guiWidth() - Bars.width(seg) - 11, y = 6, small = Bars.small(seg), mx = x + 10 * (seg - small), my = y + 24;
 		Bars.both(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
 		if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
 		if (s.knowsMana() && (c.numbers || in(mx, my, Bars.width(small), 26, mouseX, mouseY))) outlined(g, mc, mp, mx + Bars.middle(small) - mc.font.width(mp) / 2, my + 9);
-		defense(g, mc, s.defense, mx + 18, my + 27, Bars.defensePieces(small));         // under the mana bar
+		int dp = Bars.defensePieces(small);                                           // under the mana bar
+		defense(g, mc, s.defense, mx + 12, my + 27, dp, c.numbers || in(mx + 5, my + 27, dp * 8 + 14, 12, mouseX, mouseY));
 	}
 
 	/** The slim defense bar with its number, when it is switched on and the defense is known. */
-	private static void defense(GuiGraphicsExtractor g, Minecraft mc, int defense, int x, int y, int pieces) {
+	private static void defense(GuiGraphicsExtractor g, Minecraft mc, int defense, int x, int y, int pieces, boolean number) {
 		if (!GuiMod.config().defenseBar || defense <= 0) return;
 		Bars.defense(g, x, y, pieces, defense);
+		if (!number) return;                                                         // without the number the color and the pips tell the defense
 		String d = String.format(Locale.ROOT, "%,d", defense);
 		outlined(g, mc, d, x + pieces * 4 - mc.font.width(d) / 2, y + 2);
 	}
