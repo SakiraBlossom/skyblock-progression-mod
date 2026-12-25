@@ -104,16 +104,19 @@ public final class ManaVat {
 		return HOLDER[at] = new int[]{0xFF000000 | m[0], 0x99000000 | m[0], 0xFF000000 | m[2], 0xFF000000 | m[3], 0xFF000000 | m[4], 0xFF000000 | m[5], 0xFF000000 | m[1], 0xFF000000 | m[2], mix(0xFF000000 | m[0], 0xFF000000 | m[1], .65f), 0xFF0A1024};
 	}
 
-	/** The water: sea green, lighter sea green (air rising), deep blue, royal blue, bright blue, the line on top, the shine on that line, the step between green and deep blue, the lit green. */
-	private static final int[] WATER = {0xFF027385, 0xFF1C8084, 0xFF0B3497, 0xFF0A46E8, 0xFF1096FE, 0xFF1795D1, 0xFFC5E7EE, 0xFF06548E, 0xFF229E96};
+	/** The water, one family of color as on the potion and bottle sheets: the sea green of the body, air rising, deep, deepest (toward indigo), the thin light on the far edge,
+	 * the light line of the surface, the glint on that line, the first step down from the body, and the lighter rows right under the surface. */
+	private static final int[] WATER = {0xFF027385, 0xFF3CB4B4, 0xFF0A3C78, 0xFF102864, 0xFF288CC8, 0xFF60D0D8, 0xFFD6F4F6, 0xFF045880, 0xFF1EA0A4};
 	private static final int GREEN = 0, AIR = 1, DEEP = 2, ROYAL = 3, BRIGHT = 4, LINE = 5, SHINE = 6, MID = 7, LIGHT = 8;
 	/** The empty part of the glass: dark, and a little of the world shows through. */
-	private static final int GLASS = 0xE6161C30;
+	private static final int GLASS = 0xE6101A2C;
 	/** The far side of the empty glass, where a little light comes back through it; and the small second light under the big one (glass help sheets). */
-	private static final int GLASS_FAR = 0xE628365C, SECOND_LIGHT = 0xFF96AACD;
-	/** A thin reflection just inside the edge on the side of the light, and the soft lighter part toward the far side. */
-	private static final int GLASS_EDGE = 0xE63A4E7A, GLASS_SOFT = 0xE61B233E;
-	private static final float[][] BUBBLES = {{-6, 2f}, {1, 1.5f}, {-10, 1.5f}};
+	private static final int GLASS_FAR = 0xE6243E5C;
+	/** The wall of the glass on the side of the light. */
+	private static final int GLASS_EDGE = 0xE61E3450;
+	/** The white light on the glass: a curved streak along the lit side, as on the help sheets, and a small dot further round. x, y, color; made once. */
+	private static final int[][] STREAK;
+	private static final float[][] BUBBLES = {{-6, 2f}, {1, 1.5f}, {5, 1.5f}};
 
 	/** The holder as runs of one color: x, y, length, which color. Made once. */
 	private static final int[][] FRAME;
@@ -129,6 +132,15 @@ public final class ManaVat {
 			x = end;
 		}
 		FRAME = runs.toArray(new int[0][]);
+		java.util.List<int[]> light = new java.util.ArrayList<>();
+		for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+			float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy), lit = far == 0 ? 0 : (-dx - dy) / far / 1.414f;
+			if (far <= INSIDE - 3.1f || far > INSIDE - 2.2f || ROWS[y].charAt(x) != '.') continue;
+			if (lit > .93f) light.add(new int[]{x, y, 0xFFF3FAFD});
+			else if (lit > .87f) light.add(new int[]{x, y, 0xFF96B4D6});
+		}
+		light.add(new int[]{CX - 2, CY - 10, 0xFFD6ECF6});
+		STREAK = light.toArray(new int[0][]);
 	}
 
 	private ManaVat() {}
@@ -155,41 +167,37 @@ public final class ManaVat {
 				start = x; now = next;
 			}
 		}
-		// the light on the glass sits at the upper left, where the light comes from; a small second one under it, as long as the water is below
-		g.fill(ox + CX - 7, oy + CY - 8, ox + CX - 5, oy + CY - 6, 0xFFF3FAFD);
-		if (CY - 5 < surface) g.fill(ox + CX - 4, oy + CY - 5, ox + CX - 3, oy + CY - 4, SECOND_LIGHT);
+		// the light on the glass sits at the upper left, where the light comes from
+		for (int[] p : STREAK) g.fill(ox + p[0], oy + p[1], ox + p[0] + 1, oy + p[1] + 1, p[2]);
 	}
 
-	/** The color of the empty glass at a pixel: dark, and a paler edge on the side away from the light. */
+	/** The color of the empty glass at a pixel: dark, with its wall a little lighter on the lit side and paler on the far side. */
 	private static int glass(int x, int y) {
 		float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
-		if (far > INSIDE - 1.4f && dx + dy > .877f * far) return GLASS_FAR;
-		if (far > INSIDE - 2.4f && far <= INSIDE - 1.2f && -dx - dy > 1.018f * far) return GLASS_EDGE;
-		return Math.hypot(dx + 4.5, dy + 4.5) > 13.6 ? GLASS_SOFT : GLASS;
+		if (far == 0 || far <= INSIDE - 1.3f) return GLASS;
+		float lit = (-dx - dy) / far / 1.414f;
+		return lit < -.55f ? GLASS_FAR : lit > .35f ? GLASS_EDGE : GLASS;
 	}
 
 	/**
-	 * Which water color a pixel has. Lit from the upper left, by the potion help sheets: a glow under the line and along the glass on the lit side,
-	 * the shadow as a clean crescent on the far side with a deeper core, and on the very edge there the bright light that comes back through the glass.
-	 * One clean step lies between the tones (no checkerboard). Small rings of air rise slowly.
+	 * Which water color a pixel has. Colored the way the potion and bottle help sheets color a liquid in a round glass: one family of color,
+	 * lightest at the surface and right under it, deeper and bluer toward the bottom and the far side in bands that follow the glass,
+	 * and on the very edge there a thin light that comes back through the glass. Small rings of air rise slowly.
 	 */
 	private static int water(int x, int y, int surface, float time) {
-		if (y == surface) return x - CX == -9 || x - CX == -8 ? SHINE : LINE;
+		int k = y - surface;
+		if (k == 0) return x - CX == -6 || x - CX == -5 ? SHINE : LINE;
 		float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
 		if (far == 0) far = 1;
-		float edge = INSIDE - far, low = Math.max(0f, (dx * .75f + dy * .65f) / far), lit = Math.max(0f, (-dx * .75f - dy * .65f) / far), band = .4f + 5f * low;
-		int c;
-		if (edge > band + 1.2f) {
-			c = GREEN;
-			if (y == surface + 1 && dx < -1) c = LIGHT;
-			if (lit > .3f && edge < 1.7f) c = LIGHT;
-		} else if (edge > band) c = MID;
-		else {
-			c = DEEP;
-			if (low > .6f && edge < band - 1.7f) c = ROYAL;
-			if (low > .7f && edge < 1.15f) c = BRIGHT;
+		float edge = INSIDE - far, low = Math.max(0f, (dx * .6f + dy * .8f) / far), e = edge / (1 + .9f * low);
+		int c = GREEN;
+		if (low > .15f) {
+			if (e < 1f) c = edge < 1.05f && low > .8f ? BRIGHT : ROYAL;
+			else if (e < 2.2f) c = DEEP;
+			else if (e < 3.6f) c = MID;
 		}
-		if ((c == GREEN || c == LIGHT) && y > surface + 1) for (int i = 0; i < BUBBLES.length; i++) {
+		if (k <= 2 && (c == GREEN || c == MID)) c = LIGHT;
+		if ((c == GREEN || c == LIGHT || c == MID) && k > 1) for (int i = 0; i < BUBBLES.length; i++) {
 			float by = BOTTOM - 2 - (time * .2f + i * 9) % 22, bx = CX + BUBBLES[i][0];
 			float ring = (float) Math.sqrt((x - bx) * (x - bx) + (y - by) * (y - by));
 			if (Math.abs(ring - BUBBLES[i][1]) < .55f) return AIR;

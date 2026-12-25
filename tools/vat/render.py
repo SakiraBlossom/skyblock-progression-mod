@@ -66,6 +66,37 @@ def glass2(x,y):
     if RIN-2.4<d<=RIN-1.2 and lit>.72: return (58,78,122)   # a thin reflection just inside the edge on the lit side
     if math.hypot(dx+4.5,dy+4.5)>13.6: return (27,35,62)   # a little lighter toward the far side, in a soft crescent
     return GLASS
+# ---- look 3: the liquid colored the way the potion and bottle sheets do it (one family of color; lightest at the surface, deeper and bluer toward the
+# bottom and the far side, a thin light on the far edge; the glass with a curved white streak on the lit side) ----
+W3=dict(LINE=(96,208,216),SHINE=(214,244,246),LIGHT=(30,160,164),BASE=(2,115,133),MID=(4,88,128),DEEP=(10,60,120),DEEPEST=(16,40,100),BACK=(40,140,200),AIR=(60,180,180))
+def liquid3(x,y,surface,t,hue=None):
+    dx=x-CXF; dy=y-CYF; far=(dx*dx+dy*dy)**.5 or 1; edge=RIN-far; k=y-surface
+    if k==0: return tint(W3['SHINE'] if round(dx) in (-6,-5) else W3['LINE'],hue)
+    low=max(0.0,(dx*.6+dy*.8)/far); e=edge/(1+.9*low); c='BASE'
+    if low>.15:
+        if e<1.0: c='BACK' if (edge<1.05 and low>.8) else 'DEEPEST'
+        elif e<2.2: c='DEEP'
+        elif e<3.6: c='MID'
+    if k<=2 and c in('BASE','MID'): c='LIGHT'
+    for i,(bx,br) in enumerate(((-6,2.0),(1,1.5),(5,1.5))):
+        yy=BOT-2-((t*0.2+i*9)%22); xx=CXF+bx; rr=((x-xx)**2+(y-yy)**2)**.5
+        if abs(rr-br)<0.55 and c in('BASE','LIGHT','MID') and k>1: c='AIR'
+    return tint(W3[c],hue)
+def glass3(x,y):
+    dx=x-CXF; dy=y-CYF; far=math.hypot(dx,dy) or 1; lit=(-dx-dy)/far/1.414
+    if far>RIN-1.3 and lit<-.55: return (36,62,92)
+    if far>RIN-1.3 and lit>.35: return (30,52,80)
+    return (16,26,44)
+def streak3(px):
+    """the white light on the glass: a curved streak along the lit side, as on the sheets, and a small dot further round"""
+    for y in range(H):
+        for x in range(W):
+            dx=x-CXF; dy=y-CYF; far=math.hypot(dx,dy) or 1; lit=(-dx-dy)/far/1.414
+            if RIN-3.1<far<=RIN-2.2 and rows[y][x]=='.':
+                if lit>.93: px[x,y]=(243,250,253,255)
+                elif lit>.87: px[x,y]=(150,180,214,255)
+    X,Y=int(CX-2),int(CY-10)
+    if rows[Y][X]=='.': px[X,Y]=(214,236,246,255)
 def draw(part,t=0,hue=None,scale=1,pal=None):
     pal=pal or PAL
     im=Image.new('RGBA',(W,H),(0,0,0,0)); px=im.load()
@@ -75,8 +106,10 @@ def draw(part,t=0,hue=None,scale=1,pal=None):
             k=rows[y][x]
             if k!='.': px[x,y]=pal[k]+(255,)
             elif inside(x,y):
-                px[x,y]=((liquid2 if LOOK==2 else liquid)(x,y,surface,t,hue) if filled and y>=surface else (glass2(x,y) if LOOK==2 else GLASS))+(255,)
+                px[x,y]=((liquid3 if LOOK==3 else liquid2 if LOOK==2 else liquid)(x,y,surface,t,hue) if filled and y>=surface else (glass3(x,y) if LOOK==3 else glass2(x,y) if LOOK==2 else GLASS))+(255,)
     # the shine on the glass, as in the design: a square of four and a dot
+    if LOOK==3:
+        streak3(px); return im.resize((W*scale,H*scale),Image.NEAREST) if scale>1 else im
     sx,sy=V.get('shine',(6,-8))
     for (dx,dy) in ((sx,sy),(sx+1,sy),(sx,sy+1),(sx+1,sy+1)):
         if 0<=CX+dx<W: px[CX+dx,CY+dy]=(243,250,253,255)
