@@ -39,6 +39,7 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Sidebar: " + (c.sidebar ? "Shown" : "Hidden"), () -> c.sidebar = !c.sidebar, "Hypixel's own list at the right edge. It also shows the date, slayer quests, events and dungeon info.");
 				cell(() -> "Pickup list: " + (c.pickups ? "On" : "Off"), () -> c.pickups = !c.pickups, "The small list of items you just got or lost.");
 				cell(() -> "Quest: " + c.quest.label, () -> c.quest = c.quest.next(), "How your tracked quest shows while you play. Box: with your place and coins. Bar: one long bar. Off: only Hypixel's own bar.");
+				cell(() -> "Pause screen: " + (c.pauseSigns ? "Signs" : "Normal"), () -> c.pauseSigns = !c.pauseSigns, "Signs: on SkyBlock the buttons of the pause screen hang from chains, in the look of your theme. Normal: the look of the game.");
 			}
 			case BARS -> {
 				cell(() -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets.");

@@ -160,5 +160,11 @@ if __name__=='__main__':
         for n in LEVEL:
             t=Image.new('RGBA',(512,256))
             for k in range(4): t.paste(img(corner(n,k)),(k*N*2,0))
-            t.paste(img(crest(n)),(0,N*2)); t.save(C2.T+'grow_%s.png'%n); C2.sheet_with(n).save(C2.T+n+'.png')
+            t.paste(img(crest(n)),(0,N*2)); q=pal(n); ch,ca=P(5,28),P(4,20)      # and for the pause screen: a chain (links from the front and from the side in turn) and the metal end of a sign
+            for y in range(28):
+                for i_,c_ in enumerate(('.OOO.','OWMMO','OMOkO','OmOkO','OmkkO','.OMO.','.OkO.')[y%7]):
+                    if c_!='.': ch.p(i_,y,q[c_])
+            for y in range(20):
+                for i_ in range(4): ca.p(i_,y,q['O'] if y in(0,19) or i_ in(0,3) else q['W'] if y==1 else q['M'] if i_==1 and y<10 else q['m'] if y<14 else q['k'])
+            t.paste(img(ch),(160,N*2)); t.paste(img(ca),(180,N*2)); t.save(C2.T+'grow_%s.png'%n)
         print('written')

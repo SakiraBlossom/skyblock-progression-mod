@@ -116,13 +116,35 @@ public enum Skin {
 		if (this == SUPERIOR) garnish(g, "wing", x, y, w, h, -1, 2, -1, false, false);            // and the wings on top of Starlight
 		Identifier t = file("grow_" + name().toLowerCase(java.util.Locale.ROOT));
 		for (int i = 0; i < 4; i++) sprout(g, t, i % 2 == 0 ? x - INSET : x + w + INSET - CORNER, i < 2 ? y - INSET : y + h + INSET - CORNER, i * CORNER, 0, CORNER, CORNER);
-		int half = CREST / 2 + 1, cy = y + h - 3 - CREST_LINE;
+		crest(g, t, x, w, y + h - 3 - CREST_LINE);
+	}
+	private static void crest(GuiGraphicsExtractor g, Identifier t, int x, int w, int cy) {
+		int half = CREST / 2 + 1;
 		if (w % 2 != 0) sprout(g, t, x + (w - CREST) / 2, cy, 0, CORNER, CREST, 36);
 		else {                                                           // an even width has no middle pixel, so the middle column is drawn twice
 			sprout(g, t, x + w / 2 - half, cy, 0, CORNER, half, 36);
 			sprout(g, t, x + w / 2, cy, half - 1, CORNER, half, 36);
 		}
 	}
+	// ---- the signs of the pause screen
+	private Identifier grow() { return file("grow_" + name().toLowerCase(java.util.Locale.ROOT)); }
+	/** A chain, 5 wide; the link pattern repeats every 7. */
+	void chain(GuiGraphicsExtractor g, int x, int y, int h) { for (int i = 0; i < h; i += 28) sprout(g, grow(), x, y + i, 80, CORNER, 5, Math.min(28, h - i)); }
+	/** Metal end of a sign, 4 x 20. */
+	void cap(GuiGraphicsExtractor g, int x, int y) { sprout(g, grow(), x, y, 90, CORNER, 4, 20); }
+	/** The beam the signs hang from: a long name plate with the theme's corner pieces on its ends. */
+	void beam(GuiGraphicsExtractor g, int x, int y, int w) {
+		if (this == SUPERIOR) garnish(g, "wing", x, y + 6, w, 60, -1, 2, -1, false, false);
+		plate(g, x, y, w);
+		if (this == DRAGON) { deco(g, file("deco_dragon"), x - 21, y - 16, 0, 192, 96, 96); deco(g, file("deco_dragon"), x + w - 27, y - 16, 96, 192, 96, 96); return; }
+		sprout(g, grow(), x - 22, y - 17, 0, 0, CORNER, 33);
+		sprout(g, grow(), x + w - 32, y - 17, CORNER, 0, CORNER, 33);
+	}
+	/** The crest at the lower edge of the lowest sign. x and w are those of the signs, y is the edge. */
+	void pendant(GuiGraphicsExtractor g, int x, int w, int y) {
+		if (this == DRAGON) deco(g, file("deco_dragon"), x + w / 2 - 40, y - 6, 320, 360, 160, 48); else crest(g, grow(), x, w, y - 10);
+	}
+
 	/** All numbers in GUI pixels. */
 	private static void sprout(GuiGraphicsExtractor g, Identifier t, int x, int y, int u, int v, int w, int h) { g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u * 2, v * 2, w, h, w * 2, h * 2, 512, 256); }
 

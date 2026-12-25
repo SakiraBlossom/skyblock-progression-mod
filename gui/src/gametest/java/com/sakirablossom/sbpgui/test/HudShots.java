@@ -130,6 +130,22 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("8-inventory-hover");
 			context.setScreen(() -> null);
+			// the pause screen as hanging signs
+			for (Skin look : new Skin[]{Skin.BLOSSOM, Skin.DRAGON, Skin.STORYBOOK, Skin.SUPERIOR}) {
+				context.runOnClient(mc -> { Skin.use(look); mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)); });
+				context.getInput().setCursorPos(800, 395);
+				context.waitTicks(5);
+				context.takeScreenshot("8-pause-" + look.name().toLowerCase());
+				context.setScreen(() -> null);
+			}
+			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.GOLD); mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)); });
+			context.waitTicks(5);
+			context.takeScreenshot("8-pause-scale4");
+			context.runOnClient(mc -> { GuiMod.config().pauseSigns = false; mc.options.guiScale().set(3); mc.resizeGui(); });
+			context.waitTicks(5);
+			context.takeScreenshot("8-pause-normal");
+			context.setScreen(() -> null);
+			context.runOnClient(mc -> { GuiMod.config().pauseSigns = true; Skin.use(Skin.BLOSSOM); });
 			// every mana look
 			String[] max = {"300", "600", "1,200", "3,000", "6,000", "12,000"};
 			for (int i = 0; i < max.length; i++) {

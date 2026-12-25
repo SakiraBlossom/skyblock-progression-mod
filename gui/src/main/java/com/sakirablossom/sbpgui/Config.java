@@ -85,6 +85,8 @@ public final class Config {
 	public boolean defenseBar = true;
 	/** The world behind an open inventory or menu is blurred a little, like behind the pause menu. */
 	public boolean menuBlur = true;
+	/** The pause screen on SkyBlock as signs that hang from chains. false: the game's own look. */
+	public boolean pauseSigns = true;
 	/** false: the health and mana numbers only show while you point at a bar with a menu open. */
 	public boolean numbers = true;
 	/** Health (in %) where the slow change to the low health look begins. */
