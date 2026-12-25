@@ -5,14 +5,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /**
  * The mana vat: a round glass of water that hangs under the health bar and shows the mana by how high the water stands.
  * The idea is SakiraBlossom's own (their picture of a vat with a holder and a gem). The holder was rebuilt from scratch at their wish, and they
- * picked this one of three: a ring to hang from, a small collar with the gem, and a rim of metal round the glass. It is drawn with a small
+ * picked the parts they liked from three: a ring to hang from, a small collar with the gem, a rim of metal round the glass, and a drop below. It is drawn with a small
  * kit (tools: the vat folder's kit.py and designs.py) by the rules of pixel art help sheets for gold and glass: one light from the upper left,
  * on a ring the light sits on the outer edge toward the light and on the inner edge on the far side, with the dark right next to it.
  * The vat has an even width and its middle lies between pixels, like the bar's round window, so it hangs exactly under the middle of that window.
  * The water inside is made here, in the colors and the shading of the first design, so it can stand at any height.
  */
 public final class ManaVat {
-	public static final int W = 32, H = 41;
+	public static final int W = 32, H = 45;
 	/** The middle of the glass, counted in pixel EDGES from the left and the top: it lies between four pixels. Its inside reaches INSIDE pixels from there, over the rows TOP to BOTTOM. */
 	public static final int CX = 16, CY = 25;
 	private static final float INSIDE = 12f;
@@ -58,9 +58,13 @@ public final class ManaVat {
 		"....#MMM##............##Wdd#....",
 		".....##MMM###......###LLd##.....",
 		".......#MDLL########LLdd#.......",
-		"........##DDDLLLLLLDDd##........",
-		"..........###DDDDDD###..........",
-		".............######.............",
+		"........##DDD######DDd##........",
+		"..........###WLLLLM###..........",
+		"............#M####d#............",
+		".............#MLLM#.............",
+		"..............#LD#..............",
+		"..............#Md#..............",
+		"...............##...............",
 	};
 	private static final String KEYS = "#sDMLWdgGhH";
 	/** The design's own colors: silver. In the game the holder takes the metal of your theme instead, so it matches the frame of the bar it hangs from. */
