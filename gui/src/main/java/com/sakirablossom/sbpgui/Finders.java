@@ -126,10 +126,12 @@ public final class Finders {
 	// ---------- the Bouncy Beach Ball of the Year of the Seal: where it flies and where it comes down ----------
 	/**
 	 * How the ball flies, measured on a recording of a real game (tools/ball/fit.py; twelve whole bounces): every tick it loses BALL_FALL of its
-	 * speed upward, without any drag, and keeps BALL_SIDE of its speed sideways. The ball is an unseen small slime with an unseen stand right
-	 * under it that wears the ball as a head. BALL_HEAD: how high over your feet the ball is when it bounces off your head.
+	 * speed upward, without any drag, and keeps BALL_SIDE of its speed sideways. The normal ball is an unseen small slime with an unseen stand right
+	 * under it that wears the ball as a head. The giant ball flies by the same numbers (a second recording, seventeen bounces): an unseen big slime,
+	 * with an unseen giant a few blocks beside it that holds the ball. BALL_HEAD: how high over your feet the ball is when it bounces off your head.
+	 * BALL_REACH: how far beside the ball's middle you may stand and still bounce it (the giant one was bounced from two blocks away).
 	 */
-	private static final double BALL_FALL = .072, BALL_SIDE = .93, BALL_HEAD = 1.9, BALL_REACH = .75;
+	private static final double BALL_FALL = .072, BALL_SIDE = .93, BALL_HEAD = 1.9, BALL_REACH = .75, BALL_REACH_GIANT = 2;
 	private static final ArrayDeque<Vec3> BALL_TRACK = new ArrayDeque<>();
 	private static int ballId = -1;
 	/** For the tests and the status line: how many points the last path had (0: no ball in flight). */
@@ -137,12 +139,18 @@ public final class Finders {
 	private static void ball(Minecraft mc, boolean onTop) {
 		ballPoints = 0;
 		Entity ball = null;
+		double reach = BALL_REACH;
 		for (Entity e : mc.level.entitiesForRendering()) {
-			if (!e.isInvisible() || e.distanceToSqr(mc.player) > 32 * 32 || e.getBoundingBox().getXsize() > .7 || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("slime")) continue;
+			double wide = e.getBoundingBox().getXsize();
+			boolean big = wide > 1.5 && wide < 2.7;
+			if (!e.isInvisible() || e.distanceToSqr(mc.player) > 48 * 48 || !(wide <= .7 || big) || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("slime")) continue;
 			boolean head = false;
-			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, AABB.ofSize(e.position(), 1, 5, 1)))
+			if (big) {
+				for (Entity other : mc.level.entitiesForRendering())
+					if (other.isInvisible() && Math.hypot(other.getX() - e.getX(), other.getZ() - e.getZ()) < 8 && BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()).getPath().equals("giant")) head = true;
+			} else for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, AABB.ofSize(e.position(), 1, 5, 1)))
 				if (a.isInvisible() && a.getItemBySlot(EquipmentSlot.HEAD).is(Items.PLAYER_HEAD) && Math.abs(a.getX() - e.getX()) + Math.abs(a.getZ() - e.getZ()) < .4 && e.getY() - a.getY() > .9 && e.getY() - a.getY() < 2.1) head = true;
-			if (head && (ball == null || e.distanceToSqr(mc.player) < ball.distanceToSqr(mc.player))) ball = e;
+			if (head && (ball == null || e.distanceToSqr(mc.player) < ball.distanceToSqr(mc.player))) { ball = e; reach = big ? BALL_REACH_GIANT : BALL_REACH; }
 		}
 		if (ball == null) { BALL_TRACK.clear(); ballId = -1; return; }
 		Vec3 here = ball.position();
@@ -176,11 +184,11 @@ public final class Finders {
 		}
 		// the ring on the ground where it comes down: green when you stand under it, orange when you still have to walk
 		double away = Math.hypot(at.x - mc.player.getX(), at.z - mc.player.getZ());
-		int color = away <= BALL_REACH ? 0xFF57E05A : 0xFFFFB02E;
+		int color = away <= reach ? 0xFF57E05A : 0xFFFFB02E;
 		Vec3 rim = null;
 		for (int i = 0; i <= 16; i++) {
 			double turn = Math.PI * 2 * i / 16;
-			Vec3 p = new Vec3(at.x + Math.cos(turn) * BALL_REACH, floor + .06, at.z + Math.sin(turn) * BALL_REACH);
+			Vec3 p = new Vec3(at.x + Math.cos(turn) * reach, floor + .06, at.z + Math.sin(turn) * reach);
 			if (rim != null) { GizmoProperties g = Gizmos.line(rim, p, color, 4f); if (onTop) g.setAlwaysOnTop(); }
 			rim = p;
 		}
