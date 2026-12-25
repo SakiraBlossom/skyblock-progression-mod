@@ -89,7 +89,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				buildBag();
 				buildQuick();
 				int d = drop(94);
-				box = new Box(34 + Math.min(d, 10), MENU_Y + 1 + d, 190, 94);
+				box = new Box(34 + Math.min(d, 12), MENU_Y + 1 + d, 190, 94);
 				boxes.add(box);
 				addRenderableWidget(new SkinButton(8, MENU_Y - 3, 22, Skin.Icon.CRAFTING, "Close crafting", this::onClose).asSlot());
 			}
@@ -145,10 +145,15 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 
 	private static int find(int[] a, int v) { for (int i = 0; i < a.length; i++) if (a[i] == v) return i; return -1; }
 
-	/** Like a chest in Terraria: right under the bag, in the same columns. Rows with only background glass shrink to a small gap. */
+	/** Room for the big frame with its corners? Then the menu moves in from the edge of the screen. The tallest menus on a small screen keep the thin frame. */
+	private boolean roomy;
+	/** Like a chest in Terraria: right under the bag. Rows with only background glass shrink to a small gap. */
 	private void placeGrid() {
 		placeBag();
-		int rows = size / 9, d = drop(used() * step + 25), y = MENU_Y + 15 + d, top = y;
+		int foot = Skin.now().foot(), tall = used() * step + 33 + foot, from = 1;
+		roomy = height - 2 - MENU_Y - tall >= 0;
+		if (roomy) from = Skin.now().reach();
+		int rows = size / 9, d = roomy ? Math.clamp(height - 2 - MENU_Y - tall, 0, Skin.now().reach()) : 0, y = MENU_Y + 15 + d, top = y, first = roomy ? from + 15 : HudView.LEFT;
 		boolean gap = false, any = false;
 		for (int r = 0; r < rows; r++) {
 			boolean empty = true;
@@ -158,12 +163,12 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			gap = false; any = true;
 			for (int c = 0; c < 9; c++) {
 				Slot s = menu.getSlot(r * 9 + c);
-				if (skip(s)) away(s); else put(s, HudView.LEFT + c * 24 + 3, y + 3);
+				if (skip(s)) away(s); else put(s, first + c * 24 + 3, y + 3);
 			}
 			y += step;
 		}
 		if (!any) y = top + 22;
-		box = new Box(1, MENU_Y + d, 228, y - MENU_Y - d + (step == 24 ? 5 : 7));
+		box = new Box(from, MENU_Y + d, roomy ? 244 : 228, y - MENU_Y - d + (step == 24 ? 5 : 7) + (roomy ? 8 : 0));
 		while (boxes.size() > base) boxes.removeLast();
 		boxes.add(box);
 	}
@@ -224,9 +229,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			outlined(g, t, width - 8 - font.width(t), gear.y() + 100);
 			return;
 		}
-		if (layout == Layout.GRID || layout == Layout.GEAR) panel(g, box); else k.plainPanel(g, box.x(), box.y(), box.w(), box.h());
 		if (showsBag()) g.enableScissor(0, MENU_Y - 5, width, height);         // never over the bag
-		k.grow(g, box.x(), box.y(), box.w(), box.h());
+		if ((layout == Layout.GRID || layout == Layout.GEAR) && !roomy) panel(g, box); else k.panel(g, box.x(), box.y(), box.w(), box.h());
 		if (showsBag()) g.disableScissor();
 		switch (layout) {
 			case GEAR -> {

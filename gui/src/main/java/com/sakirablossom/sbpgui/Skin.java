@@ -72,17 +72,19 @@ public enum Skin {
 	 * the gem that is one pixel longer, so it sits exactly on the middle pixel. They keep clear of the corner pieces.
 	 */
 	private void gems(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		boolean grown = grown(w, h);
+		int clear = !grown || rank == 0 ? 20 : rank == 1 ? 23 : rank < 7 ? 26 : 30, crest = !grown ? 0 : rank == 0 ? 15 : 11 + ARM[rank];
 		if (w >= 48) for (int k = 0; ; k++) {
 			int long_ = 4 + (w & 1), middle = x + (w - long_) / 2, u = (w & 1) == 0 ? 224 : 234;
-			if (middle - k * 24 < x + 20) break;
+			if (middle - k * 24 < x + clear) break;
 			for (int side = k == 0 ? 1 : -1; side <= 1; side += 2) {
 				part(g, middle + side * k * 24, y + 1, u, 0, long_ * 2, 8);
-				part(g, middle + side * k * 24, y + h - 5, u, 0, long_ * 2, 8);
+				if (k * 24 - 2 >= crest) part(g, middle + side * k * 24, y + h - 5, u, 0, long_ * 2, 8);     // not under the crest
 			}
 		}
 		if (h >= 48) for (int k = 0; ; k++) {
 			int long_ = 4 + (h & 1), middle = y + (h - long_) / 2, u = (h & 1) == 0 ? 224 : 246;
-			if (middle - k * 24 < y + 20) break;
+			if (middle - k * 24 < y + clear) break;
 			for (int side = k == 0 ? 1 : -1; side <= 1; side += 2) {
 				part(g, x + 1, middle + side * k * 24, u, 0, 8, long_ * 2);
 				part(g, x + w - 5, middle + side * k * 24, u, 0, 8, long_ * 2);
@@ -90,24 +92,35 @@ public enum Skin {
 		}
 	}
 
-	/** Panel with everything its rank brings: from Apprentice on, art grows out of the frame, more of it with every rank. */
+	/** The big frame: clean rows of metal, gems, and in the corners and the middle of the bottom the things of the theme. The last theme also sparkles. */
 	public void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		if (rank == 0) { plainPanel(g, x, y, w, h); return; }
-		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
-		gems(g, x, y, w, h);
-		grow(g, x, y, w, h);
-	}
-
-	private static final int[] CORNER = {-1, 1, 1, 1, 1, 1, 2, 2, 2, 2}, CROWN = {-1, -1, 0, 1, 1, 1, 1, 2, 2, 2}, FOOT = {-1, -1, -1, -1, 1, 1, 1, 1, 2, 2};
-	private static final String[] STYLE = {"leaf", "flower", "gold", "gem", "book", "leaf", "sea", "ice", "rift", "farm", "flame", "night", "dragon", "wing"};
-	/** How far the art reaches out of a panel. */
-	public int reach() { return rank == 0 ? 2 : rank < 6 ? 15 : rank == 6 ? 19 : 25; }
-	/** Only the art around the edge. */
-	public void grow(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		if (rank == 0) return;
-		garnish(g, STYLE[ordinal()], x, y, w, h, CORNER[rank], CROWN[rank], FOOT[rank], rank >= 5, rank >= 8);
+		plainPanel(g, x, y, w, h);
 		if (rank == 9) glints(g, x, y, w, h, accent);
 	}
+
+	/**
+	 * What grows out of the frame, in grow_(theme).png: four corners (54 x 54, the frame's corner lies 18 in) and the crest (71 x 36, mirrored around its
+	 * middle column). The harder a theme is to get, the more there is (SakiraBlossom's wish); the first five have one small thing each.
+	 */
+	private static final int CORNER = 54, INSET = 18, CREST = 71, CREST_LINE = 14;
+	/** Length of the crest's arms by rank, and how far the art of every theme reaches out above or beside a panel, and below it. */
+	private static final int[] ARM = {8, 8, 11, 11, 11, 11, 11, 14, 14, 17}, REACH = {5, 5, 3, 5, 4, 7, 8, 7, 8, 8, 10, 9, 12, 10}, FOOT = {5, 5, 4, 5, 4, 7, 8, 8, 10, 11, 4, 9, 12, 12};
+	public int reach() { return REACH[ordinal()]; }
+	public int foot() { return FOOT[ordinal()]; }
+	/** Small panels, like the cards of the theme page, only get the plain corner pieces. */
+	private static boolean grown(int w, int h) { return w >= 120 && h >= 70; }
+	private void growth(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		Identifier t = file("grow_" + name().toLowerCase(java.util.Locale.ROOT));
+		for (int i = 0; i < 4; i++) sprout(g, t, i % 2 == 0 ? x - INSET : x + w + INSET - CORNER, i < 2 ? y - INSET : y + h + INSET - CORNER, i * CORNER, 0, CORNER, CORNER);
+		int half = CREST / 2 + 1, cy = y + h - 3 - CREST_LINE;
+		if (w % 2 != 0) sprout(g, t, x + (w - CREST) / 2, cy, 0, CORNER, CREST, 36);
+		else {                                                           // an even width has no middle pixel, so the middle column is drawn twice
+			sprout(g, t, x + w / 2 - half, cy, 0, CORNER, half, 36);
+			sprout(g, t, x + w / 2, cy, half - 1, CORNER, half, 36);
+		}
+	}
+	/** All numbers in GUI pixels. */
+	private static void sprout(GuiGraphicsExtractor g, Identifier t, int x, int y, int u, int v, int w, int h) { g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u * 2, v * 2, w, h, w * 2, h * 2, 512, 256); }
 
 	/**
 	 * Art that grows out of a frame. Sizes: -1 = none, 0 = small, 1 = medium, 2 = large; the pictures are in deco_(style).png.
@@ -156,14 +169,14 @@ public enum Skin {
 		}
 	}
 
-	/** The panel without art growing out of it. */
+	/** The big frame without the moving lights. */
 	public void plainPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		nine(g, x, y, w, h, 0, 0, 96, 96, 24);
 		gems(g, x, y, w, h);
+		if (grown(w, h)) { growth(g, x, y, w, h); return; }
 		int o = 1;
 		part(g, x - o, y - o, 0, 144, 32, 32); part(g, x + w - 16 + o, y - o, 32, 144, 32, 32);
 		part(g, x - o, y + h - 16 + o, 64, 144, 32, 32); part(g, x + w - 16 + o, y + h - 16 + o, 96, 144, 32, 32);
-		if (w >= 90) part(g, x + w / 2 - 16, y + h - 8, 128, 144, 64, 24);
 	}
 
 	/** A calm panel with a thin frame, for everything around item slots. */
