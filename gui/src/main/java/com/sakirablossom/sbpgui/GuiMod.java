@@ -73,6 +73,7 @@ public final class GuiMod implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
+			BallNote.tick(mc);
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
 			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.leave(); }
 			if (Side.dungeon && active() && mc.level != null) Dungeon.watch(mc);
@@ -97,6 +98,11 @@ public final class GuiMod implements ClientModInitializer {
 				.then(ClientCommands.literal("dungeon").executes(c -> {
 					var me = Minecraft.getInstance().player;
 					if (me != null) for (String s : Dungeon.status()) me.sendSystemMessage(Component.literal(s));
+					return Command.SINGLE_SUCCESS;
+				}))
+				.then(ClientCommands.literal("ball").executes(c -> {
+					var me = Minecraft.getInstance().player;
+					if (me != null) me.sendSystemMessage(Component.literal("[Skyblock Progression] " + BallNote.start()));
 					return Command.SINGLE_SUCCESS;
 				}))
 				.then(ClientCommands.literal("finders").executes(c -> {
