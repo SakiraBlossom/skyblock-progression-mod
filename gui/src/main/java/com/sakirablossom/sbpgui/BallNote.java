@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 /**
  * A recorder for the Bouncy Beach Ball of the Year of the Seal. Nobody has written down how that ball flies, and guessing it would give a wrong
  * path. So /sbpgui ball writes down for 30 seconds what moves near you, tick by tick, into one small text file in the game's logs folder
- * (skyblock-progression-ball.txt). From a real flight the helper that shows the ball's path can then be built on real numbers.
+ * (skyblock-progression-ball-1.txt, -2, ...; every recording keeps its own file). From a real flight the helper that shows the ball's path can then be built on real numbers.
  * It only watches and writes: nothing is sent, clicked or moved. Other players are left out.
  */
 public final class BallNote {
@@ -32,7 +32,7 @@ public final class BallNote {
 		left = TICKS; tick = 0; lines = 0; LAST.clear();
 		out = new StringBuilder("Skyblock Progression GUI: what moved near you for 30 seconds, for the beach ball helper.\n")
 			.append("Lines: tick, YOU or the entity's number, x y z (and for you where you look: yaw pitch). An entity is described once, on the line starting with NEW.\n");
-		return "Recording for 30 seconds: throw your beach ball now and keep it bouncing. The note goes to logs/skyblock-progression-ball.txt.";
+		return "Recording for 30 seconds: throw your beach ball now and keep it bouncing. The note goes to the logs folder.";
 	}
 
 	public static boolean running() { return left > 0; }
@@ -78,8 +78,12 @@ public final class BallNote {
 	private static void finish(Minecraft mc) {
 		String say;
 		try {
-			java.nio.file.Files.writeString(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve("skyblock-progression-ball.txt"), out);
-			say = "Recording done: " + lines + " lines in logs/skyblock-progression-ball.txt.";
+			// every recording keeps its own file (ball-1, ball-2, ...), so the normal and the giant ball can be recorded one after the other
+			java.nio.file.Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs");
+			int n = 1;
+			while (n < 99 && java.nio.file.Files.exists(dir.resolve("skyblock-progression-ball-" + n + ".txt"))) n++;
+			java.nio.file.Files.writeString(dir.resolve("skyblock-progression-ball-" + n + ".txt"), out);
+			say = "Recording " + n + " done: " + lines + " lines in logs/skyblock-progression-ball-" + n + ".txt.";
 		} catch (Exception e) { say = "The recording could not be written: " + e; }
 		out = null;
 		if (mc.player != null) mc.player.sendSystemMessage(Component.literal("[Skyblock Progression] " + say));

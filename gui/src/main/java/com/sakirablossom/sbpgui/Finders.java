@@ -102,6 +102,27 @@ public final class Finders {
 	private static List<Mark> marks = List.of();
 	private static Vec3[] blazeLine;
 
+	/** The creatures of the Mythological Ritual, which a dug-up burrow sets free (their names as the wiki lists them). Their name tag carries the name, after a word for how rare they are. */
+	private static final String[] MYTHS = {"Minos Hunter", "Siamese Lynxes", "Stranded Nymph", "Cretan Bull", "Harpy", "Gaia Construct", "Minotaur", "Minos Champion", "Sphinx", "Minos Inquisitor", "Manticore", "King Minos"};
+	public static int myths = 0;
+	private static void myths(Minecraft mc, List<Mark> out) {
+		myths = 0;
+		List<Vec3> placed = new ArrayList<>();
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (e == mc.player || e.getCustomName() == null || e.distanceToSqr(mc.player) > 200 * 200) continue;
+			String tag = e.getCustomName().getString().replaceAll("\u00A7.", ""), which = null;
+			for (String m : MYTHS) if (tag.contains(m)) { which = m; break; }
+			if (which == null) continue;
+			Vec3 at = new Vec3(e.getX(), e.getY() + (e instanceof ArmorStand ? .3 : e.getBoundingBox().getYsize() + .6), e.getZ());
+			boolean twice = false;                                          // the creature and its name tag can both carry the name: one marker is enough
+			for (Vec3 p : placed) if (Math.abs(p.x - at.x) + Math.abs(p.z - at.z) < 2.5 && Math.abs(p.y - at.y) < 4) twice = true;
+			if (twice) continue;
+			placed.add(at);
+			out.add(new Mark(at, MarkerArt.MYTH, picture(MarkerArt.MYTH), true, which, 0xFFF2C94E, 0));
+			myths++;
+		}
+	}
+
 	// ---------- the game's own item as a marker's picture ----------
 
 	/** The names Hypixel gives the items of three kinds; a stack with that name, seen in your inventory, a menu or on the ground, becomes the kind's picture. */
@@ -1009,6 +1030,7 @@ public final class Finders {
 		} else BUGS.clear();
 
 		if (c.findCritters) critters(mc, out); else critters = 0;
+		if (c.findMyths) myths(mc, out); else myths = 0;
 
 		if (c.findMining) {
 			NODES.entrySet().removeIf(e -> now - e.getValue() > 5000 || mc.level.getBlockState(e.getKey()).isAir());
