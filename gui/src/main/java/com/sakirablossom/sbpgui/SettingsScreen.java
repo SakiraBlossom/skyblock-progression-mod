@@ -78,7 +78,7 @@ public final class SettingsScreen extends Screen {
 				} catch (RuntimeException | LinkageError e) { GuiMod.LOG.warn("[Skyblock Progression GUI] a helper of another mod could not be listed", e); }
 				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
-				cell(() -> "Beams: " + (c.markerBeams ? "On" : "Off"), () -> c.markerBeams = !c.markerBeams, "A marker that is more than 24 blocks away gets a tall beam of light, so you see its place from a distance.");
+				cell(() -> "Beams: " + (c.markerBeams ? "On" : "Off"), () -> c.markerBeams = !c.markerBeams, "Every thing the finders know of gets a beam of light up into the sky, so you see its place from far away. The beam goes out when you are within 10 blocks. A thing you walked away from keeps its beam. The mod only knows of a thing once Hypixel has sent it to you.");
 			}
 			case EXTRAS -> {
 				// the settings pages of the other Skyblock Progression mods that are installed, each with a button

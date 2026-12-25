@@ -80,9 +80,19 @@ public final class Finders {
 	private Finders() {}
 
 	/** One find: the place its marker points at (the top of the thing), what kind of thing it is, the item to show for it (or none), and whether nothing stands in the way. */
-	/** From how many blocks away a marker gets a beam of light, and how many beams the last look drew (for the tests). */
-	private static final int BEAM_FROM = 24;
+	/** Nearer than this many blocks a thing has no beam of light (the marker shows it); and how many beams the last look drew (for the tests). */
+	private static final int BEAM_FROM = 10;
 	public static int farBeams = 0;
+	/** Places that stood still: how many looks in a row, and their color. And the places whose beam stays after the server stopped sending the thing. */
+	private static final Map<Vec3, int[]> STILL = new HashMap<>();
+	private static final Map<Vec3, Integer> REMEMBERED = new HashMap<>();
+	private static Object beamWorld;
+	private static void beam(Vec3 foot, int color, boolean onTop) {
+		Vec3 top = foot.add(0, 400, 0);
+		GizmoProperties wide = Gizmos.line(foot, top, 0x66000000 | color, 9f), core = Gizmos.line(foot, top, 0xFFFFFFFF, 2f);
+		if (onTop) { wide.setAlwaysOnTop(); core.setAlwaysOnTop(); }
+		farBeams++;
+	}
 	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due, boolean edge) {
 		Mark(Vec3 at, int kind) { this(at, kind, picture(kind), true); }
 		Mark(Vec3 at, int kind, ItemStack item, boolean seen) { this(at, kind, item, seen, "", 0, 0, true); }
@@ -228,7 +238,7 @@ public final class Finders {
 			CORPSES.clear(); CORPSE_OF.clear();
 			if (CORPSE_KINDS.size() > 4000) CORPSE_KINDS.clear();
 			Vec3 eye = mc.player.getEyePosition();
-			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(72))) {
+			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(200))) {
 				Integer kind = CORPSE_KINDS.get(a.getId());
 				if (kind == null) { kind = corpseKind(a); if (kind != -2) CORPSE_KINDS.put(a.getId(), kind); }
 				if (kind < 0 || CORPSES_DONE.contains(a.getId())) continue;
@@ -280,7 +290,7 @@ public final class Finders {
 		boolean galatea = galatea(), torrhus = torrhus(), safari = islandForTest != null ? islandForTest.equals("Safari") : island.equals("Safari");
 		if (!galatea && !torrhus && !safari) return;
 		for (Entity e : mc.level.entitiesForRendering()) {
-			if (e.distanceToSqr(mc.player) > 80 * 80) continue;
+			if (e.distanceToSqr(mc.player) > 200 * 200) continue;
 			if (safari && e instanceof ArmorStand a && a.getCustomName() != null && a.getCustomName().getString().contains("SPARKLING")) {       // the name tag of a sparkling critter
 				out.add(new Mark(new Vec3(a.getX(), a.getY() + .3, a.getZ()), MarkerArt.SPARKLE));
 				critters++;
@@ -417,7 +427,7 @@ public final class Finders {
 		if (tick % 10 == 4) {
 			EGGS.clear(); EGG_OF.clear();
 			if (EGG_KINDS.size() > 4000) EGG_KINDS.clear();
-			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(72))) {
+			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(200))) {
 				int kind = EGG_KINDS.computeIfAbsent(a.getId(), id -> eggKind(a));
 				if (kind < 0 || EGGS_DONE.contains(a.getId())) continue;
 				EGGS.put(a.getId(), new Vec3(a.getX(), a.getBoundingBox().maxY + .1, a.getZ()));
@@ -1017,6 +1027,7 @@ public final class Finders {
 
 		Vec3 eye = mc.player.getEyePosition();
 		out.sort(Comparator.comparingDouble(m -> m.at().distanceToSqr(eye)));
+		List<Mark> everything = new ArrayList<>(out);                  // also the far ones that get no marker: they still get a beam
 		if (out.size() > MOST) {
 			// too many to draw: the nearest stay. Doors and keys always stay, however far they are: they are what you are looking for.
 			List<Mark> keep = new ArrayList<>(out.subList(0, MOST));
@@ -1032,17 +1043,30 @@ public final class Finders {
 		java.util.Collections.reverse(out);                               // the far ones first, so the near ones are drawn over them
 		shown = out.size();
 		marks = out;
-		// A marker far away is hard to place by its small picture alone: it gets a tall beam of light in its own color, the way a beacon shows a place
-		// from a distance. Our own look: a wide soft beam with a thin bright line in its middle. Only markers you are allowed to see get one.
+		// A beam of light stands on every thing the finders know of, from the thing up into the sky, so its place shows from as far as the game draws.
+		// It goes out when you are close: there the marker itself shows the place. A thing that stood still and then left the list because you walked
+		// away (the server stops sending far things) keeps its beam, until you come back near it. Our own look: a wide soft beam with a thin bright
+		// line in its middle. Only things you are allowed to see get one. (The mod cannot know of a thing before the server has sent it once.)
 		farBeams = 0;
-		if (c.markerBeams) for (Mark m : out) {
-			if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || farBeams >= 12) continue;
-			int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
-			Vec3 foot = m.at(), top = foot.add(0, 72, 0);
-			GizmoProperties wide = Gizmos.line(foot, top, 0x66000000 | color, 9f), core = Gizmos.line(foot, top, 0xFFFFFFFF, 2f);
-			if (c.findEverywhere) { wide.setAlwaysOnTop(); core.setAlwaysOnTop(); }
-			farBeams++;
-		}
+		if (mc.level != beamWorld) { beamWorld = mc.level; STILL.clear(); REMEMBERED.clear(); }
+		if (c.markerBeams) {
+			java.util.Set<Vec3> now = new java.util.HashSet<>();
+			for (Mark m : c.findEverywhere ? everything : out) {      // in sight only: just the markers that were checked for being in sight
+				int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
+				now.add(m.at()); REMEMBERED.remove(m.at());
+				STILL.computeIfAbsent(m.at(), k -> new int[]{0, color})[0]++;
+				if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || farBeams >= 64) continue;
+				beam(m.at(), color, c.findEverywhere);
+			}
+			for (var it = STILL.entrySet().iterator(); it.hasNext(); ) {
+				var e = it.next();
+				if (now.contains(e.getKey())) continue;
+				it.remove();
+				if (e.getValue()[0] >= 8 && e.getKey().distanceToSqr(eye) > 40 * 40 && REMEMBERED.size() < 200) REMEMBERED.put(e.getKey(), e.getValue()[1]);
+			}
+			REMEMBERED.keySet().removeIf(p -> p.distanceToSqr(eye) < 36 * 36);
+			if (c.findEverywhere) for (Map.Entry<Vec3, Integer> e : REMEMBERED.entrySet()) if (farBeams < 64) beam(e.getKey(), e.getValue(), true);
+		} else { STILL.clear(); REMEMBERED.clear(); }
 		blazeLine = line;
 		if (line != null) {
 			GizmoProperties g = Gizmos.arrow(line[0], line[1], 0xFFE9E6F0, 2f);
