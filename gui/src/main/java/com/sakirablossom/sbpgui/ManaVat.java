@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * The mana vat: a glass ball in a metal holder that dangles under the round window of the health bar and fills with your mana.
  * The design is SakiraBlossom's own: glass, water and the parts of the holder (band, thorn, gem plate, curl). At their wish the holder sits
  * 45 degrees further round the glass than in their picture: their own pixels, turned (tools: the vat folder's rotate.py), which is the version
- * they picked. The spike that then points up was bent into a curl at their wish (curl.py), and the vat hangs from that curl.
+ * they picked. The spike that then points up was bent into a curl at their wish (curl.py): it turns to the left, back over the holder, and the vat hangs from it.
  * The water inside is made here, in the colors and the shading of the design, so it can stand at any height.
  */
 public final class ManaVat {
@@ -16,17 +16,17 @@ public final class ManaVat {
 	private static final float INSIDE = 12.6f;
 	private static final int TOP = 15, BOTTOM = 39;
 	/** The curl on top of the holder, which the vat hangs from: the middle of its top, counted in pixels from the left of the picture (its row is 0). */
-	public static final int HOOK_X = 31;
+	public static final int HOOK_X = 26;
 
 	/** The holder and the rim of the glass. # line, s shadow, D M L W metal from dark to white, d its darkest tone, g G h H the gem. */
 	private static final String[] ROWS = {
-		".............................####.......",
-		"............................#LWLL#......",
-		"...........................#LL##MM#.....",
-		"...........................#L#..#M#.....",
-		"...........................#M#.##D#.....",
-		"...........................#M#.#MD#.....",
-		"...........................#M#..##......",
+		"........................####............",
+		".......................#LWLL#...........",
+		"......................#LL##LM#..........",
+		"......................#L#..#M#..........",
+		"......................#M##.#M#..........",
+		"......................#MD#.#M#..........",
+		".......................##..#M#..........",
 		"..............#####........#D#..........",
 		".............##MMMM#......#MM#..........",
 		".............#L#GddM######LL#...........",
