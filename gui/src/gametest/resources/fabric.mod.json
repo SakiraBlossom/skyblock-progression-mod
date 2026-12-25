@@ -5,6 +5,6 @@
 	"name": "Skyblock Progression GUI test",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["com.sakirablossom.sbpgui.test.MenuShots", "com.sakirablossom.sbpgui.test.HudShots"]
+		"fabric-client-gametest": ["com.sakirablossom.sbpgui.test.HudShots"]
 	}
 }

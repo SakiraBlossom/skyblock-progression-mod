@@ -3,6 +3,8 @@ name: peek
 on:
   push:
     branches: [peek]
+permissions:
+  contents: write
 jobs:
   peek:
     runs-on: ubuntu-24.04
@@ -23,12 +25,15 @@ jobs:
           [ -n "$J" ] || J=$HOME/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar
           echo "JAR $J"
           find ~/.gradle/caches/fabric-loom .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20
-          echo "=== GameRenderer"; javap -cp "$J" -p net.minecraft.client.renderer.GameRenderer 2>&1 | grep -i "project\|fov\|camera\|Matrix"
-          echo "=== Camera"; javap -cp "$J" net.minecraft.client.Camera 2>&1 | head -60
-          echo "=== DataComponents"; javap -cp "$J" net.minecraft.core.component.DataComponents 2>&1 | grep -i "ITEM_MODEL\|CUSTOM_DATA\|PROFILE\|ENCHANTMENT_GLINT"
-          echo "=== CustomData"; javap -cp "$J" net.minecraft.world.item.component.CustomData 2>&1 | head -40
-          echo "=== ResolvableProfile"; javap -cp "$J" net.minecraft.world.item.component.ResolvableProfile 2>&1 | head -40
-          echo "=== ItemEntity"; javap -cp "$J" net.minecraft.world.entity.item.ItemEntity 2>&1 | grep -i "getItem"
-          echo "=== ClipContext"; javap -cp "$J" net.minecraft.world.level.ClipContext 2>&1 | head -12; javap -cp "$J" net.minecraft.world.level.BlockGetter 2>&1 | grep -i "clip"
-          echo "=== ItemFrame"; javap -cp "$J" net.minecraft.world.entity.decoration.ItemFrame 2>&1 | grep -i "getItem\|FramedMap\|getDirection\|getRotation"
-          echo "=== MapData"; javap -cp "$J" net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -i "getMapData"; javap -cp "$J" net.minecraft.world.level.saveddata.maps.MapItemSavedData 2>&1 | grep -i "colors"
+          echo "=== SpriteIconButton"; javap -cp "$J" -p -c "net.minecraft.client.gui.components.SpriteIconButton\$CenteredIcon" 2>&1 | grep -E "invoke|if|  (public|protected|private)" | cut -c1-190 | head -40
+      - name: photo
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null 2>&1 || true
+          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :gui:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 2>&1 | grep -E "PEEK|FAILED|error:|Exception|BUILD" | head -80
+      - name: save the pictures
+        if: always()
+        run: |
+          mkdir -p shots && find gui -name '*.png' -path '*screenshots*' -exec cp {} shots/ \; || true
+          cd shots && git init -q . && git checkout -q -b peekshots && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Peek ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" peekshots
