@@ -72,7 +72,7 @@ public enum Skin {
 	 * the gem that is one pixel longer, so it sits exactly on the middle pixel. They keep clear of the corner pieces.
 	 */
 	private void gems(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		boolean grown = grown(w, h);
+		boolean grown = grown(w, h) && this != DRAGON;
 		int clear = !grown || rank == 0 ? 20 : rank == 1 ? 23 : rank < 7 ? 26 : 30, crest = !grown ? 0 : rank == 0 ? 15 : 11 + ARM[rank];
 		if (w >= 48) for (int k = 0; ; k++) {
 			int long_ = 4 + (w & 1), middle = x + (w - long_) / 2, u = (w & 1) == 0 ? 224 : 234;
@@ -104,12 +104,16 @@ public enum Skin {
 	 */
 	private static final int CORNER = 54, INSET = 18, CREST = 71, CREST_LINE = 14;
 	/** Length of the crest's arms by rank, and how far the art of every theme reaches out above or beside a panel, and below it. */
-	private static final int[] ARM = {8, 8, 11, 11, 11, 11, 11, 14, 14, 17}, REACH = {5, 5, 3, 5, 4, 7, 8, 7, 8, 8, 10, 9, 12, 10}, FOOT = {5, 5, 4, 5, 4, 7, 8, 8, 10, 11, 4, 9, 12, 12};
+	private static final int[] ARM = {8, 8, 11, 11, 11, 11, 11, 14, 14, 17}, REACH = {5, 5, 3, 5, 4, 7, 8, 7, 8, 8, 10, 9, 19, 10}, FOOT = {5, 5, 4, 5, 4, 7, 8, 8, 10, 11, 4, 9, 19, 12};
 	public int reach() { return REACH[ordinal()]; }
 	public int foot() { return FOOT[ordinal()]; }
+	/** Room above a panel: Dragon and Starlight have a crown on top. */
+	public int above() { return this == DRAGON || this == SUPERIOR ? 25 : reach(); }
 	/** Small panels, like the cards of the theme page, only get the plain corner pieces. */
 	private static boolean grown(int w, int h) { return w >= 120 && h >= 70; }
 	private void growth(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		if (this == DRAGON) { garnish(g, "dragon", x, y, w, h, 2, 2, 2, true, true); return; }      // SakiraBlossom likes the older dragon art better
+		if (this == SUPERIOR) garnish(g, "wing", x, y, w, h, -1, 2, -1, false, false);            // and the wings on top of Starlight
 		Identifier t = file("grow_" + name().toLowerCase(java.util.Locale.ROOT));
 		for (int i = 0; i < 4; i++) sprout(g, t, i % 2 == 0 ? x - INSET : x + w + INSET - CORNER, i < 2 ? y - INSET : y + h + INSET - CORNER, i * CORNER, 0, CORNER, CORNER);
 		int half = CREST / 2 + 1, cy = y + h - 3 - CREST_LINE;

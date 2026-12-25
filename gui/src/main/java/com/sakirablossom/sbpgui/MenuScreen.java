@@ -39,7 +39,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	/** Notes for the experiments, when this menu is one and you switched them on. */
 	private final Experiments notes;
 	/** Moves the menu down a little when the theme's art needs room above it. */
-	private int drop(int menuHeight) { return Math.clamp(height - 6 - MENU_Y - menuHeight, 0, Skin.now().reach()); }
+	private int drop(int menuHeight) { return Math.clamp(height - 6 - MENU_Y - menuHeight, 0, Skin.now().above()); }
 
 	static MenuScreen of(ContainerScreen old, Inventory inv) { return new MenuScreen(old.getMenu(), inv, old.getTitle()); }
 
@@ -89,7 +89,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				buildBag();
 				buildQuick();
 				int d = drop(94);
-				box = new Box(34 + Math.min(d, 12), MENU_Y + 1 + d, 190, 94);
+				box = new Box(34 + Math.min(d, Math.max(12, Skin.now().reach())), MENU_Y + 1 + d, 190, 94);
 				boxes.add(box);
 				addRenderableWidget(new SkinButton(8, MENU_Y - 3, 22, Skin.Icon.CRAFTING, "Close crafting", this::onClose).asSlot());
 			}
@@ -153,7 +153,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		int foot = Skin.now().foot(), tall = used() * step + 33 + foot, from = 1;
 		roomy = height - 2 - MENU_Y - tall >= 0;
 		if (roomy) from = Skin.now().reach();
-		int rows = size / 9, d = roomy ? Math.clamp(height - 2 - MENU_Y - tall, 0, Skin.now().reach()) : 0, y = MENU_Y + 15 + d, top = y, first = roomy ? from + 15 : HudView.LEFT;
+		int rows = size / 9, d = roomy ? Math.clamp(height - 2 - MENU_Y - tall, 0, Skin.now().above()) : 0, y = MENU_Y + 15 + d, top = y, first = roomy ? from + 15 : HudView.LEFT;
 		boolean gap = false, any = false;
 		for (int r = 0; r < rows; r++) {
 			boolean empty = true;
