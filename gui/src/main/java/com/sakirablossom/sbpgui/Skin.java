@@ -151,6 +151,14 @@ public enum Skin {
 	public void arrow(GuiGraphicsExtractor g, int x, int y) { part(g, x, y, 160, 96, 44, 28); }
 	public void divider(GuiGraphicsExtractor g, int x, int y, int w) { int c = 61 * 2; if (w * 2 >= c) part(g, x + w / 2 - 30, y, 0, 180, 122, 8); }
 
+	/** The frame of the slim defense bar: only the top rows and the bottom rows of the bar frame's middle piece, 8 wide each, with room for a strip 4 high between them. */
+	void slimFrame(GuiGraphicsExtractor g, int x, int y, int pieces) {
+		int u = ordinal() % 2 * 108 + 40, v = ordinal() / 2 * 52;
+		for (int i = 0; i < pieces; i++) {
+			g.blit(RenderPipelines.GUI_TEXTURED, BAR_FRAMES, x + i * 8, y, u, v + 8, 8, 4, 16, 8, 256, 512);
+			g.blit(RenderPipelines.GUI_TEXTURED, BAR_FRAMES, x + i * 8, y + 8, u, v + 36, 8, 4, 16, 8, 256, 512);
+		}
+	}
 	/** Frame around a health or mana bar whose filled part starts 8 to the right and is "full" wide. */
 	void barFrame(GuiGraphicsExtractor g, int x, int y, int full) {
 		int u = ordinal() % 2 * 108, v = ordinal() / 2 * 52;

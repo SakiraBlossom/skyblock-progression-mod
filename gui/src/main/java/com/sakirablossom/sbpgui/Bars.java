@@ -122,6 +122,26 @@ public final class Bars {
 	}
 	static int small(int seg) { return Math.round(seg * .75f); }
 
+	/**
+	 * The slim defense bar (SakiraBlossom's wish, after a picture of such a bar): the bar frame's own top and bottom, a thin strip of steel between
+	 * them, the shield at its start and the number on it. The strip shows how much damage the defense takes off: defense / (defense + 100).
+	 * It is lit like the liquid of the other bars: a shaded row under the edge, the light row, the base, the dark row.
+	 */
+	static final int DEFENSE_HIGH = 12;
+	static int defensePieces(int seg) { return Math.max(3, Math.min(7, (10 * seg - 16) / 8)); }
+	static void defense(GuiGraphicsExtractor g, int x, int y, int pieces, int defense) {
+		int w = pieces * 8, filled = Math.max(1, Math.round(w * (defense / (defense + 100f)))), line = ManaVat.line(Skin.now());
+		Skin.now().slimFrame(g, x, y, pieces);
+		g.fill(x, y + 4, x + w, y + 8, 0xFF000000 | HOLE);
+		g.fill(x, y + 4, x + filled, y + 5, 0xFFAEB8C6);
+		g.fill(x, y + 5, x + filled, y + 6, 0xFFE6ECF4);
+		g.fill(x, y + 6, x + filled, y + 7, 0xFF9AA5B6);
+		g.fill(x, y + 7, x + filled, y + 8, 0xFF5A6476);
+		g.fill(x - 1, y, x, y + DEFENSE_HIGH, line);
+		g.fill(x + w, y, x + w + 1, y + DEFENSE_HIGH, line);
+		Skin.shield(g, x - 18, y - 2);
+	}
+
 	/** The mana vat hangs under the health bar: how far down its picture starts, and how far it sticks out past the right end of the bar. */
 	static final int VAT_DOWN = 25, VAT_MORE = 4;
 	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs under the middle of the round window (half a pixel beside it: the window is an even number of pixels wide, the vat an odd number); its ring starts on the row where the window's frame ends, so the window stays a whole circle. */

@@ -96,6 +96,8 @@ public final class ManaVat {
 	};
 	/** The holder's colors in the metal of a theme: # line, s shadow (the line, see-through), D, M, L, W, d, then B (set anew for every vat from the water's color), o and n. */
 	private static final int[][] HOLDER = new int[METAL.length][];
+	/** The dark line color of a theme's metal, for other small pieces of the bars. */
+	static int line(Skin skin) { return holder(skin)[0]; }
 	private static int[] holder(Skin skin) {
 		int at = Math.min(skin.ordinal(), METAL.length - 1);
 		int[] h = HOLDER[at];
