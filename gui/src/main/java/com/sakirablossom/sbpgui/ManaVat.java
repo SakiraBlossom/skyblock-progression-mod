@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * on a ring the light sits on the outer edge toward the light and on the inner edge on the far side, with the dark right next to it.
  * The vat is an odd number of pixels wide (its tip below is one pixel), the bar's round window an even number, so it hangs half a pixel beside the exact middle.
  * Light and color of every part were then worked over by the same sheets and by potion sheets (shapes unchanged): the studs are lit as balls, collar and neck as
- * gold tubes, the drop as a cone; the far edges catch a cool light that comes back from the water; the dark line is softer along lit metal.
+ * gold tubes, the drop as a cone; the dark line is softer along lit metal. The water's color shows on the metal only where the water lies right next to it.
  * The water inside is made here, in the colors of the first design, so it can stand at any height.
  */
 public final class ManaVat {
@@ -21,22 +21,22 @@ public final class ManaVat {
 	private static final int TOP = CY - 12, BOTTOM = CY + 12;
 
 	/** The holder and the rim of the glass. # line, o the softer line along lit metal, n the line between rim and glass (it has the color of the glass),
-	 * D M L W metal from dark to white, d its darkest tone, B the cool light that comes back from the water on the far edges, g G h H the gem. */
+	 * D M L W metal from dark to white, d its darkest tone, g G h H the gem. (B is not used any more: the water's color only shows on the rim right next to the water.) */
 	private static final String[] ROWS = {
 		"................ooo................",
 		"...............oWLL#...............",
 		"..............oWWLLM#..............",
 		".............oWW###DD#.............",
 		".............oLL#.#DD#.............",
-		".............oLL###BD#.............",
-		"..............#MDDBB#..............",
+		".............oLL###dD#.............",
+		"..............#MDDdd#..............",
 		"...............#DDD#...............",
 		"...............#####...............",
-		".............oo#DDB###.............",
+		".............oo#DDd###.............",
 		"............oWW#####MM#............",
 		"............oLW#Ggg#DD#............",
 		"...........oLLWW###DDDM#...........",
-		".........oo#DMLLMDDdddB###.........",
+		".........oo#DMLLMDDdddd###.........",
 		"........oLLd###########DMM#........",
 		".......oWddnnn.......nnnMMM#.......",
 		"......oWddn.............nMMM#......",
@@ -50,23 +50,23 @@ public final class ManaVat {
 		".oLdn.........................nLD#.",
 		".##dn.........................nL##.",
 		"oWL#n.........................n#WL#",
-		"oLMB#.........................oLLM#",
+		"oLMd#.........................oLLM#",
 		"#MD#n.........................n#MD#",
 		".##Dn.........................nL##.",
 		".oLDn.........................nLd#.",
 		"..oLDn.......................nLd#..",
-		"..oLDn.......................nLB#..",
-		"..#MDn.......................nLB#..",
-		"...#MMn.....................nLB#...",
-		"...#MMMn...................nWLB#...",
-		"....#MMnn.................nnWB#....",
-		".....#MMnn...............nnWB#.....",
-		"......#MMMn.............nWWB#......",
-		".......#MMMnnn.......nnnLLB#.......",
-		"........#DDMLLnnnnnnnLLLBB#........",
-		".........##DDD#######dBB##.........",
+		"..oLDn.......................nLd#..",
+		"..#MDn.......................nLd#..",
+		"...#MMn.....................nLd#...",
+		"...#MMMn...................nWLd#...",
+		"....#MMnn.................nnWd#....",
+		".....#MMnn...............nnWd#.....",
+		"......#MMMn.............nWWd#......",
+		".......#MMMnnn.......nnnLLd#.......",
+		"........#DDMLLnnnnnnnLLLdd#........",
+		".........##DDD#######ddd##.........",
 		"...........###LWWLMMM###...........",
-		".............#DM###dB#.............",
+		".............#DM###dd#.............",
 		"..............##LMD##..............",
 		"...............oLMD#...............",
 		"................#D#................",
@@ -116,6 +116,8 @@ public final class ManaVat {
 	private static final int GLASS_EDGE = 0xE61E3450;
 	/** The white light on the glass: a curved streak along the lit side, as on the help sheets, and a small dot further round. x, y, color; made once. */
 	private static final int[][] STREAK;
+	/** The inner row of the rim, which lies right next to the water: x, y, which metal tone, and the water pixel beside it. Made once. */
+	private static final int[][] INNER;
 	private static final float[][] BUBBLES = {{-6, 2f}, {1, 1.5f}, {5, 1.5f}};
 
 	/** The holder as runs of one color: x, y, length, which color. Made once. */
@@ -141,6 +143,13 @@ public final class ManaVat {
 		}
 		light.add(new int[]{CX - 2, CY - 10, 0xFFD6ECF6});
 		STREAK = light.toArray(new int[0][]);
+		java.util.List<int[]> inner = new java.util.ArrayList<>();
+		for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+			float dx = x - CX, dy = y - CY, far = (float) Math.sqrt(dx * dx + dy * dy);
+			int key = KEYS.indexOf(ROWS[y].charAt(x));
+			if (far > INSIDE + 1 && far <= INSIDE + 1.88f && key >= 2 && key <= 6) inner.add(new int[]{x, y, key, Math.round(x - 2 * dx / far), Math.round(y - 2 * dy / far)});
+		}
+		INNER = inner.toArray(new int[0][]);
 	}
 
 	private ManaVat() {}
@@ -151,8 +160,7 @@ public final class ManaVat {
 	/** x, y: the top left corner of the picture (W by H). part: how full, from 0 to 1. */
 	public static void draw(GuiGraphicsExtractor g, int ox, int oy, Bars.ManaLook look, float part) {
 		int[] tint = tinted(look), metal = holder(Skin.now());
-		int back = mix(metal[BACK], tint[BRIGHT], .42f);         // the light that comes back from the water has the water's color
-		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : r[3] == BACK ? back : metal[r[3]]);
+		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : metal[r[3]]);
 		int rows = BOTTOM - TOP + 1, filled = part <= 0 ? 0 : Math.max(1, Math.round(rows * Math.min(1f, part))), surface = BOTTOM - filled + 1;
 		testFilled = filled;
 		float time = System.currentTimeMillis() % 3_600_000 / 250f;
@@ -167,6 +175,8 @@ public final class ManaVat {
 				start = x; now = next;
 			}
 		}
+		// the water's color shows on the metal right next to it: on the inner row of the rim, and only as high as the water stands (SakiraBlossom's rule)
+		if (filled > 0) for (int[] p : INNER) if (p[1] >= surface) g.fill(ox + p[0], oy + p[1], ox + p[0] + 1, oy + p[1] + 1, mix(metal[p[2]], tint[water(p[3], Math.max(surface, p[4]), surface, time)], .4f));
 		// the light on the glass sits at the upper left, where the light comes from
 		for (int[] p : STREAK) g.fill(ox + p[0], oy + p[1], ox + p[0] + 1, oy + p[1] + 1, p[2]);
 	}

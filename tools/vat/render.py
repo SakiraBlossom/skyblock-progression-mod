@@ -109,6 +109,14 @@ def draw(part,t=0,hue=None,scale=1,pal=None):
                 px[x,y]=((liquid3 if LOOK==3 else liquid2 if LOOK==2 else liquid)(x,y,surface,t,hue) if filled and y>=surface else (glass3(x,y) if LOOK==3 else glass2(x,y) if LOOK==2 else GLASS))+(255,)
     # the shine on the glass, as in the design: a square of four and a dot
     if LOOK==3:
+        # the water's color shows on the metal right next to it: the inner row of the rim, only as high as the water stands (the user's rule)
+        if filled:
+            for y in range(surface,H):
+                for x in range(W):
+                    dx=x-CXF; dy=y-CYF; far=math.hypot(dx,dy) or 1
+                    if RIN+1<far<=RIN+1.88 and rows[y][x] in 'DMLWd':
+                        wx=int(round(x-2*dx/far)); wy=max(surface,int(round(y-2*dy/far))); wc=liquid3(wx,wy,surface,t,hue); c=px[x,y]
+                        px[x,y]=tuple(int(c[i]*.6+wc[i]*.4) for i in range(3))+(255,)
         streak3(px); return im.resize((W*scale,H*scale),Image.NEAREST) if scale>1 else im
     sx,sy=V.get('shine',(6,-8))
     for (dx,dy) in ((sx,sy),(sx+1,sy),(sx,sy+1),(sx+1,sy+1)):

@@ -1,7 +1,7 @@
 """The bar frames with light and color worked over by the gold help sheets (shapes unchanged): the frame is a bent tube of metal.
 Where it faces the light (upper left) the OUTER edge is bright and the inner row lies in its shade; on the far side the outer edge is dark
-and the INNER row catches the light. The dark sits right next to the light. The far lower right edge of the round window catches a cool
-light from behind (backlight), and the dark line is softer where it runs along lit metal."""
+and the INNER row catches the light. The dark sits right next to the light, and the dark line is softer where it runs along lit metal.
+No colored light on the metal: the user found a blue edge on the rim made no sense."""
 import sys
 import orb
 from orb import *
@@ -15,7 +15,7 @@ def rail2(q,outer,holes,marks):
             l=L[y,x]
             if d[y,x]<=1: c=soft if l>.6 else q['O']
             elif dh[y,x]<=1.01: c=q['O']
-            elif d[y,x]<=2.3: c=q['W'] if l>.5 else q['M'] if l>.15 else q['m'] if l>-.3 else q['k'] if l>-.86 else back
+            elif d[y,x]<=2.3: c=q['W'] if l>.5 else q['M'] if l>.15 else q['m'] if l>-.3 else q['k'] if l>-.86 else q['K']
             else: c=q['1'] if l>.3 else q['2'] if l>-.3 else q['3']
             P_.p(x,y,c)
     veg=q['kind'] in('wood','vine'); a,b=(q['N'],q['n']) if veg else (q['g'],q['q'])

@@ -36,7 +36,7 @@ class Vat:
     def ball(s,x,y,r):
         """a small ball: brightest toward the light, dark on the far side, and on its far edge the cool light that comes back from the water (backlight)"""
         m=s.disc(x,y,r); s.outline(m); px,py=s.dx-x,s.dy-y; z=np.sqrt(np.maximum(0,r*r-px*px-py*py)); l=(px*s.LIGHT[0]+py*s.LIGHT[1]+z*s.LIGHT[2])/r
-        t=np.where(l>.8,'W',np.where(l>.45,'L',np.where(l>0,'M',np.where(l>-.42,'D','B')))); s.k[m]=t[m]; return m
+        t=np.where(l>.8,'W',np.where(l>.45,'L',np.where(l>0,'M',np.where(l>-.42,'D','d')))); s.k[m]=t[m]; return m
     def band(s,m,x0,x1):
         """a band round something (collar, neck): light and dark run across it in stripes like on a gold tube, the top row a step lighter, the bottom row a step darker"""
         s.outline(m); order='dDMLW'; u=(s.dx-x0)/max(1e-6,x1-x0)
@@ -47,17 +47,16 @@ class Vat:
                 if not m[y,x]: continue
                 c=t[y,x]
                 i=order.index(c); i=min(4,i+1) if top[y,x] and not bot[y,x] else max(0,i-1) if bot[y,x] and not top[y,x] else i; c=order[i]
-                if u[y,x]>.9 and bot[y,x]: c='B'                       # only the far lower corner catches the backlight
                 s.k[y,x]=c
         return m
     def torus(s,x,y,r0,r1):
         """a small ring: the light sits where the ring faces it, the dark next to it, the backlight on the far edge"""
         m=s.ring(x,y,r0,r1); s.outline(m); px,py=s.dx-x,s.dy-y; d=np.maximum(np.hypot(px,py),1e-6); l=(-px-py)/d/math.sqrt(2)
-        t=np.where(l>.85,'W',np.where(l>.3,'L',np.where(l>-.3,'M',np.where(l>-.93,'D','B')))); s.k[m]=t[m]; return m
+        t=np.where(l>.85,'W',np.where(l>.3,'L',np.where(l>-.3,'M',np.where(l>-.93,'D','d')))); s.k[m]=t[m]; return m
     def relight_rim(s):
         """the rim of the glass again, with a short white light, the dark right next to the light, and the cool backlight on the far edge"""
         r1=s.r1; ring=s.rim; l=(-s.dx-s.dy)/np.maximum(s.d,1e-6)/math.sqrt(2); outer=ring&(s.d>r1-1.02)
-        t=np.where(l>.985,'W',np.where(l>.42,'L',np.where(l>-.2,'M',np.where(l>-.72,'D',np.where(l>-.9,'d','B'))))); s.k[outer]=t[outer]
+        t=np.where(l>.985,'W',np.where(l>.42,'L',np.where(l>-.2,'M',np.where(l>-.72,'D','d')))); s.k[outer]=t[outer]
         inner=ring&~outer; t2=np.where(l>.72,'d',np.where(l>.3,'D',np.where(l>-.35,'M',np.where(l>-.985,'L','W')))); s.k[inner]=t2[inner]
         s.k[(s.d>s.RIN)&(s.d<=s.RIN+1)]='n'                # the line between rim and glass takes the color of the glass (colored outlines)
     def selout(s):
