@@ -82,7 +82,7 @@ public final class Finders {
 	/** One find: the place its marker points at (the top of the thing), what kind of thing it is, the item to show for it (or none), and whether nothing stands in the way. */
 	/** From how many blocks away a marker gets a beam of light, and how many beams the last look drew (for the tests). */
 	private static final int BEAM_FROM = 24;
-	public static int beams = 0;
+	public static int farBeams = 0;
 	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due, boolean edge) {
 		Mark(Vec3 at, int kind) { this(at, kind, picture(kind), true); }
 		Mark(Vec3 at, int kind, ItemStack item, boolean seen) { this(at, kind, item, seen, "", 0, 0, true); }
@@ -1034,14 +1034,14 @@ public final class Finders {
 		marks = out;
 		// A marker far away is hard to place by its small picture alone: it gets a tall beam of light in its own color, the way a beacon shows a place
 		// from a distance. Our own look: a wide soft beam with a thin bright line in its middle. Only markers you are allowed to see get one.
-		beams = 0;
+		farBeams = 0;
 		if (c.markerBeams) for (Mark m : out) {
-			if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || beams >= 12) continue;
+			if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || farBeams >= 12) continue;
 			int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
 			Vec3 foot = m.at(), top = foot.add(0, 72, 0);
 			GizmoProperties wide = Gizmos.line(foot, top, 0x66000000 | color, 9f), core = Gizmos.line(foot, top, 0xFFFFFFFF, 2f);
 			if (c.findEverywhere) { wide.setAlwaysOnTop(); core.setAlwaysOnTop(); }
-			beams++;
+			farBeams++;
 		}
 		blazeLine = line;
 		if (line != null) {
