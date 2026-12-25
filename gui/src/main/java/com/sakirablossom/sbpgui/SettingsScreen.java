@@ -197,7 +197,7 @@ public final class SettingsScreen extends Screen {
 		float manaPart = .5f - .5f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		if (hearts) Bars.hearts(g, mid - 92, top + 16, shown, part, manaShown(), .85f);
 		// the vat's preview empties and fills while the health does the opposite, so both are easy to see
-		else if (vat) Bars.withVat(g, bx - 2, top + 10, seg, shown, part, c.fadeStart, manaShown(), manaPart);
+		else if (vat) Bars.withVat(g, bx - 2, top + 9, seg, shown, part, c.fadeStart, manaShown(), manaPart);
 		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
 		if (vat) {
 			// the vat hangs where the words used to stand: they go under the bar, to the left of the glass

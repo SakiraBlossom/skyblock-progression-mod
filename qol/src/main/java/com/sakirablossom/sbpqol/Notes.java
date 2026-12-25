@@ -34,6 +34,11 @@ public final class Notes {
 	private static final Pattern COMMISSION = Pattern.compile("^(.+): (\\d+(?:\\.\\d+)?%|DONE)$"), PROGRESS = Pattern.compile("^\\(?[\\d,.kKmM]+/[\\d,.kKmM]+\\)? .+$");
 	private static final int TITLE = 0xFFFFD75A, TEXT = 0xFFE8E8EE, GOOD = 0xFF57E05A, BAD = 0xFFFF6B6B;
 	private static final boolean WITH_GUI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");
+	/** Where the list starts when it stands under the GUI mod's bars: that mod says how far down they reach (the mana vat hangs lower than the mana bar). */
+	private static int underBars() {
+		Object bottom = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("skyblock-progression-gui:bars-bottom");
+		return Math.max(66, bottom instanceof Integer b ? b + 4 : 66);
+	}
 	private static List<Row> rows = List.of();
 	private static long castAt, bossAt, bossTook, miniUntil;
 	private static String miniName = "";
@@ -174,7 +179,7 @@ public final class Notes {
 		// without it the top left corner is free and the right edge holds Hypixel's board.
 		// In a dungeon the GUI mod's map and team stand under the bars, so there the list moves to the middle of the left edge.
 		int place = c.notePlace == 1 || c.notePlace == 2 ? c.notePlace : WITH_GUI ? dungeon ? 3 : 2 : 1;
-		int high = list.size() * 11 + 4, x = place == 2 ? g.guiWidth() - wide - 13 : place == 3 ? 8 : 4, y = place == 2 ? (WITH_GUI ? 66 : 44) : place == 3 ? (g.guiHeight() - high) / 2 : 4;
+		int high = list.size() * 11 + 4, x = place == 2 ? g.guiWidth() - wide - 13 : place == 3 ? 8 : 4, y = place == 2 ? (WITH_GUI ? underBars() : 44) : place == 3 ? (g.guiHeight() - high) / 2 : 4;
 		g.fill(x, y, x + wide + 9, y + high, 0x90101016);
 		if (place == 2) g.fill(x + wide + 8, y, x + wide + 9, y + high, 0xFFE58CC2); else g.fill(x, y, x + 1, y + high, 0xFFE58CC2);
 		for (int i = 0; i < list.size(); i++) {

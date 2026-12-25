@@ -168,7 +168,7 @@ public final class HudView {
 	}
 
 	private static void drawBars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
-		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)) - (vat() ? Bars.VAT_MORE : 0), vat() ? 6 + Bars.VAT_DOWN + ManaVat.H + 1 : 62))) bars(g, mc, mouseX, mouseY);
+		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)) - (vat() ? Bars.VAT_MORE : 0), barsBottom(vat()) + 1))) bars(g, mc, mouseX, mouseY);
 	}
 
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
@@ -201,6 +201,14 @@ public final class HudView {
 	static boolean bagOpen() {
 		var s = Minecraft.getInstance().gui.screen();
 		return s instanceof BagScreen || s instanceof MenuScreen m && m.showsBag();
+	}
+
+	/** How far down the bars reach. Other mods of ours read it (the QOL mod's list starts under it). */
+	private static int toldBottom = -1;
+	private static int barsBottom(boolean vat) {
+		int bottom = vat ? 6 + Bars.VAT_DOWN + ManaVat.H : 61;
+		if (bottom != toldBottom) net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("skyblock-progression-gui:bars-bottom", toldBottom = bottom);
+		return bottom;
 	}
 
 	/** The mana vat takes the place of the mana bar: only with framed bars. */

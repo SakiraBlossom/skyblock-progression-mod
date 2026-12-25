@@ -1,0 +1,62 @@
+# Draws the vat the way the mod will: frame, dark glass, liquid by level, shine. Used to check the art before it goes into the mod.
+import json, math, colorsys
+from PIL import Image
+import sys
+V=json.load(open(sys.argv[1] if len(sys.argv)>1 else 'vat.json')); rows=V['rows']; W=V['w']; H=V['h']; CX=V['cx']; CY=V['cy']; RIN=V['rin']
+PAL={k:tuple(int(v[i:i+2],16) for i in (0,2,4)) for k,v in V['pal'].items()}
+MET=json.load(open('metals.json'))
+def theme(name):
+    m=dict(MET)[name]; h=lambda c: tuple(int(c[i:i+2],16) for i in (0,2,4))
+    O,K,k,mm,M,Wc=[h(c) for c in m[:6]]
+    p=dict(PAL); p.update({'#':O,'s':O,'D':k,'M':mm,'L':M,'W':Wc,'d':K}); return p
+GLASS=(22,28,48)
+TEAL=(2,115,133); TEAL2=(28,128,132); DEEP=(11,52,151); ROYAL=(10,70,232); BRIGHT=(16,150,254); SURF=(23,149,209); SHINE=(197,231,238)
+def tint(c,hue):
+    if hue is None: return c
+    h,s,v=colorsys.rgb_to_hsv(*(x/255 for x in c)); 
+    r,g,b=colorsys.hsv_to_rgb((h+hue)%1,s,v); return (int(r*255),int(g*255),int(b*255))
+def inside(x,y): return (x-CX)**2+(y-CY)**2<=RIN*RIN
+TOP=min(y for y in range(H) for x in range(W) if inside(x,y)); BOT=max(y for y in range(H) for x in range(W) if inside(x,y))
+def liquid(x,y,surface,t,hue=None):
+    if y==surface:
+        c=SHINE if (x-CX) in (8,9) else SURF
+        return tint(c,hue)
+    # as in the design: sea green, and a band of deep blue along the glass at the left and the bottom, widest at the lower left
+    dx=x-CX; dy=y-CY; dist=(dx*dx+dy*dy)**.5 or 1
+    w=max(0.0,(-dx*0.75+dy*0.65)/dist)       # 1 at the lower left, 0 at the right and the top
+    edge=RIN-dist; band=0.6+5.2*w
+    if edge>band+1.1: c=TEAL
+    elif edge>band: c=TEAL if (x+y)%2==0 else DEEP
+    else:
+        c=DEEP
+        if w>0.55 and (x*3+y*5)%7<3: c=ROYAL
+        if w>0.8 and edge<band-1.5 and (x+y)%2==0: c=ROYAL
+        if w>0.9 and edge<1.6 and (x+2*y)%4==0: c=BRIGHT
+    # small rings of air that rise slowly through the green
+    for i,(bx,br) in enumerate(((7,2.0),(1,1.5),(11,1.5))):
+        yy=BOT-2-((t*0.2+i*9)%22); xx=CX+bx
+        rr=((x-xx)**2+(y-yy)**2)**.5
+        if abs(rr-br)<0.55 and c==TEAL and y>surface+1: c=TEAL2
+    return tint(c,hue)
+def draw(part,t=0,hue=None,scale=1,pal=None):
+    pal=pal or PAL
+    im=Image.new('RGBA',(W,H),(0,0,0,0)); px=im.load()
+    n=BOT-TOP+1; filled=0 if part<=0 else max(1,round(n*part)); surface=BOT-filled+1
+    for y in range(H):
+        for x in range(W):
+            k=rows[y][x]
+            if k!='.': px[x,y]=pal[k]+(255,)
+            elif inside(x,y):
+                px[x,y]=(liquid(x,y,surface,t,hue) if filled and y>=surface else GLASS)+(255,)
+    # the shine on the glass, as in the design: a square of four and a dot
+    for (dx,dy) in ((6,-8),(7,-8),(6,-7),(7,-7)):
+        if 0<=CX+dx<W: px[CX+dx,CY+dy]=(243,250,253,255)
+    return im.resize((W*scale,H*scale),Image.NEAREST) if scale>1 else im
+if __name__=='__main__':
+    S=8; parts=[0.0,0.4,0.64,1.0]
+    out=sys.argv[2] if len(sys.argv)>2 else 'preview.png'
+    sheet=Image.new('RGB',(len(parts)*2*(W*S+16)+16,H*S+32),(143,170,230))
+    for j,pal in enumerate((None,theme('wood'))):
+        for i,p in enumerate(parts):
+            im=draw(p,t=i*7,scale=S,pal=pal); sheet.paste(im,(16+(j*len(parts)+i)*(W*S+16),16),im)
+    sheet.save(out); print(sheet.size, TOP, BOT)
