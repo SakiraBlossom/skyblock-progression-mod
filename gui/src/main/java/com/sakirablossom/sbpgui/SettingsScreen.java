@@ -42,7 +42,7 @@ public final class SettingsScreen extends Screen {
 			case BARS -> {
 				cell(() -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets.");
 				cell(() -> "Length: " + c.length.label, () -> c.length = c.length.next(), null);
-				cell(() -> "Mana: " + (c.manaVat ? "Vat" : "Bar"), () -> c.manaVat = !c.manaVat, "Bar: mana has a bar of its own under your health. Vat: mana is a glass ball of water in a silver holder at the end of the health bar; it fills and empties with your mana. The vat needs Bars: Framed.");
+				cell(() -> "Mana: " + (c.manaVat ? "Vat" : "Bar"), () -> c.manaVat = !c.manaVat, "Bar: mana has a bar of its own under your health. Vat: mana is a glass ball of water that dangles under the end of the health bar and fills and empties with your mana. Its holder has the metal of your theme. The vat needs Bars: Framed.");
 				cell(() -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
 				cell(() -> "Cracks from: " + c.fadeStart + "%", () -> c.fadeStart = c.fadeStart >= 90 ? 10 : c.fadeStart + 5, "Below this much health, your heart and its bar start to crack. Every click adds 5%; after 90% it starts again at 10%.");
 				cell(() -> "Designs: " + (c.keepBestLook ? "Best" : "Current"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
@@ -193,12 +193,17 @@ public final class SettingsScreen extends Screen {
 		// The preview slowly loses and regains health, so the fade is easy to see.
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		boolean hearts = c.style.hearts(), vat = c.manaVat && !hearts;
-		int seg = Bars.fit(c.length, W - 20 - (vat ? Bars.VAT_MORE : 0)), bx = mid - (Bars.width(seg) + (vat ? Bars.VAT_MORE : 0)) / 2;
+		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
+		float manaPart = .5f - .5f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
 		if (hearts) Bars.hearts(g, mid - 92, top + 16, shown, part, manaShown(), .85f);
 		// the vat's preview empties and fills while the health does the opposite, so both are easy to see
-		else if (vat) Bars.withVat(g, bx, top + 22, seg, shown, part, c.fadeStart, manaShown(), .5f - .5f * (float) Math.cos(System.currentTimeMillis() / 1500.0));
+		else if (vat) Bars.withVat(g, bx - 2, top + 10, seg, shown, part, c.fadeStart, manaShown(), manaPart);
 		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
-		center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
+		if (vat) {
+			// the vat hangs where the words used to stand: they go under the bar, to the left of the glass
+			g.text(font, shown.label + " and " + manaShown().label, bx + 6, top + 42, k.soft, k.dark);
+			g.text(font, Math.round(part * 100) + "% health, " + Math.round(manaPart * 100) + "% mana", bx + 6, top + 54, k.soft, k.dark);
+		} else center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
 		// the open section: a line under its name, and a few words where there is room
 		int[] here = tabs()[tab.ordinal()];
 		g.fill(here[0] + 4, top + TABS_Y + 19, here[0] + here[1] - 4, top + TABS_Y + 21, k.accent);

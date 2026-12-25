@@ -168,7 +168,7 @@ public final class HudView {
 	}
 
 	private static void drawBars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
-		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)) - (vat() ? Bars.VAT_MORE : 0), 62))) bars(g, mc, mouseX, mouseY);
+		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)) - (vat() ? Bars.VAT_MORE : 0), vat() ? 6 + Bars.VAT_DOWN + ManaVat.H + 1 : 62))) bars(g, mc, mouseX, mouseY);
 	}
 
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
@@ -185,11 +185,11 @@ public final class HudView {
 			return;
 		}
 		if (vat()) {
-			// the mana vat hangs at the end of the health bar; its number stands under the bar, next to the glass
-			int x = g.guiWidth() - Bars.width(seg) - Bars.VAT_MORE - 9, y = 8, vx = Bars.vatX(x, seg), vy = Bars.vatY(y);
+			// the mana vat dangles under the end of the health bar; its number stands under the bar, next to the glass
+			int x = g.guiWidth() - Bars.width(seg) - Bars.VAT_MORE - 11, y = 6, vx = Bars.vatX(x, seg), vy = Bars.vatY(y);
 			Bars.withVat(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
 			if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
-			if (s.knowsMana() && (c.numbers || in(vx, vy, ManaVat.W, ManaVat.H, mouseX, mouseY))) outlined(g, mc, mp, vx + 1 - mc.font.width(mp), y + 27);
+			if (s.knowsMana() && (c.numbers || in(vx, vy, ManaVat.W, ManaVat.H, mouseX, mouseY))) outlined(g, mc, mp, vx - 1 - mc.font.width(mp), vy + ManaVat.CY - 4);
 			return;
 		}
 		int x = g.guiWidth() - Bars.width(seg) - 11, y = 6, small = Bars.small(seg), mx = x + 10 * (seg - small), my = y + 24;

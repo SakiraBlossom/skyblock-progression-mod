@@ -3,7 +3,7 @@ package com.sakirablossom.sbpgui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * The mana vat: a glass ball in a silver holder that hangs at the end of the health bar and fills with your mana.
+ * The mana vat: a glass ball in a metal holder that dangles under the round window of the health bar and fills with your mana.
  * The design is SakiraBlossom's own. Its holder and glass are redrawn here pixel by pixel from the picture of it (no texture file);
  * the water inside is made here, in the colors and the shading of the design, so it can stand at any height.
  */
@@ -14,7 +14,7 @@ public final class ManaVat {
 	private static final float INSIDE = 12.6f;
 	private static final int TOP = 7, BOTTOM = 31;
 
-	/** The holder and the rim of the glass. # line, s shadow, D M L W silver from dark to white, d slate, g G h H the gem. */
+	/** The holder and the rim of the glass. # line, s shadow, D M L W metal from dark to white, d its darkest tone, g G h H the gem. */
 	private static final String[] ROWS = {
 		"........###...........................",
 		"........#DDs..........................",
@@ -56,8 +56,35 @@ public final class ManaVat {
 		"......####s...........................",
 	};
 	private static final String KEYS = "#sDMLWdgGhH";
+	/** The design's own colors: silver. In the game the holder takes the metal of your theme instead, so it matches the frame of the bar it hangs from. */
 	private static final int[] COLORS = {0xFF01040C, 0xFF222038, 0xFF484F5C, 0xFF75777D, 0xFF91B1AE, 0xFFEFF7F8, 0xFF43516A, 0xFF1A5786, 0xFF4184BE, 0xFF3393C0, 0xFFCDE9F0};
 	private static final int GEM_FROM = 7;
+	/** For every theme (in the order of Skin) the colors of its bar frame: line, the two dark tones of the metal, then mid, light and shine. From the same list the frames are painted with. */
+	private static final int[][] METAL = {
+		{0x261418, 0x553230, 0x895A3C, 0xCB9152, 0xEEB56E, 0xFDE7B6},   // wood,
+		{0x2E1822, 0x5F3D31, 0x996F3F, 0xE6B25A, 0xFFD173, 0xFFEFB8},   // blossom,
+		{0x261416, 0x63432B, 0xA17934, 0xF2C14A, 0xFFDF63, 0xFFF3B3},   // gold,
+		{0x102032, 0x50516A, 0x8594A2, 0xCFEEF0, 0xE2FFFF, 0xEEFFFF},   // crystal,
+		{0x2E1426, 0x603D2B, 0x9B6E35, 0xE8B04A, 0xFFD064, 0xFFEFB3},   // storybook,
+		{0x1C1D1D, 0x54382C, 0x876636, 0xC9A24A, 0xECC566, 0xFDEBB4},   // meadow,
+		{0x101436, 0x5C423D, 0x967854, 0xE2C07A, 0xFFDC8F, 0xFFF3C0},   // ocean,
+		{0x1E2842, 0x55506C, 0x8D92A6, 0xDCECF6, 0xEDFFFF, 0xF2FFFF},   // frost,
+		{0x200D36, 0x503769, 0x82669F, 0xC8A8E8, 0xDFC5FF, 0xEDF3FF},   // amethyst,
+		{0x2E1812, 0x68492A, 0xAA8433, 0xFFD24A, 0xFFEE61, 0xFFF8B3},   // honey,
+		{0x230A14, 0x3C2A42, 0x5D4C5A, 0x8A7A7C, 0xB2A199, 0xECE0C2},   // ember,
+		{0x140E28, 0x4D436A, 0x7F7BA2, 0xC4C8EE, 0xDEE0FA, 0xFAF4DF},   // night,
+		{0x1E0616, 0x5A3828, 0x91652F, 0xD8A040, 0xFAC25C, 0xFFEBB1},   // dragon,
+		{0x302426, 0x62432B, 0xA07934, 0xF0C04A, 0xFFDE63, 0xFFF3B3},   // superior
+	};
+	/** The holder's colors in the metal of a theme: # line, s shadow (the line, see-through), D, M, L, W, d. */
+	private static final int[][] HOLDER = new int[METAL.length][];
+	private static int[] holder(Skin skin) {
+		int at = Math.min(skin.ordinal(), METAL.length - 1);
+		int[] h = HOLDER[at];
+		if (h != null) return h;
+		int[] m = METAL[at];
+		return HOLDER[at] = new int[]{0xFF000000 | m[0], 0x99000000 | m[0], 0xFF000000 | m[2], 0xFF000000 | m[3], 0xFF000000 | m[4], 0xFF000000 | m[5], 0xFF000000 | m[1]};
+	}
 
 	/** The water: sea green, lighter sea green (air rising), deep blue, royal blue, bright blue, the line on top, the shine on that line. */
 	private static final int[] WATER = {0xFF027385, 0xFF1C8084, 0xFF0B3497, 0xFF0A46E8, 0xFF1096FE, 0xFF1795D1, 0xFFC5E7EE};
@@ -89,8 +116,8 @@ public final class ManaVat {
 
 	/** x, y: the top left corner of the 38 by 38 picture. part: how full, from 0 to 1. */
 	public static void draw(GuiGraphicsExtractor g, int ox, int oy, Bars.ManaLook look, float part) {
-		int[] tint = tinted(look);
-		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : COLORS[r[3]]);
+		int[] tint = tinted(look), metal = holder(Skin.now());
+		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : metal[r[3]]);
 		int rows = BOTTOM - TOP + 1, filled = part <= 0 ? 0 : Math.max(1, Math.round(rows * Math.min(1f, part))), surface = BOTTOM - filled + 1;
 		testFilled = filled;
 		float time = System.currentTimeMillis() % 3_600_000 / 250f;
