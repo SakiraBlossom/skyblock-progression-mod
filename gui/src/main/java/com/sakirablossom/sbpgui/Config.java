@@ -51,6 +51,8 @@ public final class Config {
 	public boolean findMining = false;
 	/** The finders' markers can be seen from anywhere, also through walls. Off: a marker behind a wall is hidden, like the thing itself. */
 	public boolean findEverywhere = true;
+	/** A marker that is far away gets a tall beam of light, so its place shows from a distance. */
+	public boolean markerBeams = true;
 	/** How the finders' markers look: 0 a pin (dark plate with an arrow), 1 the picture alone with a small arrow. */
 	public int findLook = 0;
 	/** What the items of some finders look like in the game (which item, which look), as the game last showed them. Filled in by the mod. */
