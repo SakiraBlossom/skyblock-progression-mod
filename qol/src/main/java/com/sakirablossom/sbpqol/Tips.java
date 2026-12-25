@@ -49,7 +49,7 @@ final class Tips {
 	private static volatile boolean busy = false;
 
 	static void add(ItemStack stack, List<Component> lines) {
-		Config c = QolMod.config;
+		Config c = QolMod.config();
 		if (stack.isEmpty() || !(c.prices || c.obtained) || !QolMod.onSkyblock()) return;
 		String data = String.valueOf(stack.get(DataComponents.CUSTOM_DATA));
 		Matcher m = ID.matcher(data);
