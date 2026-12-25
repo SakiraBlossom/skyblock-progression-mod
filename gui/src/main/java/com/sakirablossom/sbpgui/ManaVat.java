@@ -5,62 +5,64 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /**
  * The mana vat: a glass ball in a metal holder that dangles under the round window of the health bar and fills with your mana.
  * The design is SakiraBlossom's own: glass, water and the parts of the holder (band, thorn, gem plate, curl). At their wish the holder sits
- * 45 degrees further round the glass than in their picture, so its thorn points up and hooks into the bar; for that it was drawn afresh
- * (tools: the vat folder's holder.py). The water inside is made here, in the colors and the shading of the design, so it can stand at any height.
+ * 45 degrees further round the glass than in their picture: their own pixels, turned (tools: the vat folder's rotate.py), which is the version
+ * they picked. The spike that then points up was bent into a curl at their wish (curl.py), and the vat hangs from that curl.
+ * The water inside is made here, in the colors and the shading of the design, so it can stand at any height.
  */
 public final class ManaVat {
-	public static final int W = 38, H = 42;
+	public static final int W = 40, H = 43;
 	/** The middle of the glass. Its inside reaches INSIDE pixels from there, over the rows TOP to BOTTOM. */
-	public static final int CX = 22, CY = 26;
+	public static final int CX = 24, CY = 27;
 	private static final float INSIDE = 12.6f;
-	private static final int TOP = 14, BOTTOM = 38;
-	/** The tip of the thorn on top of the holder, which the vat hangs from: its column in the picture (its row is 0). */
-	public static final int HOOK_X = 26;
+	private static final int TOP = 15, BOTTOM = 39;
+	/** The curl on top of the holder, which the vat hangs from: the middle of its top, counted in pixels from the left of the picture (its row is 0). */
+	public static final int HOOK_X = 31;
 
 	/** The holder and the rim of the glass. # line, s shadow, D M L W metal from dark to white, d its darkest tone, g G h H the gem. */
 	private static final String[] ROWS = {
-		".........................###..........",
-		".......................##M#...........",
-		"......................#LM#............",
-		".....................#LLM#............",
-		".....................#LMM#............",
-		".....................#LMM#............",
-		".................####LLMM#............",
-		"..........##..###LLL#LLMM##...........",
-		"........##LL##LLLLMM#LLMMM##..........",
-		".......#WLLLM#LMMMMMM#MMM#D#..........",
-		"......#WL##MM#MMD######D###...........",
-		"......#L#GH#D#D##..#######............",
-		".....#LL#gh#D##.###MMMMMMM###.........",
-		"......#MM####.##MMM#######LLL##.......",
-		"......#MDD##.#MM###.......###LL#......",
-		".....#L####.#MM#.............#LW#.....",
-		"....#LLMD#.#M##...............##W#....",
-		"....#LMM#.#M##.................##W#...",
-		"...#LLMD##MM#...................#WW#..",
-		"...#LMM#.#M#.....................#W#..",
-		"...#LMM##D#.......................#L#.",
-		"..#LMM#.#D#.......................#L#.",
-		"..#LMM#.#D#.......................#L#.",
-		"..#LMM##D#.........................#L#",
-		"..#LMM##D#.........................#L#",
-		"..#LMM##D#.........................#L#",
-		"..#LMM##D#.........................#L#",
-		"..#LMM##D#.........................#L#",
-		"..#LMM##D#.........................#L#",
-		"..#LMM##D#.........................#L#",
-		"..#LMM#.#D#.......................#L#.",
-		"...#MMM##D#.......................#L#.",
-		"...#MMM##D#.......................#L#.",
-		"..#LLMM#.#D#.....................#L#..",
-		".#LMMMMM##DD#...................#LL#..",
-		"#LMDDMMD#.#D##.................##L#...",
-		"#MM#LMM#...#D##...............##L#....",
-		"#M#.#M#.....#DD#.............#LL#.....",
-		"#MM#WL#......#DD###.......###LL#......",
-		"#MMLLM#.......##DDD#######DDD##.......",
-		".#MMM##.........###DDDDDDD###.........",
-		"..###..............#######............",
+		".............................####.......",
+		"............................#LWLL#......",
+		"...........................#LL##MM#.....",
+		"...........................#L#..#M#.....",
+		"...........................#M#.##D#.....",
+		"...........................#M#.#MD#.....",
+		"...........................#M#..##......",
+		"..............#####........#D#..........",
+		".............##MMMM#......#MM#..........",
+		".............#L#GddM######LL#...........",
+		".............#MggWgMMMDDDWLL#...........",
+		"............#Dd#hddMMMLWMWL#............",
+		"........####LMddMdMD#M##M###............",
+		".......#DDDLMd#ddd#d#ddddDD####.........",
+		"......#dDdddMMdd#DDd########LLL##.......",
+		"......#dMM###dd#ddd##.......###LL#......",
+		"......#DM###.##d##.............#LW#.....",
+		"......#Dd#...#d##...............##W#....",
+		"......#DM#..#d##.................##W#...",
+		"......#DM#.#M##...................#WW#..",
+		"......#dd#.#M#.....................#W#..",
+		"......#DL##Md.......................#L#.",
+		"......#DW#MM#.......................#L#.",
+		"......##ddd##.......................#L#.",
+		".###...#Ldd#.........................#L#",
+		"##dd#.#dLdd#.........................#L#",
+		"#DdM#.#dMDd#.........................#L#",
+		"###M###Mddd#.........................#L#",
+		"#D#dd#dMM#d#.........................#L#",
+		"##ddddMMD#d#.........................#L#",
+		".##d#ddD####.........................#L#",
+		"..##.###..#D#.......................#L#.",
+		"..........#D#.......................#L#.",
+		"..........#D#.......................#L#.",
+		"...........#D#.....................#L#..",
+		"...........#DD#...................#LL#..",
+		"............#D##.................##L#...",
+		".............#D##...............##L#....",
+		"..............#DD#.............#LL#.....",
+		"...............#DD###.......###LL#......",
+		"................##DDD#######DDD##.......",
+		"..................###DDDDDDD###.........",
+		".....................#######............",
 	};
 	private static final String KEYS = "#sDMLWdgGhH";
 	/** The design's own colors: silver. In the game the holder takes the metal of your theme instead, so it matches the frame of the bar it hangs from. */
