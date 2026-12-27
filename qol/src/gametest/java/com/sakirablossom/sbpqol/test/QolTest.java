@@ -48,7 +48,9 @@ public final class QolTest implements FabricClientGameTest {
 			}
 			context.runOnClient(mc -> QolMod.config().cursor = true);
 			System.out.println("CURSOR " + cursor);
-			if (!cursor.startsWith("taken, then 321,234 | taken, then ") || cursor.endsWith("321,234 | ")) throw new AssertionError("The cursor between two menus: " + cursor);
+			// since 26.3 the game asks the system where the cursor really is, and the test kit never moves the real one: there only "was it put back once, and not with the setting off" can be seen
+			boolean asks = java.util.Arrays.stream(net.minecraft.client.MouseHandler.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals("resyncMousePosition"));
+			if (asks ? context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.kept) != 1 : !cursor.startsWith("taken, then 321,234 | taken, then ") || cursor.endsWith("321,234 | ")) throw new AssertionError("The cursor between two menus: " + cursor);
 			// the lowest Buy It Now price under an item, for a pet by its kind and rarity, and how old the list is when it is not fresh
 			String price = context.computeOnClient(mc -> {
 				com.sakirablossom.sbpqol.Tips.testBids("{\"at\":" + (System.currentTimeMillis() - 5 * 3_600_000L) + ",\"bids\":{\"ASPECT_OF_THE_DRAGON\":1000000,\"PET:TIGER:EPIC\":2000000.4}}");
