@@ -311,6 +311,18 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.toggleBig()); context.waitTicks(30);
 			context.takeScreenshot("9-map-big");
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testBig())) throw new AssertionError("The big dungeon map should be up");
+			// it stands in the middle, also on a screen that is larger than the map can get
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.mostAcross = 700); context.waitTicks(10);
+			String middle = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMiddle());
+			System.out.println("BIG MAP " + middle);
+			context.takeScreenshot("d-big-map-large-screen");
+			if (!middle.startsWith("middle")) throw new AssertionError("The big dungeon map is not in the middle: " + middle);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.mostAcross = 1024);
+			// and you stand still: a held walking key does nothing
+			var stood = context.computeOnClient(mc -> mc.player.position());
+			context.getInput().holdKeyFor(InputConstants.KEY_W, 15);
+			double walked = context.computeOnClient(mc -> mc.player.position().distanceTo(stood));
+			if (walked > .05) throw new AssertionError("You can still walk with the big dungeon map open: " + walked);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns()).equals(signs)) throw new AssertionError("The big map lost the signs");
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.toggleBig()); context.waitTicks(20);
 			context.runOnClient(mc -> GuiMod.config().mapLook = 1); context.waitTicks(30); context.takeScreenshot("9-map-secrets-ink");

@@ -684,11 +684,24 @@ public final class Dungeon {
 	private static boolean bigMap;
 	/**
 	 * The key for the map (M, it belongs to the chart mod) was pressed in a dungeon: the dungeon map is shown big in the middle of the
-	 * screen, and put away again at the next press. You can keep walking while it is up.
+	 * screen, and put away again at the next press or with Esc. You stand still while it is up, as with any other map.
 	 */
-	public static void toggleBig() { bigMap = !bigMap; }
+	public static void toggleBig() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.gui.screen() instanceof BigMapScreen) mc.gui.setScreen(null);
+		else if (mc.gui.screen() == null) { bigMap = true; mc.gui.setScreen(new BigMapScreen()); }
+	}
+	/** The widest the round map gets, in pixels of the screen (the tests make it smaller). */
+	public static int mostAcross = 1024;
 	/** For the tests. */
 	public static boolean testBig() { return bigMap; }
+	public static String testMiddle() {
+		int[] b = mapBox();
+		var w = Minecraft.getInstance().getWindow();
+		if (b == null) return "no map";
+		int dx = b[0] * 2 + b[2] - w.getGuiScaledWidth(), dy = b[1] * 2 + b[2] - w.getGuiScaledHeight();
+		return (Math.abs(dx) <= 2 && Math.abs(dy) <= 2 ? "middle" : "off") + " " + dx + " " + dy + " size " + b[2];
+	}
 
 	/** Returns the y under the map. large: as big as the space allows, and always with every room found so far. */
 	private static int map(GuiGraphicsExtractor g, Minecraft mc, int right, int y, int space, boolean large) {
@@ -705,8 +718,9 @@ public final class Dungeon {
 		int plateX = 0, across = 0;
 		if (round) {
 			// as big as you chose, but never over the box at the bottom of the screen
-			across = Math.max(96, Math.min(Math.min(1024, space * s), Math.round(128 * n * 1.17f * big))) & ~1;
+			across = Math.max(96, Math.min(Math.min(mostAcross, space * s), Math.round(128 * n * 1.17f * big))) & ~1;
 			int size = (int) Math.ceil(across / (float) s), x = right - size;
+			if (large) { x = (g.guiWidth() - size) / 2; y = (g.guiHeight() - size) / 2; }      // on a big screen it is smaller than the space for it: still in the middle
 			plateX = x;
 			// All rooms: the middle of everything found, as close as still shows all of it. The closer steps show a few rooms around you, and the picture follows you.
 			int band = rim(across);
@@ -737,6 +751,7 @@ public final class Dungeon {
 		} else {
 			n = Math.max(1, Math.min(Math.round(n * big), space * s / 128));
 			int size = (int) Math.ceil(128f * n / s), x = right - size;
+			if (large) { x = (g.guiWidth() - size) / 2; y = (g.guiHeight() - size) / 2; }
 			boxX = x; boxY = y; boxSize = size; boxAt = System.currentTimeMillis();
 			g.fill(x - 2, y - 2, right + 2, y + size + 2, 0x70120D18);
 			g.outline(x - 3, y - 3, size + 6, size + 6, 0xB0000000 | k.soft & 0xFFFFFF);
@@ -907,7 +922,10 @@ public final class Dungeon {
 	static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		Config c = GuiMod.config();
-		if (mc.player == null || !Side.dungeon) bigMap = false;
+		if (bigMap && (mc.player == null || !Side.dungeon || !(mc.gui.screen() instanceof BigMapScreen))) {
+			bigMap = false;
+			if (mc.gui.screen() instanceof BigMapScreen b) b.over = true;      // the run ended while the map was up: it closes itself at its next tick
+		}
 		if (mc.player == null || !Side.dungeon || mc.gui.screen() instanceof SbScreen<?>) return;
 		int right = g.guiWidth() - 8, y = c.style.hearts() ? 54 : 68, low = g.guiHeight() - 60;
 		if (bigMap) {                                                        // the big map in the middle takes the place of the small one
