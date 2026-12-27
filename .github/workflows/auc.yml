@@ -1,0 +1,22 @@
+name: auc
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          curl -s --compressed -D h.txt -w '%{http_code} wire %{size_download} time %{time_total}\n' -H 'Accept-Encoding: gzip' -o p0.json 'https://api.hypixel.net/v2/skyblock/auctions?page=0'
+          grep -i 'cache-control\|content-encoding\|ratelimit\|cf-cache\|age:' h.txt || true
+          ls -l p0.json
+          python3 - <<'P'
+          import json,collections
+          j=json.load(open('p0.json')); a=j['auctions']
+          print({k:j[k] for k in j if k!='auctions'}, len(a), 'bin', sum(x.get('bin',False) for x in a)); x=dict(a[0]); x['item_lore']=x['item_lore'][:60]; x['item_bytes']=str(x['item_bytes'])[:60]; x['auctioneer']=x['profile_id']='-'; print(json.dumps(x)[:900])
+          s=collections.Counter()
+          for x in a:
+              for k,v in x.items(): s[k]+=len(json.dumps(v))
+          print(s.most_common(8))
+          P
+          time (for i in $(seq 1 10); do curl -s --compressed -w '%{size_download} ' -o /dev/null "https://api.hypixel.net/v2/skyblock/auctions?page=$i"; done); echo
+          curl -s --compressed -w '%{http_code} %{size_download}\n' -o e.json https://api.hypixel.net/v2/skyblock/auctions_ended; python3 -c "import json;j=json.load(open('e.json'));print({k:(v if k!='auctions' else len(v)) for k,v in j.items()})"
