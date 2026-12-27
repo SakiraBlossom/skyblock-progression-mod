@@ -93,16 +93,21 @@ public final class RecipeShots implements FabricClientGameTest {
 			context.runOnClient(mc -> RecipeBook.testOpen("ROGUE_SWORD")); context.waitTicks(4);
 			click(context, context.computeOnClient(mc -> ((RecipeBook) mc.gui.screen()).testSpot("Lead me")), InputConstants.MOUSE_BUTTON_LEFT, 3);
 			System.out.println("RECIPES lead " + led);
-			if (!led.equals("Weaponsmith, Hub, -51.0 69.0 -86.0") || context.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError("'Lead me' should close the book and lead to the Weaponsmith, but: " + led);
+			boolean real = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-chart"); // in the check with all our mods the chart mod answers itself
+			if (!real && !led.equals("Weaponsmith, Hub, -51.0 69.0 -86.0") || context.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError("'Lead me' should close the book and lead to the Weaponsmith, but: " + led);
 			crafting(context, world, true);
 			context.runOnClient(mc -> { RecipeBook.testOpen("ENCHANTED_DIAMOND"); ((RecipeBook) mc.gui.screen()).testScroll(150); }); context.waitTicks(8); context.takeScreenshot("r6-scrolled");
 			click(context, context.computeOnClient(mc -> ((RecipeBook) mc.gui.screen()).testSpot("Show in my grid")), InputConstants.MOUSE_BUTTON_LEFT, 3); context.waitTicks(8); context.getInput().setCursorPos(20, 1000); context.waitTicks(4);
 			if (!context.computeOnClient(mc -> mc.gui.screen() instanceof MenuScreen m && m.testRecipes().contains("ENCHANTED_DIAMOND"))) throw new AssertionError("'Show in my grid' should bring the crafting menu back with the recipe");
 			context.takeScreenshot("r7-back-in-the-grid");
+			click(context, context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testRecipe("")), InputConstants.MOUSE_BUTTON_LEFT, 3);
+			String none = context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testRecipes());
+			if (!none.endsWith("chosen none")) throw new AssertionError("The cross should take the recipe off the grid, but: " + none);
+			click(context, context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testRecipe("ASPECT_OF_THE_END")), InputConstants.MOUSE_BUTTON_LEFT, 3);
 			context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4);
 
 			// other themes, a small screen (no room for the window: the button opens the book), and the key over an item in the inventory
-			for (Skin s : new Skin[]{Skin.WOOD, Skin.NIGHT}) { context.runOnClient(mc -> { Skin.use(s); Recipes.testFind("", "ACCESSORIES", false); }); crafting(context, world, false); context.waitTicks(20); context.takeScreenshot("r8-" + s.label.toLowerCase().replace(' ', '-')); context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4); }
+			for (Skin s : new Skin[]{Skin.WOOD, Skin.STORYBOOK, Skin.NIGHT}) { context.runOnClient(mc -> { Skin.use(s); Recipes.testFind("", "ACCESSORIES", false); }); crafting(context, world, false); context.getInput().setCursorPos(20, 1000); context.waitTicks(20); context.takeScreenshot("r8-" + s.label.toLowerCase().replace(' ', '-')); context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4); }
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Recipes.testFind("", "ALL", false); }); crafting(context, world, false); context.takeScreenshot("r9-scale4");
 			context.runOnClient(mc -> RecipeBook.testOpen("ASPECT_OF_THE_END")); context.waitTicks(10); context.takeScreenshot("r9-scale4-book");
 			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); mc.gui.screen().onClose(); }); context.waitTicks(4); context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4);

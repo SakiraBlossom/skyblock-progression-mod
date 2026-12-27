@@ -177,8 +177,9 @@ final class Guide {
 		int left = path.size() - 1 - at;
 		if (left >= 2) {
 			head += .55f;
-			if (head > Math.min(SHOWN, left)) head = Math.min(1, left);
-			for (int i = 0; i < 2; i++) {
+			int end = Math.min(SHOWN, left);
+			if (head > Math.max(end, 16)) head = 1;                          // on a short way the sparkle rests a moment, or it would become a wall of light
+			if (head <= end) for (int i = 0; i < 2; i++) {
 				float on = Math.min(at + head + i * .28f, path.size() - 1);
 				double[] p = path.get((int) on), q = path.get(Math.min((int) on + 1, path.size() - 1));
 				float f = on - (int) on;

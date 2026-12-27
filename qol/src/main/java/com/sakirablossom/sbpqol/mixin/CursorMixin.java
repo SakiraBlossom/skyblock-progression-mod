@@ -32,4 +32,11 @@ abstract class CursorMixin {
 
 	@ModifyExpressionValue(method = "releaseMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getScreenHeight()I"), require = 0)
 	private int sbpqol$y(int height) { return sbpqol$at == null ? height : (int) Math.round(sbpqol$at[1] * 2); }
+
+	// Since 26.3 the system itself puts the cursor back to where it was when the game took hold of the mouse, a moment after the lines above. So there the game takes hold of it where it is, not in the middle.
+	@ModifyExpressionValue(method = "grabMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getScreenWidth()I"), require = 0)
+	private int sbpqol$holdX(int width) { return Cursor.holds() ? (int) Math.round(xpos * 2) : width; }
+
+	@ModifyExpressionValue(method = "grabMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getScreenHeight()I"), require = 0)
+	private int sbpqol$holdY(int height) { return Cursor.holds() ? (int) Math.round(ypos * 2) : height; }
 }

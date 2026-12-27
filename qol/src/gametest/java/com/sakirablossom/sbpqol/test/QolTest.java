@@ -38,10 +38,12 @@ public final class QolTest implements FabricClientGameTest {
 				context.runOnClient(mc -> QolMod.config().cursor = on);
 				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
 				context.getInput().setCursorPos(321, 234); context.waitTicks(2);
+				String before = context.computeOnClient(mc -> Math.round(mc.mouseHandler.xpos()) + "," + Math.round(mc.mouseHandler.ypos()) + (mc.mouseHandler.isMouseGrabbed() ? " held" : " free") + " " + com.sakirablossom.sbpqol.Cursor.kept);
 				context.setScreen(() -> null); context.waitTicks(3);
 				boolean held = context.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed());
 				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
 				cursor += (held ? "taken, then " : "never taken, ") + context.computeOnClient(mc -> Math.round(mc.mouseHandler.xpos()) + "," + Math.round(mc.mouseHandler.ypos())) + " | ";
+				System.out.println("CURSOR was " + before + ", then kept " + context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.kept));
 				context.setScreen(() -> null); context.waitTicks(30);
 			}
 			context.runOnClient(mc -> QolMod.config().cursor = true);

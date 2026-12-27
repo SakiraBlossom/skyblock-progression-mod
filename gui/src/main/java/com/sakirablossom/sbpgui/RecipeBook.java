@@ -203,7 +203,7 @@ public final class RecipeBook extends Screen {
 		if (sideMax > 0) bar(g, px + pw + 5, start, end, sideScroll, sideMax, Math.max(12, (end - start) * (end - start) / (end - start + sideMax)));
 		// what you can do with it
 		List<Object[]> doing = new ArrayList<>();
-		if (item.craft() != null && back instanceof MenuScreen m && m.crafting()) doing.add(new Object[]{"Show in my grid", (Runnable) () -> { RecipeWindow.chosen = item; onClose(); }});
+		if (item.craft() != null && back instanceof MenuScreen m && m.crafting()) doing.add(RecipeWindow.chosen == item ? new Object[]{"Off my grid", (Runnable) () -> { RecipeWindow.chosen = null; onClose(); }} : new Object[]{"Show in my grid", (Runnable) () -> { RecipeWindow.chosen = item; onClose(); }});
 		if (item.craft() != null) doing.add(new Object[]{"Hypixel's page", (Runnable) () -> Screens.open("viewrecipe " + item.id)});
 		if (!item.page.isEmpty()) doing.add(new Object[]{"Wiki link", (Runnable) this::wiki});
 		int w = doing.isEmpty() ? 0 : (pw - (doing.size() - 1) * 4) / doing.size();
@@ -212,10 +212,10 @@ public final class RecipeBook extends Screen {
 			String t = (String) doing.get(i)[0];
 			boolean hot = mx >= x && mx < x + w && my >= by && my < by + 20;
 			k.button(g, x, by, w, 20, hot);
-			String s = font.width(t) <= w - 8 ? t : t.startsWith("Show") ? "My grid" : t.startsWith("Hypixel") ? "Hypixel" : "Wiki";
+			String s = font.width(t) <= w - 8 ? t : t.startsWith("Show") ? "My grid" : t.startsWith("Off") ? "Off grid" : t.startsWith("Hypixel") ? "Hypixel" : "Wiki";
 			g.text(font, s, x + (w - font.width(s)) / 2, by + 6, k.text, k.dark);
 			hits.add(new Hit(x, by, w, 20, (Runnable) doing.get(i)[1])); testNames.put(t, new int[]{x + w / 2, by + 10});
-			if (hot) word = i == doing.size() - 1 && t.equals("Wiki link") ? "Puts a link to its wiki page in your chat" : t.startsWith("Hypixel") ? "Opens Hypixel's own page for this recipe, with Supercraft" : t.startsWith("Show") ? "Back to the crafting menu, with this recipe in the grid" : null;
+			if (hot) word = i == doing.size() - 1 && t.equals("Wiki link") ? "Puts a link to its wiki page in your chat" : t.startsWith("Hypixel") ? "Opens Hypixel's own page for this recipe, with Supercraft" : t.startsWith("Show") ? "Back to the crafting menu, with this recipe in the grid" : t.startsWith("Off") ? "Takes the pale recipe out of your crafting grid" : null;
 		}
 	}
 	/** The mod never opens your browser by itself: the link stands in your chat, and a click on it asks first. */

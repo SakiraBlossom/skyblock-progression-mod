@@ -14,6 +14,12 @@ public final class Cursor {
 	/** For the tests: how often it was put back. */
 	public static int kept = 0;
 
+	/** Minecraft 26.3 and later, where the system gives the cursor back at the place where it was taken. */
+	private static final boolean LATER = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").map(m -> {
+		try { return m.getMetadata().getVersion().compareTo(net.fabricmc.loader.api.Version.parse("26.3")) >= 0; } catch (net.fabricmc.loader.api.VersionParsingException e) { return false; }
+	}).orElse(false);
+	public static boolean holds() { return LATER && QolMod.config().cursor; }
+
 	/** The game takes the mouse: the cursor was here. */
 	public static void taken(double atX, double atY) { x = atX; y = atY; left = System.nanoTime() / 1_000_000; }
 

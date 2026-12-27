@@ -103,7 +103,7 @@ public final class ChartShots implements FabricClientGameTest {
 			if (!drop.contains(", reached")) throw new AssertionError("Down from a wall should be a way: " + drop);
 			context.runOnClient(mc -> ChartMod.testGo(34, -60, -90)); context.waitTicks(50); context.takeScreenshot("c-way-down");
 			// the recipe book asks for the way to a seller, the way another mod does
-			context.runOnClient(mc -> { ChartMod.testStop(); net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("skyblock-progression:lead", java.util.function.Consumer.class).forEach(c -> c.accept(new Object[]{"Weaponsmith", "Hub", 42.0, -48.0, -84.0})); }); context.waitTicks(60); context.takeScreenshot("c-way-seller");
+			context.runOnClient(mc -> { ChartMod.testStop(); net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("skyblock-progression:lead", java.util.function.Consumer.class).forEach(c -> c.accept(new Object[]{"Weaponsmith", "Hub", 34.0, -60.0, -98.0})); }); context.waitTicks(60); context.takeScreenshot("c-way-seller");
 			context.runOnClient(mc -> ChartMod.testStop());
 			// the fairy souls: a checklist in the book, and the way from one to the next
 			String souls = "hub:fairy-souls-hub", at0 = context.computeOnClient(mc -> ChartMod.testSouls(souls, "Hub", -9, 74, -160));

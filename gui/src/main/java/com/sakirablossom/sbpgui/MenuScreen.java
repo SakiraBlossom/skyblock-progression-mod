@@ -264,7 +264,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	public String testStore() { return store == null ? "no store" : store.state(); }
 	/** For the tests: the recipe window. */
 	public String testRecipes() { return recipes == null ? "no window" : recipes.state(); }
-	public int[] testRecipe(String id) { return recipes == null ? null : recipes.center(id); }
+	public int[] testRecipe(String id) { return recipes == null ? null : id.isEmpty() ? recipes.cross() : recipes.center(id); }
 	public int[] testCard(String card) { return store == null ? null : store.center(card); }
 
 	@Override
@@ -353,7 +353,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		if (store != null && hoveredSlot == null && menu.getCarried().isEmpty()) { ItemStack st = store.under(mx, my); if (!st.isEmpty()) itemTip(st, mx, my); }
 		if (quiet) moneyTips(g, BAG_Y + BAG_H + 6, mx, my);
 		if (layout == Layout.CRAFTING && GuiMod.config().recipes && menu.getCarried().isEmpty()) {
-			ItemStack st = hoveredSlot == null ? recipes == null ? ItemStack.EMPTY : recipes.under(mx, my) : hoveredSlot.hasItem() ? ItemStack.EMPTY : RecipeWindow.ghostAt(find(GRID, hoveredSlot.index));
+			ItemStack st = hoveredSlot == null ? recipes == null ? ItemStack.EMPTY : recipes.under(mx, my) : hoveredSlot.hasItem() ? ItemStack.EMPTY : RecipeWindow.ghostAt(grid(), find(GRID, hoveredSlot.index));
 			if (!st.isEmpty()) itemTip(st, mx, my);
 			String word = recipes == null ? null : recipes.word(mx, my);
 			if (word != null) g.setTooltipForNextFrame(font, font.split(Component.literal(word), 170), mx, my);

@@ -104,15 +104,18 @@ final class RecipeWindow {
 			g.fill(x, gy + (h - b) * scroll / most, x + 2, gy + (h - b) * scroll / most + b, 0xFF000000 | k.accent);
 		}
 		if (list.isEmpty()) g.text(f, Recipes.onlyCan ? "Nothing you can make right now" : "Nothing found", gx + 6, gy + 6, k.text, true);
-		foot(g, f, k);
+		foot(g, f, k, mx, my);
 	}
 	private int tab(int i) { return gx + i * Math.min(24, (cols * CELL + 4 - CELL) / (Recipes.Group.values().length - 1)); }
 
 	/** Under the items: the one you picked, and how much of what it takes you have. */
-	private void foot(GuiGraphicsExtractor g, Font f, Skin k) {
+	private void foot(GuiGraphicsExtractor g, Font f, Skin k, int mx, int my) {
 		int y = gy + rows * CELL + 6, w = cols * CELL;
 		if (chosen == null) { g.text(f, screen.cut("Click an item to see how to make it", w), gx, y + 2, k.soft, k.dark); return; }
-		g.text(f, screen.cut(chosen.name, w), gx, y, k.text, k.dark);
+		Rarity r = Items.rarity(chosen.stack());
+		g.text(f, screen.cut(chosen.plain, w - 14), gx, y, r == null ? k.text : k.dark ? 0xFF000000 | r.color : Skin.onPaper(r.color), k.dark);
+		boolean off = off(mx, my);
+		for (int i = 0; i < 6; i++) { int c = off ? 0xFFE04A4A : 0xFF000000 | k.soft; g.fill(gx + w - 9 + i, y + 1 + i, gx + w - 7 + i, y + 2 + i, c); g.fill(gx + w - 9 + i, y + 6 - i, gx + w - 7 + i, y + 7 - i, c); }
 		Recipes.Way way = chosen.craft();
 		if (way == null) { g.text(f, screen.cut(chosen.ways.isEmpty() ? "Click again for its page" : "Not made in a crafting grid. Click again: how to get it", w), gx, y + 14, k.soft, k.dark); return; }
 		int x = gx;
@@ -122,10 +125,13 @@ final class RecipeWindow {
 			if (x + 20 + f.width(t) > gx + w) { g.text(f, "...", x, y + 15, k.soft, k.dark); break; }
 			Recipes.Item i = Recipes.get(e.getKey());
 			if (i != null) g.item(i.stack(), x, y + 11);
-			g.text(f, t, x + 18, y + 15, have >= e.getValue() ? 0xFF7CF07C : 0xFFFF8A8A, true);
+			g.text(f, t, x + 18, y + 15, have >= e.getValue() ? k.dark ? 0xFF7CF07C : 0xFF2E7D32 : k.dark ? 0xFFFF8A8A : 0xFFB03A2A, k.dark);
 			x += 26 + f.width(t);
 		}
 	}
+
+	/** Is the mouse on the little cross that takes the recipe off your grid? */
+	private boolean off(double mx, double my) { int y = gy + rows * CELL + 6, x = gx + cols * CELL; return chosen != null && mx >= x - 12 && mx < x + 2 && my >= y - 2 && my < y + 10; }
 
 	// ---------- the recipe in your own grid ----------
 
@@ -135,6 +141,7 @@ final class RecipeWindow {
 	/** Pale pictures where something is missing, a red frame round what does not belong there, a gold one where there are too few. */
 	static void ghost(GuiGraphicsExtractor g, Font f, Slot[] grid, Slot result) {
 		if (chosen == null || chosen.craft() == null) return;
+		if (other(grid)) return;
 		boolean any = false;
 		for (int n = 0; n < 9; n++) {
 			Recipes.Part p = part(n);
@@ -148,6 +155,12 @@ final class RecipeWindow {
 		}
 		if (result.getItem().isEmpty() || !any) pale(g, f, chosen, chosen.craft().count, result.x, result.y);
 	}
+	/** You are making something else: there are items in the grid, and not one of them belongs to the recipe. */
+	private static boolean other(Slot[] grid) {
+		boolean any = false;
+		for (Slot s : grid) { if (!s.hasItem()) continue; any = true; if (chosen.craft().needs().containsKey(Recipes.id(s.getItem()))) return false; }
+		return any;
+	}
 	private static void pale(GuiGraphicsExtractor g, Font f, Recipes.Item i, int n, int x, int y) {
 		if (i == null) return;
 		g.item(i.stack(), x, y);
@@ -155,7 +168,7 @@ final class RecipeWindow {
 		if (n > 1) { String t = String.valueOf(n); g.text(f, t, x + 17 - f.width(t), y + 9, 0xFFE8DCE4, true); }
 	}
 	/** The pale item in this place of the grid, for its description. */
-	static ItemStack ghostAt(int n) { Recipes.Part p = n < 0 ? null : part(n); Recipes.Item i = p == null ? null : Recipes.get(p.id()); return i == null ? ItemStack.EMPTY : i.stack(); }
+	static ItemStack ghostAt(Slot[] grid, int n) { Recipes.Part p = n < 0 || chosen == null || chosen.craft() == null || other(grid) ? null : part(n); Recipes.Item i = p == null ? null : Recipes.get(p.id()); return i == null ? ItemStack.EMPTY : i.stack(); }
 
 	// ---------- mouse ----------
 
@@ -171,6 +184,7 @@ final class RecipeWindow {
 	String word(double mx, double my) {
 		for (int i = 0; i < Recipes.Group.values().length; i++) if (mx >= tab(i) && mx < tab(i) + CELL && my >= box.y() + 13 && my < box.y() + 13 + CELL) return Recipes.Group.values()[i].label;
 		if (mx >= gx + 102 && mx < box.x() + box.w() - SIDE && my >= box.y() + 35 && my < box.y() + 49) return "Show only what you can craft right now, with what is in your inventory, storage and sacks (as far as you opened them once)";
+		if (off(mx, my)) return "Take this recipe off my grid";
 		return null;
 	}
 
@@ -178,6 +192,7 @@ final class RecipeWindow {
 	boolean click(double mx, double my, int button) {
 		for (int i = 0; i < Recipes.Group.values().length; i++) if (mx >= tab(i) && mx < tab(i) + CELL && my >= box.y() + 13 && my < box.y() + 13 + CELL) { Recipes.group = Recipes.Group.values()[i]; RecipeBook.tap(); return true; }
 		if (mx >= gx + 100 && mx < box.x() + box.w() - SIDE && my >= box.y() + 34 && my < box.y() + 50) { Recipes.onlyCan = !Recipes.onlyCan; RecipeBook.tap(); return true; }
+		if (off(mx, my)) { chosen = null; RecipeBook.tap(); return true; }
 		Recipes.Item i = at(mx, my);
 		if (i == null && chosen != null && mx >= gx && mx < gx + cols * CELL && my >= gy + rows * CELL + 4 && my < gy + rows * CELL + 32) { RecipeBook.open(chosen); return true; }
 		if (i == null) return false;
@@ -192,6 +207,7 @@ final class RecipeWindow {
 
 	/** For the tests: where an item stands in the window right now, or null. */
 	int[] center(String id) { List<Recipes.Item> l = Recipes.list(); for (int n = scroll * cols; n < Math.min(l.size(), (scroll + rows) * cols); n++) if (l.get(n).id.equals(id)) return new int[]{gx + n % cols * CELL + 9, gy + (n / cols - scroll) * CELL + 9}; return null; }
+	int[] cross() { return new int[]{gx + cols * CELL - 6, gy + rows * CELL + 10}; }
 	String state() { return cols + " x " + rows + ", " + Recipes.list().size() + " items, chosen " + (chosen == null ? "none" : chosen.id); }
 	static Map<String, Long> have() { return Recipes.have(); }
 }
