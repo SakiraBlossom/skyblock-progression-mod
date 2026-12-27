@@ -31,6 +31,36 @@ public final class QolTest implements FabricClientGameTest {
 	private static net.minecraft.client.gui.screens.Screen shown;
 	private static void pretend(boolean on) { try { Class.forName("com.sakirablossom.sbpgui.GuiMod").getField("pretend").setBoolean(null, on); } catch (ReflectiveOperationException e) { throw new AssertionError(e); } }
 	/** The reward chests after a boss: the sum in the menu, and the numbers over the chests in the world. */
+	/**
+	 * What the system's own cursor does (up to 26.2): the game puts it in the middle and takes it; then it lets go, once with the place asked for only before that
+	 * and once with the place asked for again after it. By name, because later versions of the game don't have this library.
+	 */
+	private static String real(long window) {
+		try {
+			Class<?> glfw = Class.forName("org.lwjgl.glfw.GLFW");
+			var set = glfw.getMethod("glfwSetCursorPos", long.class, double.class, double.class); var mode = glfw.getMethod("glfwSetInputMode", long.class, int.class, int.class); var get = glfw.getMethod("glfwGetCursorPos", long.class, double[].class, double[].class);
+			var focus = glfw.getMethod("glfwGetWindowAttrib", long.class, int.class);
+			StringBuilder out = new StringBuilder("focused " + focus.invoke(null, window, 0x20001));
+			for (boolean twice : new boolean[]{false, true}) {
+				set.invoke(null, window, 427d, 240d); mode.invoke(null, window, 0x33001, 0x34003);
+				set.invoke(null, window, 321d, 234d); mode.invoke(null, window, 0x33001, 0x34001);
+				if (twice) set.invoke(null, window, 321d, 234d);
+				double[] x = {0}, y = {0};
+				get.invoke(null, window, x, y);
+				out.append(twice ? ", asked again: " : ", asked once: ").append(Math.round(x[0])).append(',').append(Math.round(y[0]));
+			}
+			return out.toString();
+		} catch (ReflectiveOperationException e) { return e.toString(); }
+	}
+	/** The mouse over the third thing in the chest: its text must cover the price tags. */
+	private static void overStaff(ClientGameTestContext context) {
+		double[] at = context.computeOnClient(mc -> {
+			var s = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+			int[] corner = ((com.sakirablossom.sbpqol.Bags.Hovered) s).sbpqol$corner(); var slot = s.getMenu().getSlot(11); double scale = mc.getWindow().getGuiScale();
+			return new double[]{(corner[0] + slot.x + 8) * scale, (corner[1] + slot.y + 8) * scale};
+		});
+		context.getInput().setCursorPos(at[0], at[1]); context.waitTicks(4);
+	}
 	private static void chests(ClientGameTestContext context) {
 		boolean gui = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");      // only in the check with all mods
 		context.runOnClient(mc -> {
@@ -45,7 +75,7 @@ public final class QolTest implements FabricClientGameTest {
 			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; var box = new net.minecraft.world.SimpleContainer(54); var I = net.minecraft.world.item.Items.PAPER;
 				for (int s = 0; s < 54; s++) box.setItem(s, thing(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_stained_glass_pane")), 1, " ", ""));
 				box.setItem(9, thing(I, 1, "\u00A7dUndead Essence \u00A78x" + (n == 0 ? 12 : 11), "{id:\"ESSENCE_UNDEAD\"}"));
-				if (n == 1) { box.setItem(10, thing(I, 1, "\u00A76Recombobulator 3000", "{id:\"RECOMBOBULATOR_3000\"}")); box.setItem(11, thing(I, 1, "\u00A79Bonzo's Staff", "{id:\"BONZO_STAFF\"}")); box.setItem(12, thing(net.minecraft.world.item.Items.ENCHANTED_BOOK, 1, "\u00A7fEnchanted Book", "{enchantments:{rejuvenate:1},id:\"ENCHANTED_BOOK\"}")); box.setItem(13, thing(I, 1, "\u00A7fOdd Thing", "{id:\"ODD_THING\"}")); }
+				if (n == 1) { box.setItem(10, thing(I, 1, "\u00A76Recombobulator 3000", "{id:\"RECOMBOBULATOR_3000\"}")); box.setItem(11, thing(I, 1, "\u00A79Bonzo's Staff", "{id:\"BONZO_STAFF\",timestamp:1798408800000L}", "\u00A77Gear Score: \u00A7d280", "\u00A77Damage: \u00A7c+160", "\u00A77Intelligence: \u00A7a+250", "", "\u00A76Ability: Showtime  \u00A7eRIGHT CLICK", "\u00A77Shoots balloons that create a large", "\u00A77explosion on impact, dealing up to", "\u00A7c1,000 \u00A77damage.", "\u00A78Mana Cost: \u00A7390", "", "\u00A7eClick the chest below to purchase", "\u00A7ethese rewards!")); box.setItem(12, thing(net.minecraft.world.item.Items.ENCHANTED_BOOK, 1, "\u00A7fEnchanted Book", "{enchantments:{rejuvenate:1},id:\"ENCHANTED_BOOK\"}")); box.setItem(13, thing(I, 1, "\u00A7fOdd Thing", "{id:\"ODD_THING\"}")); }
 				box.setItem(31, thing(net.minecraft.world.item.Items.CHEST, 1, "\u00A7aOpen Reward Chest", "", "\u00A77Purchase this chest to receive the", "\u00A77rewards above.", "", "\u00A77Cost", n == 0 ? "\u00A7aFREE" : n == 1 ? "\u00A76450,000 Coins" : "\u00A76600,000 Coins"));
 				box.setItem(50, thing(net.minecraft.world.item.Items.FEATHER, 1, "\u00A7aReroll Chest", ""));
 				return shown = new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(79, me.getInventory(), box), me.getInventory(), Component.literal(names[n])); });
@@ -55,12 +85,17 @@ public final class QolTest implements FabricClientGameTest {
 			if (n == 1) {
 				context.takeScreenshot("q17-chest-menu");
 				String tip = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Loot.testTip());
+				overStaff(context); context.takeScreenshot("q17-chest-menu-item-text");
+				String staff = context.computeOnClient(mc -> { var t = new java.util.ArrayList<Component>(); t.add(Component.literal("Click the chest below to purchase")); com.sakirablossom.sbpqol.Tips.testAdd(((net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) shown).getMenu().getSlot(11).getItem(), t); return t.stream().map(Component::getString).collect(java.util.stream.Collectors.joining(" | ")); });
+				System.out.println("STAFF " + staff);
+				if (staff.contains("Obtained")) throw new AssertionError("What still lies in the chest has not been obtained: " + staff);
 				if (!tip.equals("Worth: 7,809,900 (1 thing has no price) | Profit: 7,359,900")) throw new AssertionError("The text of the button: " + tip);
 			}
 			if (!got.startsWith(wants[n])) throw new AssertionError("The profit of a chest should be '" + wants[n] + "', but: " + got);
 			context.setScreen(() -> null); context.waitTicks(3);
 			if (gui && n == 1) {                                             // the same menu once more, the way the GUI mod draws it
 				context.runOnClient(mc -> pretend(true)); context.setScreen(() -> shown); context.waitTicks(10); context.takeScreenshot("q17-chest-menu-with-gui");
+				overStaff(context); context.takeScreenshot("q17-chest-menu-with-gui-item-text");
 				context.setScreen(() -> null); context.waitTicks(3); context.runOnClient(mc -> pretend(false));
 			}
 		}
@@ -99,6 +134,25 @@ public final class QolTest implements FabricClientGameTest {
 			// since 26.3 the game asks the system where the cursor really is, and the test kit never moves the real one: there only "was it put back once, and not with the setting off" can be seen
 			boolean asks = java.util.Arrays.stream(net.minecraft.client.MouseHandler.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals("resyncMousePosition"));
 			if (asks ? context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.kept) != 1 : !cursor.startsWith("taken, then 321,234 | taken, then ") || cursor.endsWith("321,234 | ")) throw new AssertionError("The cursor between two menus: " + cursor);
+			// a slow server: the next menu comes after three seconds. It is still the next one of the same click when you stood still, and a new start when you looked around
+			String slow = "";
+			for (boolean turned : new boolean[]{false, true}) {
+				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
+				context.getInput().setCursorPos(321, 234); context.waitTicks(2);
+				int kept = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.kept);
+				context.setScreen(() -> null); context.waitTicks(30);
+				if (turned) context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 40));
+				context.waitTicks(30);
+				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
+				slow += context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.kept) - kept + " ";
+				if (turned) context.runOnClient(mc -> mc.player.setYRot(0));
+				if (turned && !asks) System.out.println("CURSOR for real: " + context.computeOnClient(mc -> real(mc.getWindow().handle())));
+				context.setScreen(() -> null); context.waitTicks(130);
+			}
+			int putAgain = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.put), keptAll = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Cursor.kept);
+			System.out.println("CURSOR slow " + slow + ", kept " + keptAll + ", put again " + putAgain);
+			if (!slow.equals("1 0 ")) throw new AssertionError("The next menu after three seconds: kept when you stood still, not when you turned, but: " + slow);
+			if (!asks && putAgain != keptAll) throw new AssertionError("Every time the cursor is kept it must also be put there after the system moved it: " + putAgain + " of " + keptAll);
 			// the lowest Buy It Now price under an item, for a pet by its kind and rarity, and how old the list is when it is not fresh
 			String price = context.computeOnClient(mc -> {
 				com.sakirablossom.sbpqol.Tips.testBids("{\"at\":" + (System.currentTimeMillis() - 5 * 3_600_000L) + ",\"bids\":{\"ASPECT_OF_THE_DRAGON\":1000000,\"PET:TIGER:EPIC\":2000000.4}}");

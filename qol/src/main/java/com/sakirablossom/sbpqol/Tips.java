@@ -78,7 +78,7 @@ public final class Tips {
 			Double sell = npc.get(id);
 			if (sell != null && sell > 0) lines.add(Component.literal("\u00A77NPC sell: \u00A7e" + coins(sell) + (n > 1 ? " \u00A78(x" + n + ": " + coins(sell * n) + ")" : "")));
 		}
-		if (c.obtained) {
+		if (c.obtained && lines.stream().noneMatch(l -> l.getString().contains("Click the chest below to purchase"))) {       // in a reward chest it is not yours yet
 			Matcher t = STAMP.matcher(data);
 			if (t.find()) {
 				long ms = Long.parseLong(t.group(1));
@@ -163,6 +163,7 @@ public final class Tips {
 	}
 	/** For the tests: a price list as the file has it. */
 	public static void testBids(String json) { readBids(JsonParser.parseString(json).getAsJsonObject()); }
+	public static void testAdd(ItemStack st, List<Component> lines) { add(st, lines); }
 	public static String testLines(ItemStack st) { List<Component> l = new java.util.ArrayList<>(); add(st, l); return l.stream().map(c -> c.getString().replaceAll("\u00A7.", "")).collect(java.util.stream.Collectors.joining(" | ")); }
 
 	private static JsonObject read(String url) throws Exception {

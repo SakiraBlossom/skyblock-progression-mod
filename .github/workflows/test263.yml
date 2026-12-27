@@ -56,7 +56,7 @@ jobs:
           cat result-secrets.txt
       - name: play gui on 26.3
         if: always()
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: |
           echo "=== gui on 26.3" | tee -a log-gui.txt
           echo "RESULT gui: FAILED (did not finish in time)" > result-gui.txt

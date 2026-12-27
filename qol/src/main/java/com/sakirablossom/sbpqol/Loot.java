@@ -53,7 +53,13 @@ public final class Loot {
 	static void register() {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblock-progression-qol", "loot"), (g, t) -> world(g));
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-			if (screen instanceof AbstractContainerScreen<?> s && TITLE.matcher(plain(screen.getTitle().getString())).matches()) ScreenEvents.afterForeground(screen).register((sc, g, mouseX, mouseY, t) -> menu(g, s));
+			if (screen instanceof AbstractContainerScreen<?> s && TITLE.matcher(plain(screen.getTitle().getString())).matches()) {
+				// before everything else that is drawn over a menu, so the text of the item under the mouse covers it
+				var event = ScreenEvents.afterForeground(screen);
+				Identifier early = Identifier.fromNamespaceAndPath("skyblock-progression-qol", "under-the-tooltip");
+				event.addPhaseOrdering(early, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+				event.register(early, (sc, g, mouseX, mouseY, t) -> menu(g, s));
+			}
 		});
 	}
 
