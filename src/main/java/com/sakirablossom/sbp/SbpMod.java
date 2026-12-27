@@ -44,7 +44,7 @@ public final class SbpMod implements ClientModInitializer {
 	private static boolean onHypixel, onSkyblock, ironmanSeen;
 	private static String profileId = "", cute = "";
 	private static int tick = 0;
-	private static boolean nudged = false, inFlight = false, idHint = false;
+	private static boolean inFlight = false, idHint = false;
 	private static int skyblockSeconds = 0;
 	private static long nextSendAt = 0;
 	private static final Set<String> unlinkedTold = new HashSet<>();
@@ -120,9 +120,10 @@ public final class SbpMod implements ClientModInitializer {
 					idHint = true;
 					say(text("Type ", ChatFormatting.WHITE).append(text("/profileid", ChatFormatting.AQUA)).append(text(" once so the mod learns which SkyBlock profile this is.", ChatFormatting.WHITE)));
 				}
-				if (!nudged && store.token.isEmpty() && current() != null && current().ironman) {
-					nudged = true;
-					say(text("Want your progress ticked on your chart automatically? ", ChatFormatting.WHITE).append(button("[Sign in]", "/sbp login", "Gives you a link to skyblockprogression.com")));
+				if (!store.greeted && store.token.isEmpty() && current() != null && current().ironman) {      // once ever, and never needed: everything works without an account
+					store.greeted = true; store.markDirty();
+					say(text("Ready! Your steps are ticked while you play" + (FabricLoader.getInstance().isModLoaded("skyblock-progression-chart") ? ", in the quest book" : " and kept on this PC") + ". You don't need an account. If you also want the ticks on your chart on the website: ", ChatFormatting.WHITE)
+						.append(button("[Sign in]", "/sbp login", "Optional. Gives you a link to skyblockprogression.com")));
 				}
 			}
 		}
@@ -377,6 +378,7 @@ public final class SbpMod implements ClientModInitializer {
 	private static void resend() {
 		Store.Profile p = current();
 		if (p == null) { say(text("Join SkyBlock first, so the mod knows your profile.", ChatFormatting.YELLOW)); return; }
+		if (store.token.isEmpty()) { say(text("You're not signed in, so there is nothing to send. Your steps are kept on this PC.", ChatFormatting.GRAY)); return; }
 		p.queue.addAll(p.sent);
 		p.sent.clear();
 		store.markDirty();
@@ -440,12 +442,12 @@ public final class SbpMod implements ClientModInitializer {
 	private static void status() {
 		Store.Profile p = current();
 		say(text("Skyblock Progression mod " + VERSION, ChatFormatting.AQUA));
-		say(store.token.isEmpty() ? text(" Not signed in. ", ChatFormatting.YELLOW).append(button("[Sign in]", "/sbp login", "Gives you a link to skyblockprogression.com"))
+		say(store.token.isEmpty() ? text(" No account needed: your steps are kept on this PC. Want them on the website too? ", ChatFormatting.GREEN).append(button("[Sign in]", "/sbp login", "Optional. Gives you a link to skyblockprogression.com"))
 			: text(" Signed in" + (store.signedInAs.isEmpty() ? "" : " (Minecraft account " + store.signedInAs + ")") + ". ", ChatFormatting.GREEN).append(button("[Sign out]", "/sbp logout", "Stop ticking from this PC")));
 		if (!onSkyblock) { say(text(" Not on Hypixel SkyBlock right now.", ChatFormatting.GRAY)); return; }
 		if (p == null) { say(text(" Profile not recognized yet. Type /profileid once so the mod learns it.", ChatFormatting.YELLOW)); return; }
-		say(text(" Profile: " + (p.cute.isEmpty() ? "?" : p.cute) + (p.ironman ? " (Ironman)" : " (not Ironman: nothing is sent)"), p.ironman ? ChatFormatting.WHITE : ChatFormatting.YELLOW));
-		say(text(" Waiting to send: " + p.queue.size() + " · Sent: " + p.sent.size() + " · Skills known: " + p.skills.size() + " · Collections known: " + p.colls.size(), ChatFormatting.GRAY));
+		say(text(" Profile: " + (p.cute.isEmpty() ? "?" : p.cute) + (p.ironman ? " (Ironman)" : " (not Ironman: nothing is sent to the website)"), p.ironman ? ChatFormatting.WHITE : ChatFormatting.YELLOW));
+		say(text((store.token.isEmpty() ? " Steps found: " + (p.queue.size() + p.sent.size()) : " Waiting to send: " + p.queue.size() + " · Sent: " + p.sent.size()) + " · Skills known: " + p.skills.size() + " · Collections known: " + p.colls.size(), ChatFormatting.GRAY));
 		say(text(" Slayers, dungeons, minions and places known: " + p.facts.size(), ChatFormatting.GRAY));
 		say(text(" Tip: open your Skills menu, your Collections menus and your Accessory Bag once, so the mod can read them.", ChatFormatting.GRAY));
 	}

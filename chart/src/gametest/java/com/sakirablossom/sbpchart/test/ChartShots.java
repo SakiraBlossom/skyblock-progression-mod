@@ -32,7 +32,7 @@ public final class ChartShots implements FabricClientGameTest {
 				StringBuilder ids = new StringBuilder();
 				int n = 0;
 				for (var s : all) for (var st : s.getAsJsonObject().getAsJsonArray("steps")) { String id = st.getAsJsonObject().get("id").getAsString(); if (id.startsWith("start:") && !id.contains("rookie-pickaxe") || id.startsWith("hub:") && ++n < 50 || id.matches("(f1|m1|s1|d1|w1):.*") && ++n % 3 != 0) ids.append(ids.isEmpty() ? "" : ",").append('"').append(id).append('"'); }
-				Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression.json"), "{\"token\":\"\",\"profiles\":{\"a\":{\"cute\":\"Grapes\",\"sent\":[" + ids + "],\"queue\":[]},\"b\":{\"cute\":\"Lemon\",\"sent\":[],\"queue\":[]}}}");
+				Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression.json"), "{\"token\":\"\",\"profiles\":{\"a\":{\"cute\":\"Grapes\",\"sent\":[],\"queue\":[" + ids + "]},\"b\":{\"cute\":\"Lemon\",\"sent\":[],\"queue\":[]}}}");
 			} catch (java.io.IOException e) { throw new AssertionError(e); }
 			open(context, null, null);
 			context.takeScreenshot("2-next-and-tree");

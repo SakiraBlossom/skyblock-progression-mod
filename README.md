@@ -1,13 +1,15 @@
 # Skyblock Progression mod
 
-A small Fabric mod for **Minecraft 26.1 and newer** that ticks steps on your [skyblockprogression.com](https://skyblockprogression.com) chart while you play **Hypixel SkyBlock Ironman**.
+A small Fabric mod for **Minecraft 26.1 and newer** that ticks your steps while you play **Hypixel SkyBlock Ironman**. You see them in the quest book of the [chart mod](chart/README.md), and, if you want, on your chart on [skyblockprogression.com](https://skyblockprogression.com).
+
+**You don't need an account.** Everything is kept on your PC. Signing in on the website is optional and only copies your ticks there.
 
 Fan-made. Not affiliated with Hypixel or Mojang.
 
 ## What it does
 
 - Reads what the game already shows you: chat lines like `SKILL LEVEL UP` and `COLLECTION LEVEL UP`, the sidebar, the tab list, and menus **you** open (Skills, Collections, Pets, Accessory Bag, Ender Chest, Backpacks).
-- Turns that into step IDs and sends **only those step IDs** (plus your Minecraft name/ID and the SkyBlock profile ID) to skyblockprogression.com.
+- Turns that into step IDs and keeps them on your PC. If you signed in, it sends **only those step IDs** (plus your Minecraft name/ID and the SkyBlock profile ID) to skyblockprogression.com.
 - Only works on Ironman profiles, and only ever **adds** ticks.
 
 ## What it never does
@@ -21,14 +23,15 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 1. Make a **Fabric** instance for your Minecraft version (26.1 or newer).
 2. Add **Fabric API** from the Modrinth content browser.
 3. Add this mod's `.jar` (from the Releases/Actions page) with *Add content → From file*.
-4. Join Hypixel SkyBlock, then type `/sbp login` (or click **[Sign in]** in chat) and click **Allow** on the website.
+4. Join Hypixel SkyBlock and play. That's all.
+5. Optional: if you also want the ticks on the website, type `/sbp login` and click **Allow** there.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/sbp` | Status: signed in?, profile, steps waiting |
-| `/sbp login` | Sign in with your browser |
+| `/sbp` | Status: profile, steps found, signed in or not |
+| `/sbp login` | Optional: copy your ticks to the website, too (sign in with your browser) |
 | `/sbp logout` | Sign out on this PC |
 | `/sbp debug` | Tell me everything you recognize |
 | `/sbp resend` | Send all known steps again |
