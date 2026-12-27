@@ -98,8 +98,8 @@ public final class ChartShots implements FabricClientGameTest {
 			context.runOnClient(mc -> { ChartMod.testArea("Hub"); ChartMod.testGo(32, -52, -80); }); context.waitTicks(70); context.takeScreenshot("c-way-ladder");
 			context.runOnClient(mc -> ChartMod.testGo(42, -48, -84)); context.waitTicks(70); context.takeScreenshot("c-way-line");
 			world.getServer().runCommand("/tp @a 34 -52 -80 180 30"); context.waitTicks(10);
-			String drop = context.computeOnClient(mc -> ChartMod.testWay(34, -60, -90)), away = context.computeOnClient(mc -> ChartMod.testWay(34, 40, 400));
-			System.out.println("WAY down: " + drop); System.out.println("WAY to a place far away: " + away);
+			String drop = context.computeOnClient(mc -> ChartMod.testWay(34, -60, -90)), distant = context.computeOnClient(mc -> ChartMod.testWay(34, 40, 400));
+			System.out.println("WAY down: " + drop); System.out.println("WAY to a place far away: " + distant);
 			if (!drop.contains(", reached")) throw new AssertionError("Down from a wall should be a way: " + drop);
 			context.runOnClient(mc -> ChartMod.testGo(34, -60, -90)); context.waitTicks(50); context.takeScreenshot("c-way-down");
 			context.runOnClient(mc -> ChartMod.testStop());
