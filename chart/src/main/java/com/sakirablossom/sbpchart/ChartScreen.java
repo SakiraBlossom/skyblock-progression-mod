@@ -438,6 +438,7 @@ public final class ChartScreen extends Screen {
 	}
 	/** For the automatic tests: where a button is. */
 	private final java.util.Map<String, int[]> testNames = new java.util.HashMap<>();
+	public String testStep() { return step == null ? "" : step.id; }
 	public int[] testButton(String name) { return testNames.get(name); }
 
 	/** Shows a step and moves the tree so that its stage can be seen left of the details. */

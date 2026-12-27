@@ -17,6 +17,12 @@ final class QuestBook {
 		if (mc.player != null) mc.player.sendSystemMessage(Component.literal("The quest book comes with the Skyblock Progression Chart mod."));
 	}
 
+	/** The quest book at the page of the step you follow. An older chart mod only opens the book. */
+	static void openTracked() {
+		var found = FabricLoader.getInstance().getEntrypoints("skyblock-progression:open-tracked", Runnable.class);
+		if (found.isEmpty()) open(); else found.getFirst().run();
+	}
+
 	/** The step you picked with "Track this", or empty. */
 	@SuppressWarnings("unchecked")
 	static String tracked() {

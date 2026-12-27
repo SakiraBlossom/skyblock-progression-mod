@@ -14,8 +14,9 @@ public final class QolScreen extends Page {
 	@Override String[] tabs() { return TABS; }
 	@Override int tab() { return tab = Math.clamp(tab, 0, TABS.length - 1); }
 	@Override void pick(int t) { tab = t; }
-	@Override int rows() { return switch (tab()) { case 0, 1 -> 3; default -> 4; }; }
-	@Override int bodyHigh() { return tab() == 3 ? 34 + Shortcuts.COMMANDS * 19 : super.bodyHigh(); }
+	@Override int rows() { return 4; }
+	/** One height for every section, so the page never changes its size and Done always stays in the same place. */
+	@Override int bodyHigh() { return Math.max(super.bodyHigh(), 34 + Shortcuts.COMMANDS * 19); }
 
 	@Override
 	void build() {

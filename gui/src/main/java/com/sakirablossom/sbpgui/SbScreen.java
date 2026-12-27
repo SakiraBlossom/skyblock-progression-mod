@@ -335,9 +335,18 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 			addRenderableWidget(new SkinButton(quick.x() + 2 + i % 5 * 24, quick.y() + i / 5 * 24, 22, (Skin.Icon) q[0], (String) q[1],
 				() -> { if (cmd.isEmpty()) QuestBook.open(); else Screens.open(cmd); }).asSlot());
 		}
+		addRenderableWidget(new GoalClick(quick.x(), quick.y() + 49, quick.w(), infoHeight));
 	}
 
 	protected void drawQuick(GuiGraphicsExtractor g) { GoalBox.draw(g, quick.x(), quick.y() + 49, quick.w(), infoHeight, ""); }
+
+	/** Lies over the goal box: a click opens the quest book at the page of the step you follow. */
+	private static final class GoalClick extends net.minecraft.client.gui.components.AbstractWidget {
+		GoalClick(int x, int y, int w, int h) { super(x, y, w, h, Component.literal("Your quest")); setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Click to open this quest in the quest book"))); }
+		@Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float a) { if (isHoveredOrFocused()) g.outline(getX(), getY(), width, height, 0xFF000000 | Skin.now().accent); }
+		@Override public void onClick(MouseButtonEvent e, boolean doubled) { QuestBook.openTracked(); }
+		@Override protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput out) { }
+	}
 
 	protected String cut(String s, int w) { return font.width(s) <= w ? s : font.plainSubstrByWidth(s, w - font.width("...")) + "..."; }
 }

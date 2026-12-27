@@ -80,6 +80,11 @@ public final class ChartShots implements FabricClientGameTest {
 			System.out.println("TRACKED " + now);
 			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BAR); context.waitTicks(4); context.takeScreenshot("a-goal-bar"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BOX);
 			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(10); context.takeScreenshot("a-goal-bag");
+			// a click on the box opens the quest book at the page of the step you follow
+			context.getInput().setCursorPos((640 - 67) * 3, (360 - 18) * 3); context.waitTicks(3); context.takeScreenshot("a-goal-bag-hover");
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(5); context.takeScreenshot("a-goal-opened");
+			String shown = context.computeOnClient(mc -> mc.gui.screen() instanceof ChartScreen c ? c.testStep() : "not the quest book");
+			if (!shown.equals(step)) throw new AssertionError("The box should open the step you follow, but: " + shown);
 			context.setScreen(() -> null);
 			// a quest without coordinates in its text: the map knows where the person stands
 			context.runOnClient(mc -> ChartMod.testGuide("start:fishing-tutorial-fisherwoman-enid", "Hub")); world.getServer().runCommand("/tp @a 41 -60 -45 0 20"); context.waitTicks(60); context.takeScreenshot("a-goal-npc");

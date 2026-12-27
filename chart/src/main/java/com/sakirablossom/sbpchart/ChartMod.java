@@ -92,6 +92,13 @@ public final class ChartMod implements ClientModInitializer {
 	// ---------- what other Skyblock Progression mods can ask for ----------
 
 	public static void open() { theme(); progress().refresh(); Minecraft.getInstance().gui.setScreen(new ChartScreen()); Sounds.open(); }
+	/** The quest book, open at the step you track (or at your next one when you track none). */
+	public static void openTracked() {
+		open();
+		Data.Step s = data().byId.get(progress().tracked());
+		if (s == null && !progress().next().isEmpty()) s = progress().next().getFirst();
+		if (s != null && Minecraft.getInstance().gui.screen() instanceof ChartScreen c) c.show(s.id, null);
+	}
 	/** For the automatic screenshots: track a step and act as if we were on that island. */
 	public static void testGuide(String step, String area) { if (!progress().tracked().equals(step)) progress().track(step); Guide.pretend = area; }
 	public static void testMap(String island, String npc, double zoom) { MapScreen m = new MapScreen(null, island); Minecraft.getInstance().gui.setScreen(m); if (npc != null) m.show(npc, zoom); }

@@ -334,6 +334,16 @@ public final class QolTest implements FabricClientGameTest {
 				context.runOnClient(mc -> QolScreen.tab = n);
 				context.setScreen(QolScreen::new); context.waitTicks(15);
 				context.takeScreenshot("q8-settings-" + (i + 1));
+				String clash = context.computeOnClient(mc -> {      // no button may lie over another one
+					var all = new java.util.ArrayList<net.minecraft.client.gui.components.AbstractWidget>();
+					for (var w : mc.gui.screen().children()) if (w instanceof net.minecraft.client.gui.components.AbstractWidget a && a.visible) all.add(a);
+					for (int a = 0; a < all.size(); a++) for (int b = a + 1; b < all.size(); b++) {
+						var p = all.get(a); var q = all.get(b);
+						if (p.getX() < q.getX() + q.getWidth() && q.getX() < p.getX() + p.getWidth() && p.getY() < q.getY() + q.getHeight() && q.getY() < p.getY() + p.getHeight()) return p.getX() + "," + p.getY() + " over " + q.getX() + "," + q.getY();
+					}
+					return "";
+				});
+				if (!clash.isEmpty()) throw new AssertionError("Buttons overlap in section " + (n + 1) + ": " + clash);
 				context.setScreen(() -> null);
 			}
 		}

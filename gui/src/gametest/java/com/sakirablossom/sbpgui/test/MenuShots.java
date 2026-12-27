@@ -477,7 +477,18 @@ public final class MenuShots implements FabricClientGameTest {
 			context.getInput().setCursorPos(20, 1000);
 			for (String t : new String[]{"LOOK", "BARS", "DUNGEONS", "FINDERS", "EXTRAS"}) {   // the five sections of the settings page
 				context.runOnClient(mc -> SettingsScreen.testTab(t));
-				context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-" + t.toLowerCase()); context.setScreen(() -> null);
+				context.setScreen(SettingsScreen::new); context.waitTicks(4); context.takeScreenshot("b9-settings-" + t.toLowerCase());
+				String clash = context.computeOnClient(mc -> {      // no button may lie over another one
+					var all = new java.util.ArrayList<net.minecraft.client.gui.components.AbstractWidget>();
+					for (var w : mc.gui.screen().children()) if (w instanceof net.minecraft.client.gui.components.AbstractWidget a && a.visible) all.add(a);
+					for (int a = 0; a < all.size(); a++) for (int b = a + 1; b < all.size(); b++) {
+						var p = all.get(a); var q = all.get(b);
+						if (p.getX() < q.getX() + q.getWidth() && q.getX() < p.getX() + p.getWidth() && p.getY() < q.getY() + q.getHeight() && q.getY() < p.getY() + p.getHeight()) return p.getX() + "," + p.getY() + " over " + q.getX() + "," + q.getY();
+					}
+					return "";
+				});
+				if (!clash.isEmpty()) throw new AssertionError("Buttons overlap in section " + t + ": " + clash);
+				context.setScreen(() -> null);
 			}
 			// The settings page never grows: Done sits at the same height in every section, and a section with more than eight buttons has a second page.
 			int[] doneAt = new int[2];

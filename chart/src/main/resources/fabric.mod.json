@@ -20,6 +20,9 @@
 		"skyblock-progression:questbook": [
 			"com.sakirablossom.sbpchart.ChartMod::open"
 		],
+		"skyblock-progression:open-tracked": [
+			"com.sakirablossom.sbpchart.ChartMod::openTracked"
+		],
 		"skyblock-progression:rank": [
 			"com.sakirablossom.sbpchart.ChartMod::rank"
 		],
