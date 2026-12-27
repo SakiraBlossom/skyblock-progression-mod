@@ -15,6 +15,7 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -42,6 +43,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -780,14 +782,70 @@ public final class Finders {
 	 * gold star over its name tag. The three mini-bosses that walk around looking like players get a skull, and every bat (a bat is
 	 * always a secret) gets the bat. Only the nearest one is also shown at the edge of the screen, so that the last mob of a room is easy to find.
 	 */
-	private static int hiddenBats, hiddenBatsNoted;
+	private static int hiddenBats, hiddenBatsNoted, ghosts;
+
+	/** What is known of a name tag: when its mob was last seen under it, and since when nothing is under it although you are near enough to see. */
+	private static final class Tag { long bodyAt, emptySince; }
+	private static final Map<Integer, Tag> TAGS = new HashMap<>();
+	private static double bodyRange;
+	private static Object tagLevel;
+
+	/**
+	 * Hypixel sometimes leaves the name tag of a dead mob hanging in the air. So a tag alone is not enough: there must be a living body under it.
+	 * Every body belongs to one tag only, the nearest, so a mob that walks by does not wake up a dead one's tag.
+	 */
+	private static void alive(Minecraft mc, List<ArmorStand> tags, List<LivingEntity> bodies) {
+		if (tagLevel != mc.level) { tagLevel = mc.level; TAGS.clear(); bodyRange = 0; }
+		record Pair(ArmorStand tag, LivingEntity body, double far) {}
+		List<Pair> pairs = new ArrayList<>();
+		for (LivingEntity b : bodies) {
+			if (!(b instanceof Player)) bodyRange = Math.max(bodyRange, b.position().subtract(mc.player.position()).horizontalDistance());
+			AABB box = b.getBoundingBox();
+			for (ArmorStand t : tags) {
+				double far = Math.hypot(t.getX() - b.getX(), t.getZ() - b.getZ());
+				if (far < 1.6 && t.getY() > box.minY - 2 && t.getY() < box.maxY + 2.5) pairs.add(new Pair(t, b, far));
+			}
+		}
+		pairs.sort(Comparator.comparingDouble(Pair::far));
+		Set<Integer> usedTags = new HashSet<>(), usedBodies = new HashSet<>();
+		long now = System.currentTimeMillis();
+		for (Pair p : pairs) if (!usedBodies.contains(p.body().getId()) && !usedTags.contains(p.tag().getId())) {
+			usedBodies.add(p.body().getId()); usedTags.add(p.tag().getId());
+			Tag t = TAGS.computeIfAbsent(p.tag().getId(), k -> new Tag());
+			t.bodyAt = now; t.emptySince = 0;
+		}
+		Set<Integer> here = new HashSet<>();
+		for (ArmorStand a : tags) {
+			here.add(a.getId());
+			if (usedTags.contains(a.getId())) continue;
+			Tag t = TAGS.computeIfAbsent(a.getId(), k -> new Tag());
+			// far away the game shows you tags but no bodies yet: there an empty tag says nothing
+			boolean near = a.position().subtract(mc.player.position()).horizontalDistance() < Math.clamp(bodyRange - 6, 20, 42);
+			if (!near) t.emptySince = 0; else if (t.emptySince == 0) t.emptySince = now;
+			if (t.emptySince != 0 && now - t.emptySince > 600) t.bodyAt = -1;
+		}
+		TAGS.keySet().retainAll(here);
+	}
+
+	/** The mob of this tag still lives, as far as anyone can tell from here. */
+	private static boolean living(Minecraft mc, ArmorStand a) {
+		Tag t = TAGS.get(a.getId());
+		boolean dead = t != null && (t.bodyAt < 0 || t.bodyAt == 0 && t.emptySince != 0) || Dungeon.clearedAt(a.getX(), a.getZ());
+		if (dead) ghosts++;
+		return !dead;
+	}
 	private static void mobs(Minecraft mc, List<Mark> out) {
 		List<Mark> found = new ArrayList<>();
-		hiddenBats = 0;
+		hiddenBats = ghosts = 0;
 		List<Vec3> bosses = new ArrayList<>();
+		List<LivingEntity> bodies = new ArrayList<>();
+		List<ArmorStand> tags = new ArrayList<>();
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e == mc.player || e.distanceToSqr(mc.player) > 64 * 64) continue;
 			String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+			if (e instanceof ArmorStand a) { if (a.getCustomName() != null) tags.add(a); continue; }
+			// real people have an id of the fourth version; the mobs that look like players do not
+			if (e instanceof LivingEntity l && l.isAlive() && l.deathTime == 0 && !type.equals("bat") && !(e instanceof Player && e.getUUID().version() == 4)) bodies.add(l);
 			AABB b = e.getBoundingBox();
 			// a door that opens is drawn by Hypixel with bats nobody sees, one under each of its blocks: those are no secrets
 			if (type.equals("bat")) { if (e.isInvisible() || e.isVehicle() || e.isPassenger()) hiddenBats++; else found.add(new Mark(new Vec3(e.getX(), b.maxY + .2, e.getZ()), MarkerArt.SECRET_BAT)); }
@@ -796,8 +854,9 @@ public final class Finders {
 				if (name.equals("Lost Adventurer") || name.equals("Shadow Assassin") || name.equals("Diamond Guy")) { found.add(new Mark(new Vec3(e.getX(), b.maxY + .6, e.getZ()), MarkerArt.MINIBOSS)); bosses.add(e.position()); }
 			}
 		}
-		for (Entity e : mc.level.entitiesForRendering()) {
-			if (!(e instanceof ArmorStand a) || a.getCustomName() == null || e.distanceToSqr(mc.player) > 64 * 64 || !a.getCustomName().getString().contains("\u272F")) continue;
+		alive(mc, tags, bodies);
+		for (ArmorStand a : tags) {
+			if (!a.getCustomName().getString().contains("\u272F") || !living(mc, a)) continue;
 			boolean boss = false;
 			for (Vec3 v : bosses) if ((v.x - a.getX()) * (v.x - a.getX()) + (v.z - a.getZ()) * (v.z - a.getZ()) < 4) boss = true;
 			if (!boss) found.add(new Mark(new Vec3(a.getX(), a.getBoundingBox().maxY + .7, a.getZ()), MarkerArt.STARRED));
@@ -1130,6 +1189,7 @@ public final class Finders {
 		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
 		// the crowd in the boss room looks like the mini-bosses, but it only watches
 		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend) && !Dungeon.atBoss()) mobs(mc, out); else mobMarks = 0;
+		if (c.mobMarkers) { Livid.tick(mc); if (Livid.at() != null) out.add(new Mark(Livid.at(), MarkerArt.LIVID + Livid.color(), null, true, "REAL LIVID", Livid.TEXT[Livid.color()], 0)); }
 		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = doorDrops = 0;
 
 		Vec3 eye = mc.player.getEyePosition();
@@ -1206,7 +1266,7 @@ public final class Finders {
 				inView = x > 4 && y > 4 && x < W - 4 && y < H - 4;
 			}
 			if (inView) {
-				float size = to.lengthSqr() < 64 ? 1.5f : 1f;
+				float size = m.kind() >= MarkerArt.LIVID ? 2f : to.lengthSqr() < 64 ? 1.5f : 1f;       // the real one among nine that look alike stands out
 				marker(g, m, look, x, y - 2 + (float) Math.sin(time + m.at().x * .7 + m.at().z * .3) * 1.5f, size, false);
 				words(g, mc, m, x, y - 2 - MarkerArt.height(look) * size - 10);
 			} else if (m.edge()) {
@@ -1245,8 +1305,9 @@ public final class Finders {
 		long left = m.due() - System.currentTimeMillis();
 		String text = m.due() != 0 && left > 0 ? String.format(java.util.Locale.ROOT, "%.1f", left / 1000.0) : m.words();
 		int color = m.due() != 0 && left > 0 ? 0xFFFFE96B : m.color(), w = mc.font.width(text);
-		g.fill((int) x - w / 2 - 2, (int) y - 1, (int) x - w / 2 + w + 2, (int) y + 9, 0xB017121C);
-		g.text(mc.font, text, (int) x - w / 2, (int) y, color, true);
+		int from = Math.clamp((int) x - w / 2, 4, Math.max(4, g.guiWidth() - w - 4));                  // at the edge of the screen the words stay on it
+		g.fill(from - 2, (int) y - 1, from + w + 2, (int) y + 9, 0xB017121C);
+		g.text(mc.font, text, from, (int) y, color, true);
 	}
 
 	private static void marker(GuiGraphicsExtractor g, Mark m, int look, float x, float y, float size, boolean plateOnly) {
@@ -1344,6 +1405,8 @@ public final class Finders {
 		out.add("\u00A7d[GUI] \u00A7fFinders on: " + (on.isEmpty() ? "none" : String.join(", ", on)) + ". Off: " + (off.isEmpty() ? "none" : String.join(", ", off)) + ". Markers: " + (c.findEverywhere ? "Everywhere" : "In sight") + ". You change them in the settings, tabs Dungeon and Finders.");
 		out.add("\u00A7d[GUI] \u00A7fArea in the player list: " + (island.isEmpty() ? "not read" : island) + (Side.dungeon ? " (a dungeon)" : "") + ". Markers on your screen: " + shown + ".");
 		out.add("\u00A7d[GUI] \u00A7fSeen now: mushrooms " + MUSHROOMS.size() + ", lushlilacs " + lilac + ", sea lumies " + lumie + ", veilshrooms " + veil + ", hives " + hive + ", invisibug sparks " + BUGS.size() + ", critters " + critters + ", eggs " + EGGS.size() + ", ender nodes " + NODES.size() + ", corpses " + CORPSES.size() + ", secrets " + secretMarks + ", mobs " + mobMarks + ", shut doors " + doorMarks + ", keys on the ground " + doorDrops + ".");
+		if (c.mobMarkers && Side.dungeon) out.add("\u00A7d[GUI] \u00A7fStarred name tags without a living mob (they get no star): " + ghosts + ".");
+		if (c.mobMarkers && Dungeon.atBoss() && Dungeon.floorCode().endsWith("5")) out.add("\u00A7d[GUI] \u00A7fLivid: " + Livid.status() + ".");
 		if (c.findPuzzles) out.add("\u00A7d[GUI] \u00A7fPuzzle helpers: " + (puzzle.isEmpty() ? "blaze none" : puzzle) + ", " + ttt + ", " + beamState + ", " + maze + ", " + iceState + ", " + boulderState + ", weirdos " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " (chest not found)" : " (chest found)")) + ".");
 		return out;
 	}

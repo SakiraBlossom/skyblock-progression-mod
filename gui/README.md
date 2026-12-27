@@ -25,7 +25,7 @@ Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at you
 | Dungeon corner | Your team with class and health, the run's numbers, the score the run stands at and what still costs points | on |
 | Dungeon map | Hypixel's own map item drawn round or square, with your team on it. With the Chart mod, its M key makes the map big in a dungeon | on |
 | Door markers | A lock over doors that are still shut, "PICK UP" on a key that lies on the ground | off |
-| Mob markers | Starred mobs and mini-bosses in a dungeon | off |
+| Mob markers | Starred mobs and mini-bosses in a dungeon, and the real Livid on Floor V | off |
 | Puzzle helpers | Blaze, Three Weirdos, Tic Tac Toe, Creeper Beams, Teleport Maze, Ice Fill, Boulder: shows the answer. With the Secrets add-on also Quiz, Ice Path and Water Board | off |
 | Finders | Markers for plants, critters, mining spots, eggs and more on the islands | off |
 | Experiments | Shows what to click in the enchanting table minigames | off |

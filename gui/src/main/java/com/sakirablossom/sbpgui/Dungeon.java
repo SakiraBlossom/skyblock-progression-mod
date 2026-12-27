@@ -191,6 +191,16 @@ public final class Dungeon {
 	public static String testFloor() { return floorName(); }
 	/** The floor's boss has spoken: you are in the boss room. */
 	static boolean atBoss() { return bossBegun; }
+	/** Hypixel's map shows a check mark on the room at this place: every mob in it is dead. */
+	static boolean clearedAt(double x, double z) {
+		if (!exact() || signs.isEmpty()) return false;
+		double pitch = roomPx + 4;
+		int room = ART.roomAt((float) (originX + (x + 8) * pitch / 32), (float) (originY + (z + 8) * pitch / 32));
+		if (room >= 0) for (MapArt.Mark m : signs) if (m.room() == room && (m.kind() == 'W' || m.kind() == 'G')) return true;
+		return false;
+	}
+	/** "F5" on Floor V, "M5" on its master floor, "E" in the entrance. */
+	static String floorCode() { return floor; }
 	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; GHOSTS.clear(); last = null; unanchor(); }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
@@ -981,6 +991,7 @@ public final class Dungeon {
 		}
 		String next = GuiMod.config().dungeonTips ? next() : "";
 		if (!next.isEmpty()) y = small(g, f, next, right, y, 0xFF8FD8F0, low);
+		if (GuiMod.config().mobMarkers && bossBegun && !Livid.line().isEmpty()) y = small(g, f, Livid.line(), right, y, Livid.TEXT[Livid.color()], low);
 		for (String[] p : puzzles) {
 			int col = p[1].equals("\u2714") ? 0xFF8FE36A : p[1].equals("\u2716") ? 0xFFFF7A6E : 0xFFFFD86B;
 			y = small(g, f, p[1] + " " + p[0], right, y, col, low);
@@ -1009,6 +1020,7 @@ public final class Dungeon {
 	public static void testFeed(List<String> tab, List<String> side, String self) { frozen = false; feed(tab, side, self); frozen = true; }
 	public static void testEnd() { frozen = false; leave(); }
 	public static String testTeam() { StringBuilder b = new StringBuilder(); for (Mate m : team) b.append(m.name).append(':').append(m.kind).append(':').append(m.dead ? "dead" : m.health).append(' '); return b.toString().trim() + " | " + time + " | " + cleared + " | " + secrets + " | " + crypts + " | " + deaths + " | " + puzzles.size(); }
+	public static boolean testCleared(double x, double z) { return clearedAt(x, z); }
 	public static boolean testMap() { return drawn; }
 	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
 	public static String testScore() { int sc = score(); return floor + " " + roomsDone + " rooms -> " + sc + (sc >= 0 ? " " + Score.grade(sc) : "") + " | " + scoreMissing(); }

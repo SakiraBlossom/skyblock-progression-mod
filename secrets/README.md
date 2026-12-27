@@ -3,6 +3,7 @@
 Shows where the secrets of the dungeon room you are in are: marks on the compass of the
 Skyblock Progression GUI mod, a short line about the nearest one, sparkles at the spot, and the
 number of secrets on each room of the dungeon map that you have visited.
+Secrets your teammates take go away too, and so does the way in once everything it leads to is taken.
 
 It needs the Skyblock Progression GUI mod. Type `/secrets` in the game to switch it on or off.
 

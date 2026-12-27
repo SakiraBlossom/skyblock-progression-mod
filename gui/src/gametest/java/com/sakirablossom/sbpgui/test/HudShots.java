@@ -364,6 +364,10 @@ public final class HudShots implements FabricClientGameTest {
 			if (!doorMarks.contains("| doors 3 |")) throw new AssertionError("A used key is gone, but: " + doorMarks);
 			// a wither door that is open stays black on Hypixel's map. The world is asked: here no doorway holds coal blocks, so the locks go away
 			String locked = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
+			// rooms with a check mark on the map are cleared: your own is not, two rooms up is (white), the one up and to the left is (green), the one to the left has a red cross
+			String clear = context.computeOnClient(mc -> { double px = mc.player.getX(), pz = mc.player.getZ(); StringBuilder b = new StringBuilder(); for (int[] q : new int[][]{{0, 0}, {0, -2}, {1, -2}, {-1, -1}, {-1, 0}, {3, 1}, {0, -1}}) b.append(com.sakirablossom.sbpgui.Dungeon.testCleared(px + q[0] * 32, pz + q[1] * 32) ? 'y' : 'n'); return b.toString(); });
+			System.out.println("CLEARED " + clear);
+			if (!clear.equals("nyyynyn")) throw new AssertionError("Which rooms are cleared: " + clear);
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorCheck = true); context.waitTicks(50);
 			String unlocked = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			System.out.println("DOORS " + locked + " -> " + unlocked);
@@ -596,6 +600,9 @@ public final class HudShots implements FabricClientGameTest {
 			// the mobs you must kill: a name tag with a star in it, and a bat
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = true);
 			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier\"}");
+			world.getServer().runCommand("/execute at @a run summon husk ~1 ~ ~6 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"body\"]}");
+			// Hypixel sometimes leaves the name tag of a dead mob in the air: no body under it, no star. Also not when it hangs right next to one that lives
+			for (String side : new String[]{"~4 ~1 ~6", "~1.9 ~1 ~6.2"}) world.getServer().runCommand("/execute at @a run summon armor_stand " + side + " {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Dead Soldier 240k\u2764\"}");
 			world.getServer().runCommand("/execute at @a run summon bat ~-1 ~1 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
 			// Hypixel draws a door that opens with bats nobody sees, one under each block: a bat that carries a block is no mob to mark
 			world.getServer().runCommand("/execute at @a run summon bat ~0 ~2 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Passengers:[{id:\"minecraft:block_display\",block_state:{Name:\"minecraft:coal_block\"}}]}");
@@ -603,7 +610,12 @@ public final class HudShots implements FabricClientGameTest {
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			System.out.println("FINDERS " + found);
 			context.takeScreenshot(found.contains("| mobs 2 |") ? "g5-starred-mobs" : "g5-starred-mobs-WRONG");
-			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark (the bat that carries a block is none), but: " + found);
+			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark (the bat that carries a block is none, and neither are the two tags without a body), but: " + found);
+			// the mob dies and its tag stays: the star goes, the bat stays
+			world.getServer().runCommand("/kill @e[tag=body]"); context.waitTicks(45);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			context.takeScreenshot(found.contains("| mobs 1 |") ? "g5b-dead-mobs" : "g5b-dead-mobs-WRONG");
+			if (!found.contains("| mobs 1 |")) throw new AssertionError("A dead mob gets no star, also when its name tag stays, but: " + found);
 			// in the boss room the crowd only watches: once the boss has spoken, no mob gets a marker
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of(), java.util.List.of(), "me"));
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("\u00A7c[BOSS] Bonzo\u00A7r\u00A7f: Gratz for making it this far, but I'm basically unbeatable.")); context.waitTicks(20);

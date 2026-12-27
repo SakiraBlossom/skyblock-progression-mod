@@ -28,6 +28,68 @@ public final class SecretsShots implements FabricClientGameTest {
 	private static int ax(int rx, int rz) { return CX - rz; }
 	private static int az(int rx, int rz) { return CZ + rx; }
 
+	/** The names of the secrets that are still open, in the order of the room file. */
+	private static String open(ClientGameTestContext context) { return context.computeOnClient(mc -> String.join(", ", SecretsMod.testOpen().stream().map(o -> String.valueOf(o[0])).toList())); }
+	private static void must(ClientGameTestContext context, String want, String why) {
+		String is = open(context);
+		System.out.println("OPEN " + is);
+		if (!is.equals(want)) { context.takeScreenshot("t-WRONG"); throw new AssertionError(why + " Open should be: " + want + ". But it is: " + is); }
+	}
+	private static void bar(ClientGameTestContext context, TestSingleplayerContext world, String count) {
+		world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,000/2,000\u2764     \u00A77" + count + " Secrets"), true));
+	}
+	/** A new run, so the room is recognised afresh with nothing found. */
+	private static void again(ClientGameTestContext context, TestSingleplayerContext world) {
+		world.getServer().runCommand("/scoreboard objectives setdisplay sidebar"); context.waitTicks(20);
+		world.getServer().runCommand("/scoreboard objectives setdisplay sidebar dg");
+		String state = "";
+		for (int n = 0; n < 12 && !state.startsWith(ROOM); n++) { context.waitTicks(15); state = context.computeOnClient(mc -> SecretsMod.testState()); }
+		if (!state.startsWith(ROOM)) throw new AssertionError("The room was not recognised again: " + state);
+	}
+
+	/** Someone else takes the secrets while you stand somewhere else in the room: what leads to them goes with them. */
+	private static void taken(ClientGameTestContext context, TestSingleplayerContext world, int[][] secrets, float x, float z) {
+		var server = world.getServer();
+		int[][] at = new int[secrets.length][];
+		for (int i = 0; i < at.length; i++) at[i] = new int[]{ax(secrets[i][0], secrets[i][2]), secrets[i][1], az(secrets[i][0], secrets[i][2])};
+		// 0 "1 - Entrance", 1 "1 - Chest", 2 "2/3/4 - Entrance", 3 "2 - Item", 4 "3 - Entrance", 5 "3 - Bat", 6 "4 - Entrance", 7 "4 - Superboom", 8 "4 - Bat"
+		String[] spot = new String[at.length], mid = new String[at.length];
+		for (int i = 0; i < at.length; i++) { spot[i] = at[i][0] + " " + at[i][1] + " " + at[i][2]; mid[i] = (at[i][0] + .5) + " " + (at[i][1] + .1) + " " + (at[i][2] + .5); }
+		for (int i : new int[]{1, 3, 5, 8}) server.runCommand("/fill " + (at[i][0] - 1) + " " + at[i][1] + " " + (at[i][2] - 1) + " " + (at[i][0] + 1) + " " + (at[i][1] + 1) + " " + (at[i][2] + 1) + " air");
+		server.runCommand("/setblock " + spot[1] + " chest");
+		server.runCommand("/setblock " + spot[7] + " cracked_stone_bricks");
+		server.runCommand("/summon item " + mid[3] + " {NoGravity:1b,PickupDelay:32767,Item:{id:\"minecraft:ender_pearl\",components:{\"minecraft:custom_name\":\"Spirit Leap\"}}}");
+		for (int i : new int[]{5, 8}) server.runCommand("/summon bat " + mid[i] + " {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"b" + i + "\"]}");
+		again(context, world);
+		context.waitTicks(80);
+		String all = "1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat";
+		bar(context, world, "0/4"); context.waitTicks(30);
+		must(context, all, "Nothing is taken yet.");
+		context.takeScreenshot("t0-all-there");
+		// the chest: its lid goes up. The way to it is no use any more, the other ways stay
+		server.runOnServer(sv -> sv.overworld().blockEvent(new BlockPos(at[1][0], at[1][1], at[1][2]), net.minecraft.world.level.block.Blocks.CHEST, 1, 1));
+		context.waitTicks(20); bar(context, world, "1/4"); context.waitTicks(40);
+		must(context, "2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat", "Someone opened the chest: it and its entrance go.");
+		// the item is picked up; Hypixel's number comes a moment before
+		bar(context, world, "2/4"); context.waitTicks(3);
+		server.runCommand("/kill @e[type=item]"); context.waitTicks(40);
+		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat", "Someone took the item; the entrance that also leads to 3 and 4 stays.");
+		// the wall is blown up, then the bat behind it dies
+		server.runCommand("/setblock " + spot[7] + " air"); context.waitTicks(20);
+		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Bat", "The wall is gone, so its marker goes.");
+		server.runCommand("/kill @e[tag=b8]"); context.waitTicks(4); bar(context, world, "3/4"); context.waitTicks(45);
+		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat", "The bat of number 4 died; number 3 is still there.");
+		context.takeScreenshot("t1-one-left");
+		// you come into a room where your team already took three: only one can still be seen, so the others are the taken ones
+		server.runCommand("/setblock " + spot[1] + " air");
+		again(context, world); context.waitTicks(20);
+		bar(context, world, "3/4"); context.waitTicks(60);
+		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat", "Three were taken before you came.");
+		bar(context, world, "4/4"); context.waitTicks(20);
+		must(context, "", "All are found.");
+		server.runCommand("/kill @e[type=bat]"); context.waitTicks(10);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		context.runOnClient(mc -> mc.options.guiScale().set(3));
@@ -124,6 +186,8 @@ public final class SecretsShots implements FabricClientGameTest {
 			context.takeScreenshot("2-all-found");
 			String done = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			if (!done.contains("| secrets 0 |")) throw new AssertionError("A finished room has no markers left, but: " + done);
+
+			taken(context, world, secrets, (float) spot.x, (float) spot.z);
 
 			// A room your team opened: the puzzle room on the map is built now, a room away, and nobody walks in. It is known from afar,
 			// and the map shows the picture of its puzzle (the Water Board) in place of the question mark.

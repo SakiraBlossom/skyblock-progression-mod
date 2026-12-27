@@ -32,11 +32,18 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -67,6 +74,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.InflaterInputStream;
@@ -105,6 +113,12 @@ public final class SecretsMod implements ClientModInitializer {
 	}
 	private static final class Mark {
 		final Secret secret; final int x, y, z; boolean done;
+		/** What the world shows of it: where exactly it was seen, when last, for how many looks it has been missing, how a lever stood at first (0 not known, 1 off, 2 on), and when a bat near it was gone. */
+		BlockPos at; boolean there; long seenAt, hintAt; int missing, lever;
+		/** It was seen there a moment ago, so nobody has taken it. */
+		boolean surelyThere() { return !done && System.currentTimeMillis() - seenAt < 900; }
+		/** What a way in, a wall or a lever leads to: the secrets with the same number in front of their name. */
+		List<Mark> leads = List.of();
 		Mark(Secret secret, int x, int y, int z) { this.secret = secret; this.x = x; this.y = y; this.z = z; }
 		boolean counted() { return COUNTED.contains(secret.kind()); }
 		double far(double px, double py, double pz) { double a = x + .5 - px, b = y + .5 - py, c = z + .5 - pz; return Math.sqrt(a * a + b * b + c * c); }
@@ -113,6 +127,9 @@ public final class SecretsMod implements ClientModInitializer {
 		final Set<Long> cells; final int minI, minJ, maxI, maxJ; final String shape;
 		List<Cand> cands; final LongOpenHashSet seen = new LongOpenHashSet(); int checked; boolean failed, visited;
 		Plan plan; Dir dir; int cx, cz; List<Mark> marks = List.of(); int found = -1, total = -1;
+		/** Hypixel's count may include secrets this list can't name; and when it went up, the moment and place to look who it was. */
+		int unnamed; long dueAt; double dueX, dueY, dueZ;
+		int named() { int n = 0; for (Mark m : marks) if (m.done && m.counted()) n++; return n; }
 		int farTries;                                        // how often it was looked at from afar without an answer; after three times no more
 		Room(Set<Long> cells, String shape) {
 			this.cells = cells; this.shape = shape;
@@ -123,8 +140,8 @@ public final class SecretsMod implements ClientModInitializer {
 		int counted() { int n = 0; for (Secret s : plan.secrets()) if (COUNTED.contains(s.kind())) n++; return n; }
 		/** How many secrets the room has: Hypixel's own number once it showed it, the list's until then. */
 		int all() { return total >= 0 ? total : counted(); }
-		/** How many of them are found: Hypixel's own number, or 0 before it showed one. */
-		int got() { int n = 0; if (found < 0) for (Mark m : marks) if (m.done && m.counted()) n++; return Math.min(all(), Math.max(found, n)); }
+		/** How many of them are found: Hypixel's own number, or what the world shows when that is more (it only counts for the room you are in). */
+		int got() { return Math.min(all(), Math.max(found, named())); }
 	}
 
 	private static long cell(int i, int j) { return (long) i << 32 | j & 0xFFFFFFFFL; }
@@ -197,7 +214,7 @@ public final class SecretsMod implements ClientModInitializer {
 
 	private static void reset() {
 		ROOMS.clear(); VOTES.clear(); PLANS.clear(); current = null; size = 0; votes = 0; anchored = false; level = null;
-		marksOut = List.of(); linesOut = List.of(); labelsOut = List.of(); hintsOut = List.of();
+		marksOut = List.of(); linesOut = List.of(); labelsOut = List.of(); hintsOut = List.of(); BATS.clear();
 		Puzzles.reset();
 	}
 
@@ -270,6 +287,7 @@ public final class SecretsMod implements ClientModInitializer {
 		if (r != null && r.plan != null) { r.visited = true; reached(mc, r); }
 		if (anchored && ticks % 20 == 0) far(mc, map.colors, pitch);
 		hintsOut = r != null && r.plan != null ? Puzzles.hints(mc, r.plan.id(), turn(r.dir, r.cx, r.cz)) : Puzzles.hints(mc, null, null);
+		watch(mc);
 		publish(mc, true);
 	}
 
@@ -333,6 +351,12 @@ public final class SecretsMod implements ClientModInitializer {
 		r.plan = best.plan; r.dir = best.dir; r.cx = best.cx; r.cz = best.cz;
 		List<Mark> marks = new ArrayList<>();
 		for (Secret s : best.plan.secrets()) marks.add(new Mark(s, actX(best.dir, best.cx, best.cz, s.x(), s.z()), s.y(), actZ(best.dir, best.cx, best.cz, s.x(), s.z())));
+		for (Mark m : marks) if (!m.counted()) {
+			List<Mark> to = new ArrayList<>();
+			Set<String> mine = numbers(m.secret);
+			for (Mark o : marks) if (o != m && (o.counted() && !java.util.Collections.disjoint(mine, numbers(o.secret)) || o.secret.kind().equals("fairysoul") && !m.secret.kind().equals("fairysoul") && m.secret.name().startsWith("Fairy Soul"))) to.add(o);
+			m.leads = to;
+		}
 		r.marks = marks; r.cands = null; r.seen.clear();
 	}
 
@@ -449,7 +473,7 @@ public final class SecretsMod implements ClientModInitializer {
 		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
 		for (Mark m : r.marks) {
 			String k = m.secret.kind();
-			if (!m.done && !k.equals("chest") && !k.equals("wither") && !k.equals("bat") && !k.equals("lever") && m.far(x, y, z) < 2.5) m.done = true;
+			if (!m.done && !k.equals("chest") && !k.equals("wither") && !k.equals("bat") && !k.equals("lever") && !m.surelyThere() && m.far(x, y, z) < 2.5) m.done = true;
 		}
 	}
 
@@ -470,14 +494,127 @@ public final class SecretsMod implements ClientModInitializer {
 		Minecraft mc = Minecraft.getInstance();
 		if (r == null || r.plan == null || mc.player == null || !m.find()) return;
 		int found = Integer.parseInt(m.group(1)), total = Integer.parseInt(m.group(2));
-		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
-		for (int n = r.found < 0 ? 0 : found - r.found; n > 0; n--) {       // one more than before: it was the open one right next to you
-			Mark near = null;
-			for (Mark k : r.marks) if (!k.done && k.counted() && k.far(x, y, z) < 7 && (near == null || k.far(x, y, z) < near.far(x, y, z))) near = k;
-			if (near != null) near.done = true;
-		}
+		if (r.found < 0) r.unnamed = Math.max(0, found - r.named());
+		else if (found > r.found && r.dueAt == 0) { r.dueAt = System.currentTimeMillis() + 1000; r.dueX = mc.player.getX(); r.dueY = mc.player.getY() + 1; r.dueZ = mc.player.getZ(); }
 		r.found = found; r.total = total;
 		if (found >= total) for (Mark k : r.marks) k.done = true;
+	}
+
+	/**
+	 * One more was found, and a second later the world still hasn't shown which one it was. Then it was the one whose bat just died, or else the
+	 * open one right next to you. One that can still be seen in its place is never it.
+	 */
+	private static void settleCount(Room r) {
+		long now = System.currentTimeMillis();
+		if (r.dueAt != 0 && now >= r.dueAt) {
+			r.dueAt = 0;
+			while (r.named() < r.found - r.unnamed) {
+				Mark near = null;
+				boolean bat = false;
+				for (Mark k : r.marks) {
+					if (k.done || !k.counted() || k.surelyThere()) continue;
+					boolean b = now - k.hintAt < 5000;
+					double far = k.far(r.dueX, r.dueY, r.dueZ);
+					if ((b || far < 7) && (near == null || b && !bat || b == bat && far < near.far(r.dueX, r.dueY, r.dueZ))) { near = k; bat = b; }
+				}
+				if (near == null) break;
+				taken(r, near, bat ? "the bat is gone" : "it was next to you");
+			}
+			r.unnamed = Math.max(0, r.found - r.named());                     // none of them: someone else took one, and only the number is known
+		}
+		// When the ones that can't be seen are just as many as were found, they are the found ones. Only when the list knows all secrets of the room.
+		if (r == current && r.dueAt == 0 && r.found > r.named() && r.total == r.counted()) {
+			List<Mark> hidden = new ArrayList<>();
+			for (Mark k : r.marks) if (!k.done && k.counted() && !k.surelyThere()) hidden.add(k);
+			if (hidden.size() == r.found - r.named()) { for (Mark k : hidden) taken(r, k, "all others are still there"); r.unnamed = 0; }
+		}
+	}
+
+	/** Items on the ground that Hypixel counts as a secret. */
+	private static final List<String> ITEMS = List.of("Candycomb", "Decoy", "Defuse Kit", "Dungeon Chest Key", "Healing VIII", "Inflatable Jerry", "Spirit Leap", "Training Weights", "Trap", "Treasure Talisman", "Revive Stone", "Architect's First Draft");
+	private static final Map<Integer, Vec3> BATS = new HashMap<>();
+	private static long watchedAt;
+
+	/** What was seen to be taken, and by what sign; the log says it too. */
+	private static void taken(Room r, Mark m, String how) { m.done = true; LOG.info("{}: {} is taken ({})", r.plan.name(), m.secret.name(), how); }
+
+	/** The block of a secret: right at its place, or one block beside it when the list is a little off. Once it is known, only that spot is looked at. */
+	private static BlockPos find(Minecraft mc, Mark m, Predicate<BlockPos> is) {
+		if (m.at != null) return is.test(m.at) ? m.at : null;
+		BlockPos mid = new BlockPos(m.x, m.y, m.z);
+		if (is.test(mid)) return m.at = mid;
+		for (BlockPos p : BlockPos.betweenClosed(m.x - 1, m.y - 1, m.z - 1, m.x + 1, m.y + 1, m.z + 1)) if (is.test(p)) return m.at = p.immutable();
+		return null;
+	}
+
+	/**
+	 * Looks at the places of the secrets in the rooms you have been in, no matter who takes them: a chest with its lid up, an essence or an item
+	 * that is gone, a bat that died, a lever that moved, a wall that was blown up. Only these places are looked at, and only while you are near.
+	 */
+	private static void watch(Minecraft mc) {
+		Vec3 me = mc.player.position();
+		long now = System.currentTimeMillis();
+		if (now - watchedAt > 1000) BATS.clear();                                                             // the last look is too long ago to say who has gone
+		watchedAt = now;
+		List<Vec3> items = new ArrayList<>(), others = new ArrayList<>();
+		Map<Integer, Vec3> bats = new HashMap<>();
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (e instanceof ItemEntity i) { String n = i.getItem().getHoverName().getString(); boolean secret = false; for (String k : ITEMS) if (n.contains(k)) secret = true; (secret ? items : others).add(e.position()); }
+			// bats that fly for a second or two come from a staff, and those nobody sees carry the blocks of a door
+			else if (e.tickCount > 50 && !e.isInvisible() && !e.isVehicle() && !e.isPassenger() && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("bat")) bats.put(e.getId(), e.position());
+		}
+		for (Vec3 p : bats.values()) { Mark m = batMark(p); if (m != null) m.seenAt = now; }
+		for (var b : BATS.entrySet()) if (!bats.containsKey(b.getKey()) && b.getValue().distanceToSqr(me) < 30 * 30) { Mark m = batMark(b.getValue()); if (m != null) { m.hintAt = now; m.seenAt = 0; } }
+		BATS.clear(); BATS.putAll(bats);
+		for (Room r : ROOMS.values()) {
+			if (r.plan == null || !r.visited) continue;
+			for (Mark m : r.marks) {
+				double far = m.far(me.x, me.y + 1, me.z);
+				if (m.done || far > 40 || !mc.level.hasChunk(m.x >> 4, m.z >> 4)) continue;
+				String kind = m.secret.kind(), how = "";
+				boolean here;
+				switch (kind) {
+					case "chest" -> {
+						BlockPos p = find(mc, m, q -> mc.level.getBlockEntity(q) instanceof LidBlockEntity);
+						here = p != null;
+						if (here && mc.level.getBlockEntity(p) instanceof LidBlockEntity lid && lid.getOpenNess(1) > 0) { taken(r, m, "its lid is up"); continue; }
+						how = "the chest is gone";
+					}
+					case "wither" -> { here = find(mc, m, q -> mc.level.getBlockState(q).getBlock() instanceof AbstractSkullBlock) != null; how = "the essence is gone"; }
+					case "superboom" -> { BlockPos q = new BlockPos(m.x, m.y, m.z); here = !mc.level.getBlockState(q).isAir(); how = "the wall is gone"; }
+					case "item" -> {
+						if (far > 24) { m.missing = 0; continue; }                                    // items far away are not sent to you
+						here = false;
+						for (Vec3 i : items) if (m.far(i.x, i.y, i.z) < 3.5) here = true;
+						for (Vec3 i : others) if (m.far(i.x, i.y, i.z) < 1.8) here = true;
+						how = "the item is gone";
+					}
+					case "lever" -> {
+						BlockPos p = find(mc, m, q -> mc.level.getBlockState(q).is(Blocks.LEVER));
+						if (p == null) continue;
+						int stands = mc.level.getBlockState(p).getValue(BlockStateProperties.POWERED) ? 2 : 1;
+						if (m.lever == 0) m.lever = stands; else if (m.lever != stands) taken(r, m, "the lever moved");
+						continue;
+					}
+					case "bat" -> { if (r != current && now - m.hintAt < 1000) taken(r, m, "the bat is gone"); continue; }       // in the room you are in, Hypixel's count decides
+					default -> { continue; }
+				}
+				if (here) { m.there = true; m.missing = 0; m.seenAt = now; continue; }
+				m.missing++;
+				if (m.there && m.missing >= (kind.equals("item") ? 6 : 2)) taken(r, m, how);          // an item can come a moment late when you run or leap back to it
+				// it was never there, you are close, and Hypixel says that more was found than is known: someone took it before you came
+				else if (!m.there && m.counted() && m.missing >= 8 && far < 20 && r == current && r.dueAt == 0 && r.found > r.named()) { taken(r, m, "nothing is there"); r.unnamed = Math.max(0, r.found - r.named()); }
+			}
+			settleCount(r);
+			for (Mark m : r.marks) if (!m.done && !m.leads.isEmpty() && m.leads.stream().allMatch(o -> o.done)) m.done = true;      // nothing is left behind this way in
+		}
+	}
+
+	/** The open bat secret this bat belongs to. */
+	private static Mark batMark(Vec3 p) {
+		Mark near = null;
+		for (Room r : ROOMS.values()) if (r.plan != null && r.visited) for (Mark m : r.marks) if (!m.done && m.secret.kind().equals("bat") && m.far(p.x, p.y, p.z) < 16 && (near == null || m.far(p.x, p.y, p.z) < near.far(p.x, p.y, p.z))) near = m;
+		return near;
 	}
 
 	// ---------- what the GUI mod shows ----------
@@ -486,6 +623,9 @@ public final class SecretsMod implements ClientModInitializer {
 		return switch (kind) { case "chest" -> 0xFF7CE36A; case "item" -> 0xFFFFFFFF; case "wither" -> 0xFFC79BFF; case "bat" -> 0xFF6FD8F2; default -> 0xFFFFB45C; };
 	}
 	private static String label(Secret s) { int i = s.name().indexOf(" - "); return i < 0 ? s.name() : s.name().substring(i + 3); }
+	private static final Pattern NUMBERS = Pattern.compile("^(\\d{1,2}(?:/\\d{1,2})*)\\b");
+	/** Every number in front of a secret's name: "4/5 - Entrance" leads to number 4 and to number 5. */
+	private static Set<String> numbers(Secret s) { Matcher m = NUMBERS.matcher(s.name()); return m.find() ? Set.of(m.group(1).split("/")) : Set.of(); }
 	/** "2 - Lever" belongs to "2 - Chest": the number in front of a secret's name, or nothing. */
 	private static String number(Secret s) { int i = s.name().indexOf(" - "); return i > 0 && i <= 2 && s.name().substring(0, i).chars().allMatch(Character::isDigit) ? s.name().substring(0, i) : ""; }
 
@@ -594,6 +734,8 @@ public final class SecretsMod implements ClientModInitializer {
 	public static String[] testNames() { return NAMES.clone(); }
 	public static int[] testBlocks(String shape, String id) { return load(shape, id).blocks(); }
 	public static int[][] testSecrets(String shape, String id) { List<Secret> s = load(shape, id).secrets(); int[][] out = new int[s.size()][]; for (int i = 0; i < out.length; i++) out[i] = new int[]{s.get(i).x(), s.get(i).y(), s.get(i).z()}; return out; }
+	/** The open secrets of the room you are in: "1 Chest, 1 Entrance", with the place of each. */
+	public static List<Object[]> testOpen() { List<Object[]> out = new ArrayList<>(); if (current != null) for (Mark m : current.marks) if (!m.done) out.add(new Object[]{m.secret.name(), m.secret.kind(), m.x, m.y, m.z}); return out; }
 	public static void testMarker(float x, float y) { testMarker = new float[]{x, y}; }
 	public static String testState() {
 		Room r = current;
