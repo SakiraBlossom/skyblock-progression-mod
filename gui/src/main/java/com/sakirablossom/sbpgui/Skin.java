@@ -281,18 +281,15 @@ public enum Skin {
 		int w = Math.min(210, right - left);
 		if (step >= 0 && w > 0) g.blit(RenderPipelines.GUI_TEXTURED, CRACKS, right - w, y, (210 - w) * 2, step * 20, w, 10, w * 2, 20, 512, 320);
 	}
-	/** Two holders, one above the other: a chain of ten heart sockets and a chain of ten drop sockets; 184 x 50. The sockets get a dark shade of the two colors. */
-	void sockets(GuiGraphicsExtractor g, int x, int y, int heart, int drop) {
+	/** A chain of ten heart sockets, 184 x 21. The sockets get a dark shade of the hearts' color. */
+	void sockets(GuiGraphicsExtractor g, int x, int y, int heart) {
 		Identifier t = file("hearts_" + name().toLowerCase(java.util.Locale.ROOT));
 		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 100, 184, 21, 368, 42, 368, 200, 0xF0000000 | mix(heart, 0x120A16, .74f));
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y + 21, 0, 142, 184, 29, 368, 58, 368, 200, 0xF0000000 | mix(drop, 0x120A16, .74f));
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 50, 368, 100, 368, 200);
+		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 0, 0, 184, 21, 368, 42, 368, 200);
 	}
 	/** The dungeon compass: a wide half circle with a band for the marks and a dome for the degrees, 148 x 42. Its center is 74, 37. */
 	void dial(GuiGraphicsExtractor g, int x, int y) { g.blit(RenderPipelines.GUI_TEXTURED, file("dial"), x, y, ordinal() % 2 * 296, ordinal() / 2 * 84, 148, 42, 296, 84, 592, 588); }
 
-	/** The scrolls that hold the two round windows together. cx, cy = middle of the upper one. The clasp (front) lies on top of the frames, the rest behind them. */
-	void joint(GuiGraphicsExtractor g, int cx, int cy, boolean front) { g.blit(RenderPipelines.GUI_TEXTURED, file("joints"), cx - 38, cy - 22, ordinal() * 128, front ? 144 : 0, 64, 72, 128, 144, 1792, 288); }
 	/** One heart (level 0-5) or drop (6-11), 22 x 22. size 1 = whole, then smaller and smaller down to 7; every size is its own drawing. beat 0 = calm, 1 = a little brighter, 2 = fills its socket up to the metal. */
 	static void heart(GuiGraphicsExtractor g, int x, int y, int look, int size, int beat, float alpha) { g.blit(RenderPipelines.GUI_TEXTURED, HEARTS, x, y, (size - 1 + beat * 7) * 44, look * 44, 22, 22, 44, 44, 924, 528, Math.round(alpha * 255) << 24 | 0xFFFFFF); }
 	/** Small versions (9 x 9) of a few icons. False if there is none. */

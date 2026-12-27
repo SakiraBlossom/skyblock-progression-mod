@@ -160,18 +160,20 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot("8-pause-normal");
 			context.setScreen(() -> null);
 			context.runOnClient(mc -> { GuiMod.config().pauseSigns = true; Skin.use(Skin.BLOSSOM); });
-			// every mana look
+			// the mana vat hanging from the hearts, in every mana look; full, so all 25 rows of water
 			String[] max = {"300", "600", "1,200", "3,000", "6,000", "12,000"};
 			for (int i = 0; i < max.length; i++) {
 				final int n = i;
 				bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b" + max[i] + "/" + max[i] + "\u270E Mana");
-				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; Skin.use(Skin.values()[n % 4]); GuiMod.config().style = Bars.Style.FRAMED; });
-				context.waitTicks(5);
+				context.runOnClient(mc -> { GuiMod.config().numbers = n % 2 == 0; Skin.use(Skin.values()[n * 2 + 1]); GuiMod.config().style = Bars.Style.HEARTS; com.sakirablossom.sbpgui.ManaVat.testFilled = -1; });
+				context.waitTicks(40);
 				context.takeScreenshot("9-mana-" + i);
+				int full = context.computeOnClient(mc -> com.sakirablossom.sbpgui.ManaVat.testFilled);
+				if (full != 25) throw new AssertionError("The full vat under the hearts should hold 25 rows of water, but it holds " + full);
 			}
 			// The mana vat at the end of the health bar: empty, a third, two thirds and full, then in every mana look and with every theme.
 			boolean keptBest = context.computeOnClient(mc -> GuiMod.config().keepBestLook);
-			context.runOnClient(mc -> { GuiMod.config().manaVat = true; GuiMod.config().numbers = true; GuiMod.config().style = Bars.Style.FRAMED; GuiMod.config().keepBestLook = false; });
+			context.runOnClient(mc -> { GuiMod.config().numbers = true; GuiMod.config().style = Bars.Style.FRAMED; GuiMod.config().keepBestLook = false; });
 			String[][] vats = {{"0", "300"}, {"100", "300"}, {"190", "300"}, {"300", "300"}, {"450", "600"}, {"700", "1,200"}, {"2,400", "3,000"}, {"1,500", "6,000"}, {"11,000", "12,000"}};
 			int[] rowsOfWater = {0, 8, 16, 25};
 			for (int i = 0; i < vats.length; i++) {
@@ -185,8 +187,8 @@ public final class HudShots implements FabricClientGameTest {
 				if (i < rowsOfWater.length && Math.abs(water - rowsOfWater[i]) > 1) throw new AssertionError("With " + vats[i][0] + " of " + vats[i][1] + " mana the vat should hold about " + rowsOfWater[i] + " of its 25 rows of water, but it holds " + water);
 			}
 			context.runOnClient(mc -> { Skin.use(Skin.WOOD); SettingsScreen.testTab("BARS"); });
-			context.setScreen(SettingsScreen::new); context.waitTicks(8); context.takeScreenshot("9-vat-settings"); context.setScreen(() -> null);
-			context.runOnClient(mc -> { GuiMod.config().manaVat = false; GuiMod.config().keepBestLook = keptBest; Skin.use(Skin.BLOSSOM); SettingsScreen.testTab("LOOK"); });
+			context.setScreen(SettingsScreen::new); context.waitTicks(8); context.takeScreenshot("9-vat-settings"); context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS); context.waitTicks(12); context.takeScreenshot("9-vat-settings-hearts"); context.runOnClient(mc -> GuiMod.config().style = Bars.Style.FRAMED); context.setScreen(() -> null);
+			context.runOnClient(mc -> { GuiMod.config().keepBestLook = keptBest; Skin.use(Skin.BLOSSOM); SettingsScreen.testTab("LOOK"); });
 			context.runOnClient(mc -> GuiMod.config().style = Bars.Style.HEARTS);
 			context.waitTicks(2);
 			context.takeScreenshot("9-mana-hearts");

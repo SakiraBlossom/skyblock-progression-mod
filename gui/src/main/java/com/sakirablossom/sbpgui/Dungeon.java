@@ -927,7 +927,7 @@ public final class Dungeon {
 			if (mc.gui.screen() instanceof BigMapScreen b) b.over = true;      // the run ended while the map was up: it closes itself at its next tick
 		}
 		if (mc.player == null || !Side.dungeon || mc.gui.screen() instanceof SbScreen<?>) return;
-		int right = g.guiWidth() - 8, y = c.style.hearts() ? 54 : 68, low = g.guiHeight() - 60;
+		int right = g.guiWidth() - 8, y = HudView.barsBottom() + 4, low = g.guiHeight() - 60;
 		if (bigMap) {                                                        // the big map in the middle takes the place of the small one
 			int side = Math.min(g.guiWidth(), g.guiHeight()) - 40;
 			g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x66000000);

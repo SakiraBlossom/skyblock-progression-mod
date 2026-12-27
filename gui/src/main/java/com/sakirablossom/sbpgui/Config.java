@@ -79,9 +79,7 @@ public final class Config {
 	public boolean character = false;
 	public Bars.Style style = Bars.Style.FRAMED;
 	public Bars.Length length = Bars.Length.NORMAL;
-	/** Mana as a glass vat at the end of the health bar (framed bars only) instead of a bar of its own. */
-	public boolean manaVat = false;
-	/** A slim bar for defense under the health bar, with the shield and the number. */
+	/** A slim bar for defense under your health. */
 	public boolean defenseBar = true;
 	/** The world behind an open inventory or menu is blurred a little, like behind the pause menu. */
 	public boolean menuBlur = true;

@@ -10,7 +10,7 @@ import java.util.function.Supplier;
  * dungeon map. The add-on names a method for each in its fabric.mod.json; this mod knows nothing else about it.
  */
 final class Extras {
-	private static Supplier<Object> marks, lines, labels, hints;
+	private static Supplier<Object> marks, lines, labels, hints, way;
 
 	private Extras() {}
 
@@ -30,6 +30,8 @@ final class Extras {
 
 	/** x, y, z in the world, a color and a name; the nearest first. */
 	static List<Object[]> marks() { if (marks == null) marks = find("skyblock-progression:compass-marks"); return get(marks); }
+	/** The goal of the step you follow in the quest book, when it is a spot in the world: x, y, z, what it is, words. Shown without any finder switched on: you asked for the way. */
+	static List<Object[]> way() { if (way == null) way = find("skyblock-progression:way-marks"); return get(way); }
 	/** A line of text and its color. */
 	static List<Object[]> lines() { if (lines == null) lines = find("skyblock-progression:dungeon-lines"); return get(lines); }
 	/**

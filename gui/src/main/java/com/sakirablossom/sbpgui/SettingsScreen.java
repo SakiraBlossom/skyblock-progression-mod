@@ -43,14 +43,13 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Pause screen: " + (!c.pauseSigns ? "Normal" : c.pauseWind ? "Signs, wind" : "Signs"), () -> { if (c.pauseSigns && c.pauseWind) c.pauseWind = false; else if (c.pauseSigns) c.pauseSigns = false; else c.pauseSigns = c.pauseWind = true; }, "On SkyBlock the buttons of the pause screen can hang from chains as signs, in the look of your theme. Signs, wind: they sway a little. Signs: they hang still. Normal: the look of the game.");
 			}
 			case BARS -> {
-				cell(() -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: one long bar each. Hearts: ten hearts and ten drops in sockets.");
+				cell(() -> "Bars: " + c.style.label, () -> c.style = c.style.next(), "Framed: your health is one long bar. Hearts: it is a row of ten hearts. Your mana always hangs from its end: a glass ball of water that fills and empties with it, in the metal of your theme.");
 				cell(() -> "Length: " + c.length.label, () -> c.length = c.length.next(), null);
-				cell(() -> "Mana: " + (c.manaVat ? "Vat" : "Bar"), () -> c.manaVat = !c.manaVat, "Bar: mana has a bar of its own under your health. Vat: mana is a glass ball of water that dangles under the end of the health bar and fills and empties with your mana. Its holder has the metal of your theme. The vat needs Bars: Framed.");
-				cell(() -> "Defense: " + (c.defenseBar ? "Bar" : "Off"), () -> c.defenseBar = !c.defenseBar, "A slim bar under the health bar. Its strip shows how much damage your defense takes off. Its color tells the defense without a number: one color per hundred (grey, white, green, blue, purple, gold, pink, aqua, red, dark red) and one small pip on the frame per full thousand. Green with three pips is 3,200 to 3,299.");
+				cell(() -> "Defense: " + (c.defenseBar ? "Bar" : "Off"), () -> c.defenseBar = !c.defenseBar, "A slim bar under your health. Its strip shows how much damage your defense takes off. Its color tells the defense without a number: one color per hundred (grey, white, green, blue, purple, gold, pink, aqua, red, dark red) and one small pip on the frame per full thousand. Green with three pips is 3,200 to 3,299.");
 				cell(() -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
 				cell(() -> "Cracks from: " + c.fadeStart + "%", () -> c.fadeStart = c.fadeStart >= 90 ? 10 : c.fadeStart + 5, "Below this much health, your heart and its bar start to crack. Every click adds 5%; after 90% it starts again at 10%.");
 				cell(() -> "Designs: " + (c.keepBestLook ? "Best" : "Current"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
-					"More max health and mana give you new heart and drop designs. Best: you keep the best one you ever unlocked. Current: it changes back when you wear weaker gear.");
+					"More max health and mana give you new designs for the hearts and the water. Best: you keep the best one you ever unlocked. Current: it changes back when you wear weaker gear.");
 				cell(() -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
 			}
 			case DUNGEONS -> {
@@ -84,7 +83,7 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 				cell(() -> "Beams: " + (c.markerBeams ? "On" : "Off"), () -> c.markerBeams = !c.markerBeams, "Every thing the finders know of gets a beam of light up into the sky, so you see its place from far away. Blocks in front of it hide it, like the light of a real beacon. Never in a dungeon. The beam goes out when you are within 10 blocks. A thing you walked away from keeps its beam. The mod only knows of a thing once Hypixel has sent it to you.");
 				cell(() -> "Mythological: " + (c.findMyths ? "On" : "Off"), () -> c.findMyths = !c.findMyths, "A marker with a laurel wreath on every creature of the Mythological Ritual near you (Cretan Bull, Minotaur, Minos Inquisitor and the others), with its name. It only shows where they are.");
-				cell(() -> "Beach ball: " + (c.findBall ? "On" : "Off"), () -> c.findBall = !c.findBall, "For the Bouncy Beach Ball of the Year of the Seal: a white line shows where the ball flies, and a ring on the ground shows where it comes down. The ring is green when you stand under it. It only shows; you walk yourself. It helps in a game that pays Fishy Treats, so this one is your call.");
+				cell(() -> "Beach ball: " + (c.findBall ? "On" : "Off"), () -> c.findBall = !c.findBall, "For the Bouncy Beach Ball of the Year of the Seal: a white line shows where the ball flies, and a ring on the ground shows where it comes down. An arrow on the ground leads from you to the ring. The ring is green when you stand under it. It only shows; you walk yourself. It helps in a game that pays Fishy Treats, so this one is your call.");
 			}
 			case EXTRAS -> {
 				// the settings pages of the other Skyblock Progression mods that are installed, each with a button
@@ -200,18 +199,15 @@ public final class SettingsScreen extends Screen {
 		g.text(font, title, mid - font.width(title) / 2, top - 1, k.ribbonText(), false);
 		// The preview slowly loses and regains health, so the fade is easy to see.
 		float part = .52f + .48f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
-		boolean hearts = c.style.hearts(), vat = c.manaVat && !hearts;
-		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2;
+		boolean hearts = c.style.hearts();
+		int seg = Bars.fit(c.length, W - 20), bx = mid - Bars.width(seg) / 2, words = hearts ? mid - 81 : bx + 6;
+		// the vat empties and fills while the health does the opposite, so both are easy to see
 		float manaPart = .5f - .5f * (float) Math.cos(System.currentTimeMillis() / 1500.0);
-		if (hearts) Bars.hearts(g, mid - 92, top + 16, shown, part, manaShown(), .85f);
-		// the vat's preview empties and fills while the health does the opposite, so both are easy to see
-		else if (vat) Bars.withVat(g, bx - 2, top + 9, seg, shown, part, c.fadeStart, manaShown(), manaPart);
-		else Bars.both(g, bx - 2, top + 16, seg, shown, part, c.fadeStart, manaShown(), .9f);
-		if (vat) {
-			// the vat hangs where the words used to stand: they go under the bar, to the left of the glass
-			g.text(font, shown.label + " and " + manaShown().label, bx + 6, top + 42, k.soft, k.dark);
-			g.text(font, Math.round(part * 100) + "% health, " + Math.round(manaPart * 100) + "% mana", bx + 6, top + 54, k.soft, k.dark);
-		} else center(g, shown.label + " and " + manaShown().label + " at " + Math.round(part * 100) + "% health", mid, top + 70, k.soft, k.dark);
+		if (hearts) Bars.hearts(g, mid - 92, top + 6, shown, part, manaShown(), manaPart);
+		else Bars.withVat(g, bx - 2, top + 9, seg, shown, part, c.fadeStart, manaShown(), manaPart);
+		// a few words under it, to the left of the glass
+		g.text(font, shown.label + " and " + manaShown().label, words, top + 42, k.soft, k.dark);
+		g.text(font, Math.round(part * 100) + "% health, " + Math.round(manaPart * 100) + "% mana", words, top + 54, k.soft, k.dark);
 		// the open section: a line under its name, and a few words where there is room
 		int[] here = tabs()[tab.ordinal()];
 		g.fill(here[0] + 4, top + TABS_Y + 19, here[0] + here[1] - 4, top + TABS_Y + 21, k.accent);

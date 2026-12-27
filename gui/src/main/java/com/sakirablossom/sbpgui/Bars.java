@@ -2,7 +2,7 @@ package com.sakirablossom.sbpgui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Draws the health and mana bars pixel by pixel (own art, no texture files). A bar is 26 high; its width follows the length setting. */
+/** Draws your health, as a bar (26 high; its width follows the length setting) or as a row of ten hearts, with the mana vat hanging from it, and the slim defense bar. */
 public final class Bars {
 	public static final int HEIGHT = 26;
 
@@ -25,7 +25,7 @@ public final class Bars {
 		FRAMED("Framed"), HEARTS("Hearts");
 		public final String label;
 		Style(String label) { this.label = label; }
-		/** Hearts and drops instead of bars. */
+		/** Ten hearts instead of a bar. */
 		public boolean hearts() { return this != FRAMED; }
 		public Style next() { return values()[(ordinal() + 1) % values().length]; }
 	}
@@ -70,18 +70,10 @@ public final class Bars {
 		return Math.clamp((start - part) / (start * .85f), 0f, 1f);
 	}
 
-	/** numberWidth: how wide the number on the bar is, so stars and flames keep that spot free (0 = no number). */
-	public static void health(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, int numberWidth) {
-		draw(g, x, y, seg, look, ManaLook.DROP, part, drain(part, fadeStart), true, numberWidth);
-	}
-
-	public static void mana(GuiGraphicsExtractor g, int x, int y, int seg, ManaLook look, float part, int numberWidth) {
-		draw(g, x, y, seg, Look.ROSE, look, part, 0, false, numberWidth);
-	}
-
-	private static void draw(GuiGraphicsExtractor g, int ox, int oy, int seg, Look look, ManaLook mana, float part, float k, boolean hp, int numberWidth) {
+	static void health(GuiGraphicsExtractor g, int ox, int oy, int seg, Look look, float part, int fadeStart) {
 		part = Math.clamp(part, 0f, 1f);
-		int tier = hp ? look.ordinal() : mana.ordinal();
+		float k = drain(part, fadeStart);
+		int tier = look.ordinal();
 
 		// dark glass, then the liquid of this level; it empties from the left and slowly flows
 		int full = 10 * seg, x0 = ox + 8, x1 = x0 + full, y0 = oy + 8;
@@ -90,37 +82,34 @@ public final class Bars {
 		int fx = x1 - (part <= 0 ? 0 : Math.max(1, Math.round(full * part))), step = Skin.broken(k);
 		float time = System.currentTimeMillis() % 6_400_000 / 160f;
 		if (part > 0) {
-			Skin.liquid(g, x0, y0, full, tier + (hp ? 0 : 6), -time, 1);
+			Skin.liquid(g, x0, y0, full, tier, -time, 1);
 			Skin.cracks(g, fx, x1, y0, step);
 			g.fill(x0, y0, fx, y0 + 10, 0xFF000000 | HOLE);
 			g.fill(x0, y0 + 7, fx, y0 + 10, 0xFF241A2E);
 			if (fx > x0) g.fill(fx, y0, fx + 1, y0 + 10, 0xFFFFFFFF);
 		}
 
-		// the liquid runs into the round window at the end, and the heart or drop of this level floats in it
-		int all = tier + (hp ? 0 : 6), cy = oy + (hp ? 4 : 3);
-		Skin.orb(g, x1, oy + 3, all, full + (int) Math.floor(-time), part <= 0);
-		if (hp) Skin.orbCracks(g, x1, oy + 3, 6, step);
+		// the liquid runs into the round window at the end, and the heart of this level floats in it
+		Skin.orb(g, x1, oy + 3, tier, full + (int) Math.floor(-time), part <= 0);
+		Skin.orbCracks(g, x1, oy + 3, 6, step);
 		Skin.now().barFrame(g, ox, oy, full);
-		Skin.gem(g, x1, cy, all);
-		if (hp) Skin.orbCracks(g, x1, cy, tier, step);
+		Skin.gem(g, x1, oy + 4, tier);
+		Skin.orbCracks(g, x1, oy + 4, tier, step);
 	}
 
-	/** A row of ten hearts and a row of ten drops, each in a holder of its own. What you are losing shrinks and fades. */
+	/** The row of hearts is this wide; the mana vat hangs under the middle of the last two hearts and reaches down this far. */
+	static final int HEARTS_W = 184, HEARTS_VAT_X = 154 - ManaVat.CX, HEARTS_VAT_Y = 28, HEARTS_HIGH = HEARTS_VAT_Y + ManaVat.H;
+	/** The two short chains the vat hangs on: from the tips of the last two hearts to its ring. Where the beads of the left one are; the right one is its mirror image. */
+	private static final int[][] BEADS = {{145, 20}, {147, 23}, {150, 26}};
+	private static final String[] BEAD = {".oo.", "oWLo", "oLD#", ".##."};
+
+	/** A row of ten hearts in a chain of holders. What you are losing shrinks and fades. The mana vat dangles from the last two hearts (SakiraBlossom's pick of three ways to hang it). */
 	static void hearts(GuiGraphicsExtractor g, int x, int y, Look look, float part, ManaLook mana, float manaPart) {
-		Skin.now().sockets(g, x, y, look.color, mana.color);
+		ManaVat.draw(g, x + HEARTS_VAT_X, y + HEARTS_VAT_Y, mana, manaPart);
+		for (int[] b : BEADS) { ManaVat.piece(g, BEAD, x + b[0], y + b[1]); ManaVat.piece(g, BEAD, x + 305 - b[0], y + b[1]); }
+		Skin.now().sockets(g, x, y, look.color);
 		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 4, look.ordinal(), part * 10 - i, i);
-		for (int i = 0; i < 10; i++) one(g, x + 11 + i * 16, y + 25, 6 + mana.ordinal(), manaPart * 10 - i, -1);
 	}
-	/** Both bars as one piece: the mana bar is shorter and hangs from the round window of the health bar. */
-	static void both(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
-		int cx = x + 18 + 10 * seg, cy = y + 13;
-		Skin.now().joint(g, cx, cy, false);
-		health(g, x, y, seg, look, part, fadeStart, 0);
-		mana(g, x + 10 * (seg - small(seg)), y + 24, small(seg), mana, manaPart, 0);
-		Skin.now().joint(g, cx, cy, true);
-	}
-	static int small(int seg) { return Math.round(seg * .75f); }
 
 	/**
 	 * The slim defense bar (SakiraBlossom's wish, after a picture of such a bar): the bar frame's own top and bottom, a thin strip between them and
@@ -168,16 +157,16 @@ public final class Bars {
 	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs under the middle of the round window (half a pixel beside it: the window is an even number of pixels wide, the vat an odd number); its ring starts on the row where the window's frame ends, so the window stays a whole circle. */
 	static int vatX(int x, int seg) { return x + 18 + 10 * seg - ManaVat.CX - 1; }
 	static int vatY(int y) { return y + VAT_DOWN; }
-	/** The health bar with the mana vat dangling from it, in place of a mana bar. */
+	/** The health bar with the mana vat dangling from it. */
 	static void withVat(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {
-		health(g, x, y, seg, look, part, fadeStart, 0);
+		health(g, x, y, seg, look, part, fadeStart);
 		ManaVat.draw(g, vatX(x, seg), vatY(y), mana, manaPart);
 	}
 	/** left: how much of this heart and the ones after it is still there. The heartbeat runs through the row like a wave. */
 	private static void one(GuiGraphicsExtractor g, int x, int y, int look, float left, int beat) {
 		if (left <= .02f) return;
 		int size = left >= .98f ? 1 : 7 - (int) (left * 6);
-		long t = beat < 0 ? 999 : Math.floorMod(System.currentTimeMillis() - beat * 90L, 2200L);
+		long t = Math.floorMod(System.currentTimeMillis() - beat * 90L, 2200L);
 		int swell = t < 70 ? 1 : t < 200 ? 2 : t < 290 ? 1 : 0;
 		Skin.heart(g, x - 3, y - 3, look, size, swell, left >= .98f ? 1 : .45f + .55f * left);
 	}

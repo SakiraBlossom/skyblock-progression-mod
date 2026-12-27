@@ -192,6 +192,12 @@ public final class Finders {
 			if (rim != null) { GizmoProperties g = Gizmos.line(rim, p, color, 4f); if (onTop) g.setAlwaysOnTop(); }
 			rim = p;
 		}
+		// from your feet to the ring: an arrow on the ground that shows which way to run, until you stand in the ring
+		if (away > reach + .4) {
+			double dx = (at.x - mc.player.getX()) / away, dz = (at.z - mc.player.getZ()) / away;
+			GizmoProperties way = Gizmos.arrow(new Vec3(mc.player.getX() + dx * .35, floor + .08, mc.player.getZ() + dz * .35), new Vec3(at.x - dx * reach, floor + .08, at.z - dz * reach), color, 6f);
+			if (onTop) way.setAlwaysOnTop();
+		}
 		GizmoProperties drop = Gizmos.line(new Vec3(at.x, catchAt, at.z), new Vec3(at.x, floor + .06, at.z), color, 2f);
 		if (onTop) drop.setAlwaysOnTop();
 	}
@@ -1042,7 +1048,7 @@ public final class Finders {
 	// ---------- hints from an add-on, for the puzzles that need the room's plan ----------
 
 	private static volatile List<Object[]> hintLines = List.of();
-	private static int hinted;
+	private static int hinted, wayMarks;
 	private static double num(Object o) { return ((Number) o).doubleValue(); }
 
 	/** The lines of text an add-on's puzzle hints add to the dungeon corner; none while the puzzle helpers are off. */
@@ -1117,6 +1123,10 @@ public final class Finders {
 			for (Map.Entry<BlockPos, Integer> e : PLANTS.entrySet()) out.add(new Mark(top(mc, e.getKey()), e.getValue()));
 		} else PLANTS.clear();
 
+		wayMarks = 0;
+		if (!Side.dungeon) for (Object[] m : Extras.way()) {
+			try { out.add(new Mark(new Vec3(num(m[0]), num(m[1]) + .45, num(m[2])), SECRET_KINDS.getOrDefault(String.valueOf(m[3]), MarkerArt.MOVE), null, true, String.valueOf(m[4]), 0xFFFF9DF0, 0)); wayMarks++; } catch (RuntimeException e) { /* from another version of the chart mod: leave it out */ }
+		}
 		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
 		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend)) mobs(mc, out); else mobMarks = 0;
 		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = doorDrops = 0;
@@ -1150,7 +1160,7 @@ public final class Finders {
 			for (Mark m : c.findEverywhere ? everything : out) {      // in sight only: just the markers that were checked for being in sight
 				int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
 				stillThere.add(m.at()); REMEMBERED.remove(m.at());
-				STILL.computeIfAbsent(m.at(), k -> new int[]{0, color})[0]++;
+				if (m.kind() != MarkerArt.SECRET_FAIRY) STILL.computeIfAbsent(m.at(), k -> new int[]{0, color})[0]++;      // the next soul is no thing that was seen: its beam ends with it
 				if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || farBeams >= 64) continue;
 				beam(m.at(), color);
 			}

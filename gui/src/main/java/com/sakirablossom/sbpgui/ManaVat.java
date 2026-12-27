@@ -3,7 +3,7 @@ package com.sakirablossom.sbpgui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * The mana vat: a round glass of water that hangs under the health bar and shows the mana by how high the water stands.
+ * The mana vat: a round glass of water that hangs under the health bar or the hearts and shows the mana by how high the water stands.
  * The idea is SakiraBlossom's own (their picture of a vat with a holder and a gem). The holder was rebuilt from scratch at their wish, and they
  * picked the parts they liked from three: a ring to hang from, a small collar with the gem, a rim of metal round the glass with a stud at each side, and a pointed drop below. It is drawn with a small
  * kit (tools: the vat folder's kit.py and designs.py) by the rules of pixel art help sheets for gold and glass: one light from the upper left,
@@ -98,6 +98,12 @@ public final class ManaVat {
 	private static final int[][] HOLDER = new int[METAL.length][];
 	/** A theme's metal for other small pieces of the bars: 0 the dark line, 2 dark, 3 middle, 4 light, 5 shine, 6 darkest. */
 	static int[] metal(Skin skin) { return holder(skin); }
+	/** Another small piece in the metal and the letters of the holder, such as a bead of its chains. */
+	static void piece(GuiGraphicsExtractor g, String[] rows, int x, int y) {
+		int[] metal = holder(Skin.now());
+		for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++)
+			if (rows[j].charAt(i) != '.') g.fill(x + i, y + j, x + i + 1, y + j + 1, metal[KEYS.indexOf(rows[j].charAt(i))]);
+	}
 	private static int[] holder(Skin skin) {
 		int at = Math.min(skin.ordinal(), METAL.length - 1);
 		int[] h = HOLDER[at];

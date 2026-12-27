@@ -16,7 +16,6 @@ import java.util.Locale;
 public final class HudView {
 	static final int LEFT = 8, SLOTS_Y = 6;
 	private static final int SLOT = 22, GAP = 2, NAME_Y = SLOTS_Y + SLOT + 4;
-	private static final int BARS_HEIGHT = 62;
 	private static final long NAME_SHOWN = 2200, NAME_FADES = 700;
 
 	static final int HOTBAR_END = LEFT + 9 * SLOT + 8 * GAP + 4;
@@ -69,7 +68,7 @@ public final class HudView {
 	private static void shift(Identifier id, int down) {
 		HudElementRegistry.replaceElement(id, old -> (g, t) -> {
 			g.pose().pushMatrix();
-			if (GuiMod.active()) g.pose().translate(0, GuiMod.config().style.hearts() && down == BARS_HEIGHT ? 50 : down);
+			if (GuiMod.active()) g.pose().translate(0, down);
 			old.extractRenderState(g, t);
 			g.pose().popMatrix();
 		});
@@ -168,38 +167,29 @@ public final class HudView {
 	}
 
 	private static void drawBars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
-		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - Bars.width(segments(g)) - (vat() ? Bars.VAT_MORE : 0), barsBottom(vat()) + 1))) bars(g, mc, mouseX, mouseY);
+		if (GuiMod.active() && mc.player != null && !(mc.gui.screen() instanceof MenuScreen m && m.covers(g.guiWidth() - 6 - (GuiMod.config().style.hearts() ? Bars.HEARTS_W : Bars.width(segments(g)) + Bars.VAT_MORE), barsBottom() + 1))) bars(g, mc, mouseX, mouseY);
 	}
 
 	private static void bars(GuiGraphicsExtractor g, Minecraft mc, int mouseX, int mouseY) {
 		Stats s = GuiMod.STATS;
 		Config c = GuiMod.config();
 		int seg = segments(g);
+		barsBottom();                                                                // tells the QOL mod where its list can start
 		hpShown = glide(hpShown, s.healthPart(mc)); mpShown = glide(mpShown, s.manaPart());
 		String hp = label(s.healthNow(mc), s.maxHealth), mp = label(s.mana, s.maxMana);
+		// the mana vat dangles under the end of your health; its number stands next to the glass, and the defense bar left of it
+		int x, y, vx, vy, dx, dy, dp;
 		if (c.style.hearts()) {
-			int x = g.guiWidth() - 187, y = 2;
+			x = g.guiWidth() - 187; y = 2; vx = x + Bars.HEARTS_VAT_X; vy = y + Bars.HEARTS_VAT_Y; dx = x + 11; dy = y + 25; dp = 8;
 			Bars.hearts(g, x, y, GuiMod.look(), hpShown, GuiMod.manaLook(), mpShown);
-			if (s.knowsHealth() && (c.numbers || in(x, y, 184, 21, mouseX, mouseY))) outlined(g, mc, hp, x - 2 - mc.font.width(hp), y + 7);
-			if (s.knowsMana() && (c.numbers || in(x, y + 21, 184, 27, mouseX, mouseY))) outlined(g, mc, mp, x - 2 - mc.font.width(mp), y + 28);
-			return;
-		}
-		if (vat()) {
-			// the mana vat dangles under the end of the health bar; its number stands under the bar, next to the glass
-			int x = g.guiWidth() - Bars.width(seg) - Bars.VAT_MORE - 11, y = 6, vx = Bars.vatX(x, seg), vy = Bars.vatY(y);
+			if (s.knowsHealth() && (c.numbers || in(x, y, Bars.HEARTS_W, 21, mouseX, mouseY))) outlined(g, mc, hp, x - 2 - mc.font.width(hp), y + 7);
+		} else {
+			x = g.guiWidth() - Bars.width(seg) - Bars.VAT_MORE - 11; y = 6; vx = Bars.vatX(x, seg); vy = Bars.vatY(y); dx = x + 12; dy = y + 27; dp = Bars.defensePieces(seg);
 			Bars.withVat(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
 			if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
-			if (s.knowsMana() && (c.numbers || in(vx, vy, ManaVat.W, ManaVat.H, mouseX, mouseY))) outlined(g, mc, mp, vx - 1 - mc.font.width(mp), vy + ManaVat.CY - 4);
-			int dp = Bars.defensePieces(seg);                                           // under the health bar, left of the vat
-			defense(g, mc, s.defense, x + 12, y + 27, dp, c.numbers || in(x + 5, y + 27, dp * 8 + 14, 12, mouseX, mouseY));
-			return;
 		}
-		int x = g.guiWidth() - Bars.width(seg) - 11, y = 6, small = Bars.small(seg), mx = x + 10 * (seg - small), my = y + 24;
-		Bars.both(g, x, y, seg, GuiMod.look(), hpShown, c.fadeStart, GuiMod.manaLook(), mpShown);
-		if (s.knowsHealth() && (c.numbers || in(x, y, Bars.width(seg), 24, mouseX, mouseY))) outlined(g, mc, hp, x + Bars.middle(seg) - mc.font.width(hp) / 2, y + 9);
-		if (s.knowsMana() && (c.numbers || in(mx, my, Bars.width(small), 26, mouseX, mouseY))) outlined(g, mc, mp, mx + Bars.middle(small) - mc.font.width(mp) / 2, my + 9);
-		int dp = Bars.defensePieces(small);                                           // under the mana bar
-		defense(g, mc, s.defense, mx + 12, my + 27, dp, c.numbers || in(mx + 5, my + 27, dp * 8 + 14, 12, mouseX, mouseY));
+		if (s.knowsMana() && (c.numbers || in(vx, vy, ManaVat.W, ManaVat.H, mouseX, mouseY))) outlined(g, mc, mp, vx - 1 - mc.font.width(mp), vy + ManaVat.CY - 4);
+		defense(g, mc, s.defense, dx, dy, dp, c.numbers || in(dx - 7, dy, dp * 8 + 14, 12, mouseX, mouseY));
 	}
 
 	/** The slim defense bar with its number, when it is switched on and the defense is known. */
@@ -216,21 +206,17 @@ public final class HudView {
 		return s instanceof BagScreen || s instanceof MenuScreen m && m.showsBag();
 	}
 
-	/** How far down the bars reach. Other mods of ours read it (the QOL mod's list starts under it). */
+	/** How far down the mana vat reaches. Other mods of ours read it (the QOL mod's list starts under it). */
 	private static int toldBottom = -1;
-	private static int barsBottom(boolean vat) {
-		int bottom = vat ? 6 + Bars.VAT_DOWN + ManaVat.H : 61;
-		if (!vat && GuiMod.config().defenseBar && GuiMod.STATS.defense > 0) bottom = 6 + 24 + 27 + Bars.DEFENSE_HIGH + 2;
+	static int barsBottom() {
+		int bottom = GuiMod.config().style.hearts() ? 2 + Bars.HEARTS_HIGH : 6 + Bars.VAT_DOWN + ManaVat.H;
 		if (bottom != toldBottom) net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("skyblock-progression-gui:bars-bottom", toldBottom = bottom);
 		return bottom;
 	}
 
-	/** The mana vat takes the place of the mana bar: only with framed bars. */
-	static boolean vat() { Config c = GuiMod.config(); return c.manaVat && !c.style.hearts(); }
-
 	/** With the bag open there is less room next to it. */
 	private static int segments(GuiGraphicsExtractor g) {
-		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bagOpen() ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 19 - (vat() ? Bars.VAT_MORE : 0));
+		return Bars.fit(GuiMod.config().length, g.guiWidth() - (bagOpen() ? SbScreen.BAG_W + 2 : LEFT + 9 * SLOT + 8 * GAP) - 19 - Bars.VAT_MORE);
 	}
 
 	private static boolean in(int x, int y, int w, int h, int mouseX, int mouseY) { return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h; }
