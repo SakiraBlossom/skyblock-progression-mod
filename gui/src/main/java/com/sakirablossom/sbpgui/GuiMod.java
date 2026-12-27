@@ -72,6 +72,8 @@ public final class GuiMod implements ClientModInitializer {
 			return rest.equals(s.trim()) ? message : Component.literal(rest);
 		});
 
+		NpcTalk.register();
+
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-gui", "main"));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.settings", InputConstants.KEY_H, keys));
 		recipeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.recipe", InputConstants.KEY_R, keys));
@@ -79,6 +81,7 @@ public final class GuiMod implements ClientModInitializer {
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }
 			BallNote.tick(mc);
+			NpcTalk.tick(mc);
 			Vault.tick(ticks++);
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
 			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.leave(); }

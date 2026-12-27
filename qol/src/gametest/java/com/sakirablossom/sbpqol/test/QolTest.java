@@ -364,6 +364,10 @@ public final class QolTest implements FabricClientGameTest {
 			System.out.println("EVENTS " + rows);
 			context.takeScreenshot("q12b-notes-events");
 			if (!rows.equals("Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor now | Traveling Zoo in 1h 40m | Election opens in 1d 7h |")) throw new AssertionError("Events, always: " + rows);
+			context.runOnClient(mc -> Notes.testSide = java.util.List.of("SKYBLOCK", " \u23E3 The Catacombs (F1)")); context.waitTicks(25);
+			rows = context.computeOnClient(mc -> Notes.testRows());
+			if (!rows.isEmpty()) throw new AssertionError("In a dungeon the events should be gone: " + rows);
+			context.runOnClient(mc -> Notes.testSide = java.util.List.of());
 			context.runOnClient(mc -> { QolMod.config().noteEvents = 1; Notes.testNow = 1798088400L; });
 			context.runOnClient(mc -> { Notes.testBite = false; Notes.testCast = 0; Notes.testSide = java.util.List.of(); });
 			context.waitTicks(25);

@@ -118,7 +118,7 @@ public final class Notes {
 		if (!slow) return;
 		List<Row> list = new ArrayList<>();
 		boolean inDungeon = false;
-		if (WITH_GUI) for (String l : side(mc)) if (l.contains("The Catacombs")) inDungeon = true;
+		for (String l : side(mc)) if (l.contains("The Catacombs")) inDungeon = true;
 		dungeon = inDungeon;
 		if (c.noteCommissions) {
 			List<String> tab = tab(mc);
@@ -152,7 +152,7 @@ public final class Notes {
 		if (c.noteSlayer && System.currentTimeMillis() < miniUntil) list.add(new Row("Mini-boss: " + miniName, BAD, -1));
 		long clock = testNow > 0 ? testNow : System.currentTimeMillis() / 1000;
 		if (c.noteClock) list.add(new Row(Events.dateAndTime(clock), TEXT, -1));
-		if (c.noteEvents > 0) {
+		if (c.noteEvents > 0 && !dungeon) {                                  // in a dungeon run nobody needs the calendar
 			List<String[]> coming = Events.lines(testNow > 0 ? testNow : System.currentTimeMillis() / 1000, c.noteEvents);
 			if (!coming.isEmpty() && c.noteEvents >= 2) list.add(new Row("Coming up", TITLE, -1));
 			for (String[] e : coming) list.add(new Row((c.noteEvents >= 2 ? " " : "") + e[0], e[1].equals("1") ? GOOD : e[1].equals("2") ? TITLE : TEXT, -1));

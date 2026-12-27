@@ -6,7 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.sakirablossom.sbpgui.test.RecipeShots",
+      "com.sakirablossom.sbpgui.test.TalkShots", "com.sakirablossom.sbpgui.test.RecipeShots",
       "com.sakirablossom.sbpgui.test.MenuShots",
       "com.sakirablossom.sbpgui.test.HudShots"
     ],

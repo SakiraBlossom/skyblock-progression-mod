@@ -36,6 +36,7 @@ public final class HudView {
 			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL}) hide(id);
 		try { hide(Identifier.withDefaultNamespace("info_bar_foreground")); } catch (RuntimeException e) { /* only exists since 26.3 */ }
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, old -> (g, t) -> { if (!GuiMod.active() || GuiMod.config().sidebar && !bagOpen()) old.extractRenderState(g, t); });
+		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, old -> (g, t) -> { if (!(Minecraft.getInstance().gui.screen() instanceof NpcTalk.TalkScreen)) old.extractRenderState(g, t); });
 		// The hotbar left the bottom, so what sat on top of it moves down.
 		shift(VanillaHudElements.AIR_BAR, 10);
 		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);

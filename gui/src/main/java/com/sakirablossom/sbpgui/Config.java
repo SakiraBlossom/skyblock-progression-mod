@@ -81,6 +81,8 @@ public final class Config {
 	public Bars.Length length = Bars.Length.NORMAL;
 	/** The recipe window beside the crafting grid, and the pale recipe in the grid. */
 	public boolean recipes = true;
+	/** "Select an option: [...]" of the characters in the middle of the screen instead of the chat. */
+	public boolean npcTalk = true;
 	/** A slim bar for defense under your health. */
 	public boolean defenseBar = true;
 	/** The world behind an open inventory or menu is blurred a little, like behind the pause menu. */
