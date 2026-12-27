@@ -64,7 +64,7 @@ public final class GuiMod implements ClientModInitializer {
 		});
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
 			if (!overlay || !active()) return message;
-			String s = message.getString(), rest = Stats.without(s);
+			String s = message.getString(), rest = Stats.without(s, config().defenseBar);
 			return rest.equals(s.trim()) ? message : Component.literal(rest);
 		});
 

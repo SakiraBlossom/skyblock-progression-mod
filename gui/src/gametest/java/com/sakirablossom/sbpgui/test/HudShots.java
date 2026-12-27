@@ -73,6 +73,10 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot("1-blossom-full");
 			String kept = context.computeOnClient(mc -> GuiMod.STATS.health + "/" + GuiMod.STATS.maxHealth + " " + GuiMod.STATS.mana + "/" + GuiMod.STATS.maxMana);
 			if (!kept.equals("310/310 126/140")) throw new AssertionError("Read from the action bar: " + kept);
+			// the defense has its own bar, so its text goes too; what else Hypixel writes there stays, and without the bar the defense text comes back
+			String line = "\u00A7c310/310\uE010     \u00A7a3,015\uE008 Defense     \u00A7b126/140\uE003 Mana", more = "\u00A7c310/310\u2764     \u00A7a640\u2748 Defense     \u00A7b-45 Mana (\u00A76Instant Transmission\u00A7b)     \u00A7b126/140\u270E Mana";
+			String texts = com.sakirablossom.sbpgui.Stats.without(line, true) + "|" + com.sakirablossom.sbpgui.Stats.without(line, false) + "|" + com.sakirablossom.sbpgui.Stats.without(more, true);
+			if (!texts.equals("|\u00A7a3,015\uE008 Defense|\u00A7b-45 Mana (\u00A76Instant Transmission\u00A7b)")) throw new AssertionError("The text above the hotbar: " + texts);
 
 			world.getServer().runCommand("/damage @a[limit=1] 9");
 			context.waitTicks(70);

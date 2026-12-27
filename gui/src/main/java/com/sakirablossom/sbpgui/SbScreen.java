@@ -271,7 +271,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 			k.bigSlot(g, right, y, false);
 			if (!live) show(g, Side.EQUIPMENT[i], left, y, EMPTY[i]);
 		}
-		if (GuiMod.STATS.defense > 0) {                 // like Terraria: your defense right by your armor
+		if (GuiMod.STATS.defense > 0 && !GuiMod.config().defenseBar) {      // like Terraria: your defense right by your armor; the defense bar takes its place
 			String d = String.format(Locale.ROOT, "%,d", GuiMod.STATS.defense);
 			int end = gear.x() - 6;
 			outlined(g, d, end - font.width(d), gear.y() + 7);

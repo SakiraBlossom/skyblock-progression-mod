@@ -27,12 +27,12 @@ public final class Stats {
 		if (m.find()) { mana = num(m.group(1)); maxMana = num(m.group(2)); manaAt = now; }
 	}
 
-	/** The same text without the health and mana parts, because the bars show those. Everything else stays. */
-	public static String without(String bar) {
+	/** The same text without the health and mana parts, because the bars show those, and without the defense when it has its own bar. Everything else stays. */
+	public static String without(String bar, boolean defenseBar) {
 		StringBuilder out = new StringBuilder();
 		for (String part : bar.split(" {2,}")) {
 			String plain = part.replaceAll("\u00A7.", "");
-			if (HEALTH.matcher(plain).find() || MANA.matcher(plain).find()) continue;
+			if (HEALTH.matcher(plain).find() || MANA.matcher(plain).find() || defenseBar && DEFENSE.matcher(plain).find()) continue;
 			if (out.length() > 0) out.append("     ");
 			out.append(part);
 		}
