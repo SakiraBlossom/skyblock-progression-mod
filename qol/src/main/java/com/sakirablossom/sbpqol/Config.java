@@ -18,6 +18,8 @@ public final class Config {
 	public double zoomTimes = 4;
 	/** The cursor stays in its place when one menu closes and the next one opens. */
 	public boolean cursor = true;
+	/** The mouse wheel on an accessory in your inventory opens the accessory bag (see Accessory). */
+	public boolean accessoryClick = true;
 	/** The buttons over the chat box that pick where you talk. */
 	public boolean chatButtons = true;
 	/** The "Show" button beside them: only one chat's lines stay on screen while it is on. */

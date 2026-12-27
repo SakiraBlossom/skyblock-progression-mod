@@ -146,7 +146,7 @@ public final class Locks {
 		return true;
 	}
 
-	private static void say(String text, int ms) { note = text; testNote = text; noteUntil = System.currentTimeMillis() + ms; }
+	static void say(String text, int ms) { note = text; testNote = text; noteUntil = System.currentTimeMillis() + ms; }
 
 	/** The small padlock in the lower left corner of a locked slot; red for a moment when the lock has just stopped something. */
 	public static void draw(GuiGraphicsExtractor g, ItemStack st, int x, int y) {

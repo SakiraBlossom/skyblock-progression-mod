@@ -118,7 +118,7 @@ public final class ChartMod implements ClientModInitializer {
 		Data.Step s = data().byId.get(progress().tracked());
 		Souls.Soul t = Souls.is(s) ? Souls.target() : null;
 		if (t == null || !Souls.where(s, Guide.area(Minecraft.getInstance())).isEmpty()) return java.util.List.of();
-		return java.util.List.of(new Object[]{t.at()[0] + .5, t.at()[1] + .5, t.at()[2] + .5, "fairysoul", ""});
+		return java.util.Collections.singletonList(new Object[]{t.at()[0] + .5, t.at()[1] + .5, t.at()[2] + .5, "fairysoul", ""});
 	}
 	/** For the tests. */
 	public static String testSouls(String step, String area, double x, double y, double z) {

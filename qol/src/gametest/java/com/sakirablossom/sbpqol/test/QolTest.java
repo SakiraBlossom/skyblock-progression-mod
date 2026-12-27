@@ -145,6 +145,32 @@ public final class QolTest implements FabricClientGameTest {
 			context.setScreen(() -> null); context.waitTicks(10);
 			context.takeScreenshot("q10-wiki-link-in-chat");
 
+			// the mouse wheel on an accessory opens the accessory bag (one command), and there it gets a bright frame; on anything else it does nothing
+			world.getServer().runCommand("/item replace entity @a inventory.5 with player_head[custom_name=\"Speed Talisman\",custom_data={id:\"SPEED_TALISMAN\",uuid:\"1c2d3e4f-5a6b-7c8d-9e0f-1a2b3c4d5e6f\"},lore=[\"Gives +1 Speed.\",\"\",\"COMMON ACCESSORY\"]]");
+			world.getServer().runCommand("/item replace entity @a inventory.6 with stick[custom_name=\"Not One\",lore=[\"Put an ACCESSORY next to it\",\"COMMON\"]]");
+			context.waitTicks(10);
+			String wheels = "";
+			for (int spot : new int[]{15, 14}) {                                // inventory.5 is place 14, inventory.6 place 15
+				context.runOnClient(mc -> com.sakirablossom.sbpqol.Accessory.testSent = "nothing");
+				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
+				int[] place = context.computeOnClient(mc -> {
+					var sc = (net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.gui.screen();
+					double scale = mc.getWindow().getGuiScale();
+					for (var sl : mc.player.inventoryMenu.slots) if (sl.container == mc.player.getInventory() && sl.getContainerSlot() == spot) return new int[]{(int) (((sc.width - 176) / 2 + sl.x + 8) * scale), (int) (((sc.height - 166) / 2 + sl.y + 8) * scale)};
+					return new int[]{0, 0};
+				});
+				context.getInput().setCursorPos(place[0], place[1]); context.waitTicks(3);
+				context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE); context.waitTicks(3);
+				wheels += spot + ": " + context.computeOnClient(mc -> com.sakirablossom.sbpqol.Accessory.testSent) + " | ";
+				context.setScreen(() -> null); context.waitTicks(3);
+			}
+			System.out.println("ACCESSORY " + wheels);
+			if (!wheels.equals("15: nothing | 14: accessories | ")) throw new AssertionError("The mouse wheel on an accessory: " + wheels);
+			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(77, me.getInventory(), new net.minecraft.world.SimpleContainer(54)), me.getInventory(), Component.literal("Accessory Bag (1/2)")); });
+			context.waitTicks(6); context.takeScreenshot("q10a-accessory-bag");
+			context.setScreen(() -> null); context.waitTicks(5);
+			world.getServer().runCommand("/item replace entity @a inventory.5 with air"); world.getServer().runCommand("/item replace entity @a inventory.6 with air"); context.waitTicks(5);
+
 			// item locks: the lock key puts a padlock on the item; a locked item cannot be dropped, thrown out or clicked into a menu that takes it
 			world.getServer().runCommand("/item replace entity @a hotbar.0 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"0b4e2f5a-1c7d-4e8a-9b3f-6d2a1c0e9f87\"}]");
 			world.getServer().runCommand("/item replace entity @a hotbar.1 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"7a1d9c3e-5b2f-4a6c-8e0d-3f9b1a2c4d5e\"}]");

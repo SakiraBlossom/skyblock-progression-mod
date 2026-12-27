@@ -112,9 +112,14 @@ public final class ChartShots implements FabricClientGameTest {
 			String away = context.computeOnClient(mc -> ChartMod.testSouls("hub:fairy-souls-combat", "Hub", 0, 70, 0));
 			if (!away.startsWith("0/60 | next none | 0 in 0 | go to Spider's Den")) throw new AssertionError("Souls of another island: " + away);
 			context.runOnClient(mc -> ChartMod.testGuide(souls, "Hub"));
-			world.getServer().runCommand("/tp @a -9.5 74 -158.5 180 10"); context.waitTicks(40); context.takeScreenshot("b-soul-near");
+			world.getServer().runCommand("/forceload add -48 -208 31 -144"); context.waitTicks(20);
+			for (String c : new String[]{"fill -40 73 -200 -11 73 -150 minecraft:stone", "fill -10 73 -200 20 73 -150 minecraft:stone", "setblock -11 74 -164 minecraft:amethyst_block"}) world.getServer().runCommand("/" + c);
+			world.getServer().runCommand("/tp @a -9.5 74 -158.5 180 10"); context.waitTicks(60); context.takeScreenshot("b-soul-near");
+			String beside = context.computeOnClient(mc -> String.valueOf(ChartMod.tracked()));
+			System.out.println("SOULS beside " + beside);
+			if (!beside.matches("Souls 0/81: \\d blocks.*")) throw new AssertionError("After a warp the soul beside you should come first: " + beside);
 			context.runOnClient(mc -> ChartMod.testSoulChat("\u00A7d\u00A7lSOUL! \u00A7fYou found a \u00A7dFairy Soul\u00A7f!")); context.waitTicks(40); context.takeScreenshot("b-soul-next");
-			String then = String.valueOf(context.computeOnClient(mc -> ChartMod.tracked()));
+			String then = context.computeOnClient(mc -> String.valueOf(ChartMod.tracked()));
 			System.out.println("SOULS then " + then);
 			if (!then.matches("Souls 1/81: \\d+ blocks.*")) throw new AssertionError("After one soul the way should lead to the next: " + then);
 			open(context, souls, null); context.waitTicks(3); context.takeScreenshot("b-soul-list");
@@ -122,7 +127,7 @@ public final class ChartShots implements FabricClientGameTest {
 			context.getInput().setCursorPos(skip[0] * 3, skip[1] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(35);
 			context.getInput().setCursorPos(1300, 500); context.waitTicks(2); context.getInput().scroll(-6); context.waitTicks(4); context.takeScreenshot("b-soul-list-scrolled");
 			context.setScreen(() -> null); context.waitTicks(5);
-			String skipped = String.valueOf(context.computeOnClient(mc -> ChartMod.tracked()));
+			String skipped = context.computeOnClient(mc -> String.valueOf(ChartMod.tracked()));
 			System.out.println("SOULS skipped " + skipped);
 			if (skipped.equals(then) || !skipped.startsWith("Souls 1/81: ")) throw new AssertionError("Skip should lead to another soul: " + then + " -> " + skipped);
 			open(context, "hub:fairy-souls-misc", null); context.waitTicks(3); context.takeScreenshot("b-soul-list-words"); context.setScreen(() -> null);

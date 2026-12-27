@@ -86,20 +86,28 @@ final class Souls {
 	/** Up and down costs more than walking on. */
 	private static double far(double[] a, double[] b) { double x = a[0] - b[0], y = (a[1] - b[1]) * 1.6, z = a[2] - b[2]; return Math.sqrt(x * x + y * y + z * z); }
 
+	private static double[] was;
+	private static boolean picked;
 	/**
 	 * Where the way leads now. The next soul is the first one on a good round through all that are left, so that you don't run back and forth at the
-	 * end; one that is right beside you always comes first. It stays the same until you have it, skip it or pick another one.
+	 * end; but never one that is much further than the nearest (measured over the 81 souls of the Hub from three places: about a tenth shorter than always
+	 * going to the nearest). It stays the same until you have it, skip it, pick another one, warp somewhere else or come right past another one.
 	 */
 	static Soul next(Data.Step s, String area, double[] me) {
 		if (!is(s)) return null;
 		List<Soul> left = left(s, area, me);
 		if (left.isEmpty()) return target = null;
-		if (target != null && left.contains(target) && !skipped.contains(target.key()) && planned.equals(s.id + area)) return target;
-		planned = s.id + area;
+		boolean warped = was != null && far(was, me) > 40;
+		was = me;
 		List<Soul> round = left.stream().filter(o -> !skipped.contains(o.key())).toList();
 		if (round.isEmpty()) { for (Soul o : left) skipped.remove(o.key()); round = left; }      // only skipped ones are left: then those
 		Soul near = round.stream().min(Comparator.comparingDouble(o -> far(o.at(), me))).orElseThrow();
-		return target = far(near.at(), me) < 14 ? near : round(round, me).getFirst();
+		double close = far(near.at(), me);
+		if (target != null && round.contains(target) && planned.equals(s.id + area) && (picked || !warped && (close > 14 || far(target.at(), me) < 14))) return target;
+		planned = s.id + area; picked = false;
+		if (close < 14) return target = near;
+		Soul first = round(round, me).getFirst();
+		return target = far(first.at(), me) > close * 1.6 + 8 ? near : first;
 	}
 
 	/** A short way through all of them that starts where you stand: always the nearest next, then every crossing is untangled. */
@@ -125,9 +133,9 @@ final class Souls {
 	static double length(List<Soul> way, double[] me) { double n = 0; double[] at = me; for (Soul s : way) { n += far(at, s.at()); at = s.at(); } return n; }
 
 	static Soul target() { return target; }
-	static void pick(Data.Step s, Soul o, String area) { skipped.remove(o.key()); target = o; planned = s.id + area; }
+	static void pick(Data.Step s, Soul o, String area) { skipped.remove(o.key()); target = o; planned = s.id + area; picked = true; }
 	static void skip() { if (target != null) skipped.add(target.key()); target = null; }
-	static void forget() { target = null; planned = ""; }
+	static void forget() { target = null; planned = ""; was = null; picked = false; }
 
 	/** The island to go to when none of this quest's souls are where you are. */
 	static String where(Data.Step s, String area) {
