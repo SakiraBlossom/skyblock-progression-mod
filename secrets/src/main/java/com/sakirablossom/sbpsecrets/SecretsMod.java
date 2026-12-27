@@ -111,7 +111,7 @@ public final class SecretsMod implements ClientModInitializer {
 	}
 	private static final class Room {
 		final Set<Long> cells; final int minI, minJ, maxI, maxJ; final String shape;
-		List<Cand> cands; final LongOpenHashSet seen = new LongOpenHashSet(); int checked; boolean failed;
+		List<Cand> cands; final LongOpenHashSet seen = new LongOpenHashSet(); int checked; boolean failed, visited;
 		Plan plan; Dir dir; int cx, cz; List<Mark> marks = List.of(); int found = -1, total = -1;
 		int farTries;                                        // how often it was looked at from afar without an answer; after three times no more
 		Room(Set<Long> cells, String shape) {
@@ -251,7 +251,7 @@ public final class SecretsMod implements ClientModInitializer {
 		ItemStack st = mc.player.getInventory().getItem(8);
 		MapId id = st.is(Items.FILLED_MAP) ? st.get(DataComponents.MAP_ID) : null;
 		MapItemSavedData map = id == null ? null : MapItem.getSavedData(id, mc.level);
-		if (map == null || size == 0 && !grid(map.colors)) { current = null; hintsOut = Puzzles.hints(mc, null, null); publish(mc); return; }     // no map: you are at the boss
+		if (map == null || size == 0 && !grid(map.colors)) { current = null; hintsOut = Puzzles.hints(mc, null, null); publish(mc, false); return; }     // no map: you are at the boss
 		int pitch = size + 4;
 		double x = mc.player.getX(), z = mc.player.getZ();
 		int i = Math.floorDiv((int) Math.floor(x + 8.5), 32), j = Math.floorDiv((int) Math.floor(z + 8.5), 32);
@@ -267,10 +267,10 @@ public final class SecretsMod implements ClientModInitializer {
 		current = anchored ? room(map.colors, i, j, pitch) : null;
 		Room r = current;
 		if (r != null && r.plan == null && !r.failed) scan(mc, r);
-		if (r != null && r.plan != null) reached(mc, r);
+		if (r != null && r.plan != null) { r.visited = true; reached(mc, r); }
 		if (anchored && ticks % 20 == 0) far(mc, map.colors, pitch);
 		hintsOut = r != null && r.plan != null ? Puzzles.hints(mc, r.plan.id(), turn(r.dir, r.cx, r.cz)) : Puzzles.hints(mc, null, null);
-		publish(mc);
+		publish(mc, true);
 	}
 
 	/** The green entrance is always on the map: its top edge tells how big the squares are and where the grid starts. */
@@ -489,7 +489,8 @@ public final class SecretsMod implements ClientModInitializer {
 	/** "2 - Lever" belongs to "2 - Chest": the number in front of a secret's name, or nothing. */
 	private static String number(Secret s) { int i = s.name().indexOf(" - "); return i > 0 && i <= 2 && s.name().substring(0, i).chars().allMatch(Character::isDigit) ? s.name().substring(0, i) : ""; }
 
-	private static void publish(Minecraft mc) {
+	/** run: you are among the rooms (not at the boss), so the secrets of the rooms you have been in are still worth showing. */
+	private static void publish(Minecraft mc, boolean run) {
 		Room r = current;
 		List<Object[]> marks = new ArrayList<>(), lines = new ArrayList<>(), labels = new ArrayList<>();
 		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
@@ -504,7 +505,7 @@ public final class SecretsMod implements ClientModInitializer {
 			for (Mark m : open) if (m.counted()) { near = m; break; }
 			if (near == null && !open.isEmpty()) near = open.getFirst();
 			// for the GUI mod: where it is, its color and name; and for its markers the kind, the number in front of the name, and whether it is the nearest
-			for (Mark m : open) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret), m.secret.kind(), number(m.secret), m == near});
+			for (Mark m : open) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret), m.secret.kind(), number(m.secret), m == near, false});
 			int all = r.all(), got = r.got();
 			lines.add(new Object[]{r.plan.name() + "  \u00B7  " + (all == 0 ? "no secrets" : got + "/" + all + " secrets"), got >= all ? 0xFF8FE36A : 0xFFFFE9B8});
 			if (near != null) {
@@ -517,6 +518,16 @@ public final class SecretsMod implements ClientModInitializer {
 				var type = switch (m.secret.kind()) { case "chest" -> ParticleTypes.HAPPY_VILLAGER; case "item" -> ParticleTypes.END_ROD; case "wither", "bat" -> ParticleTypes.WITCH; default -> ParticleTypes.FLAME; };
 				for (int n = 0; n < 2; n++) mc.level.addParticle(type, m.x + .5 + (Math.random() - .5) * .8, m.y + .3 + Math.random() * .7, m.z + .5 + (Math.random() - .5) * .8, 0, .01, 0);
 			}
+		}
+		// The rooms you have been in keep their marks for as long as Hypixel's count says something is left in them. Between two rooms the nearest of all is
+		// the one to point at. The last value says that a mark is not in the room you stand in.
+		if (run) {
+			List<Mark> rest = new ArrayList<>();
+			for (Room o : ROOMS.values()) if (o != r && o.visited && o.plan != null && o.got() < o.all()) for (Mark m : o.marks) if (!m.done) rest.add(m);
+			rest.sort(Comparator.comparingDouble(m -> m.far(x, y, z)));
+			Mark near = null;
+			if (r == null) for (Mark m : rest) if (m.counted()) { near = m; break; }
+			for (Mark m : rest) marks.add(new Object[]{m.x + .5, m.y + .5, m.z + .5, color(m.secret.kind()), label(m.secret), m.secret.kind(), number(m.secret), m == near, true});
 		}
 		// on every room of the map that is known (you have been in it, or your team opened it near you): how many secrets are still left in it, one number that counts down; a check mark at none left.
 		// It stands in the middle of the room (for a room with a bend: in the square at the bend).

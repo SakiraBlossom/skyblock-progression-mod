@@ -1,0 +1,23 @@
+# Once an hour: the lowest Buy It Now price of every item, from Hypixel's own public auction list, as one small file on the branch "prices".
+# The QOL mod reads that file for its price lines. The branch always has just one commit, so it does not grow.
+name: prices
+on:
+  schedule: [{cron: "23 * * * *"}]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/prices/**, .github/workflows/prices.yml]
+permissions:
+  contents: write
+concurrency: prices
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: mkdir /tmp/out && python3 tools/prices/lowest_bids.py /tmp/out/lowest-bids.json && ls -l /tmp/out && head -c 600 /tmp/out/lowest-bids.json
+      - run: |
+          cd /tmp/out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Lowest prices $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/prices

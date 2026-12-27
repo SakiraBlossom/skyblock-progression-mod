@@ -87,6 +87,8 @@ public final class Config {
 	public boolean menuBlur = true;
 	/** The pause screen on SkyBlock as signs that hang from chains. false: the game's own look. */
 	public boolean pauseSigns = true;
+	/** Storage and Sack of Sacks: all pages in one window instead of page by page. */
+	public boolean storeWindow = true;
 	/** The signs of the pause screen sway a little, as if a soft wind blew. */
 	public boolean pauseWind = true;
 	/** false: the health and mana numbers only show while you point at a bar with a menu open. */

@@ -32,6 +32,19 @@ public final class QolTest implements FabricClientGameTest {
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 -8");
 			context.waitTicks(40);
 
+			// the lowest Buy It Now price under an item, for a pet by its kind and rarity, and how old the list is when it is not fresh
+			String price = context.computeOnClient(mc -> {
+				com.sakirablossom.sbpqol.Tips.testBids("{\"at\":" + (System.currentTimeMillis() - 5 * 3_600_000L) + ",\"bids\":{\"ASPECT_OF_THE_DRAGON\":1000000,\"PET:TIGER:EPIC\":2000000.4}}");
+				var out = new StringBuilder();
+				for (String data : new String[]{"{id:\"ASPECT_OF_THE_DRAGON\"}", "{id:\"PET\",petInfo:'{\"type\":\"TIGER\",\"active\":false,\"exp\":12.5,\"tier\":\"EPIC\",\"hideInfo\":false}'}", "{id:\"PET\",petInfo:'{\"type\":\"BEE\",\"tier\":\"EPIC\"}'}"}) {
+					var st = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
+					try { st.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(net.minecraft.nbt.TagParser.parseCompoundFully(data))); } catch (Exception e) { throw new AssertionError(e); }
+					out.append('[').append(com.sakirablossom.sbpqol.Tips.testLines(st)).append(']');
+				}
+				return out.toString();
+			});
+			System.out.println("PRICES " + price);
+			if (!price.equals("[Lowest BIN: 1,000,000 (5 h old)][Lowest BIN: 2,000,000 (5 h old)][]")) throw new AssertionError("The lowest price under an item: " + price);
 			// the zoom: the field of view gets narrower while the key is held, the wheel makes it narrower still, and letting go brings it back
 			float plain = context.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
 			context.takeScreenshot("q1-zoom-off");

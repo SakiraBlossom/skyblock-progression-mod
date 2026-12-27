@@ -121,10 +121,14 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		Items.glow(g, st, s.x, s.y);
 		super.extractSlot(g, s, mouseX, mouseY);
 		if (smallBars()) Items.progress(g, st, s.x, s.y);
-		if (!query.isEmpty()) {
-			if (matches(st)) g.outline(s.x - 1, s.y - 1, 18, 18, 0xFFFFE96B);
-			else g.fill(s.x, s.y, s.x + 16, s.y + 16, 0xB0141018);
-		}
+		sought(g, st, s.x, s.y);
+	}
+
+	/** While you search: a frame around what fits, the rest goes dark. */
+	protected void sought(GuiGraphicsExtractor g, ItemStack st, int x, int y) {
+		if (query.isEmpty()) return;
+		if (matches(st)) g.outline(x - 1, y - 1, 18, 18, 0xFFFFE96B);
+		else g.fill(x, y, x + 16, y + 16, 0xB0141018);
 	}
 
 	/** Slots whose placeholder we don't draw. */

@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /** Every chest-like SkyBlock menu in our look. A neat grid, a list of cards, the crafting table, and your gear with live slots. */
 public final class MenuScreen extends SbScreen<ChestMenu> {
-	private enum Layout { GRID, CARDS, CRAFTING, GEAR }
+	private enum Layout { GRID, CARDS, CRAFTING, GEAR, STORE }
 	private static final Pattern CARDS = Pattern.compile("(?:Your )?Skills|(?:\\w+ )?Collections?|Slayer");
 	private static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30}, QUICK = {16, 25, 34};
 	private static final int RESULT = 23, CARD_H = 23;
@@ -36,6 +36,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private Box box = new Box(0, 0, 0, 0);
 	private static final int MENU_Y = BAG_Y + BAG_H + 9;
 	private int cardsShown = -1, step = 24, base = 3;
+	/** The one window for all pages of the storage or all sacks, when this menu is one of them. */
+	private final StoreView store;
 	/** Notes for the experiments, when this menu is one and you switched them on. */
 	private final Experiments notes;
 	/** Moves the menu down a little when the theme's art needs room above it. */
@@ -47,22 +49,27 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		super(menu, inv, title);
 		name = title.getString().replaceAll("\u00A7.", "").trim();
 		size = menu.getRowCount() * 9;
-		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : Gear.page(name) && size >= 45 ? Layout.GEAR : Layout.GRID;
+		layout = name.equals("Craft Item") && size == 54 ? Layout.CRAFTING : CARDS.matcher(name).matches() && size == 54 ? Layout.CARDS : Gear.page(name) && size >= 45 ? Layout.GEAR
+			: GuiMod.config().storeWindow && Vault.kind(name, size) != null ? Layout.STORE : Layout.GRID;
+		store = layout == Layout.STORE ? new StoreView(this, menu, Vault.kind(name, size), name) : null;
 		quiet = layout == Layout.GEAR && Screens.asked();
 		notes = layout == Layout.GRID ? Experiments.of(name, menu) : null;
 	}
 
 	@Override
-	public void removed() { Experiments.close(notes); super.removed(); }
+	public void removed() { Experiments.close(notes); if (store != null) store.close(); super.removed(); }
 
 	@Override
 	protected void extractSlot(GuiGraphicsExtractor g, Slot s, int mouseX, int mouseY) {
+		boolean cut = store != null && store.scrolls(s);
+		if (cut) store.clip(g);
 		super.extractSlot(g, s, mouseX, mouseY);
+		if (cut) { store.over(g, font, s); g.disableScissor(); }
 		if (notes != null && s.x != AWAY && s.index < size && !(s.container instanceof Inventory)) notes.mark(g, font, s);
 	}
 
 	/** The bars on the right may be covered by a wide menu; then they stay behind it. */
-	boolean covers(int x, int y) { return layout == Layout.CARDS && box.x() + box.w() > x && box.y() < y; }
+	boolean covers(int x, int y) { return (layout == Layout.CARDS || layout == Layout.STORE) && box.x() + box.w() > x && box.y() < y; }
 	/** Your bag stays where it always is, except in the card menus, which don't need it. */
 	boolean showsBag() { return layout != Layout.CARDS; }
 
@@ -85,6 +92,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				base = boxes.size();
 			}
 			case CARDS -> { cardsShown = -1; place(); }
+			case STORE -> { buildBag(); base = boxes.size(); store.look(); }
 			case CRAFTING -> {
 				buildBag();
 				buildQuick();
@@ -112,6 +120,13 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				if (size > PET) put(menu.getSlot(PET), cols + 3, gear.y() + 3);
 			}
 			case CARDS -> placeCards();
+			case STORE -> {
+				placeBag();
+				store.place(MENU_Y);
+				box = store.box;
+				while (boxes.size() > base) boxes.removeLast();
+				boxes.add(box);
+			}
 			case CRAFTING -> {
 				placeBag();
 				row.clear();
@@ -141,7 +156,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		return s.index == PET || find(equip, s.index) >= 0 || find(equip, s.index - 1) >= 0 && armor(s);
 	}
 	private boolean skip(Slot s) { return Items.filler(s.getItem()) || atGear(s); }
-	@Override protected boolean hides(Slot s) { return atGear(s) && free(s.getItem()) || layout == Layout.GEAR && s.index == PET; }
+	@Override protected boolean hides(Slot s) { return store != null && store.hides(s) || atGear(s) && free(s.getItem()) || layout == Layout.GEAR && s.index == PET; }
 
 	private static int find(int[] a, int v) { for (int i = 0; i < a.length; i++) if (a[i] == v) return i; return -1; }
 
@@ -208,19 +223,34 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	/** The whole card counts as its slot, so you can click and point anywhere on it. */
 	@Override
 	protected boolean isHovering(int x, int y, int w, int h, double mx, double my) {
+		if (store != null && !store.view(mx, my)) for (Slot s : menu.slots) if (s.x == x && s.y == y && store.scrolls(s)) return false;      // scrolled out of sight
 		if (layout == Layout.CARDS && w == 16 && h == 16) for (Card c : cards) if (c.slot().x == x && c.slot().y == y) return c.box().has(mx, my);
 		return super.isHovering(x, y, w, h, mx, my);
 	}
 
 	@Override
-	protected void containerTick() { super.containerTick(); Side.readMenu(name, menu); }
+	protected void containerTick() { super.containerTick(); Side.readMenu(name, menu); if (store != null) store.look(); }
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubled) {
+		if (store != null && hoveredSlot == null && store.click(e.x(), e.y(), e.button())) return true;
+		return super.mouseClicked(e, doubled);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) { return super.mouseScrolled(mx, my, dx, dy) || store != null && store.scroll(mx, my, dy); }
+
+	/** For the tests. */
+	public static void testScroll() { StoreView.testScroll(); }
+	public String testStore() { return store == null ? "no store" : store.state(); }
+	public int[] testCard(String card) { return store == null ? null : store.center(card); }
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
 		blurBehind(g);
 		place();
 		Skin k = Skin.now();
-		if (showsBag()) { drawBag(g); drawQuick(g); }
+		if (showsBag()) { drawBag(g); if (store == null) drawQuick(g); }
 		else g.fillGradient(0, 0, width, height, 0x60100C16, 0x90100C16);
 		if (quiet) {
 			drawMoney(g, BAG_Y + BAG_H + 6);
@@ -240,6 +270,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 			case GRID -> {
 				for (int i = 0; i < size; i++) { Slot s = menu.getSlot(i); if (s.x != AWAY) k.bigSlot(g, s.x - 3, s.y - 3, false); }
 			}
+			case STORE -> store.draw(g, font, mx, my);
 			case CARDS -> {
 				for (Card c : cards) card(g, c, c.box().has(mx, my));
 				for (Slot s : row) k.slot(g, s.x - 1, s.y - 1);
@@ -253,7 +284,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				for (Slot s : row) k.slot(g, s.x - 1, s.y - 1);
 			}
 		}
-		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : layout == Layout.GEAR ? "Click gear to wear it" : name);
+		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : layout == Layout.GEAR ? "Click gear to wear it" : store != null ? store.title() : name);
 		if (notes != null) notes.panel(g, font, box.x() + box.w() + 5, box.y() + 2, Math.min(132, width - box.w() - 12));
 	}
 
@@ -295,6 +326,7 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
 		super.extractTooltip(g, mx, my);
+		if (store != null && hoveredSlot == null && menu.getCarried().isEmpty()) { ItemStack st = store.under(mx, my); if (!st.isEmpty()) itemTip(st, mx, my); }
 		if (quiet) moneyTips(g, BAG_Y + BAG_H + 6, mx, my);
 	}
 }

@@ -197,7 +197,7 @@ final class Compass {
 		Minecraft mc = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
 		boolean news = now - fed <= 400;
-		List<Object[]> spots = mc.player == null || !Side.dungeon ? List.of() : Extras.marks();
+		List<Object[]> spots = mc.player == null || !Side.dungeon ? List.of() : Extras.marks().stream().filter(m -> m.length < 9 || !Boolean.TRUE.equals(m[8])).toList();      // only this room's: the rim would fill up
 		if (mc.player == null || !news && !stays(mc) && spots.isEmpty()) return;
 		float dt = Math.min(.1f, (now - frame) / 1000f), yaw = wrap(mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 		frame = now;

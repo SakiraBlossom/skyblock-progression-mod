@@ -1021,7 +1021,7 @@ public final class Finders {
 		Map.entry("key", MarkerArt.SECRET_KEY), Map.entry("fairysoul", MarkerArt.SECRET_FAIRY));
 
 	/**
-	 * Every secret of the room you are in that is still open, as an add-on hands it over (Extras.marks: place, color, name, and from newer
+	 * Every secret that is still open in the room you are in and in those you have been in, as an add-on hands it over (Extras.marks: place, color, name, and from newer
 	 * add-ons its kind, its number and whether it is the nearest one). Each gets the marker of its kind; the number over it ties a lever
 	 * or a way in to its secret. So that the edge of the screen doesn't fill up, only the nearest secret is also shown there.
 	 */

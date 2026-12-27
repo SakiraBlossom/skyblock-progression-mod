@@ -166,6 +166,113 @@ public final class MenuShots implements FabricClientGameTest {
 		if (!now.equals(name + "|" + icon)) throw new AssertionError("Pet should be " + name + "|" + icon + " but is " + now);
 	}
 
+	// ---------- one window for the storage, one for the sacks ----------
+
+	private static final String[] THINGS = {"diamond_sword", "bow", "golden_carrot", "ender_pearl", "blaze_rod", "emerald", "gold_ingot", "iron_pickaxe", "melon_slice", "string", "bone", "wheat", "cooked_beef", "redstone", "lapis_lazuli", "book", "fishing_rod", "leather_boots"};
+	private static final String[] RARE = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY"};
+	private static ItemStack thing(int n) {
+		String id = THINGS[n % THINGS.length];
+		ItemStack st = item(id, "\u00A7a" + id.replace('_', ' '), "\u00A77A thing for the test.", "", "\u00A7l" + RARE[n % 5]);
+		if (st.getMaxStackSize() > 1) st.setCount(1 + n * 7 % st.getMaxStackSize());
+		return st;
+	}
+	private static void buttons(SimpleContainer c, boolean top) {
+		int r = top ? 0 : 45;
+		c.setItem(r + 3, item("arrow", "\u00A7aGo Back")); c.setItem(r + 4, item("barrier", "\u00A7cClose"));
+	}
+	private static void overview(SimpleContainer c) {
+		buttons(c, false);
+		for (int i = 9; i < 18; i++) c.setItem(i, i < 14 ? item("purple_stained_glass_pane", "\u00A7aEnder Chest Page " + (i - 8), "\u00A77Click to open!") : item("red_stained_glass_pane", "\u00A7cLocked Page"));
+		for (int i = 27; i < 45; i++) c.setItem(i, i < 31 ? item("shulker_box", "\u00A76Jumbo Backpack", "\u00A77A bag with " + (i == 29 ? 27 : 45) + " slots", "\u00A77This one has " + (i == 29 ? 27 : 45) + " slots") : item("brown_stained_glass_pane", "\u00A7cEmpty Backpack Slot " + (i - 26)));
+	}
+	private static Consumer<SimpleContainer> pageOf(int seed, int full, int slots) {
+		return c -> { buttons(c, true); for (int i = 9; i < 54; i++) c.setItem(i, i - 9 < full ? thing(seed + i) : i - 9 < slots ? ItemStack.EMPTY : item("black_stained_glass_pane", " ")); };
+	}
+	private static String store(ClientGameTestContext context) { return context.computeOnClient(mc -> mc.gui.screen() instanceof MenuScreen m ? m.testStore() : "no menu"); }
+	private static void want(String is, String should, String what) { System.out.println("STORE " + is); if (!is.equals(should)) throw new AssertionError(what + ": " + is + "  but it should be: " + should); }
+	private static void clickCard(ClientGameTestContext context, String card) {
+		int[] at = context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testCard(card));
+		context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(3);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(6);
+	}
+
+	private static void storage(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.getInput().setCursorPos(20, 1000);
+		menu(context, world, "Storage", MenuShots::overview); context.waitTicks(3);
+		want(store(context), "3 columns | Ender Chest 1 unseen | Ender Chest 2 unseen | Ender Chest 3 unseen | Ender Chest 4 unseen | Ender Chest 5 unseen | Backpack 1 unseen | Backpack 2 unseen | Backpack 3 unseen | Backpack 4 unseen | Room for more backpacks 14 slots | tools 2", "The storage before any page was opened");
+		context.takeScreenshot("s0-storage-first-time"); close(context);
+		// open every page once, as you would
+		int[] full = {38, 24, 7, 0, 45};
+		for (int n = 1; n <= 5; n++) { menu(context, world, "Ender Chest (" + n + "/5)", pageOf(n * 5, full[n - 1], 45)); close(context); }
+		menu(context, world, "Jumbo Backpack (Slot #1)", pageOf(3, 41, 45)); close(context);
+		menu(context, world, "Jumbo Backpack (Slot #2)", pageOf(8, 12, 45)); close(context);
+		menu(context, world, "Ender Chest (1/5)", pageOf(5, 38, 45)); context.waitTicks(3);
+		want(store(context), "3 columns | [Ender Chest 1] 45 slots | Ender Chest 2 24 items | Ender Chest 3 7 items | Ender Chest 4 0 items | Ender Chest 5 45 items | Backpack 1 41 items | Backpack 2 12 items | Backpack 3 unseen | Backpack 4 unseen | tools 2", "One page open, the others remembered");
+		context.takeScreenshot("s1-storage-page-open");
+		// a real click takes an item out of the open page, and what is remembered follows
+		int[] first = context.computeOnClient(mc -> { var sl = ((MenuScreen) mc.gui.screen()).getMenu().getSlot(9); return new int[]{sl.x + 8, sl.y + 8}; });
+		context.getInput().setCursorPos(first[0] * 3, first[1] * 3); context.waitTicks(3); context.takeScreenshot("s1-storage-hover");
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(6);
+		if (!context.computeOnClient(mc -> !mc.player.containerMenu.getCarried().isEmpty() && mc.player.containerMenu.getSlot(9).getItem().isEmpty())) throw new AssertionError("A click on an item of the open page should pick it up");
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(6);
+		// pointing at a remembered item shows its description; the wheel moves the window
+		int[] there = context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testCard("Ender Chest 2"));
+		context.getInput().setCursorPos((there[0] - 60) * 3, there[1] * 3); context.waitTicks(4); context.takeScreenshot("s2-storage-remembered-item");
+		int before = there[1];
+		context.getInput().scroll(-4); context.waitTicks(4); context.takeScreenshot("s3-storage-scrolled");
+		int after = context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testCard("Ender Chest 2"))[1];
+		if (after >= before) throw new AssertionError("The mouse wheel should move the window: " + before + " -> " + after);
+		context.runOnClient(mc -> MenuScreen.testScroll());
+		close(context);
+		// everything is still there after a restart
+		String kept = context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Vault.testReload(); return com.sakirablossom.sbpgui.Vault.testState(); });
+		want(kept, "E1 38/45 | E2 24/45 | E3 7/45 | E4 0/45 | E5 45/45 | B1 41/45 | B2 12/45 | B3 ? | B4 ?", "The storage read from the disk");
+		// in the overview one click on a page is one click on Hypixel's own button for it
+		menu(context, world, "Storage", MenuShots::overview); context.waitTicks(3); context.takeScreenshot("s4-storage-overview");
+		clickCard(context, "Ender Chest 2");
+		String hand = context.computeOnClient(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().replaceAll("\u00A7.", ""));
+		if (!hand.equals("Ender Chest Page 2")) throw new AssertionError("The click should arrive at the button of page 2, but the hand holds: " + hand);
+		context.getInput().setCursorPos(20, 1000); close(context);
+		context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.WOOD); });
+		menu(context, world, "Ender Chest (5/5)", pageOf(25, 45, 45)); context.waitTicks(3); context.takeScreenshot("s5-storage-scale4-wood"); close(context);
+		context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); MenuScreen.testScroll(); });
+	}
+
+	private static ItemStack stored(String id, String name, String amount) { return item(id, "\u00A7f" + name, "\u00A78Combat Sack", "", "\u00A77Stored: \u00A7e" + amount + "\u00A77/20.2k", "", "\u00A7eClick to pickup!"); }
+	private static void sackOfSacks(SimpleContainer c, boolean any) {
+		buttons(c, false); c.setItem(50, item("chest", "\u00A7aInsert inventory"));
+		for (int i = 0; i < 29; i++) c.setItem(i, ItemStack.EMPTY);
+		if (!any) return;
+		String[][] s = {{"bone_block", "Large Combat Sack"}, {"coal_block", "Large Mining Sack"}, {"hay_block", "Large Agronomy Sack"}, {"bone_block", "Medium Combat Sack"}, {"amethyst_block", "Large Gemstone Sack"}};
+		for (int i = 0; i < s.length; i++) c.setItem(i, item(s[i][0], "\u00A79" + s[i][1], "\u00A77Item pickups go directly into your", "\u00A77sacks.", "", "\u00A7eRight Click to open sack!", "\u00A79\u00A7lRARE"));
+	}
+
+	private static void sacks(ClientGameTestContext context, TestSingleplayerContext world) {
+		menu(context, world, "Sack of Sacks", c -> sackOfSacks(c, false)); context.waitTicks(3);
+		want(store(context), "2 columns | Put your sacks here 29 slots | tools 3", "A Sack of Sacks without sacks");
+		context.takeScreenshot("t0-sacks-none"); close(context);
+		menu(context, world, "Sack of Sacks", c -> sackOfSacks(c, true)); context.waitTicks(3);
+		want(store(context), "3 columns | Large Combat Sack unseen | Large Mining Sack unseen | Large Agronomy Sack unseen | Large Gemstone Sack unseen | Room for more sacks 24 slots | tools 3", "Four kinds of sacks, one of them twice");
+		context.takeScreenshot("t1-sacks-first-time"); close(context);
+		menu(context, world, "Mining Sack", c -> { buttons(c, false); String[][] m = {{"coal", "Coal", "20,160"}, {"iron_ingot", "Iron Ingot", "3,204"}, {"diamond", "Diamond", "87"}, {"redstone", "Redstone", "11,022"}, {"lapis_lazuli", "Lapis Lazuli", "0"}, {"obsidian", "Obsidian", "640"}}; for (int i = 0; i < m.length; i++) c.setItem(10 + i, stored(m[i][0], m[i][1], m[i][2])); }); close(context);
+		menu(context, world, "Gemstones Sack", c -> { buttons(c, false); c.setItem(10, item("red_dye", "\u00A7cRuby Gemstones", "\u00A78Gemstones Sack", "", " \u00A7fRough: \u00A7e1,200", " \u00A7aFlawed: \u00A7e300", " \u00A79Fine: \u00A7e12")); }); close(context);
+		menu(context, world, "Combat Sack", c -> { buttons(c, false); String[][] m = {{"rotten_flesh", "Rotten Flesh", "4,410"}, {"bone", "Bone", "812"}, {"string", "String", "0"}, {"ender_pearl", "Ender Pearl", "15,360"}, {"blaze_rod", "Blaze Rod", "99"}, {"bone_meal", "Enchanted Bone", "1,000"}, {"gunpowder", "Gunpowder", "2,100,000"}}; for (int i = 0; i < m.length; i++) c.setItem(10 + i, stored(m[i][0], m[i][1], m[i][2])); }); context.waitTicks(3);
+		want(store(context), "3 columns | [Large Combat Sack] 6 slots | Large Mining Sack 5 items | Large Agronomy Sack unseen | Large Gemstone Sack 1 items | tools 2", "The Combat Sack open, only what it holds");
+		context.takeScreenshot("t2-sack-open"); close(context);
+		// Hypixel's message says what went in and out: the amounts follow
+		String now = context.computeOnClient(mc -> {
+			com.sakirablossom.sbpgui.Vault.testReload();
+			com.sakirablossom.sbpgui.Vault.testChat("Added items:\n  +56 Enchanted Bone (Combat Sack)\n  +4 String (Combat Sack)\nRemoved items:\n  -80 Diamond (Mining Sack, Dwarven Sack)");
+			return com.sakirablossom.sbpgui.Vault.testState();
+		});
+		want(now.substring(now.indexOf("combat")), "combat 2121741 | mining 35033 | agronomy ? | gemstone 1512", "The sacks after Hypixel's message");
+		menu(context, world, "Sack of Sacks", c -> sackOfSacks(c, true)); context.waitTicks(3); context.takeScreenshot("t3-sacks");
+		clickCard(context, "Large Mining Sack");
+		String hand = context.computeOnClient(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().replaceAll("\u00A7.", ""));
+		if (!hand.equals("Large Mining Sack")) throw new AssertionError("The click should arrive at the Mining Sack, but the hand holds: " + hand);
+		context.getInput().setCursorPos(20, 1000); close(context);
+	}
+
 	private static void close(ClientGameTestContext context) { context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4); }
 
 	private static void skills(SimpleContainer c) {
@@ -226,7 +333,7 @@ public final class MenuShots implements FabricClientGameTest {
 			context.waitTicks(260);
 			world.getServer().runOnServer(s -> s.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,410/2,600\u2764     \u00A7a640\u2748 Defense     \u00A7b1,100/1,240\u270E Mana"), true));
 			context.runOnClient(mc -> {
-				var c = GuiMod.config(); c.style = Bars.Style.FRAMED; c.length = Bars.Length.NORMAL; c.numbers = true; c.character = false; Skin.use(Skin.BLOSSOM);
+				var c = GuiMod.config(); c.style = Bars.Style.FRAMED; c.length = Bars.Length.NORMAL; c.numbers = true; c.character = false; c.storeWindow = false; Skin.use(Skin.BLOSSOM);
 				Side.bank = "1.2M"; Side.sawEquipment = true; Side.pet = item("lapis_ore", "\u00A76Lapis Pet"); Side.EQUIPMENT[0] = item("gold_ingot", "\u00A75Necklace"); Side.EQUIPMENT[2] = item("leather", "\u00A79Belt");
 			});
 			context.waitTicks(20);
@@ -433,7 +540,9 @@ public final class MenuShots implements FabricClientGameTest {
 			context.waitForScreen(InventoryScreen.class); context.waitTicks(3);
 			context.takeScreenshot("b9-turned-off");
 			context.setScreen(() -> null);
-			context.runOnClient(mc -> { GuiMod.config().enabled = true; mc.options.guiScale().set(3); mc.resizeGui(); });
+			context.runOnClient(mc -> { GuiMod.config().enabled = true; mc.options.guiScale().set(3); mc.resizeGui(); GuiMod.config().storeWindow = true; Skin.use(Skin.BLOSSOM); });
+			storage(context, world);
+			sacks(context, world);
 			GuiMod.pretend = false;
 		}
 	}

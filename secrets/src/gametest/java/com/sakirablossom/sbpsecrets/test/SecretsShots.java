@@ -104,11 +104,26 @@ public final class SecretsShots implements FabricClientGameTest {
 			shown = context.computeOnClient(mc -> SecretsMod.testShown());
 			if (!shown.equals("Trinity  \u00B7  1/4 secrets | 3")) throw new AssertionError("After one secret the list should say 1/4 and the map 3 (left), but it says: " + shown);
 			context.takeScreenshot("1-one-found");
+			// you walk out of the room: its markers stay, because three secrets are left in it; the compass and the list only speak of the room you are in
+			var spot = context.computeOnClient(mc -> mc.player.position());
+			world.getServer().runCommand("/tp @a[limit=1] 7.5 90 40.5 200 15");
+			context.runOnClient(mc -> SecretsMod.testMarker(45 + 16f * 20 / 32, 25 + 49f * 20 / 32));
+			context.waitTicks(20);
+			String outside = context.computeOnClient(mc -> SecretsMod.testState() + " / " + com.sakirablossom.sbpgui.Finders.testState());
+			System.out.println("SECRETS outside " + outside);
+			context.takeScreenshot("1b-outside-the-room");
+			java.util.regex.Matcher kept = java.util.regex.Pattern.compile("^no room / .*\\| secrets (\\d+) \\|").matcher(outside);
+			if (!kept.find() || Integer.parseInt(kept.group(1)) < 3) throw new AssertionError("The markers of a room you have been in should stay, but: " + outside);
+			world.getServer().runCommand("/tp @a[limit=1] " + spot.x + " " + spot.y + " " + spot.z + " 200 15");
+			context.runOnClient(mc -> SecretsMod.testMarker((float) (45 + (spot.x + 8) * 20 / 32), (float) (25 + (spot.z + 8) * 20 / 32)));
+			context.waitTicks(20);
 			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,000/2,000\u2764     \u00A774/4 Secrets"), true));
 			context.waitTicks(15);
 			state = context.computeOnClient(mc -> SecretsMod.testState());
 			if (!state.endsWith("|4/4|0")) throw new AssertionError("With all secrets found nothing should be left: " + state);
 			context.takeScreenshot("2-all-found");
+			String done = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!done.contains("| secrets 0 |")) throw new AssertionError("A finished room has no markers left, but: " + done);
 
 			// A room your team opened: the puzzle room on the map is built now, a room away, and nobody walks in. It is known from afar,
 			// and the map shows the picture of its puzzle (the Water Board) in place of the question mark.
