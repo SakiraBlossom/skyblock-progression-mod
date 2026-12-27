@@ -19,6 +19,7 @@ Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at you
 | Compass | A bar at the top with the way you look | on |
 | Themes | Four drawn looks for all frames and buttons (Wood is the first one) | Wood |
 | Menus | The SkyBlock menu, skills, collections, crafting, your bags and your equipment in the same look, with a search box | on |
+| Recipe book | Beside the crafting grid: every item, with a search. A click shows its recipe in your own grid, a second click opens a book with every way to get it. Press R over any item to open its page | on |
 | Item tips | A tidy tooltip with the item's rarity | on |
 | Dungeon corner | Your team with class and health, the run's numbers, the score the run stands at and what still costs points | on |
 | Dungeon map | Hypixel's own map item drawn round or square, with your team on it. With the Chart mod, its M key makes the map big in a dungeon | on |
@@ -53,3 +54,5 @@ Hypixel's list of allowed mods does not cover those parts, so switching them on 
 
 MIT. Fan-made art: every picture in this mod was drawn for it. The game's own items are shown by the
 game itself; nothing of Mojang's or Hypixel's is copied into the mod.
+
+Items and recipes in the recipe book come from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT license).

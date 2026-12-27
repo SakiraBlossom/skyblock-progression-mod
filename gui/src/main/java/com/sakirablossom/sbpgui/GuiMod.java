@@ -50,6 +50,9 @@ public final class GuiMod implements ClientModInitializer {
 		return Bars.ManaLook.of(config.keepBestLook ? Math.max(config.bestMaxMana, STATS.maxMana) : STATS.maxMana);
 	}
 
+	/** In our menus: opens the recipe book at the item under the mouse. */
+	static KeyMapping recipeKey;
+
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
@@ -71,6 +74,7 @@ public final class GuiMod implements ClientModInitializer {
 
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-gui", "main"));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.settings", InputConstants.KEY_H, keys));
+		recipeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-gui.recipe", InputConstants.KEY_R, keys));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (settings.consumeClick()) openSettings = true;
 			if (openSettings) { openSettings = false; mc.gui.setScreen(new SettingsScreen()); }

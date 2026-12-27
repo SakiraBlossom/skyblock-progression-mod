@@ -150,8 +150,10 @@ public final class QolTest implements FabricClientGameTest {
 			world.getServer().runCommand("/item replace entity @a inventory.6 with stick[custom_name=\"Not One\",lore=[\"Put an ACCESSORY next to it\",\"COMMON\"]]");
 			context.waitTicks(10);
 			String wheels = "";
-			for (int spot : new int[]{15, 14}) {                                // inventory.5 is place 14, inventory.6 place 15
-				context.runOnClient(mc -> com.sakirablossom.sbpqol.Accessory.testSent = "nothing");
+			world.getServer().runCommand("/item replace entity @a inventory.7 with arrow[custom_name=\"Flint Arrow\",custom_data={id:\"ARROW\"},lore=[\"\",\"COMMON ARROW\"]] 64");
+			world.getServer().runCommand("/item replace entity @a inventory.8 with cobblestone[custom_name=\"Cobblestone\",custom_data={id:\"COBBLESTONE\"},lore=[\"\",\"COMMON\"]] 64"); context.waitTicks(5);
+			for (int spot : new int[]{15, 17, 16, 14}) {                        // inventory.5 is place 14, inventory.6 place 15
+				context.runOnClient(mc -> com.sakirablossom.sbpqol.Bags.testSent = "nothing");
 				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
 				int[] place = context.computeOnClient(mc -> {
 					var sc = (net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.gui.screen();
@@ -161,15 +163,31 @@ public final class QolTest implements FabricClientGameTest {
 				});
 				context.getInput().setCursorPos(place[0], place[1]); context.waitTicks(3);
 				context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE); context.waitTicks(3);
-				wheels += spot + ": " + context.computeOnClient(mc -> com.sakirablossom.sbpqol.Accessory.testSent) + " | ";
+				wheels += spot + ": " + context.computeOnClient(mc -> com.sakirablossom.sbpqol.Bags.testSent) + " | ";
 				context.setScreen(() -> null); context.waitTicks(3);
 			}
 			System.out.println("ACCESSORY " + wheels);
-			if (!wheels.equals("15: nothing | 14: accessories | ")) throw new AssertionError("The mouse wheel on an accessory: " + wheels);
+			if (!wheels.equals("15: nothing | 17: sacks | 16: quiver | 14: accessories | ")) throw new AssertionError("The mouse wheel on an accessory: " + wheels);
 			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(77, me.getInventory(), new net.minecraft.world.SimpleContainer(54)), me.getInventory(), Component.literal("Accessory Bag (1/2)")); });
 			context.waitTicks(6); context.takeScreenshot("q10a-accessory-bag");
 			context.setScreen(() -> null); context.waitTicks(5);
-			world.getServer().runCommand("/item replace entity @a inventory.5 with air"); world.getServer().runCommand("/item replace entity @a inventory.6 with air"); context.waitTicks(5);
+			// cobblestone goes into the sacks: there Hypixel's own button gets the frame
+			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(17)); var box = new net.minecraft.world.SimpleContainer(54);
+				var button = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); button.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aInsert inventory")); box.setItem(48, button);
+				return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(78, me.getInventory(), box), me.getInventory(), Component.literal("Sack of Sacks")); });
+			context.waitTicks(6); context.takeScreenshot("q10b-insert-button"); context.setScreen(() -> null); context.waitTicks(5);
+			// and the other bags: what belongs where, and what belongs nowhere
+			String[][] things = {{"arrow", "Flint Arrow", "ARROW", "COMMON ARROW"}, {"ink_sac", "Toxic Arrow Poison", "TOXIC_ARROW_POISON", "UNCOMMON ARROW POISON"}, {"potion", "Speed VIII Potion", "POTION", "RARE"}, {"potion", "Water Bottle", "POTION", "COMMON"},
+				{"player_head", "God Potion", "GOD_POTION_2", "SPECIAL"}, {"paper", "Whale Bait", "WHALE_BAIT", "RARE BAIT"}, {"cod", "Raw Cod", "RAW_FISH", "COMMON"}, {"player_head", "Large Mining Sack", "LARGE_MINING_SACK", "EPIC SACK"},
+				{"cobblestone", "Cobblestone", "COBBLESTONE", "COMMON"}, {"lapis_lazuli", "Lapis Lazuli", "INK_SACK:4", "COMMON"}, {"diamond_sword", "Aspect of the End", "ASPECT_OF_THE_END", "RARE SWORD"}, {"player_head", "Balloon Hat", "BALLOON_HAT_2024", "UNCOMMON HATCESSORY"}};
+			String bags = "";
+			for (String[] t : things) {
+				world.getServer().runCommand("/item replace entity @a inventory.6 with " + t[0] + "[custom_name=\"" + t[1] + "\",custom_data={id:\"" + t[2] + "\"},lore=[\"\",\"" + t[3] + "\"]]"); context.waitTicks(3);
+				bags += t[1] + ": " + context.computeOnClient(mc -> String.valueOf(com.sakirablossom.sbpqol.Bags.of(mc.player.getInventory().getItem(15)))) + " | ";
+			}
+			System.out.println("BAGS " + bags);
+			if (!bags.equals("Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: FISHING | Raw Cod: FISHING | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_SACKS | Aspect of the End: null | Balloon Hat: ACCESSORIES | ")) throw new AssertionError("Which bag an item belongs in: " + bags);
+			world.getServer().runCommand("/item replace entity @a inventory.5 with air"); world.getServer().runCommand("/item replace entity @a inventory.6 with air"); world.getServer().runCommand("/item replace entity @a inventory.7 with air"); world.getServer().runCommand("/item replace entity @a inventory.8 with air"); context.waitTicks(5);
 
 			// item locks: the lock key puts a padlock on the item; a locked item cannot be dropped, thrown out or clicked into a menu that takes it
 			world.getServer().runCommand("/item replace entity @a hotbar.0 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"0b4e2f5a-1c7d-4e8a-9b3f-6d2a1c0e9f87\"}]");

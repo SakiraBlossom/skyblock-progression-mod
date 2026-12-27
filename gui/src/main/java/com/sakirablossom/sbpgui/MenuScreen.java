@@ -38,6 +38,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	private int cardsShown = -1, step = 24, base = 3;
 	/** The one window for all pages of the storage or all sacks, when this menu is one of them. */
 	private final StoreView store;
+	/** The recipe window beside the crafting grid; null when there is no room for it, or in any other menu. */
+	private RecipeWindow recipes;
 	/** Notes for the experiments, when this menu is one and you switched them on. */
 	private final Experiments notes;
 	/** Moves the menu down a little when the theme's art needs room above it. */
@@ -100,6 +102,11 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				box = new Box(34 + Math.min(d, Math.max(12, Skin.now().reach())), MENU_Y + 1 + d, 190, 94);
 				boxes.add(box);
 				addRenderableWidget(new SkinButton(8, MENU_Y - 3, 22, Skin.Icon.CRAFTING, "Close crafting", this::onClose).asSlot());
+				addRenderableWidget(new SkinButton(8, MENU_Y + 21, 22, Skin.Icon.RECIPES, "Recipe book: every item and how to get it", () -> RecipeBook.open(RecipeWindow.chosen)).asSlot());
+				// to the right of the grid, left of the buttons in the corner
+				int reach = Math.max(6, Skin.now().reach()), from = box.x() + box.w() + 2 * reach + 2;
+				recipes = GuiMod.config().recipes ? RecipeWindow.in(this, from, box.y(), quick.x() - reach - 6, height - 4 - Skin.now().foot()) : null;
+				if (recipes != null) { boxes.add(recipes.box); addRenderableWidget(recipes.build(font)); }
 			}
 		}
 		place();
@@ -231,18 +238,33 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	@Override
 	protected void containerTick() { super.containerTick(); Side.readMenu(name, menu); if (store != null) store.look(); }
 
+	boolean crafting() { return layout == Layout.CRAFTING; }
+	private Slot[] grid() { Slot[] s = new Slot[9]; for (int i = 0; i < 9; i++) s[i] = menu.getSlot(GRID[i]); return s; }
+
+	/** Typing in the recipe search must not close the menu when the text has an "e" in it. */
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
+		if (recipes != null && recipes.find.isFocused() && e.key() != com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) { recipes.find.keyPressed(e); return true; }
+		return super.keyPressed(e);
+	}
+
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubled) {
+		if (recipes != null && recipes.find.isFocused() && !recipes.find.isMouseOver(e.x(), e.y())) { recipes.find.setFocused(false); setFocused(null); }
+		if (recipes != null && menu.getCarried().isEmpty() && recipes.click(e.x(), e.y(), e.button())) return true;
 		if (store != null && hoveredSlot == null && store.click(e.x(), e.y(), e.button())) return true;
 		return super.mouseClicked(e, doubled);
 	}
 
 	@Override
-	public boolean mouseScrolled(double mx, double my, double dx, double dy) { return super.mouseScrolled(mx, my, dx, dy) || store != null && store.scroll(mx, my, dy); }
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) { return super.mouseScrolled(mx, my, dx, dy) || store != null && store.scroll(mx, my, dy) || recipes != null && recipes.wheel(mx, my, dy); }
 
 	/** For the tests. */
 	public static void testScroll() { StoreView.testScroll(); }
 	public String testStore() { return store == null ? "no store" : store.state(); }
+	/** For the tests: the recipe window. */
+	public String testRecipes() { return recipes == null ? "no window" : recipes.state(); }
+	public int[] testRecipe(String id) { return recipes == null ? null : recipes.center(id); }
 	public int[] testCard(String card) { return store == null ? null : store.center(card); }
 
 	@Override
@@ -282,6 +304,8 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 				k.bigSlot(g, box.x() + 114, box.y() + 14 + 12, true);
 				for (int i = 0; i < 3; i++) k.bigSlot(g, box.x() + 156, box.y() + 14 + i * 24, false);
 				for (Slot s : row) k.slot(g, s.x - 1, s.y - 1);
+				if (GuiMod.config().recipes) RecipeWindow.ghost(g, font, grid(), menu.getSlot(RESULT));
+				if (recipes != null) { recipes.draw(g, font, mx, my); ribbon(g, recipes.box, "Recipes"); }
 			}
 		}
 		ribbon(g, box, layout == Layout.CRAFTING ? "Crafting" : layout == Layout.GEAR ? "Click gear to wear it" : store != null ? store.title() : name);
@@ -328,5 +352,11 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 		super.extractTooltip(g, mx, my);
 		if (store != null && hoveredSlot == null && menu.getCarried().isEmpty()) { ItemStack st = store.under(mx, my); if (!st.isEmpty()) itemTip(st, mx, my); }
 		if (quiet) moneyTips(g, BAG_Y + BAG_H + 6, mx, my);
+		if (layout == Layout.CRAFTING && GuiMod.config().recipes && menu.getCarried().isEmpty()) {
+			ItemStack st = hoveredSlot == null ? recipes == null ? ItemStack.EMPTY : recipes.under(mx, my) : hoveredSlot.hasItem() ? ItemStack.EMPTY : RecipeWindow.ghostAt(find(GRID, hoveredSlot.index));
+			if (!st.isEmpty()) itemTip(st, mx, my);
+			String word = recipes == null ? null : recipes.word(mx, my);
+			if (word != null) g.setTooltipForNextFrame(font, font.split(Component.literal(word), 170), mx, my);
+		}
 	}
 }

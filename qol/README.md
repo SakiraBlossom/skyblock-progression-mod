@@ -20,6 +20,7 @@ Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at you
 | Long chat | The chat keeps 1000 lines; a line that repeats is folded: `(x3)` | on |
 | Levels on slots | A small number on pets, minions, skills, potions and books in menus | on |
 | Item locks | Press L over an item in a menu: it cannot be dropped, thrown out, sold, salvaged or traded | on |
+| Bag click | Press the mouse wheel on an item in your inventory and its bag opens: accessories, arrows, potions, bait and fish, sacks and what goes into them. A frame shows what to shift-click | on |
 | Wiki key | Press I over an item: a link to its wiki page appears in your chat | on |
 | Shortcuts | Your own short commands (`/dh` for `/warp dungeon_hub`) and up to four command keys | on, keys unbound |
 | Small list | Commissions, slayer quest, fishing timer, events of the SkyBlock calendar | on |
@@ -43,3 +44,5 @@ Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at you
 
 MIT. The settings page uses the button and frame pictures of the Skyblock Progression GUI mod, which
 were drawn for this project.
+
+What goes into the sacks comes from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT license).

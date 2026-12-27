@@ -88,7 +88,7 @@ public final class QolMod implements ClientModInitializer {
 		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> Spots.chat(message.getString()));
 		Notes.register();
 		Locks.register();
-		Accessory.register();
+		Bags.register();
 		ChatView.register();
 		Spots.register();
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> Tips.add(stack, lines));

@@ -1,4 +1,5 @@
 {
 	"key.category.skyblock-progression-gui.main": "Skyblock Progression",
-	"key.skyblock-progression-gui.settings": "Open GUI settings"
+	"key.skyblock-progression-gui.settings": "Open GUI settings",
+	"key.skyblock-progression-gui.recipe": "Recipe of the item under the mouse"
 }

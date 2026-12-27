@@ -44,6 +44,7 @@ public final class HudShots implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (Only.not("hud")) return;
 		context.getInput().resizeWindow(1920, 1080);
 		context.runOnClient(mc -> mc.options.guiScale().set(3));
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {

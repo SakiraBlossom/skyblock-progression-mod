@@ -83,6 +83,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	@Override
 	public boolean keyPressed(KeyEvent e) {
 		if (search != null && search.isFocused() && e.key() != InputConstants.KEY_ESCAPE) { search.keyPressed(e); return true; }
+		if (GuiMod.recipeKey != null && GuiMod.recipeKey.matches(e) && hoveredSlot != null && hoveredSlot.hasItem() && !Items.filler(hoveredSlot.getItem())) { RecipeBook.openId(Recipes.id(hoveredSlot.getItem())); return true; }
 		return super.keyPressed(e);
 	}
 
@@ -318,7 +319,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	// ---------- quick buttons at the bottom right ----------
 
 	private static final Object[][] QUICK = {{Skin.Icon.QUESTS, "Quest book", ""}, {Skin.Icon.COLLECTIONS, "Collections", "collection"}, {Skin.Icon.SKILLS, "Skills", "skills"},
-		{Skin.Icon.RECIPES, "Recipe book", "recipebook"}, {Skin.Icon.PETS, "Pets", "pets"}, {Skin.Icon.WARDROBE, "Wardrobe", "wardrobe"}, {Skin.Icon.TRAVEL, "Fast travel", "warp"},
+		{Skin.Icon.RECIPES, "Recipe book: every item and how to get it", "book"}, {Skin.Icon.PETS, "Pets", "pets"}, {Skin.Icon.WARDROBE, "Wardrobe", "wardrobe"}, {Skin.Icon.TRAVEL, "Fast travel", "warp"},
 		{Skin.Icon.CALENDAR, "Calendar and events", "calendar"}, {Skin.Icon.TRADES, "Trades", "trades"}, {Skin.Icon.MENU, "SkyBlock menu", "sbmenu"}};
 	protected Box quick = new Box(0, 0, 0, 0);
 
@@ -333,7 +334,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 			Object[] q = QUICK[i];
 			String cmd = (String) q[2];
 			addRenderableWidget(new SkinButton(quick.x() + 2 + i % 5 * 24, quick.y() + i / 5 * 24, 22, (Skin.Icon) q[0], (String) q[1],
-				() -> { if (cmd.isEmpty()) QuestBook.open(); else Screens.open(cmd); }).asSlot());
+				() -> { if (cmd.isEmpty()) QuestBook.open(); else if (cmd.equals("book")) RecipeBook.open(null); else Screens.open(cmd); }).asSlot());
 		}
 		addRenderableWidget(new GoalClick(quick.x(), quick.y() + 49, quick.w(), infoHeight));
 	}

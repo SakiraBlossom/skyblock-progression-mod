@@ -132,6 +132,14 @@ public final class ChartMod implements ClientModInitializer {
 	}
 	public static void testSoulChat(String text) { Souls.chat(text, Minecraft.getInstance()); }
 	public static void testSkip() { Souls.skip(); Guide.again(); }
+	/** Another of our mods asks for the way to somebody: name, island, x, y, z. The petals lead there; on another island they wait for you. */
+	public static void lead(Object[] to) {
+		Minecraft mc = Minecraft.getInstance();
+		String name = String.valueOf(to[0]), island = String.valueOf(to[1]);
+		Guide.go(name, island, ((Number) to[2]).doubleValue(), ((Number) to[3]).doubleValue(), ((Number) to[4]).doubleValue());
+		Sounds.track();
+		if (mc.player != null) mc.player.sendSystemMessage(Component.literal(island.equals(Guide.area(mc)) ? "Follow the petals to " + name + "." : "Go to " + (island.isEmpty() ? "the right island" : island) + ": there the petals lead you to " + name + ".").withStyle(ChatFormatting.LIGHT_PURPLE));
+	}
 	/** Island of the tracked step when you are somewhere else, otherwise empty. */
 	public static Object where() {
 		Data.Step s = data().byId.get(progress().tracked());

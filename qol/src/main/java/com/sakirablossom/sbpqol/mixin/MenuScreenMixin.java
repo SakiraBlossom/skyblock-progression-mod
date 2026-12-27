@@ -1,6 +1,6 @@
 package com.sakirablossom.sbpqol.mixin;
 
-import com.sakirablossom.sbpqol.Accessory;
+import com.sakirablossom.sbpqol.Bags;
 import com.sakirablossom.sbpqol.Locks;
 import com.sakirablossom.sbpqol.SlotLevels;
 import com.sakirablossom.sbpqol.Wiki;
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * clicks a lock stops. Nothing is ever clicked or sent by this; a lock only keeps one of your own clicks from going out.
  */
 @Mixin(AbstractContainerScreen.class)
-abstract class MenuScreenMixin implements Accessory.Hovered {
+abstract class MenuScreenMixin implements Bags.Hovered {
 	@Shadow protected Slot hoveredSlot;
 	@Shadow @Final protected AbstractContainerMenu menu;
 
@@ -33,7 +33,7 @@ abstract class MenuScreenMixin implements Accessory.Hovered {
 	private void sbpqol$level(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
 		SlotLevels.draw(g, slot.getItem(), slot.x, slot.y);
 		Locks.draw(g, slot.getItem(), slot.x, slot.y);
-		Accessory.draw(g, (net.minecraft.client.gui.screens.Screen) (Object) this, slot);
+		Bags.draw(g, (net.minecraft.client.gui.screens.Screen) (Object) this, slot);
 	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
