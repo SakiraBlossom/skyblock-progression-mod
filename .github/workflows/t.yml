@@ -1,0 +1,11 @@
+name: pricetest
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          time python3 lowest_bids.py o.json; ls -l o.json; gzip -k o.json; ls -l o.json.gz
+          python3 -c "
+          import json;j=json.load(open('o.json'));b=j['bids'];print(j['at'],len(b));print({k:b.get(k) for k in ('HYPERION','ASPECT_OF_THE_DRAGON','ASPECT_OF_THE_END','JUJU_SHORTBOW','TERMINATOR','PET:ENDER_DRAGON:LEGENDARY','PET:TIGER:EPIC','PET:BAL:EPIC','NECRON_CHESTPLATE','DIVAN_CHESTPLATE','WISE_DRAGON_HELMET','SPEED_TALISMAN')});print(list(b.items())[:25]);print(sum(k.startswith('PET:') for k in b),'pets')"
