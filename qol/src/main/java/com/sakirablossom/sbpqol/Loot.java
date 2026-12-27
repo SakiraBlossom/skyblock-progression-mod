@@ -120,16 +120,20 @@ public final class Loot {
 		g.fill(x + 1, y, x + w - 1, y + 1, edge); g.fill(x + 1, y + h - 1, x + w - 1, y + h, edge); g.fill(x, y + 1, x + 1, y + h - 1, edge); g.fill(x + w - 1, y + 1, x + w, y + h - 1, edge);
 	}
 
-	/** In the chest's menu: right under the button that opens it. */
+	/** In the chest's menu: on both sides of the button that opens it, where Hypixel has nothing but glass panes. */
 	private static void menu(GuiGraphicsExtractor g, AbstractContainerScreen<?> s) {
 		if (open == null || !(s instanceof Bags.Hovered h)) return;
 		var f = Minecraft.getInstance().font;
-		int cx = g.guiWidth() / 2, y = 0; int[] corner = h.sbpqol$corner();
-		for (Slot slot : s.getMenu().slots) if (!(slot.container instanceof Inventory) && plain(slot.getItem().getHoverName().getString()).equals("Open Reward Chest")) { cx = corner[0] + slot.x + 8; y = corner[1] + slot.y + 19; }
-		String a = !Tips.ready() ? "Reading prices" : (open.profit() < 0 ? "Loss " : "Profit ") + signed(open.profit()) + (open.unknown > 0 ? " ?" : "");
-		int w = f.width(a) + 12;
-		plate(g, cx - w / 2, y, w, 14, 0xFFF2C14E);
-		g.text(f, a, cx - f.width(a) / 2, y + 3, !Tips.ready() ? 0xFFFFFFFF : color(open.profit()), true);
+		int[] corner = h.sbpqol$corner();
+		for (Slot slot : s.getMenu().slots) {
+			if (slot.container instanceof Inventory || !plain(slot.getItem().getHoverName().getString()).equals("Open Reward Chest")) continue;
+			boolean ready = Tips.ready();
+			String a = !ready ? "Prices" : open.profit() < 0 ? "Loss" : "Profit", b = !ready ? "..." : signed(open.profit()) + (open.unknown > 0 ? " ?" : "");
+			int x = corner[0] + slot.x, y = corner[1] + slot.y + 1, wa = f.width(a) + 11, wb = f.width(b) + 11, edge = ready ? open.profit() < 0 ? 0xFFB8483E : 0xFF4FA84F : 0xFF5A4A62;
+			plate(g, x - 4 - wa, y, wa, 14, edge); g.text(f, a, x - 4 - wa + 6, y + 3, 0xFFFFFFFF, true);
+			plate(g, x + 20, y, wb, 14, edge); g.text(f, b, x + 26, y + 3, ready ? color(open.profit()) : 0xFFFFFFFF, true);
+			return;
+		}
 	}
 	/** More about it in the text of the button that opens the chest. */
 	static void tip(ItemStack stack, java.util.List<net.minecraft.network.chat.Component> lines) {
@@ -141,6 +145,7 @@ public final class Loot {
 	/** Over the chests you have looked into. */
 	private static void world(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
+		if (mc.gui.screen() != null && !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)) return;      // not over an open menu
 		if (SEEN.isEmpty() || mc.player == null || mc.level == null || !QolMod.config().chestProfit || !Tips.ready()) return;
 		var cam = mc.gameRenderer.mainCamera();
 		Vec3 eye = cam.position(); Vector3fc ahead = cam.forwardVector();
