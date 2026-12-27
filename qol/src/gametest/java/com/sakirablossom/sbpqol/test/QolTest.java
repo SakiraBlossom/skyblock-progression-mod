@@ -45,6 +45,11 @@ public final class QolTest implements FabricClientGameTest {
 			context.runOnClient(mc -> Zoom.testHeld = false); context.waitTicks(30);
 			float back = context.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
 			if (!(zoomed < plain * .45f) || !wheel || !(closer < zoomed * .7f) || Math.abs(back - plain) > .5f) throw new AssertionError("Zoom: " + plain + " -> " + zoomed + " -> " + closer + " -> " + back);
+			// the zoom you scrolled to is kept for the next press
+			context.runOnClient(mc -> Zoom.testHeld = true); context.waitTicks(30);
+			float again = context.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+			context.runOnClient(mc -> { Zoom.testHeld = false; QolMod.config().zoomTimes = 4; }); context.waitTicks(30);
+			if (Math.abs(again - closer) > .5f) throw new AssertionError("The zoom was not remembered: " + closer + ", then " + again);
 			if (context.computeOnClient(mc -> Zoom.scroll(1))) throw new AssertionError("Without the key the wheel belongs to the hotbar");
 
 			// the chat buttons: All, Party and Co-op over the chat box; a click picks where the next message goes

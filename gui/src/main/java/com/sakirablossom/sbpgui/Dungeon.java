@@ -133,7 +133,7 @@ public final class Dungeon {
 		String missing = scoreMissing(), next = next();
 		return List.of(
 			"\u00A7d[GUI] \u00A7fFloor " + (floor.isEmpty() ? "?" : floor) + ", time " + (time.isEmpty() ? "?" : time) + ", cleared " + (cleared.isEmpty() ? "?" : cleared) + ", rooms done " + roomsDone + ", secrets " + (secrets.isEmpty() ? "?" : secrets) + ", crypts " + (crypts.isEmpty() ? "?" : crypts) + ", deaths " + (deaths.isEmpty() ? "0" : deaths) + ", puzzles " + puzzles.size() + " (" + solved + " solved), team " + team.size() + ".",
-			"\u00A7d[GUI] \u00A7f" + (sc < 0 ? "No score yet (it needs the floor, the cleared percent and the rooms done)." : "Score about " + sc + " (" + Score.grade(sc) + ").") + (missing.isEmpty() ? "" : " Missing: " + missing + ".") + (next.isEmpty() ? "" : " " + next + "."),
+			"\u00A7d[GUI] \u00A7f" + (sc < 0 ? "No score yet (it needs the floor, the cleared percent and the rooms done)." : "Score about " + sc + " (" + Score.grade(sc) + ").") + (missing.isEmpty() ? "" : " For more points: " + missing + ".") + (next.isEmpty() ? "" : " " + next + "."),
 			"\u00A7d[GUI] \u00A7fShut doors seen: " + shutWither + " wither, " + shutBlood + " blood. Wither key: " + (witherKey ? "yes" : "no") + ", blood key: " + (bloodKey ? "yes" : "no") + ", blood door open: " + (bloodOpen ? "yes" : "no") + ", Watcher done: " + (watcherDone ? "yes" : "no") + ", boss begun: " + (bossBegun ? "yes" : "no") + ", mimic: " + (mimicDead ? "dead" : "not seen") + ", map: " + (drawn ? "found" : "not found") + ".");
 	}
 	public static String testStatus() { return String.join(" / ", status()).replaceAll("\u00A7.", ""); }
@@ -946,7 +946,7 @@ public final class Dungeon {
 			boolean blink = since < 4000 && since / 250 % 2 == 0;      // just reached S or S+
 			y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")" + (since < 4000 ? " reached" : ""), right, y, blink ? 0xFFFFFFFF : Score.color(score), low);
 			String missing = score < 300 ? scoreMissing() : "";
-			if (!missing.isEmpty()) y = small(g, f, "Missing: " + missing, right, y, 0xFFA89CB6, low);
+			if (!missing.isEmpty()) y = small(g, f, "For more points: " + missing, right, y, 0xFFA89CB6, low);
 		}
 		String next = GuiMod.config().dungeonTips ? next() : "";
 		if (!next.isEmpty()) y = small(g, f, next, right, y, 0xFF8FD8F0, low);

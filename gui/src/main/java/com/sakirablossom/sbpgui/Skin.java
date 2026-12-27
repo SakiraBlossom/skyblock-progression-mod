@@ -130,6 +130,15 @@ public enum Skin {
 	private Identifier grow() { return file("grow_" + name().toLowerCase(java.util.Locale.ROOT)); }
 	/** A chain, 5 wide; the link pattern repeats every 7. */
 	void chain(GuiGraphicsExtractor g, int x, int y, int h) { for (int i = 0; i < h; i += 28) sprout(g, grow(), x, y + i, 80, CORNER, 5, Math.min(28, h - i)); }
+	/** The same chain while it sways: at every height it is as far to the side as the wind pushes it there. */
+	void chain(GuiGraphicsExtractor g, int x, int y, int h, java.util.function.IntToDoubleFunction side) {
+		for (int i = 0; i < h; i += 4) {
+			g.pose().pushMatrix();
+			g.pose().translate((float) side.applyAsDouble(y + i + 2), 0);
+			sprout(g, grow(), x, y + i, 80, CORNER + i % 28, 5, Math.min(4, h - i));
+			g.pose().popMatrix();
+		}
+	}
 	/** Metal end of a sign, 4 x 20. */
 	void cap(GuiGraphicsExtractor g, int x, int y) { sprout(g, grow(), x, y, 90, CORNER, 4, 20); }
 	/** The beam the signs hang from: a long name plate with the theme's corner pieces on its ends. */

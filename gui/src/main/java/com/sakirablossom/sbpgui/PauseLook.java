@@ -30,16 +30,54 @@ public final class PauseLook {
 		return b;
 	}
 
+	// ---------- the wind ----------
+	/** For the tests: a fixed moment in seconds instead of the clock (negative: the clock). */
+	public static double testTime = -1;
+	/** How far the lowest sign moves to each side in the strongest gust, in GUI pixels. */
+	private static final double REACH = 2.6;
+	private static Screen swayIn;
+	private static int[] swayBlock;
+	private static int swayTop;
+	private static double time;
+
+	/**
+	 * How far to the side something that hangs at this height is right now. A sign on two chains of the same length stays level and only moves to
+	 * the side, so nothing is turned. The further down, the wider the swing and the later it follows; soft gusts come and go.
+	 */
+	private static double side(int y) {
+		if (swayBlock == null || y <= swayTop) return 0;
+		double deep = Math.min(1.1, (y - swayTop) / (double) (swayBlock[4] + 10 - swayTop)), t = time - .4 * deep, gust = Math.sin(t * Math.PI / 13);
+		double swing = .8 * Math.sin(t * Math.PI * 2 / 3.6) + .2 * Math.sin(t * Math.PI * 2 / 2.1 + 1);
+		int scale = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		return Math.round(REACH * deep * (.4 + .6 * gust * gust) * swing * scale) / (double) scale;      // whole pixels of the screen, so the pixel art stays sharp
+	}
+
+	/** How far this widget is to the side: the signs, and the small buttons of other mods beside them. */
+	public static float sway(Object widget) {
+		if (swayBlock == null || !(widget instanceof AbstractButton b) || Minecraft.getInstance().gui.screen() != swayIn || !on()) return 0;
+		int[] k = swayBlock;
+		if (b.getY() < k[1] - 2 || b.getY() + b.getHeight() > k[3] + 2 || b.getX() < k[0] - 30 || b.getX() + b.getWidth() > k[2] + 30) return 0;
+		return (float) side(b.getY() + b.getHeight() / 2);
+	}
+
 	/** Behind the buttons: the beam with the title and the two chains. */
 	public static void behind(GuiGraphicsExtractor g, Screen s) {
+		swayBlock = null;
 		if (!on()) return;
 		int[] b = block(s);
 		for (var c : s.children()) if (c instanceof StringWidget t) t.visible = b == null;      // the title is on the beam
 		if (b == null) return;
 		Skin k = Skin.now();
 		int w = Math.min(170, b[2] - b[0] - 34), x = (b[0] + b[2] - w) / 2, y = Math.max(4, b[1] - 30);
-		k.chain(g, b[0] + 18, y + 10, b[4] - y - 10);
-		k.chain(g, b[2] - 23, y + 10, b[4] - y - 10);
+		if (GuiMod.config().pauseWind) {
+			swayIn = s; swayBlock = b; swayTop = y + 10;
+			time = testTime >= 0 ? testTime : System.nanoTime() / 1e9 % 46800;
+			k.chain(g, b[0] + 18, y + 10, b[4] - y - 10, PauseLook::side);
+			k.chain(g, b[2] - 23, y + 10, b[4] - y - 10, PauseLook::side);
+		} else {
+			k.chain(g, b[0] + 18, y + 10, b[4] - y - 10);
+			k.chain(g, b[2] - 23, y + 10, b[4] - y - 10);
+		}
 		k.beam(g, x, y, w);
 		var font = Minecraft.getInstance().font;
 		String t = s.getTitle().getString();
@@ -49,7 +87,11 @@ public final class PauseLook {
 	/** In front of the buttons: the crest of the theme at the lowest sign. */
 	public static void front(GuiGraphicsExtractor g, Screen s) {
 		int[] b = on() ? block(s) : null;
-		if (b != null) Skin.now().pendant(g, b[0], b[2] - b[0], b[3]);
+		if (b == null) return;
+		g.pose().pushMatrix();
+		g.pose().translate((float) side(b[3]), 0);
+		Skin.now().pendant(g, b[0], b[2] - b[0], b[3]);
+		g.pose().popMatrix();
 	}
 
 	/** The face of a button. false: not ours, the game draws its own. */

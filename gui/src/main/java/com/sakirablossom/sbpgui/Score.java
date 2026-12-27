@@ -86,10 +86,10 @@ final class Score {
 		int[] f = floor(floor);
 		if (f == null) return "";
 		StringBuilder b = new StringBuilder();
-		if (secretsPercent < f[0]) b.append("secrets ").append((int) secretsPercent).append('/').append(f[0]).append('%');
-		if (openPuzzles > 0) b.append(b.isEmpty() ? "" : ", ").append(openPuzzles).append(openPuzzles == 1 ? " puzzle" : " puzzles");
-		if (crypts < 5) b.append(b.isEmpty() ? "" : ", ").append("crypts ").append(Math.max(0, crypts)).append("/5");
-		if (seconds >= f[1]) { int over = seconds - f[1]; b.append(b.isEmpty() ? "" : ", ").append("time +").append(over / 60).append(':').append(over % 60 < 10 ? "0" : "").append(over % 60); }
+		if (secretsPercent < f[0]) b.append("secrets ").append((int) secretsPercent).append(" of ").append(f[0]).append('%');
+		if (openPuzzles > 0) b.append(b.isEmpty() ? "" : ", ").append(openPuzzles).append(openPuzzles == 1 ? " open puzzle" : " open puzzles");
+		if (crypts < 5) b.append(b.isEmpty() ? "" : ", ").append(Math.max(0, crypts)).append(" of 5 crypts");
+		if (seconds >= f[1]) { int over = seconds - f[1]; b.append(b.isEmpty() ? "" : ", ").append(over / 60).append(':').append(over % 60 < 10 ? "0" : "").append(over % 60).append(" too slow"); }
 		return b.toString();
 	}
 

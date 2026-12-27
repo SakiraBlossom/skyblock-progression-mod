@@ -130,12 +130,22 @@ public final class HudShots implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("8-inventory-hover");
 			context.setScreen(() -> null);
-			// the pause screen as hanging signs
+			// the pause screen as hanging signs; the clock of the wind stands still for the pictures
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.PauseLook.testTime = 0);
 			for (Skin look : new Skin[]{Skin.BLOSSOM, Skin.DRAGON, Skin.STORYBOOK, Skin.SUPERIOR}) {
 				context.runOnClient(mc -> { Skin.use(look); mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)); });
 				context.getInput().setCursorPos(800, 395);
 				context.waitTicks(5);
 				context.takeScreenshot("8-pause-" + look.name().toLowerCase());
+				context.setScreen(() -> null);
+			}
+			for (double moment : new double[]{6.7, 8.5}) {      // a strong gust: to one side, and half a swing later to the other
+				context.runOnClient(mc -> { com.sakirablossom.sbpgui.PauseLook.testTime = moment; Skin.use(Skin.BLOSSOM); mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)); });
+				context.waitTicks(5);
+				float far = context.computeOnClient(mc -> { float most = 0; for (var c : mc.gui.screen().children()) { float s = com.sakirablossom.sbpgui.PauseLook.sway(c); if (Math.abs(s) > Math.abs(most)) most = s; } return most; });
+				System.out.println("WIND at " + moment + " s: " + far);
+				if (Math.abs(far) < .6f || Math.abs(far) > 3f || far < 0 != moment < 7) throw new AssertionError("The signs in the wind: " + far + " at " + moment);
+				context.takeScreenshot("8-pause-wind-" + (moment < 7 ? "a" : "b"));
 				context.setScreen(() -> null);
 			}
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.GOLD); mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)); });
@@ -241,7 +251,7 @@ public final class HudShots implements FabricClientGameTest {
 			// the score by Hypixel's rules: 9 rooms done at 45% are 20 rooms, 11 count with the blood room and the boss; two puzzles open, two deaths, 3 crypts, 23.5% of the 50% of secrets F3 asks for
 			String score = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testScore());
 			System.out.println("SCORE " + score);
-			if (!score.equals("F3 9 rooms -> 194 B | secrets 23/50%, 2 puzzles, crypts 3/5")) throw new AssertionError("The score of the run: " + score);
+			if (!score.equals("F3 9 rooms -> 194 B | secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts")) throw new AssertionError("The score of the run: " + score);
 			// the ring when a run gets to S and to S+: once each, and S+ straight away also counts as S
 			String reached = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(194, 271, 280, 301, 305)) + " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(250, 302, 275));
 			if (!reached.equals("194: 271:S 280: 301:S+ 305: / 250: 302:S+ 275:")) throw new AssertionError("Reaching S and S+: " + reached);
@@ -257,7 +267,7 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("TIPS " + tips);
 			String status = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testStatus());
 			System.out.println("STATUS " + status);
-			if (!status.startsWith("[GUI] Floor F3, time 05m 12s, cleared 45%, rooms done 9, secrets 7 (23.5%), crypts 3, deaths 2, puzzles 3 (1 solved), team 3. / [GUI] Score about 194 (B). Missing: secrets 23/50%, 2 puzzles, crypts 3/5. Next: find the key for the next door. / [GUI] Shut doors seen: ")) throw new AssertionError("/sbpgui dungeon: " + status);
+			if (!status.startsWith("[GUI] Floor F3, time 05m 12s, cleared 45%, rooms done 9, secrets 7 (23.5%), crypts 3, deaths 2, puzzles 3 (1 solved), team 3. / [GUI] Score about 194 (B). For more points: secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts. Next: find the key for the next door. / [GUI] Shut doors seen: ")) throw new AssertionError("/sbpgui dungeon: " + status);
 			if (!tips.toString().equals("Next: find the key for the next door | Next: open a wither door | Next: find the key for the next door | Next: open the blood door | Next: clear the blood room | Next: secrets and puzzles, then the boss | ")) throw new AssertionError("The tip line: " + tips);
 			if (!context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testMap())) throw new AssertionError("Hypixel's map did not arrive");
 			// everyone's head is on the map: the two living teammates at Hypixel's marks, and you where you really stand (inside the room of your mark)

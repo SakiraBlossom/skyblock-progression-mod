@@ -87,10 +87,10 @@ public final class Finders {
 	private static final Map<Vec3, int[]> STILL = new HashMap<>();
 	private static final Map<Vec3, Integer> REMEMBERED = new HashMap<>();
 	private static Object beamWorld;
-	private static void beam(Vec3 foot, int color, boolean onTop) {
+	private static void beam(Vec3 foot, int color) {
 		Vec3 top = foot.add(0, 400, 0);
-		GizmoProperties wide = Gizmos.line(foot, top, 0x66000000 | color, 9f), core = Gizmos.line(foot, top, 0xFFFFFFFF, 2f);
-		if (onTop) { wide.setAlwaysOnTop(); core.setAlwaysOnTop(); }
+		Gizmos.line(foot, top, 0x66000000 | color, 9f);
+		Gizmos.line(foot, top, 0xFFFFFFFF, 2f);
 		farBeams++;
 	}
 	private record Mark(Vec3 at, int kind, ItemStack item, boolean seen, String words, int color, long due, boolean edge) {
@@ -1142,17 +1142,17 @@ public final class Finders {
 		// A beam of light stands on every thing the finders know of, from the thing up into the sky, so its place shows from as far as the game draws.
 		// It goes out when you are close: there the marker itself shows the place. A thing that stood still and then left the list because you walked
 		// away (the server stops sending far things) keeps its beam, until you come back near it. Our own look: a wide soft beam with a thin bright
-		// line in its middle. Only things you are allowed to see get one. (The mod cannot know of a thing before the server has sent it once.)
+		// line in its middle. Like the light of a real beacon it is hidden by the blocks in front of it. Only things you are allowed to see get one. (The mod cannot know of a thing before the server has sent it once.)
 		farBeams = 0;
 		if (mc.level != beamWorld) { beamWorld = mc.level; STILL.clear(); REMEMBERED.clear(); }
-		if (c.markerBeams) {
+		if (c.markerBeams && !Side.dungeon) {                             // never in a dungeon: too much light in small rooms
 			java.util.Set<Vec3> stillThere = new java.util.HashSet<>();
 			for (Mark m : c.findEverywhere ? everything : out) {      // in sight only: just the markers that were checked for being in sight
 				int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
 				stillThere.add(m.at()); REMEMBERED.remove(m.at());
 				STILL.computeIfAbsent(m.at(), k -> new int[]{0, color})[0]++;
 				if (m.at().distanceToSqr(eye) < BEAM_FROM * BEAM_FROM || !(c.findEverywhere || m.seen()) || farBeams >= 64) continue;
-				beam(m.at(), color, c.findEverywhere);
+				beam(m.at(), color);
 			}
 			for (var it = STILL.entrySet().iterator(); it.hasNext(); ) {
 				var e = it.next();
@@ -1161,7 +1161,7 @@ public final class Finders {
 				if (e.getValue()[0] >= 8 && e.getKey().distanceToSqr(eye) > 40 * 40 && REMEMBERED.size() < 200) REMEMBERED.put(e.getKey(), e.getValue()[1]);
 			}
 			REMEMBERED.keySet().removeIf(p -> p.distanceToSqr(eye) < 36 * 36);
-			if (c.findEverywhere) for (Map.Entry<Vec3, Integer> e : REMEMBERED.entrySet()) if (farBeams < 64) beam(e.getKey(), e.getValue(), true);
+			if (c.findEverywhere) for (Map.Entry<Vec3, Integer> e : REMEMBERED.entrySet()) if (farBeams < 64) beam(e.getKey(), e.getValue());
 		} else { STILL.clear(); REMEMBERED.clear(); }
 		blazeLine = line;
 		if (line != null) {

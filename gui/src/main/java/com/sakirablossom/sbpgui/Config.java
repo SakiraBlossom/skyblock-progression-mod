@@ -87,6 +87,8 @@ public final class Config {
 	public boolean menuBlur = true;
 	/** The pause screen on SkyBlock as signs that hang from chains. false: the game's own look. */
 	public boolean pauseSigns = true;
+	/** The signs of the pause screen sway a little, as if a soft wind blew. */
+	public boolean pauseWind = true;
 	/** false: the health and mana numbers only show while you point at a bar with a menu open. */
 	public boolean numbers = true;
 	/** Health (in %) where the slow change to the low health look begins. */
