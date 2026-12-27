@@ -180,6 +180,17 @@ public final class Dungeon {
 		feed(tab, Side.lines(mc), mc.player.getGameProfile().name());
 	}
 
+	private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII"}, BOSSES = {"", "Bonzo", "Scarf", "The Professor", "Thorn", "Livid", "Sadan", "The Wither Lords"};
+	/** The floor in words, with the boss who waits at its end: "Floor I: Bonzo". */
+	static String floorName() {
+		if (floor.isEmpty()) return "";
+		if (floor.startsWith("E")) return "Entrance: The Watcher";
+		int n = floor.length() > 1 && Character.isDigit(floor.charAt(1)) ? floor.charAt(1) - '0' : 0;
+		return n < 1 || n > 7 ? "" : (floor.charAt(0) == 'M' ? "Master Floor " : "Floor ") + ROMAN[n] + ": " + BOSSES[n];
+	}
+	public static String testFloor() { return floorName(); }
+	/** The floor's boss has spoken: you are in the boss room. */
+	static boolean atBoss() { return bossBegun; }
 	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; GHOSTS.clear(); last = null; unanchor(); }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
@@ -935,11 +946,13 @@ public final class Dungeon {
 		} else if (c.dungeonMap && !BossBars.fighting) {
 			int top = y, under = map(g, mc, right, y, g.guiHeight() - 46 - y, false);
 			// A big map leaves no room under it: then your team and the run stand to the left of it instead.
-			int lines = team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + (c.dungeonScore ? 2 : 0) + (c.dungeonTips ? 1 : 0) + puzzles.size());
+			int lines = (floor.isEmpty() ? 0 : 12) + team.size() * 11 + 2 + 8 * (roomLines().size() + 2 + (c.dungeonScore ? 2 : 0) + (c.dungeonTips ? 1 : 0) + puzzles.size());
 			if (under > top && c.dungeonInfo && under + lines > low) { right -= under - top - 7 + 8; y = top + 2; } else y = under;
 		}
 		if (!c.dungeonInfo) return;
 		Font f = mc.font;
+		String where = floorName();
+		if (!where.isEmpty()) { g.text(f, where, right - f.width(where), y, 0xFFFFD24A, true); y += 12; }
 		for (Mate m : team) {
 			if (y + 10 > low) return;
 			String v = m.dead ? "DEAD" : m.health.isEmpty() ? "" : m.health + "\u2764", tag = m.kind.isEmpty() ? "" : m.kind.substring(0, 1);

@@ -76,8 +76,8 @@ public final class HudShots implements FabricClientGameTest {
 			if (!kept.equals("310/310 126/140")) throw new AssertionError("Read from the action bar: " + kept);
 			// the defense has its own bar, so its text goes too; what else Hypixel writes there stays, and without the bar the defense text comes back
 			String barText = "\u00A7c310/310\uE010     \u00A7a3,015\uE008 Defense     \u00A7b126/140\uE003 Mana", barMore = "\u00A7c310/310\u2764     \u00A7a640\u2748 Defense     \u00A7b-45 Mana (\u00A76Instant Transmission\u00A7b)     \u00A7b126/140\u270E Mana";
-			String barTexts = com.sakirablossom.sbpgui.Stats.without(barText, true) + "|" + com.sakirablossom.sbpgui.Stats.without(barText, false) + "|" + com.sakirablossom.sbpgui.Stats.without(barMore, true);
-			if (!barTexts.equals("|\u00A7a3,015\uE008 Defense|\u00A7b-45 Mana (\u00A76Instant Transmission\u00A7b)")) throw new AssertionError("The text above the hotbar: " + barTexts);
+			String barTexts = com.sakirablossom.sbpgui.Stats.without(barText, true) + "|" + com.sakirablossom.sbpgui.Stats.without(barText, false) + "|" + com.sakirablossom.sbpgui.Stats.without(barMore, true) + "|" + com.sakirablossom.sbpgui.Stats.without("\u00A7c310/310\u2764     \u00A774/7 Secrets", true, true) + "|" + com.sakirablossom.sbpgui.Stats.without("\u00A7c310/310\u2764     \u00A774/7 Secrets", true, false);
+			if (!barTexts.equals("|\u00A7a3,015\uE008 Defense|\u00A7b-45 Mana (\u00A76Instant Transmission\u00A7b)||\u00A774/7 Secrets")) throw new AssertionError("The text above the hotbar: " + barTexts);
 
 			world.getServer().runCommand("/damage @a[limit=1] 9");
 			context.waitTicks(70);
@@ -252,6 +252,8 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of("Party (4)", "[212] \u00A7bPlayer0 \u00A7f(Mage XXIV)", "Ult Cooldown: READY", "Revives: 0", "", "[187] \u00A7b[MVP] Notch \u2620 \u00A7f(Berserk XXI)", "Ult Cooldown: 12s", "Revives: 1", "",
 				"[95] Alex \u00A7f(DEAD)", "[143] Steve_VeryLong16 \u00A7f(Archer XIX)", "Puzzles: (3)", " Three Weirdos: [\u2714] (Notch)", " Tic Tac Toe: [\u2716]", " ???: [\u2726]", "Team Deaths: 2", "Secrets Found: 7", "Crypts: 3", "Secrets Found: 23.5%", " Completed Rooms: 9"),
 				java.util.List.of("12/21/26 m12A", "The Catacombs (F3)", "Time Elapsed: 05m 12s", "Cleared: 45% (132)", "[B] Notch 1,234\u2764", "[H] Alex DEAD", "[A] Steve_VeryLong16 987\u2764"), "Player0"));
+			String floorNow = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFloor());
+			if (!floorNow.equals("Floor III: The Professor")) throw new AssertionError("The floor in words: " + floorNow);
 			context.waitTicks(30);
 			String run = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testTeam());
 			if (!run.equals("Notch:Berserk:1,234 Alex:Healer:dead Steve_VeryLong16:Archer:987 | 05m 12s | 45% | 7 (23.5%) | 3 | 2 | 3")) throw new AssertionError("The dungeon team was read wrong: " + run);
@@ -602,6 +604,12 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("FINDERS " + found);
 			context.takeScreenshot(found.contains("| mobs 2 |") ? "g5-starred-mobs" : "g5-starred-mobs-WRONG");
 			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark (the bat that carries a block is none), but: " + found);
+			// in the boss room the crowd only watches: once the boss has spoken, no mob gets a marker
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of(), java.util.List.of(), "me"));
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("\u00A7c[BOSS] Bonzo\u00A7r\u00A7f: Gratz for making it this far, but I'm basically unbeatable.")); context.waitTicks(20);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testEnd());
+			if (!found.contains("| mobs 0 |")) throw new AssertionError("In the boss room no mob should get a marker, but: " + found);
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = false);
 			world.getServer().runCommand("/execute at @a run kill @e[type=!player,distance=..25]"); context.waitTicks(25);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Finders.testIsland(null); GuiMod.config().findMining = false; });

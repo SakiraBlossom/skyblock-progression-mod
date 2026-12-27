@@ -1128,7 +1128,8 @@ public final class Finders {
 			try { out.add(new Mark(new Vec3(num(m[0]), num(m[1]) + .45, num(m[2])), SECRET_KINDS.getOrDefault(String.valueOf(m[3]), MarkerArt.MOVE), null, true, String.valueOf(m[4]), 0xFFFF9DF0, 0)); wayMarks++; } catch (RuntimeException e) { /* from another version of the chart mod: leave it out */ }
 		}
 		if (c.secretMarkers && (Side.dungeon || GuiMod.pretend)) secrets(out); else secretMarks = 0;
-		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend)) mobs(mc, out); else mobMarks = 0;
+		// the crowd in the boss room looks like the mini-bosses, but it only watches
+		if (c.mobMarkers && (Side.dungeon || GuiMod.pretend) && !Dungeon.atBoss()) mobs(mc, out); else mobMarks = 0;
 		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = doorDrops = 0;
 
 		Vec3 eye = mc.player.getEyePosition();

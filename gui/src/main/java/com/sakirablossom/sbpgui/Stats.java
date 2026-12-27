@@ -11,6 +11,7 @@ public final class Stats {
 	static final Pattern HEALTH = Pattern.compile("([\\d,]+)/([\\d,]+)[\u2764\uE010]");
 	static final Pattern MANA = Pattern.compile("([\\d,]+)/([\\d,]+)[\u270E\uE003]");
 	static final Pattern DEFENSE = Pattern.compile("([\\d,]+)[\u2748\uE008]");
+	private static final Pattern SECRETS = Pattern.compile("^\\s*\\d{1,2}/\\d{1,2} Secrets\\s*$");
 	private static final long FRESH_MS = 10_000;
 
 	public int health, maxHealth, mana, maxMana, defense;
@@ -28,11 +29,13 @@ public final class Stats {
 	}
 
 	/** The same text without the health and mana parts, because the bars show those, and without the defense when it has its own bar. Everything else stays. */
-	public static String without(String bar, boolean defenseBar) {
+	public static String without(String bar, boolean defenseBar) { return without(bar, defenseBar, false); }
+	/** With the dungeon map on, "4/7 Secrets" goes too: the map has the number that is left in every room. */
+	public static String without(String bar, boolean defenseBar, boolean map) {
 		StringBuilder out = new StringBuilder();
 		for (String part : bar.split(" {2,}")) {
 			String plain = part.replaceAll("\u00A7.", "");
-			if (HEALTH.matcher(plain).find() || MANA.matcher(plain).find() || defenseBar && DEFENSE.matcher(plain).find()) continue;
+			if (HEALTH.matcher(plain).find() || MANA.matcher(plain).find() || defenseBar && DEFENSE.matcher(plain).find() || map && SECRETS.matcher(plain).matches()) continue;
 			if (out.length() > 0) out.append("     ");
 			out.append(part);
 		}

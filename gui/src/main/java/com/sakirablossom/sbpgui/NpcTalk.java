@@ -167,8 +167,8 @@ public final class NpcTalk {
 			send(answers.get(i).click);
 		}
 
-		@Override public boolean mouseClicked(MouseButtonEvent e, boolean doubled) { pressed = e.button() == 0 && !calm() ? at(e.x(), e.y()) : -1; return true; }
-		@Override public boolean mouseReleased(MouseButtonEvent e) { int i = at(e.x(), e.y()); if (e.button() == 0 && i >= 0 && i == pressed) answer(i); pressed = -1; return true; }
+		@Override public boolean mouseClicked(MouseButtonEvent e, boolean doubled) { pressed = e.button() == InputConstants.MOUSE_BUTTON_LEFT && !calm() ? at(e.x(), e.y()) : -1; return true; }
+		@Override public boolean mouseReleased(MouseButtonEvent e) { int i = at(e.x(), e.y()); if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && i >= 0 && i == pressed) answer(i); pressed = -1; return true; }
 		@Override
 		public boolean keyPressed(KeyEvent e) {
 			int n = e.key() - InputConstants.KEY_1;

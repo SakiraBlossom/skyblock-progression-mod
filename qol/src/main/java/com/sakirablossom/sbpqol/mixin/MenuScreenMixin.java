@@ -26,8 +26,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MenuScreenMixin implements Bags.Hovered {
 	@Shadow protected Slot hoveredSlot;
 	@Shadow @Final protected AbstractContainerMenu menu;
+	@Shadow protected int leftPos;
+	@Shadow protected int topPos;
 
 	@Override public Slot sbpqol$hovered() { return hoveredSlot; }
+	@Override public int[] sbpqol$corner() { return new int[]{leftPos, topPos}; }
 
 	@Inject(method = "extractSlot", at = @At("TAIL"))
 	private void sbpqol$level(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {

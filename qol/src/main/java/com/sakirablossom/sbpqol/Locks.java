@@ -77,7 +77,7 @@ public final class Locks {
 		return true;
 	}
 
-	private static boolean inDungeon(Minecraft mc) {
+	static boolean inDungeon(Minecraft mc) {
 		if (testDungeon != null) return testDungeon;
 		long now = System.currentTimeMillis();
 		if (now - dungeonChecked > 1000) {

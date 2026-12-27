@@ -22,6 +22,54 @@ import net.minecraft.network.chat.Component;
 
 /** Zooms in the real game and picks a chat with the buttons. */
 public final class QolTest implements FabricClientGameTest {
+	private static net.minecraft.world.item.ItemStack thing(net.minecraft.world.item.Item item, int n, String name, String data, String... lore) {
+		var st = new net.minecraft.world.item.ItemStack(item, n); st.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(name));
+		if (!data.isEmpty()) try { st.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(net.minecraft.nbt.TagParser.parseCompoundFully(data))); } catch (Exception e) { throw new AssertionError(e); }
+		if (lore.length > 0) st.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.Arrays.stream(lore).map(l -> (Component) Component.literal(l)).toList()));
+		return st;
+	}
+	private static net.minecraft.client.gui.screens.Screen shown;
+	private static void pretend(boolean on) { try { Class.forName("com.sakirablossom.sbpgui.GuiMod").getField("pretend").setBoolean(null, on); } catch (ReflectiveOperationException e) { throw new AssertionError(e); } }
+	/** The reward chests after a boss: the sum in the menu, and the numbers over the chests in the world. */
+	private static void chests(ClientGameTestContext context) {
+		boolean gui = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");      // only in the check with all mods
+		context.runOnClient(mc -> {
+			com.sakirablossom.sbpqol.Tips.testBazaar("RECOMBOBULATOR_3000", 7_000_000, 6_500_000); com.sakirablossom.sbpqol.Tips.testBazaar("ESSENCE_UNDEAD", 1000, 900); com.sakirablossom.sbpqol.Tips.testBazaar("ENCHANTMENT_REJUVENATE_1", 60_000, 50_000);
+			com.sakirablossom.sbpqol.Tips.testBids("{\"at\":" + System.currentTimeMillis() + ",\"bids\":{\"BONZO_STAFF\":1250000}}");
+			com.sakirablossom.sbpqol.Locks.testDungeon = true;
+		});
+		String[] names = {"Wood", "Emerald Chest", "Obsidian"}, wants = {"open Wood +11k (11k/0/0)", "open Emerald +7.36M (7.81M/450k/1)", "open Obsidian -590k (10k/600k/0)"};
+		for (int i = 0; i < 3; i++) {
+			int n = i;
+			context.runOnClient(mc -> { var look = mc.player.getViewVector(1); var side = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x).normalize(); com.sakirablossom.sbpqol.Loot.testAt = mc.player.position().add(look.x * 9, 3.1, look.z * 9).add(side.scale((n - 1) * 5)); });
+			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; var box = new net.minecraft.world.SimpleContainer(54); var I = net.minecraft.world.item.Items.PAPER;
+				for (int s = 0; s < 54; s++) box.setItem(s, thing(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_stained_glass_pane")), 1, " ", ""));
+				box.setItem(9, thing(I, 1, "\u00A7dUndead Essence \u00A78x" + (n == 0 ? 12 : 11), "{id:\"ESSENCE_UNDEAD\"}"));
+				if (n == 1) { box.setItem(10, thing(I, 1, "\u00A76Recombobulator 3000", "{id:\"RECOMBOBULATOR_3000\"}")); box.setItem(11, thing(I, 1, "\u00A79Bonzo's Staff", "{id:\"BONZO_STAFF\"}")); box.setItem(12, thing(net.minecraft.world.item.Items.ENCHANTED_BOOK, 1, "\u00A7fEnchanted Book", "{enchantments:{rejuvenate:1},id:\"ENCHANTED_BOOK\"}")); box.setItem(13, thing(I, 1, "\u00A7fOdd Thing", "{id:\"ODD_THING\"}")); }
+				box.setItem(31, thing(net.minecraft.world.item.Items.CHEST, 1, "\u00A7aOpen Reward Chest", "", "\u00A77Purchase this chest to receive the", "\u00A77rewards above.", "", "\u00A77Cost", n == 0 ? "\u00A7aFREE" : n == 1 ? "\u00A76450,000 Coins" : "\u00A76600,000 Coins"));
+				box.setItem(50, thing(net.minecraft.world.item.Items.FEATHER, 1, "\u00A7aReroll Chest", ""));
+				return shown = new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(79, me.getInventory(), box), me.getInventory(), Component.literal(names[n])); });
+			context.waitTicks(4);
+			String got = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Loot.testLoot());
+			System.out.println("LOOT " + got);
+			if (n == 1) {
+				context.takeScreenshot("q17-chest-menu");
+				String tip = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Loot.testTip());
+				if (!tip.equals("Worth: 7,809,900 (1 thing has no price) | Profit: 7,359,900")) throw new AssertionError("The text of the button: " + tip);
+			}
+			if (!got.startsWith(wants[n])) throw new AssertionError("The profit of a chest should be '" + wants[n] + "', but: " + got);
+			context.setScreen(() -> null); context.waitTicks(3);
+			if (gui && n == 1) {                                             // the same menu once more, the way the GUI mod draws it
+				context.runOnClient(mc -> pretend(true)); context.setScreen(() -> shown); context.waitTicks(10); context.takeScreenshot("q17-chest-menu-with-gui");
+				context.setScreen(() -> null); context.waitTicks(3); context.runOnClient(mc -> pretend(false));
+			}
+		}
+		context.waitTicks(3); context.takeScreenshot("q17-chests-in-the-world");
+		String all = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Loot.testLoot());
+		if (!all.equals("Wood +11k Emerald +7.36M Obsidian -590k")) throw new AssertionError("Over the chests: " + all);
+		context.runOnClient(mc -> { com.sakirablossom.sbpqol.Loot.testAt = null; com.sakirablossom.sbpqol.Loot.testClear(); com.sakirablossom.sbpqol.Locks.testDungeon = null; });
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -180,6 +228,7 @@ public final class QolTest implements FabricClientGameTest {
 				var button = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); button.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aInsert inventory")); box.setItem(48, button);
 				return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(78, me.getInventory(), box), me.getInventory(), Component.literal("Sack of Sacks")); });
 			context.waitTicks(6); context.takeScreenshot("q10b-insert-button"); context.setScreen(() -> null); context.waitTicks(5);
+			chests(context);
 			// and the other bags: what belongs where, and what belongs nowhere
 			String[][] things = {{"arrow", "Flint Arrow", "ARROW", "COMMON ARROW"}, {"ink_sac", "Toxic Arrow Poison", "TOXIC_ARROW_POISON", "UNCOMMON ARROW POISON"}, {"potion", "Speed VIII Potion", "POTION", "RARE"}, {"potion", "Water Bottle", "POTION", "COMMON"},
 				{"player_head", "God Potion", "GOD_POTION_2", "SPECIAL"}, {"paper", "Whale Bait", "WHALE_BAIT", "RARE BAIT"}, {"cod", "Raw Cod", "RAW_FISH", "COMMON"}, {"player_head", "Large Mining Sack", "LARGE_MINING_SACK", "EPIC SACK"},

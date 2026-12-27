@@ -27,8 +27,8 @@ import java.util.regex.Pattern;
 public final class Bags {
 	private Bags() {}
 
-	/** An open menu tells which slot the mouse is over. */
-	public interface Hovered { Slot sbpqol$hovered(); }
+	/** An open menu tells which slot the mouse is over, and where its slots start. */
+	public interface Hovered { Slot sbpqol$hovered(); int[] sbpqol$corner(); }
 
 	/** Every bag: its command, and how the title of its menu starts. */
 	public enum Bag {

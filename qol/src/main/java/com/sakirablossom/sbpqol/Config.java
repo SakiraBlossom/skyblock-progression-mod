@@ -30,6 +30,8 @@ public final class Config {
 	public boolean locks = true;
 	/** More lines under an item's text: its Bazaar and NPC price (read from Hypixel's public lists), and the date it was made. */
 	public boolean prices = true, obtained = true;
+	/** What a dungeon reward chest is worth minus what it costs: in its menu, and over the chest once you looked inside. */
+	public boolean chestProfit = true;
 	/** What is locked (see Locks.keyOf). */
 	public java.util.Set<String> locked = new java.util.LinkedHashSet<>();
 	/** Says which item Fetchur's riddle of the day means. A helper, so off until you switch it on. */

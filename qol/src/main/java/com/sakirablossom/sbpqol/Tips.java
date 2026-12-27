@@ -44,6 +44,8 @@ public final class Tips {
 	/** A pet's price hangs on its kind and rarity, which stand in a text of their own inside the item. */
 	private static final Pattern PET = Pattern.compile("petInfo:(.{10,600})"), PET_TYPE = Pattern.compile("\\\\*\"type\\\\*\":\\\\*\"([A-Z0-9_]+)"), PET_TIER = Pattern.compile("\\\\*\"tier\\\\*\":\\\\*\"([A-Z]+)");
 	private static final Pattern ID = Pattern.compile("(?<![A-Za-z_])id:\"([A-Za-z0-9_:;-]+)\""), STAMP = Pattern.compile("(?<![A-Za-z_])timestamp:(\\d{10,14})L?(?![0-9])"), OLD_STAMP = Pattern.compile("(?<![A-Za-z_])timestamp:\"([^\"]{4,30})\"");
+	/** A book with one enchantment: the Bazaar lists it under the enchantment's own name. */
+	private static final Pattern BOOK = Pattern.compile("enchantments:\\{\"?([a-z_]+)\"?:(\\d+)\\}");
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
@@ -66,7 +68,7 @@ public final class Tips {
 		if (c.prices) {
 			want();
 			int n = stack.getCount();
-			double[] b = bazaar.get(id);
+			double[] b = bazaar.get(name(id, data));
 			if (b != null) lines.add(Component.literal("\u00A77Bazaar: \u00A76buy " + coins(b[0]) + " \u00A78\u00B7 \u00A7asell " + coins(b[1]) + (n > 1 ? " \u00A78(x" + n + ": " + coins(b[1] * n) + ")" : "")));
 			Double low = b != null ? null : bids.get(name(id, data));
 			if (low != null) {
@@ -88,6 +90,7 @@ public final class Tips {
 
 	/** The name the price list uses: the item's own, and for a pet PET:TYPE:TIER. */
 	static String name(String id, String data) {
+		if (id.equals("ENCHANTED_BOOK")) { Matcher b = BOOK.matcher(data); return b.find() ? "ENCHANTMENT_" + b.group(1).toUpperCase(Locale.ROOT) + "_" + b.group(2) : id; }
 		if (!id.equals("PET")) return id;
 		Matcher p = PET.matcher(data);
 		if (!p.find()) return id;
@@ -95,10 +98,29 @@ public final class Tips {
 		return type.find() && tier.find() ? "PET:" + type.group(1) + ":" + tier.group(1) : id;
 	}
 
+	/** What selling this much of it brings: at the Bazaar at once, else the lowest Buy It Now price, else the NPC price. Below 0 when nobody has a price for it. */
+	static double worth(String key, double amount) {
+		double[] b = bazaar.get(key);
+		if (b != null) return b[1] * amount;
+		Double low = bids.get(key);
+		if (low != null) return low * amount;
+		Double sell = npc.get(key);
+		return sell != null ? sell * amount : -1;
+	}
+	/** The name the price lists use for this item, or nothing for a button of a menu. */
+	static String key(ItemStack stack) {
+		String data = String.valueOf(stack.get(DataComponents.CUSTOM_DATA));
+		Matcher m = ID.matcher(data);
+		return m.find() ? name(m.group(1), data) : "";
+	}
+	static boolean ready() { return !bazaar.isEmpty() || !bids.isEmpty(); }
+	/** For the tests: a Bazaar price. */
+	public static void testBazaar(String id, double buy, double sell) { Map<String, double[]> m = new HashMap<>(bazaar); m.put(id, new double[]{buy, sell}); bazaar = m; }
+
 	static String coins(double v) { return v >= 100 ? String.format(Locale.ROOT, "%,.0f", v) : String.format(Locale.ROOT, "%,.1f", v); }
 
 	/** Fetches the lists when they are due. Only while you really are in SkyBlock, never in a test or another game. */
-	private static void want() {
+	static void want() {
 		long now = System.currentTimeMillis();
 		if (busy || !QolMod.reallyOnSkyblock() || now - triedAt < 60_000) return;
 		boolean needBazaar = now - bazaarAt > 5 * 60_000, needNpc = npcAt == 0, needBids = now - bidsAt > 30 * 60_000;

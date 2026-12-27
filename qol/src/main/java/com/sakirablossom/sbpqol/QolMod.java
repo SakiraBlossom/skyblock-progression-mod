@@ -76,6 +76,7 @@ public final class QolMod implements ClientModInitializer {
 			Shortcuts.tick(mc);
 			Notes.tick(mc, tick % 10 == 0);
 			Spots.tick(mc);
+			Loot.tick(mc);
 			Hints.tick(mc);
 			while (Zoom.lockKey.consumeClick()) Zoom.locked = !Zoom.locked && onSkyblock();
 			while (settings.consumeClick()) settingsAsked = true;
@@ -91,7 +92,8 @@ public final class QolMod implements ClientModInitializer {
 		Bags.register();
 		ChatView.register();
 		Spots.register();
-		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> Tips.add(stack, lines));
+		Loot.register();
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> { Tips.add(stack, lines); Loot.tip(stack, lines); });
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); Zoom.locked = false; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
