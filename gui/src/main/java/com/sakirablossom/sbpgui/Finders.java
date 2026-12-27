@@ -782,7 +782,7 @@ public final class Finders {
 	 * gold star over its name tag. The three mini-bosses that walk around looking like players get a skull, and every bat (a bat is
 	 * always a secret) gets the bat. Only the nearest one is also shown at the edge of the screen, so that the last mob of a room is easy to find.
 	 */
-	private static int hiddenBats, hiddenBatsNoted, ghosts;
+	private static int hiddenBats, hiddenBatsNoted, ghosts, keyless;
 
 	/** What is known of a name tag: when its mob was last seen under it, and since when nothing is under it although you are near enough to see. */
 	private static final class Tag { long bodyAt, emptySince; }
@@ -795,7 +795,7 @@ public final class Finders {
 	 * Every body belongs to one tag only, the nearest, so a mob that walks by does not wake up a dead one's tag.
 	 */
 	private static void alive(Minecraft mc, List<ArmorStand> tags, List<LivingEntity> bodies) {
-		if (tagLevel != mc.level) { tagLevel = mc.level; TAGS.clear(); bodyRange = 0; }
+		if (tagLevel != mc.level) { tagLevel = mc.level; TAGS.clear(); HOMES.clear(); bodyRange = 0; }
 		record Pair(ArmorStand tag, LivingEntity body, double far) {}
 		List<Pair> pairs = new ArrayList<>();
 		for (LivingEntity b : bodies) {
@@ -827,16 +827,29 @@ public final class Finders {
 		TAGS.keySet().retainAll(here);
 	}
 
+	/** Where a mob was seen first: that room is its own, also when it runs after you into the next one. */
+	private static final Map<Integer, Vec3> HOMES = new HashMap<>();
+	private static Vec3 home(Entity e) { return HOMES.computeIfAbsent(e.getId(), k -> e.position()); }
+
+	/** Mobs only matter for the key: those in rooms that can't drop the next one get no marker, unless you want them all. */
+	private static boolean wanted(Entity e) {
+		if (GuiMod.config().mobsEverywhere) return true;
+		Vec3 h = home(e);
+		if (Dungeon.keyRoomAt(h.x, h.z)) return true;
+		keyless++;
+		return false;
+	}
+
 	/** The mob of this tag still lives, as far as anyone can tell from here. */
 	private static boolean living(Minecraft mc, ArmorStand a) {
 		Tag t = TAGS.get(a.getId());
-		boolean dead = t != null && (t.bodyAt < 0 || t.bodyAt == 0 && t.emptySince != 0) || Dungeon.clearedAt(a.getX(), a.getZ());
+		boolean dead = t != null && (t.bodyAt < 0 || t.bodyAt == 0 && t.emptySince != 0) || Dungeon.clearedAt(home(a).x, home(a).z);
 		if (dead) ghosts++;
 		return !dead;
 	}
 	private static void mobs(Minecraft mc, List<Mark> out) {
 		List<Mark> found = new ArrayList<>();
-		hiddenBats = ghosts = 0;
+		hiddenBats = ghosts = keyless = 0;
 		List<Vec3> bosses = new ArrayList<>();
 		List<LivingEntity> bodies = new ArrayList<>();
 		List<ArmorStand> tags = new ArrayList<>();
@@ -851,12 +864,12 @@ public final class Finders {
 			if (type.equals("bat")) { if (e.isInvisible() || e.isVehicle() || e.isPassenger()) hiddenBats++; else found.add(new Mark(new Vec3(e.getX(), b.maxY + .2, e.getZ()), MarkerArt.SECRET_BAT)); }
 			else if (type.equals("player")) {
 				String name = e.getName().getString();
-				if (name.equals("Lost Adventurer") || name.equals("Shadow Assassin") || name.equals("Diamond Guy")) { found.add(new Mark(new Vec3(e.getX(), b.maxY + .6, e.getZ()), MarkerArt.MINIBOSS)); bosses.add(e.position()); }
+				if (name.equals("Lost Adventurer") || name.equals("Shadow Assassin") || name.equals("Diamond Guy")) { bosses.add(e.position()); if (e.isAlive() && wanted(e)) found.add(new Mark(new Vec3(e.getX(), b.maxY + .6, e.getZ()), MarkerArt.MINIBOSS)); }
 			}
 		}
 		alive(mc, tags, bodies);
 		for (ArmorStand a : tags) {
-			if (!a.getCustomName().getString().contains("\u272F") || !living(mc, a)) continue;
+			if (!a.getCustomName().getString().contains("\u272F") || !living(mc, a) || !wanted(a)) continue;
 			boolean boss = false;
 			for (Vec3 v : bosses) if ((v.x - a.getX()) * (v.x - a.getX()) + (v.z - a.getZ()) * (v.z - a.getZ()) < 4) boss = true;
 			if (!boss) found.add(new Mark(new Vec3(a.getX(), a.getBoundingBox().maxY + .7, a.getZ()), MarkerArt.STARRED));
@@ -1405,7 +1418,7 @@ public final class Finders {
 		out.add("\u00A7d[GUI] \u00A7fFinders on: " + (on.isEmpty() ? "none" : String.join(", ", on)) + ". Off: " + (off.isEmpty() ? "none" : String.join(", ", off)) + ". Markers: " + (c.findEverywhere ? "Everywhere" : "In sight") + ". You change them in the settings, tabs Dungeon and Finders.");
 		out.add("\u00A7d[GUI] \u00A7fArea in the player list: " + (island.isEmpty() ? "not read" : island) + (Side.dungeon ? " (a dungeon)" : "") + ". Markers on your screen: " + shown + ".");
 		out.add("\u00A7d[GUI] \u00A7fSeen now: mushrooms " + MUSHROOMS.size() + ", lushlilacs " + lilac + ", sea lumies " + lumie + ", veilshrooms " + veil + ", hives " + hive + ", invisibug sparks " + BUGS.size() + ", critters " + critters + ", eggs " + EGGS.size() + ", ender nodes " + NODES.size() + ", corpses " + CORPSES.size() + ", secrets " + secretMarks + ", mobs " + mobMarks + ", shut doors " + doorMarks + ", keys on the ground " + doorDrops + ".");
-		if (c.mobMarkers && Side.dungeon) out.add("\u00A7d[GUI] \u00A7fStarred name tags without a living mob (they get no star): " + ghosts + ".");
+		if (c.mobMarkers && Side.dungeon) out.add("\u00A7d[GUI] \u00A7fMobs: " + (c.mobsEverywhere ? "all rooms" : "only rooms with the next key; " + Dungeon.keyStatus() + "; left out in other rooms: " + keyless) + ". Name tags without a living mob: " + ghosts + ".");
 		if (c.mobMarkers && Dungeon.atBoss() && Dungeon.floorCode().endsWith("5")) out.add("\u00A7d[GUI] \u00A7fLivid: " + Livid.status() + ".");
 		if (c.findPuzzles) out.add("\u00A7d[GUI] \u00A7fPuzzle helpers: " + (puzzle.isEmpty() ? "blaze none" : puzzle) + ", " + ttt + ", " + beamState + ", " + maze + ", " + iceState + ", " + boulderState + ", weirdos " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " (chest not found)" : " (chest found)")) + ".");
 		return out;

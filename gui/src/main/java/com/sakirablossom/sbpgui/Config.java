@@ -49,6 +49,8 @@ public final class Config {
 	public boolean secretMarkers = true;
 	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
 	public boolean mobMarkers = false;
+	/** Stars and skulls in every room, not only where the next key can be. */
+	public boolean mobsEverywhere = false;
 	/** In a dungeon: a marker over every door that is still locked. */
 	public boolean doorMarkers = false;
 	/** Finders: ender nodes in The End and the corpses of the Glacite Mineshafts. */

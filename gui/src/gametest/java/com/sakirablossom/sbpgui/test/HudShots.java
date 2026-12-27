@@ -42,6 +42,38 @@ public final class HudShots implements FabricClientGameTest {
 		return c;
 	}
 
+	/** Which rooms can drop the next key, step by step through a small dungeon: entrance, a long room, the fairy room, a room, and the blood room. */
+	private static String keyRooms() {
+		byte[] c = new byte[128 * 128];
+		final int S = 16, P = 20, O = 5;
+		java.util.function.BiConsumer<int[], Integer> rect = (r, col) -> { for (int y = r[1]; y < r[1] + r[3]; y++) for (int x = r[0]; x < r[0] + r[2]; x++) c[x + y * 128] = (byte) (int) col; };
+		java.util.function.BiConsumer<int[], Integer> room = (r, col) -> rect.accept(new int[]{O + r[0] * P, O + r[1] * P, S, S}, col);
+		java.util.function.Supplier<String> now = () -> { String k = com.sakirablossom.sbpgui.Dungeon.testKeyRooms(c, S, O, O, false, false); return k.isEmpty() ? "none" : k; };
+		java.util.List<String> out = new java.util.ArrayList<>();
+		room.accept(new int[]{0, 0}, 30); rect.accept(new int[]{O + 6, O + S, 5, 4}, 63);                                             // the entrance and the way down
+		room.accept(new int[]{0, 1}, 63); room.accept(new int[]{0, 2}, 63); rect.accept(new int[]{O, O + P + S, S, 4}, 63);           // a room of two squares
+		room.accept(new int[]{1, 1}, 63); rect.accept(new int[]{O + S, O + P + 6, 4, 5}, 63);                                         // a side room: it has no key
+		rect.accept(new int[]{O + S, O + 2 * P + 6, 4, 5}, 119); room.accept(new int[]{1, 2}, 85);                                    // a wither door, nobody knows what is behind it
+		out.add(now.get());
+		// the same with nothing at all drawn behind the door
+		room.accept(new int[]{1, 2}, 0); out.add(now.get()); room.accept(new int[]{1, 2}, 85);
+		// the team has the key; then the room is cleared
+		String has = com.sakirablossom.sbpgui.Dungeon.testKeyRooms(c, S, O, O, true, false); out.add(has.isEmpty() ? "none" : has);
+		c[O + 8 + (O + P + S + 1) * 128] = 34; out.add(now.get()); c[O + 8 + (O + P + S + 1) * 128] = 63;
+		// the fairy room is entered without a key, and the wither door is behind it: the key is in the room before it. The side room was cleared
+		room.accept(new int[]{0, 1}, 82); rect.accept(new int[]{O, O + P + S, S, 4}, 0); rect.accept(new int[]{O + 6, O + P + S, 5, 4}, 63); c[O + P + 8 + (O + P + 8) * 128] = 34;
+		rect.accept(new int[]{O + S, O + 2 * P + 6, 4, 5}, 0); room.accept(new int[]{1, 2}, 0); room.accept(new int[]{1, 0}, 85);
+		rect.accept(new int[]{O + S, O + P + 6, 4, 5}, 63);
+		room.accept(new int[]{1, 1}, 85); rect.accept(new int[]{O + S, O + P + 6, 4, 5}, 119);
+		out.add(now.get());
+		// that door was opened and its room is known: no locked door is left on the map
+		room.accept(new int[]{1, 1}, 63); out.add(now.get());
+		// the last room before the blood room
+		room.accept(new int[]{2, 1}, 74); rect.accept(new int[]{O + P + S, O + P + 6, 4, 5}, 63); room.accept(new int[]{3, 1}, 18); rect.accept(new int[]{O + 2 * P + S, O + P + 6, 4, 5}, 18);
+		out.add(now.get());
+		return String.join(" / ", out);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (Only.not("hud")) return;
@@ -368,6 +400,12 @@ public final class HudShots implements FabricClientGameTest {
 			String clear = context.computeOnClient(mc -> { double px = mc.player.getX(), pz = mc.player.getZ(); StringBuilder b = new StringBuilder(); for (int[] q : new int[][]{{0, 0}, {0, -2}, {1, -2}, {-1, -1}, {-1, 0}, {3, 1}, {0, -1}}) b.append(com.sakirablossom.sbpgui.Dungeon.testCleared(px + q[0] * 32, pz + q[1] * 32) ? 'y' : 'n'); return b.toString(); });
 			System.out.println("CLEARED " + clear);
 			if (!clear.equals("nyyynyn")) throw new AssertionError("Which rooms are cleared: " + clear);
+			// the next key: the blood door is still shut, and the room that touches it is the mini-boss room, one to the right of you. The wither doors have known rooms on both sides
+			String keyRoom = context.computeOnClient(mc -> { double px = mc.player.getX(), pz = mc.player.getZ(); StringBuilder b = new StringBuilder(); for (int[] q : new int[][]{{0, 0}, {1, 0}, {2, 0}, {1, -1}, {0, -1}}) b.append(com.sakirablossom.sbpgui.Dungeon.testKeyRoom(px + q[0] * 32, pz + q[1] * 32) ? 'y' : 'n'); return b.toString(); });
+			String keyRooms = keyRooms();
+			System.out.println("KEY ROOM " + keyRoom + " / " + keyRooms);
+			if (!keyRoom.equals("nynnn")) throw new AssertionError("The key for the blood door is in the room that touches it, but: " + keyRoom);
+			if (!keyRooms.equals("0,1 0,2 / 0,1 0,2 / none / none / 0,2 / none / 2,1")) throw new AssertionError("The rooms with the next key on the drawn maps: " + keyRooms);
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testDoorCheck = true); context.waitTicks(50);
 			String unlocked = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testSigns());
 			System.out.println("DOORS " + locked + " -> " + unlocked);
@@ -598,7 +636,7 @@ public final class HudShots implements FabricClientGameTest {
 			world.getServer().runCommand("/execute at @a run kill @e[type=item_display,distance=..25]");
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testBiome(null)); context.waitTicks(20);
 			// the mobs you must kill: a name tag with a star in it, and a bat
-			context.runOnClient(mc -> GuiMod.config().mobMarkers = true);
+			context.runOnClient(mc -> GuiMod.config().mobMarkers = GuiMod.config().mobsEverywhere = true);
 			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier\"}");
 			world.getServer().runCommand("/execute at @a run summon husk ~1 ~ ~6 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"body\"]}");
 			// Hypixel sometimes leaves the name tag of a dead mob in the air: no body under it, no star. Also not when it hangs right next to one that lives
@@ -622,6 +660,9 @@ public final class HudShots implements FabricClientGameTest {
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testEnd());
 			if (!found.contains("| mobs 0 |")) throw new AssertionError("In the boss room no mob should get a marker, but: " + found);
+			context.runOnClient(mc -> GuiMod.config().mobsEverywhere = false); context.waitTicks(10);
+			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+			if (!found.contains("| mobs 1 |")) throw new AssertionError("With key rooms only, the bat stays (it is a secret), but: " + found);
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = false);
 			world.getServer().runCommand("/execute at @a run kill @e[type=!player,distance=..25]"); context.waitTicks(25);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.Finders.testIsland(null); GuiMod.config().findMining = false; });

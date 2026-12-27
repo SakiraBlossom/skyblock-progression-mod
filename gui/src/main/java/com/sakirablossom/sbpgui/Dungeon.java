@@ -191,13 +191,20 @@ public final class Dungeon {
 	public static String testFloor() { return floorName(); }
 	/** The floor's boss has spoken: you are in the boss room. */
 	static boolean atBoss() { return bossBegun; }
+	/** The squares of the map's grid whose rooms are cleared, and those whose rooms can drop the key your team needs next (see KeyRooms). */
+	private static java.util.Set<Integer> clearedCells = java.util.Set.of(), keyCells = java.util.Set.of();
+	private static boolean in(java.util.Set<Integer> cells, double x, double z) {
+		if (cells.isEmpty() || !exact()) return false;
+		int pitch = roomPx + 4, i = Math.floorDiv(originX - phaseX, pitch) + Math.floorDiv((int) Math.floor(x + 8.5), 32), j = Math.floorDiv(originY - phaseY, pitch) + Math.floorDiv((int) Math.floor(z + 8.5), 32);
+		return i >= 0 && j >= 0 && cells.contains(KeyRooms.cell(i, j));
+	}
 	/** Hypixel's map shows a check mark on the room at this place: every mob in it is dead. */
-	static boolean clearedAt(double x, double z) {
-		if (!exact() || signs.isEmpty()) return false;
-		double pitch = roomPx + 4;
-		int room = ART.roomAt((float) (originX + (x + 8) * pitch / 32), (float) (originY + (z + 8) * pitch / 32));
-		if (room >= 0) for (MapArt.Mark m : signs) if (m.room() == room && (m.kind() == 'W' || m.kind() == 'G')) return true;
-		return false;
+	static boolean clearedAt(double x, double z) { return in(clearedCells, x, z); }
+	/** The room at this place can drop the key for the next locked door. */
+	static boolean keyRoomAt(double x, double z) { return in(keyCells, x, z); }
+	/** For /sbpgui finders. */
+	static String keyStatus() {
+		return !exact() ? "the map is not read yet, so no room is known to hold a key" : bloodOpen ? "all doors are open, no key is needed" : witherKey || bloodKey ? "your team has the key already" : keyCells.isEmpty() ? "no room on the map can hold the next key" : "the key is in one of the rooms with " + keyCells.size() + " squares on the map";
 	}
 	/** "F5" on Floor V, "M5" on its master floor, "E" in the entrance. */
 	static String floorCode() { return floor; }
@@ -334,7 +341,7 @@ public final class Dungeon {
 	static List<Door> shutDoors() { return shutDoors; }
 	static boolean keyFor(boolean blood) { return blood ? bloodKey : witherKey; }
 	/** For the tests: every door shut again and no key. */
-	public static void testDoorsReset() { OPEN_DOORS.clear(); bloodOpen = witherKey = bloodKey = watcherDone = bossBegun = false; shutDoors = List.of(); doorsLooked = 0; stamp = 0; }
+	public static void testDoorsReset() { OPEN_DOORS.clear(); bloodOpen = witherKey = bloodKey = watcherDone = bossBegun = false; shutDoors = List.of(); clearedCells = keyCells = java.util.Set.of(); doorsLooked = 0; stamp = 0; }
 
 	/**
 	 * Once a second: the doors Hypixel's map shows as locked (black for a wither door, red for the blood door). One whose doorway is loaded
@@ -372,6 +379,9 @@ public final class Dungeon {
 			shut.add(new Door(wx + .5, 73.3, wz + .5, blood));
 		}
 		shutDoors = shut;
+		KeyRooms keys = new KeyRooms(d.colors, roomPx, phaseX, phaseY);
+		clearedCells = keys.cleared();
+		keyCells = keys.find(OPEN_DOORS, witherKey, bloodKey || bloodOpen);
 		doorNote("lined up (" + votes + " votes), rooms " + roomPx + " wide, grid " + phaseX + " " + phaseY + ", origin " + originX + " " + originY + "; doorways on the map:" + (gaps.isEmpty() ? " none" : gaps) + "; black and red ones:" + (special.isEmpty() ? " none" : special) + "; shut " + shut.size() + ", keys " + (witherKey ? "wither " : "") + (bloodKey ? "blood" : ""));
 	}
 
@@ -540,7 +550,7 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; OPEN_DOORS.clear(); shutDoors = List.of(); }
+	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; OPEN_DOORS.clear(); shutDoors = List.of(); clearedCells = keyCells = java.util.Set.of(); }
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {
@@ -1021,6 +1031,13 @@ public final class Dungeon {
 	public static void testEnd() { frozen = false; leave(); }
 	public static String testTeam() { StringBuilder b = new StringBuilder(); for (Mate m : team) b.append(m.name).append(':').append(m.kind).append(':').append(m.dead ? "dead" : m.health).append(' '); return b.toString().trim() + " | " + time + " | " + cleared + " | " + secrets + " | " + crypts + " | " + deaths + " | " + puzzles.size(); }
 	public static boolean testCleared(double x, double z) { return clearedAt(x, z); }
+	public static boolean testKeyRoom(double x, double z) { return keyRoomAt(x, z); }
+	/** For the tests: the rooms of this map that can drop the next key, each square as column and row. */
+	public static String testKeyRooms(byte[] colors, int size, int phaseX, int phaseY, boolean wither, boolean blood, long... open) {
+		java.util.Set<Long> doors = new java.util.HashSet<>();
+		for (long o : open) doors.add(o);
+		return new java.util.TreeSet<>(new KeyRooms(colors, size, phaseX, phaseY).find(doors, wither, blood)).stream().map(k -> (k >> 8) + "," + (k & 255)).collect(java.util.stream.Collectors.joining(" "));
+	}
 	public static boolean testMap() { return drawn; }
 	/** The heads on the map as they were drawn last: name and place in pixels of Hypixel's map, and "exact" when your own head follows you. */
 	public static String testScore() { int sc = score(); return floor + " " + roomsDone + " rooms -> " + sc + (sc >= 0 ? " " + Score.grade(sc) : "") + " | " + scoreMissing(); }
