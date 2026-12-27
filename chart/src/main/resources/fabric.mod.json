@@ -23,6 +23,9 @@
 		"skyblock-progression:open-tracked": [
 			"com.sakirablossom.sbpchart.ChartMod::openTracked"
 		],
+		"skyblock-progression:way-marks": [
+			"com.sakirablossom.sbpchart.ChartMod::wayMarks"
+		],
 		"skyblock-progression:rank": [
 			"com.sakirablossom.sbpchart.ChartMod::rank"
 		],

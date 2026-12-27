@@ -7,6 +7,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
@@ -51,6 +52,7 @@ public final class ChartMod implements ClientModInitializer {
 			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
 			if (mc.level != null) Guide.tick(mc, data().byId.get(progress().tracked()));
 		});
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (!overlay) { Souls.chat(message.getString(), Minecraft.getInstance()); } return true; });
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })));
 	}
@@ -103,13 +105,37 @@ public final class ChartMod implements ClientModInitializer {
 	public static void testGuide(String step, String area) { if (!progress().tracked().equals(step)) progress().track(step); Guide.pretend = area; }
 	public static void testMap(String island, String npc, double zoom) { MapScreen m = new MapScreen(null, island); Minecraft.getInstance().gui.setScreen(m); if (npc != null) m.show(npc, zoom); }
 	public static String testPlaces() { int all = 0, have = 0; StringBuilder no = new StringBuilder(); for (Data.Step s : data().quests) { all++; if (!Guide.spots(s).isEmpty()) have++; else no.append(s.id).append(" | "); } int st = 0, sh = 0; for (Data.Step s : data().byId.values()) if (s.npc == null) { st++; if (!Guide.spots(s).isEmpty()) sh++; } return have + " of " + all + " quests, " + sh + " of " + st + " steps; without: " + no; }
+	/** For the tests: the way to a place, and leading there for the pictures. */
+	public static String testWay(int x, int y, int z) { return Guide.test(Minecraft.getInstance(), new net.minecraft.core.BlockPos(x, y, z)); }
+	public static void testGo(int x, int y, int z) { Guide.go("Test", Guide.pretend, x, y, z); }
+	public static void testStop() { Guide.stop(); }
 	public static void testArea(String area) { Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */
 	public static Object rank() { return progress().rank(); }
-	public static Object tracked() { Data.Step s = data().byId.get(progress().tracked()); return s == null ? "" : s.title; }
+	public static Object tracked() { Data.Step s = data().byId.get(progress().tracked()); return s == null ? "" : Souls.is(s) ? Souls.words(s, Minecraft.getInstance()) : s.title; }
+	/** Where the way leads to, for a marker in the world: x, y, z, what it is, words. The GUI mod draws it. */
+	public static Object wayMarks() {
+		Data.Step s = data().byId.get(progress().tracked());
+		Souls.Soul t = Souls.is(s) ? Souls.target() : null;
+		if (t == null || !Souls.where(s, Guide.area(Minecraft.getInstance())).isEmpty()) return java.util.List.of();
+		return java.util.List.of(new Object[]{t.at()[0] + .5, t.at()[1] + .5, t.at()[2] + .5, "fairysoul", ""});
+	}
+	/** For the tests. */
+	public static String testSouls(String step, String area, double x, double y, double z) {
+		Data.Step s = data().byId.get(step);
+		Souls.forget();
+		var t = Souls.next(s, area, new double[]{x, y, z});
+		var left = Souls.of(s).stream().filter(i -> i.areas.contains(area)).flatMap(i -> i.all.stream()).filter(o -> o.at() != null && !Souls.has(o)).toList();
+		double[] me = {x, y, z};
+		var way = Souls.round(left, me);
+		return Souls.count(s) + " | next " + (t == null ? "none" : t.key()) + " | " + way.size() + " in " + Math.round(Souls.length(way, me)) + " | go to " + Souls.where(s, area);
+	}
+	public static void testSoulChat(String text) { Souls.chat(text, Minecraft.getInstance()); }
+	public static void testSkip() { Souls.skip(); Guide.again(); }
 	/** Island of the tracked step when you are somewhere else, otherwise empty. */
 	public static Object where() {
 		Data.Step s = data().byId.get(progress().tracked());
+		if (Souls.is(s)) { String to = Souls.where(s, Guide.area(Minecraft.getInstance())); if (!to.isEmpty()) return to; if (Souls.target() != null) return ""; }
 		return Guide.spots(s).isEmpty() || Guide.here(s, Guide.area(Minecraft.getInstance())) != null ? "" : Guide.spots(s).getFirst().island();
 	}
 	/** The tracked step, or the first one that is open. */

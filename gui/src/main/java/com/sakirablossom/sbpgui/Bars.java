@@ -16,8 +16,8 @@ public final class Bars {
 	}
 
 	/** Segment size that still fits into the given width. */
-	public static int fit(Length l, int room) { return Math.clamp((room - 32) / 10, 11, l.seg); }
-	public static int width(int seg) { return 32 + 10 * seg; }
+	public static int fit(Length l, int room) { return Math.clamp((room - 33) / 10, 11, l.seg); }
+	public static int width(int seg) { return 33 + 10 * seg; }
 	/** Middle of the filled part, where the number goes. */
 	public static int middle(int seg) { return 8 + 5 * seg; }
 
@@ -91,10 +91,9 @@ public final class Bars {
 
 		// the liquid runs into the round window at the end, and the heart of this level floats in it
 		Skin.orb(g, x1, oy + 3, tier, full + (int) Math.floor(-time), part <= 0);
-		Skin.orbCracks(g, x1, oy + 3, 6, step);
+		Skin.orbCracks(g, x1, oy + 3, step);
 		Skin.now().barFrame(g, ox, oy, full);
-		Skin.gem(g, x1, oy + 4, tier);
-		Skin.orbCracks(g, x1, oy + 4, tier, step);
+		Skin.gem(g, x1, oy + 4, tier, step);
 	}
 
 	/** The row of hearts is this wide; the mana vat hangs under the middle of the last two hearts and reaches down this far. */
@@ -153,9 +152,9 @@ public final class Bars {
 	}
 
 	/** The mana vat hangs under the health bar: how far down its picture starts, and how far it sticks out past the right end of the bar. */
-	static final int VAT_DOWN = 25, VAT_MORE = 4;
-	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs under the middle of the round window (half a pixel beside it: the window is an even number of pixels wide, the vat an odd number); its ring starts on the row where the window's frame ends, so the window stays a whole circle. */
-	static int vatX(int x, int seg) { return x + 18 + 10 * seg - ManaVat.CX - 1; }
+	static final int VAT_DOWN = 25, VAT_MORE = 3;
+	/** Where the vat's picture starts when the health bar is drawn at x, y. It hangs exactly under the middle pixel of the round window; its ring starts on the row where the window's frame ends, so the window stays a whole circle. */
+	static int vatX(int x, int seg) { return x + 18 + 10 * seg - ManaVat.CX; }
 	static int vatY(int y) { return y + VAT_DOWN; }
 	/** The health bar with the mana vat dangling from it. */
 	static void withVat(GuiGraphicsExtractor g, int x, int y, int seg, Look look, float part, int fadeStart, ManaLook mana, float manaPart) {

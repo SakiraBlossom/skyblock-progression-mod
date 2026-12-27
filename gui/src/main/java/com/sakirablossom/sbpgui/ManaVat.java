@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * picked the parts they liked from three: a ring to hang from, a small collar with the gem, a rim of metal round the glass with a stud at each side, and a pointed drop below. It is drawn with a small
  * kit (tools: the vat folder's kit.py and designs.py) by the rules of pixel art help sheets for gold and glass: one light from the upper left,
  * on a ring the light sits on the outer edge toward the light and on the inner edge on the far side, with the dark right next to it.
- * The vat is an odd number of pixels wide (its tip below is one pixel), the bar's round window an even number, so it hangs half a pixel beside the exact middle.
+ * The vat is an odd number of pixels wide (its tip below is one pixel), and so is the bar's round window, so one hangs exactly under the middle of the other.
  * Light and color of every part were then worked over by the same sheets and by potion sheets (shapes unchanged): the studs are lit as balls, collar and neck as
  * gold tubes, the drop as a cone; the dark line is softer along lit metal. The water's color shows on the metal only where the water lies right next to it.
  * The water inside is made here, in the colors of the first design, so it can stand at any height.

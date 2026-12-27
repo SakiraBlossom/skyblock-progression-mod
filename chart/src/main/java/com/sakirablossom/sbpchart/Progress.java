@@ -19,7 +19,7 @@ import java.util.Set;
 /** What you have done: everything the tracker mod found on this PC, plus the steps you ticked in the quest book. */
 final class Progress {
 	/** Saved in config/skyblock-progression-chart.json. */
-	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); }
+	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); }
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir(), FILE = DIR.resolve("skyblock-progression-chart.json"), TRACKER = DIR.resolve("skyblock-progression.json");
@@ -37,6 +37,7 @@ final class Progress {
 		this.data = data;
 		try { if (Files.exists(FILE)) { Saved s = GSON.fromJson(Files.readString(FILE), Saved.class); if (s != null) saved = s; } } catch (Exception e) { ChartMod.LOG.warn("Couldn't read the chart settings", e); }
 		if (saved.ticks == null) saved.ticks = new HashMap<>();
+		if (saved.souls == null) saved.souls = new HashMap<>();
 		if (saved.profile == null) saved.profile = "";
 		if (saved.tracked == null) saved.tracked = "";
 		refresh();
@@ -90,6 +91,10 @@ final class Progress {
 		update();
 		save();
 	}
+
+	/** The fairy souls you have on this profile, by their place. */
+	Set<String> souls() { return saved.souls.computeIfAbsent(saved.profile, k -> new HashSet<>()); }
+	void toggleSoul(String key) { if (!souls().remove(key)) souls().add(key); save(); }
 
 	String tracked() { return saved.tracked; }
 	void track(String id) { saved.tracked = saved.tracked.equals(id) ? "" : id; save(); }

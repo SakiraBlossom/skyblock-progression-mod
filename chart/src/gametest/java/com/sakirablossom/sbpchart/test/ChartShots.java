@@ -88,6 +88,44 @@ public final class ChartShots implements FabricClientGameTest {
 			context.setScreen(() -> null);
 			// a quest without coordinates in its text: the map knows where the person stands
 			context.runOnClient(mc -> ChartMod.testGuide("start:fishing-tutorial-fisherwoman-enid", "Hub")); world.getServer().runCommand("/tp @a 41 -60 -45 0 20"); context.waitTicks(60); context.takeScreenshot("a-goal-npc");
+			// the way up and down: a ladder, a drop, and a straight line where nothing leads up
+			for (String c : new String[]{"fill 30 -60 -80 40 -53 -80 minecraft:stone", "fill 41 -60 -80 41 -53 -80 minecraft:ladder[facing=east]", "tp @a 48 -60 -80 90 -20"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(20);
+			String ladder = context.computeOnClient(mc -> ChartMod.testWay(32, -52, -80)), sky = context.computeOnClient(mc -> ChartMod.testWay(44, -46, -80));
+			System.out.println("WAY ladder: " + ladder); System.out.println("WAY into the sky: " + sky);
+			if (!ladder.contains(", reached")) throw new AssertionError("A ladder should be a way: " + ladder);
+			if (!sky.contains("not reached") || !sky.contains("end 0.0 from the goal")) throw new AssertionError("With no way up, a straight line should lead to the goal: " + sky);
+			context.runOnClient(mc -> { ChartMod.testArea("Hub"); ChartMod.testGo(32, -52, -80); }); context.waitTicks(70); context.takeScreenshot("c-way-ladder");
+			context.runOnClient(mc -> ChartMod.testGo(42, -48, -84)); context.waitTicks(70); context.takeScreenshot("c-way-line");
+			world.getServer().runCommand("/tp @a 34 -52 -80 180 30"); context.waitTicks(10);
+			String drop = context.computeOnClient(mc -> ChartMod.testWay(34, -60, -90)), away = context.computeOnClient(mc -> ChartMod.testWay(34, 40, 400));
+			System.out.println("WAY down: " + drop); System.out.println("WAY to a place far away: " + away);
+			if (!drop.contains(", reached")) throw new AssertionError("Down from a wall should be a way: " + drop);
+			context.runOnClient(mc -> ChartMod.testGo(34, -60, -90)); context.waitTicks(50); context.takeScreenshot("c-way-down");
+			context.runOnClient(mc -> ChartMod.testStop());
+			// the fairy souls: a checklist in the book, and the way from one to the next
+			String souls = "hub:fairy-souls-hub", at0 = context.computeOnClient(mc -> ChartMod.testSouls(souls, "Hub", -9, 74, -160));
+			System.out.println("SOULS " + at0);
+			if (!at0.startsWith("0/81 | next hub:-11,73,-164 | 81 in ") || !at0.endsWith(" | go to ")) throw new AssertionError("The first soul near the coal mine: " + at0);
+			int length = Integer.parseInt(at0.replaceAll(".* in (\\d+) .*", "$1"));
+			if (length > 4500) throw new AssertionError("The round through all 81 souls is too long: " + length);
+			String away = context.computeOnClient(mc -> ChartMod.testSouls("hub:fairy-souls-combat", "Hub", 0, 70, 0));
+			if (!away.startsWith("0/60 | next none | 0 in 0 | go to Spider's Den")) throw new AssertionError("Souls of another island: " + away);
+			context.runOnClient(mc -> ChartMod.testGuide(souls, "Hub"));
+			world.getServer().runCommand("/tp @a -9.5 74 -158.5 180 10"); context.waitTicks(40); context.takeScreenshot("b-soul-near");
+			context.runOnClient(mc -> ChartMod.testSoulChat("\u00A7d\u00A7lSOUL! \u00A7fYou found a \u00A7dFairy Soul\u00A7f!")); context.waitTicks(40); context.takeScreenshot("b-soul-next");
+			String then = String.valueOf(context.computeOnClient(mc -> ChartMod.tracked()));
+			System.out.println("SOULS then " + then);
+			if (!then.matches("Souls 1/81: \\d+ blocks.*")) throw new AssertionError("After one soul the way should lead to the next: " + then);
+			open(context, souls, null); context.waitTicks(3); context.takeScreenshot("b-soul-list");
+			int[] skip = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testButton("Skip this"));
+			context.getInput().setCursorPos(skip[0] * 3, skip[1] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(35);
+			context.getInput().setCursorPos(1300, 500); context.waitTicks(2); context.getInput().scroll(-6); context.waitTicks(4); context.takeScreenshot("b-soul-list-scrolled");
+			context.setScreen(() -> null); context.waitTicks(5);
+			String skipped = String.valueOf(context.computeOnClient(mc -> ChartMod.tracked()));
+			System.out.println("SOULS skipped " + skipped);
+			if (skipped.equals(then) || !skipped.startsWith("Souls 1/81: ")) throw new AssertionError("Skip should lead to another soul: " + then + " -> " + skipped);
+			open(context, "hub:fairy-souls-misc", null); context.waitTicks(3); context.takeScreenshot("b-soul-list-words"); context.setScreen(() -> null);
 			System.out.println("PLACES " + context.computeOnClient(mc -> ChartMod.testPlaces()));
 			context.setScreen(() -> null);
 			if (!String.valueOf(now).toLowerCase().contains("crystal hollows")) throw new AssertionError("Tracking did not work: " + now);

@@ -32,6 +32,21 @@ public final class QolTest implements FabricClientGameTest {
 			world.getServer().runCommand("/execute as @a at @s run tp @s ~ ~ ~ 0 -8");
 			context.waitTicks(40);
 
+			// from one menu to the next the cursor stays where it was; a while later it starts in the middle again
+			String cursor = "";
+			for (boolean on : new boolean[]{true, false}) {
+				context.runOnClient(mc -> QolMod.config().cursor = on);
+				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
+				context.getInput().setCursorPos(321, 234); context.waitTicks(2);
+				context.setScreen(() -> null); context.waitTicks(3);
+				boolean held = context.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed());
+				context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(3);
+				cursor += (held ? "taken, then " : "never taken, ") + context.computeOnClient(mc -> Math.round(mc.mouseHandler.xpos()) + "," + Math.round(mc.mouseHandler.ypos())) + " | ";
+				context.setScreen(() -> null); context.waitTicks(30);
+			}
+			context.runOnClient(mc -> QolMod.config().cursor = true);
+			System.out.println("CURSOR " + cursor);
+			if (!cursor.startsWith("taken, then 321,234 | taken, then ") || cursor.endsWith("321,234 | ")) throw new AssertionError("The cursor between two menus: " + cursor);
 			// the lowest Buy It Now price under an item, for a pet by its kind and rarity, and how old the list is when it is not fresh
 			String price = context.computeOnClient(mc -> {
 				com.sakirablossom.sbpqol.Tips.testBids("{\"at\":" + (System.currentTimeMillis() - 5 * 3_600_000L) + ",\"bids\":{\"ASPECT_OF_THE_DRAGON\":1000000,\"PET:TIGER:EPIC\":2000000.4}}");

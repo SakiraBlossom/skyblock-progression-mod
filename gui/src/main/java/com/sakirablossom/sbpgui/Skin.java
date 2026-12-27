@@ -238,17 +238,39 @@ public enum Skin {
 		int u = ordinal() % 2 * 108, v = ordinal() / 2 * 52;
 		frame(g, x, y, u, v, 20);
 		for (int px = 20; px < 6 + full; px += 8) frame(g, x + px, y, u + 40, v, Math.min(8, 6 + full - px));
-		frame(g, x + 6 + full, y, u + 56, v, 26);
+		// the round window: its picture is an even number of pixels wide, and gets one more in the middle, so that the ring of the mana vat can hang exactly from
+		// the middle pixel. The small gem on the frame (dark, light) becomes dark, light, dark there.
+		int end = x + 6 + full;
+		frame(g, end, y, u + 56, v, 12);
+		frame(g, end + 12, y, u + 80, v, 1);
+		frame(g, end + 13, y, u + 78, v, 1);
+		frame(g, end + 14, y, u + 82, v, 13);
 	}
 	private static void frame(GuiGraphicsExtractor g, int x, int y, int u, int v, int w) { g.blit(RenderPipelines.GUI_TEXTURED, BAR_FRAMES, x, y, u, v, w, 26, w * 2, 52, 256, 512); }
 
 	private static final Identifier BAR_FRAMES = file("barframes"), ORBS = file("orbs"), ORB_CRACKS = file("orbcracks");
 	/** The round window, 20 x 20: the liquid of level "look" (0-5 health, 6-11 mana) flows on into it. at = the place in the liquid where the bar ends, so both always fit together. */
-	static void orb(GuiGraphicsExtractor g, int x, int y, int look, int at, boolean empty) { g.blit(RenderPipelines.GUI_TEXTURED, file("orbflow"), x, y, Math.floorMod(at, 64) * 40, look * 40, 20, 20, 40, 40, 2560, 480, empty ? 0xFF3A3040 : -1); }
-	/** The big heart or drop that floats in it. */
-	static void gem(GuiGraphicsExtractor g, int x, int y, int look) { g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, look / 6 * 40, 20, 20, 40, 40, 256, 160); }
-	/** Cracks over a heart (0-5) or over the round window (6). */
-	static void orbCracks(GuiGraphicsExtractor g, int x, int y, int col, int step) { if (step >= 0) g.blit(RenderPipelines.GUI_TEXTURED, ORB_CRACKS, x, y, col * 40, step * 40, 20, 20, 40, 40, 280, 640); }
+	static void orb(GuiGraphicsExtractor g, int x, int y, int look, int at, boolean empty) {
+		int u = Math.floorMod(at, 64) * 40, v = look * 40, color = empty ? 0xFF3A3040 : -1;
+		g.blit(RenderPipelines.GUI_TEXTURED, file("orbflow"), x, y, u, v, 10, 20, 20, 40, 2560, 480, color);            // 21 wide: the middle column twice, like the window
+		g.blit(RenderPipelines.GUI_TEXTURED, file("orbflow"), x + 10, y, u + 18, v, 11, 20, 22, 40, 2560, 480, color);
+	}
+	/** The big heart that floats in it, with its cracks. Exactly in the middle of the window: hearts that are an even number of pixels wide move by half a pixel (by whole pixels of the screen, so they stay sharp). */
+	static void gem(GuiGraphicsExtractor g, int x, int y, int look, int step) {
+		float scale = (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale(), half = look == 3 || look == 4 ? 0 : Math.round(scale / 2) / scale;
+		if (half > 0) g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, look / 6 * 40, 20, 20, 40, 40, 256, 160);      // its dark edge covers the light spots of the liquid that would peek out behind the moved one
+		g.pose().pushMatrix();
+		g.pose().translate(half, 0);
+		g.blit(RenderPipelines.GUI_TEXTURED, ORBS, x, y, look % 6 * 40, look / 6 * 40, 20, 20, 40, 40, 256, 160);
+		if (step >= 0) g.blit(RenderPipelines.GUI_TEXTURED, ORB_CRACKS, x, y, look * 40, step * 40, 20, 20, 40, 40, 280, 640);
+		g.pose().popMatrix();
+	}
+	/** Cracks over the round window. */
+	static void orbCracks(GuiGraphicsExtractor g, int x, int y, int step) {
+		if (step < 0) return;
+		g.blit(RenderPipelines.GUI_TEXTURED, ORB_CRACKS, x, y, 240, step * 40, 10, 20, 20, 40, 280, 640);
+		g.blit(RenderPipelines.GUI_TEXTURED, ORB_CRACKS, x + 10, y, 258, step * 40, 11, 20, 22, 40, 280, 640);
+	}
 
 	private static Identifier file(String name) { return Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/" + name + ".png"); }
 	private static final Identifier VITALS = file("vitals"), SEALS = file("seals");

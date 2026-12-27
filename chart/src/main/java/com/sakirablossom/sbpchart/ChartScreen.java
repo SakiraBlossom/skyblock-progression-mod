@@ -393,6 +393,7 @@ public final class ChartScreen extends Screen {
 		int yy = y - sideScroll, begin = yy;
 		if (step.npc != null) { ink(g, cut("Where: " + step.place, w), x, yy + 2, Skin.INK_SOFT); yy += 13; for (FormattedCharSequence l : font.split(Component.literal(step.where), w)) { g.text(font, l, x, yy, Skin.INK, false); yy += 10; } yy += 4; }
 		for (Line l : lines(step.note.isEmpty() ? "No extra tips for this one." : step.note, w, k)) { if (l.color() != 0) g.text(font, l.text(), x + l.indent(), yy + 2, l.color(), false); yy += l.color() == 0 ? 5 : 11; }
+		if (Souls.is(step)) yy = souls(g, k, x, yy, w, start, end, mx, my);
 		yy = links(g, k, "Needs first", step.needs, x, yy, w, start, end, mx, my);
 		List<String> after = new ArrayList<>();
 		for (Data.Step s : data.byId.values()) if (s.needs.contains(step.id)) after.add(s.id);
@@ -401,15 +402,75 @@ public final class ChartScreen extends Screen {
 		sideMax = Math.max(0, yy - begin - (end - start));
 		sideScroll = Math.clamp(sideScroll, 0, sideMax);
 		scrollbar(g, x + w + 5, start, end, sideScroll, sideMax);
-		if (!Guide.spots(step).isEmpty() && !ok) small(g, !on(step) ? "Track this to see a petal trail to it." : Guide.here(step, Guide.area(minecraft)) != null ? "Follow the petals!" : "Go to: " + Guide.spots(step).getFirst().island() + ". The petals show you the way there.", x, buttons - 9, Skin.INK_SOFT);
+		if (!Guide.spots(step).isEmpty() && !ok) small(g, Souls.is(step) ? on(step) ? soulLine() : "Lead me: from soul to soul on a short way round." : !on(step) ? "Track this to see a petal trail to it." : Guide.here(step, Guide.area(minecraft)) != null ? "Follow the petals!" : "Go to: " + Guide.spots(step).getFirst().island() + ". The petals show you the way there.", x, buttons - 9, Skin.INK_SOFT);
 		int half = w / 2 - 2;
 		boolean on = step.id.equals(pro.tracked());
+		if (Souls.is(step) && !ok && !tracker) {                                  // a soul quest: led from one to the next, and one can be passed over
+			int third = (w - 8) / 3;
+			button(g, k, x, buttons, on ? third : half, on ? "Stop" : "Lead me", mx, my, () -> { pro.track(step.id); Souls.forget(); Sounds.track(); });
+			if (on) button(g, k, x + third + 4, buttons, third, "Skip this", mx, my, () -> { Souls.skip(); Guide.again(); Sounds.page(); });
+			button(g, k, on ? x + 2 * third + 8 : x + half + 4, buttons, on ? third : half, on ? "All done" : "I did this", mx, my, () -> { pro.toggle(step.id); Sounds.done(); });
+			return;
+		}
 		if (!ok) button(g, k, x, buttons, half, on ? "Stop tracking" : "Track this", mx, my, () -> { pro.track(step.id); Sounds.track(); });
 		if (tracker) return;
 		button(g, k, ok ? x : x + half + 4, buttons, ok ? w : half, ok ? "Not done yet" : "I did this", mx, my, () -> { boolean was = pro.done.contains(step.id); int before = pro.rank(); pro.toggle(step.id); if (was) Sounds.undo(); else if (pro.rank() > before) Sounds.rankUp(); else Sounds.done(); });
 	}
 
 	private boolean on(Data.Step s) { return s.id.equals(pro.tracked()); }
+
+	private String soulLine() {
+		String area = Guide.area(minecraft), to = Souls.where(step, area);
+		return !to.isEmpty() ? "Go to: " + to + ". There the petals lead you on." : Souls.target() == null ? "All souls with a place are found. Bring them to Tia!" : "Follow the petals! " + Souls.words(step, minecraft).replaceFirst("^Souls [^:]*: ", "Next: ") + ".";
+	}
+
+	/** The checklist: every island of the quest, the souls you still need first and the nearest on top. A click on a row ticks it; the small arrow leads you there. */
+	private int souls(GuiGraphicsExtractor g, Skin k, int x, int y, int w, int start, int end, int mx, int my) {
+		String area = Guide.area(minecraft);
+		double[] me = minecraft.player == null ? new double[3] : new double[]{minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ()};
+		for (Souls.Isle isle : Souls.of(step)) {
+			boolean here = Souls.where(step, area).isEmpty() && isle.areas.stream().anyMatch(area::equalsIgnoreCase);
+			String n = Souls.found(isle.all) + "/" + isle.all.size();
+			ink(g, isle.name, x, y + 7, k.inkAccent()); ink(g, n, x + w - font.width(n), y + 7, k.inkAccent());
+			y += 18;
+			List<Souls.Soul> rows = new ArrayList<>(isle.all);
+			rows.sort(java.util.Comparator.comparing(Souls::has).thenComparingDouble(s -> !here || s.at() == null ? 0 : Math.hypot(Math.hypot(s.at()[0] - me[0], s.at()[2] - me[2]), s.at()[1] - me[1])));
+			for (Souls.Soul s : rows) {
+				if (s.at() == null) {                                                 // told in words: as many lines as it needs
+					List<FormattedCharSequence> text = font.split(Component.literal(s.name()), w - 16);
+					int h = text.size() * 10 + 4;
+					if (y + h > start && y < end) {
+						row(g, x, y, w, h, start, end, mx, my, s);
+						for (int i = 0; i < text.size(); i++) g.text(font, text.get(i), x + 14, y + 3 + i * 10, Souls.has(s) ? Skin.INK_SOFT : Skin.INK, false);
+					}
+					y += h;
+					continue;
+				}
+				if (y + 14 > start && y < end) {
+					String at = (int) s.at()[0] + ", " + (int) s.at()[1] + ", " + (int) s.at()[2];
+					int wide = Math.round(font.width(at) * Skin.fine()), ax = x + w - 13;
+					row(g, x, y, w, 14, start, end, mx, my, s);
+					ink(g, cut(s.name(), w - 16 - wide - 20), x + 14, y + 3, Souls.has(s) ? Skin.INK_SOFT : Skin.INK);
+					small(g, at, ax - 5 - wide, y + 4, Skin.INK_SOFT);
+					if (!Souls.has(s)) {
+						boolean aim = s == Souls.target() && on(step);
+						ink(g, "\u00BB", ax + 3, y + 3, aim ? k.inkAccent() : Skin.INK_SOFT);
+						int top0 = Math.max(y, start);
+						hits.add(new Hit(ax - 2, top0, 15, Math.max(0, Math.min(y + 14, end) - top0), () -> { if (!on(step)) pro.track(step.id); Souls.pick(step, s, Guide.area(minecraft)); Guide.again(); Sounds.track(); }));
+					}
+				}
+				y += 14;
+			}
+		}
+		return y;
+	}
+	private void row(GuiGraphicsExtractor g, int x, int y, int w, int h, int start, int end, int mx, int my, Souls.Soul s) {
+		int top0 = Math.max(y, start), low = Math.min(y + h, end);
+		if (mx >= x && mx < x + w && my >= top0 && my < low) g.fill(x - 2, y, x + w, y + h, 0x38A97F55);
+		box(g, x, y + 2, Souls.has(s));
+		hits.add(new Hit(x, top0, w, Math.max(0, low - top0), () -> { boolean had = Souls.has(s); pro.toggleSoul(s.key()); if (had) Sounds.undo(); else Sounds.done(); Guide.again(); }));
+		if (s.at() != null) testNames.put("soul " + s.key(), new int[]{x + 40, y + 7});
+	}
 
 	private int links(GuiGraphicsExtractor g, Skin k, String head, List<String> ids, int x, int y, int w, int start, int end, int mx, int my) {
 		if (ids.isEmpty()) return y;
