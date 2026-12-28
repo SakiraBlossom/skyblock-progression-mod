@@ -311,7 +311,26 @@ public final class QolTest implements FabricClientGameTest {
 			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(16)); var box = new net.minecraft.world.SimpleContainer(54);
 				String[] names = {"Sack of Sacks", "Quiver", "Accessory Bag", "Potion Bag"}; for (int i = 0; i < 4; i++) { var st = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); st.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7a" + names[i])); box.setItem(20 + i, st); }
 				return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(79, me.getInventory(), box), me.getInventory(), Component.literal("Your Bags")); });
-			context.waitTicks(6); context.takeScreenshot("q10c-your-bags"); context.runOnClient(mc -> com.sakirablossom.sbpqol.Cookie.footer("Cookie Buff\n1d 2h")); context.setScreen(() -> null); context.waitTicks(5);
+			context.waitTicks(6); context.takeScreenshot("q10c-your-bags");
+			// it goes away as soon as the quiver opens, and it is not back when you open your bags again
+			boolean[] framed = new boolean[3]; framed[0] = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Bags.testFramed());
+			for (int round = 1; round <= 2; round++) {
+				String title = round == 1 ? "Quiver" : "Your Bags";
+				if (round == 2) context.setScreen(() -> null);
+				context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; var box = new net.minecraft.world.SimpleContainer(54); var st = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); st.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aQuiver")); box.setItem(21, st);
+					return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(81, me.getInventory(), box), me.getInventory(), Component.literal(title)); });
+				context.waitTicks(8); framed[round] = context.computeOnClient(mc -> com.sakirablossom.sbpqol.Bags.testFramed());
+			}
+			context.takeScreenshot("q10c-your-bags-again");
+			if (!framed[0] || framed[1] || framed[2]) throw new AssertionError("The frame: in Your Bags " + framed[0] + ", in the quiver " + framed[1] + ", after closing " + framed[2]);
+			// Your Bags closed without opening one: gone as well
+			for (int round = 0; round < 2; round++) {
+				boolean first = round == 0; if (!first) { context.setScreen(() -> null); context.waitTicks(1); }
+				context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; if (first) com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(16)); var box = new net.minecraft.world.SimpleContainer(54); var st = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); st.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aQuiver")); box.setItem(21, st);
+					return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(82, me.getInventory(), box), me.getInventory(), Component.literal("Your Bags")); });
+				context.waitTicks(8); if (context.computeOnClient(mc -> com.sakirablossom.sbpqol.Bags.testFramed()) != first) throw new AssertionError("The frame in Your Bags, " + (first ? "at first" : "closed and opened again") + ": should be " + first);
+			}
+			context.runOnClient(mc -> com.sakirablossom.sbpqol.Cookie.footer("Cookie Buff\n1d 2h")); context.setScreen(() -> null); context.waitTicks(5);
 			// cobblestone goes into the sacks: there Hypixel's own button gets the frame
 			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(17)); var box = new net.minecraft.world.SimpleContainer(54);
 				var button = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); button.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aInsert inventory")); box.setItem(48, button);

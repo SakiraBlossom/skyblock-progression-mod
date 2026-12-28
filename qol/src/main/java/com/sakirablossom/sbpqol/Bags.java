@@ -51,7 +51,14 @@ public final class Bags {
 	/** For the tests: the last command that went out. */
 	public static String testSent = "";
 	/** For the pictures: as if the wheel had been clicked on it. */
-	public static void testGo(ItemStack st) { going = Locks.keyOf(st); into = of(st); until = System.currentTimeMillis() + 20_000; }
+	public static void testGo(ItemStack st) { going = Locks.keyOf(st); into = of(st); until = System.currentTimeMillis() + 20_000; shownAt = 0; stepped = false; }
+	/** For the tests: a frame is on the screen right now. */
+	public static boolean testFramed() { return !going.isEmpty() && System.currentTimeMillis() - shownAt < 300; }
+	/** When the frame was on the screen last, 0 if not yet. */
+	private static long shownAt = 0;
+	/** It was on a bag in "Your Bags". */
+	private static boolean stepped = false;
+	private static boolean stillHere(String key) { var p = Minecraft.getInstance().player; if (p != null) for (int i = 0; i < 36; i++) { ItemStack st = p.getInventory().getItem(i); if (!st.isEmpty() && Locks.keyOf(st).equals(key)) return true; } return false; }
 
 	private static String plain(String s) { return s.replaceAll("\u00A7.", "").trim(); }
 
@@ -91,6 +98,7 @@ public final class Bags {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?>)) return;
 			ScreenMouseEvents.allowMouseClick(screen).register((sc, click) -> click.button() != 2 || !clicked(mc, sc));
+			ScreenEvents.remove(screen).register(sc -> { if (shownAt != 0) going = ""; });      // the menu with the frame in it is closed, or the bag you clicked opens: done
 		});
 	}
 
@@ -104,6 +112,7 @@ public final class Bags {
 		going = Locks.keyOf(slot.getItem());
 		into = bag;
 		until = System.currentTimeMillis() + 20_000;
+		shownAt = 0; stepped = false;
 		if (open(screen, bag) || bag.cookie && Cookie.off() && yours(screen)) return true;                                 // the bag is open already: only show the frame again
 		testSent = bag.cookie ? Cookie.way(bag.command) : bag.command;
 		mc.player.connection.sendCommand(testSent);
@@ -113,6 +122,8 @@ public final class Bags {
 	/** The frame round the item while the bag is open; it breathes, so you find it at once. What goes into the sacks has a button of Hypixel's for it: then that one gets the frame. */
 	public static void draw(GuiGraphicsExtractor g, Screen screen, Slot slot) {
 		if (going.isEmpty() || !slot.hasItem()) return;
+		// the bag it showed you is open now: done. Or it was on the screen and now is not: you closed the menu, or the item is in its bag
+		if (stepped && !yours(screen) || shownAt != 0 && System.currentTimeMillis() - shownAt > 500) { going = ""; return; }
 		boolean step = into != null && into.cookie && yours(screen);        // no Cookie Buff: first the right bag in "Your Bags"
 		if (!step && !open(screen, into)) return;
 		long now = System.currentTimeMillis();
@@ -120,6 +131,8 @@ public final class Bags {
 		boolean mine = slot.container instanceof Inventory;
 		String name = plain(slot.getItem().getHoverName().getString());
 		if (step ? mine || !name.contains(into.title) : into.button(screen) ? !inserts(slot) : !mine || !Locks.keyOf(slot.getItem()).equals(going)) return;
+		if (into.button(screen) && !step && !stillHere(going)) { going = ""; return; }      // everything is in
+		shownAt = now; stepped = step;
 		int x = slot.x, y = slot.y, shine = (int) (70 + 50 * Math.sin(now / 160.0)) << 24 | 0xFFD24A, dark = 0xFF5A2E08, light = 0xFFFFE27A, gold = 0xFFF2A81E;
 		g.fill(x, y, x + 16, y + 16, shine);                                 // a warm light over the item, and a gold frame with a dark line inside, so it stands out on light and dark menus
 		g.fill(x - 1, y - 1, x + 17, y, light); g.fill(x - 1, y, x, y + 17, light);
