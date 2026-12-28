@@ -1,0 +1,17 @@
+name: discord
+# Builds or updates the Discord server from tools/discord/plan.py. Only the owner can start it: by hand, or by pushing the branch discord-setup.
+on:
+  workflow_dispatch:
+  push:
+    branches: [discord-setup]
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -B tools/discord/setup.py
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
