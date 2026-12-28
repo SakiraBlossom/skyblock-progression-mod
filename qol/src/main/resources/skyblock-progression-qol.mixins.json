@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.sakirablossom.sbpqol.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["CameraMixin", "MouseMixin", "CursorMixin", "ChatScreenMixin", "MenuScreenMixin", "ChatComponentMixin", "LightMixin", "DropMixin", "DropItemMixin"],
+	"client": ["CameraMixin", "MouseMixin", "CursorMixin", "ChatScreenMixin", "MenuScreenMixin", "ChatComponentMixin", "LightMixin", "DropMixin", "DropItemMixin", "TabFooterMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -23,10 +23,17 @@ import java.util.regex.Pattern;
 public final class Pets {
 	private static final Pattern NAMED = Pattern.compile("^\\[Lvl (\\d+)] (.+)$");
 	private static final Pattern SUMMON = Pattern.compile("^You summoned your (?:\\[Lvl \\d+] )?(.+?)!"), AWAY = Pattern.compile("^You despawned your .+!"), AUTO = Pattern.compile("^Autopet equipped your \\[Lvl \\d+] (.+?)!");
+	private static final Pattern ONE_PAGE = Pattern.compile("(?:\\(1/1\\) )?Pets");
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("skyblock-progression-gui-pets.json");
 	private static final Map<String, ItemStack> SEEN = new LinkedHashMap<>();
 	private static boolean loaded = false;
 	private static long told = 0;
+	/** The pets menu was open at this time; since when it shows no pet as out; the pet that was put away last. */
+	private static long menuAt = 0, idleSince = 0;
+	private static String left = "";
+	/** How many items in your inventory have the name of the pet that is out: one more right after the pets menu = it became an item. */
+	private static String heldName = "";
+	private static int held = 0;
 
 	/** Name like "[Lvl 27] Rabbit" of the pet that is out, empty if there is none or we don't know yet. */
 	public static String name = "";
@@ -38,27 +45,48 @@ public final class Pets {
 
 	private static void out(String full) {
 		String k = kind(full);
-		name = clean(full);
+		name = clean(full); left = ""; idleSince = 0;
 		ItemStack st = SEEN.get(k);
 		Side.pet = st == null ? ItemStack.EMPTY : st;
 	}
-	private static void none() { name = ""; Side.pet = ItemStack.EMPTY; }
+	/** The same pet, also when one of the two names has no level ("You summoned your Bee!"). */
+	private static boolean same(String a, String b) { return NAMED.matcher(a).find() && NAMED.matcher(b).find() ? a.equals(b) : kind(a).equals(kind(b)); }
+	private static void none() { if (!name.isEmpty()) left = name; name = ""; Side.pet = ItemStack.EMPTY; }
+	/** Gone without a message in the chat, for example when a pet is turned into an item. The player list lags, so it may not bring it back. */
+	private static void gone() { none(); told = System.currentTimeMillis(); idleSince = 0; }
 
 	/** The pets menu shows them all; the one that is out says "Click to despawn". */
 	static void menu(String title, ChestMenu menu) {
 		if (!title.matches("(?:\\(\\d+/\\d+\\) )?Pets.*")) return;
 		load();
-		boolean fresh = false;
+		boolean fresh = false, any = false, out = false, nobody = false;
+		menuAt = System.currentTimeMillis();
 		for (int i = 0; i < menu.getRowCount() * 9; i++) {
 			ItemStack st = menu.getSlot(i).getItem();
-			if (st.isEmpty() || !NAMED.matcher(clean(Items.name(st))).find()) continue;
+			if (st.isEmpty()) continue;
+			if (!NAMED.matcher(clean(Items.name(st))).find()) { nobody |= Items.lore(st).stream().anyMatch(l -> clean(l).equals("Selected pet: None")); continue; }
+			any = true;
 			String k = kind(Items.name(st));
 			boolean active = Items.lore(st).stream().anyMatch(l -> l.contains("Click to despawn"));
 			ItemStack old = SEEN.get(k);
 			if (old == null || active && !ItemStack.isSameItemSameComponents(old, st)) { SEEN.put(k, st.copy()); fresh = true; }
-			if (active) { out(Items.name(st)); told = System.currentTimeMillis(); }
+			if (active) { out = true; out(Items.name(st)); told = System.currentTimeMillis(); }
 		}
 		if (fresh) save();
+		// All pets are on this one page and none of them is out. (With more pages or a search it can be somewhere else.) The items come one after the other, so wait a moment.
+		if (out || name.isEmpty() || !(nobody || any && ONE_PAGE.matcher(clean(title)).matches())) { idleSince = 0; return; }
+		if (idleSince == 0) idleSince = System.currentTimeMillis();
+		else if (System.currentTimeMillis() - idleSince > 600) gone();
+	}
+
+	/** A pet that is turned into an item lands in your inventory, and the chat says nothing about "despawned". */
+	static void items(Minecraft mc) {
+		if (mc.player == null) return;
+		int n = 0;
+		if (!name.isEmpty()) for (int i = 0; i < 36; i++) { ItemStack st = mc.player.getInventory().getItem(i); if (!st.isEmpty() && NAMED.matcher(clean(Items.name(st))).find() && same(clean(Items.name(st)), name)) n++; }
+		boolean more = name.equals(heldName) && n > held;
+		heldName = name; held = n;
+		if (more && System.currentTimeMillis() - menuAt < 10_000) gone();
 	}
 
 	/** The equipment menu shows the pet that is out. */
@@ -90,6 +118,8 @@ public final class Pets {
 	/** One line of the player list. */
 	public static void line(String s) {
 		String t = clean(s);
+		if (t.equals("No pet selected")) { none(); return; }
+		if (!left.isEmpty() && NAMED.matcher(t).find() && same(t, left) && System.currentTimeMillis() - told < 30_000) return;
 		if (NAMED.matcher(t).find() && !t.equals(name)) { load(); out(t); }
 	}
 
@@ -115,5 +145,5 @@ public final class Pets {
 		} catch (Exception e) { GuiMod.LOG.warn("Couldn't save the pet pictures", e); }
 	}
 	/** For the automatic tests: forget everything and read the file again. */
-	public static void testReload() { SEEN.clear(); loaded = false; none(); told = 0; }
+	public static void testReload() { SEEN.clear(); loaded = false; none(); told = 0; left = ""; idleSince = 0; }
 }

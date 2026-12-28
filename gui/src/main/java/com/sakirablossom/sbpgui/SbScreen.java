@@ -181,7 +181,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 	// ---------- the bag at the top left: hotbar, 27 slots, bag buttons and coins ----------
 
 	private static final Object[][] BAGS = {{Skin.Icon.STORAGE, "Storage", "storage"}, {Skin.Icon.ACCESSORY, "Accessory Bag", "accessories"}, {Skin.Icon.SACKS, "Sacks", "sacks"},
-		{Skin.Icon.QUIVER, "Quiver", "quiver"}, {Skin.Icon.POTION, "Potion Bag", "potionbag"}, {Skin.Icon.FISHING, "Fishing Bag", "fishingbag"}};
+		{Skin.Icon.QUIVER, "Quiver", "quiver"}, {Skin.Icon.POTION, "Potion Bag", "potionbag"}, {Skin.Icon.FISHING, "Bait Sack", "baitsack"}};
 	protected final Box bag = new Box(4, BAG_Y, BAG_W, BAG_H + 2);
 
 	protected void buildBag() {
@@ -189,7 +189,7 @@ abstract class SbScreen<T extends AbstractContainerMenu> extends AbstractContain
 		boxes.add(bag);
 		for (int i = 0; i < BAGS.length; i++) {
 			Object[] b = BAGS[i];
-			addRenderableWidget(new SkinButton(230 + i % 2 * 24, HudView.SLOTS_Y + i / 2 * 24, 22, (Skin.Icon) b[0], (String) b[1], () -> Screens.open((String) b[2])).asSlot());
+			addRenderableWidget(new SkinButton(230 + i % 2 * 24, HudView.SLOTS_Y + i / 2 * 24, 22, (Skin.Icon) b[0], b[1] + (Cookie.NEEDED.contains((String) b[2]) && Cookie.off() ? "\nNo Cookie Buff: opens Your Bags first" : ""), () -> Screens.open(Cookie.bag((String) b[2]))).asSlot());
 		}
 		searchBox(230, BAG_Y + 48, 46);
 	}

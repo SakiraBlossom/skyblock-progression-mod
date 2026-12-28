@@ -63,7 +63,7 @@ public final class GuiMod implements ClientModInitializer {
 		Identifier early = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "early");
 		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(early, Event.DEFAULT_PHASE);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(early, (message, overlay) -> {
-			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else { Pets.chat(message.getString()); BossBars.chat(message.getString()); Dungeon.chat(message.getString()); Finders.chat(message.getString()); Vault.chat(message); } }
+			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else { Cookie.chat(message.getString()); Pets.chat(message.getString()); BossBars.chat(message.getString()); Dungeon.chat(message.getString()); Finders.chat(message.getString()); Vault.chat(message); } }
 			return true;
 		});
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
@@ -84,7 +84,7 @@ public final class GuiMod implements ClientModInitializer {
 			NpcTalk.tick(mc);
 			Vault.tick(ticks++);
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
-			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.leave(); }
+			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.items(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.leave(); }
 			if (Side.dungeon && active() && mc.level != null) Dungeon.watch(mc);
 			if (tick % 5 == 0) Pickups.look(mc);
 			Finders.tick(mc);

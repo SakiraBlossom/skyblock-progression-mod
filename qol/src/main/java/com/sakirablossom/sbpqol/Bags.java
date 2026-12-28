@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 
 /**
  * The short way into your bags (SakiraBlossom's wish): a click with the mouse wheel on an item in your inventory opens the bag it belongs in (accessories,
- * arrows, potions, bait and fish, sacks and what goes into them), and the item gets a bright frame there, so one shift-click puts it in. One click of yours,
+ * arrows, potions, bait, sacks and what goes into them), and the item gets a bright frame there, so one shift-click puts it in. One click of yours,
  * one command. The mod never clicks in Hypixel's menu itself: putting the item in stays your own click.
  */
 public final class Bags {
@@ -30,11 +30,14 @@ public final class Bags {
 	/** An open menu tells which slot the mouse is over, and where its slots start. */
 	public interface Hovered { Slot sbpqol$hovered(); int[] sbpqol$corner(); }
 
-	/** Every bag: its command, and how the title of its menu starts. */
+	/** Every bag: its command, what is in the title of its menu, and if the command needs the Cookie Buff (without it "Your Bags" opens). */
 	public enum Bag {
-		ACCESSORIES("accessories", "Accessory Bag"), QUIVER("quiver", "Quiver"), POTIONS("potionbag", "Potion Bag"), FISHING("fishingbag", "Fishing Bag"), SACK("sacks", "Sack of Sacks"), INTO_SACKS("sacks", "Sack of Sacks");
+		ACCESSORIES("accessories", "Accessory Bag", true), QUIVER("quiver", "Quiver", true), POTIONS("potionbag", "Potion Bag", true), BAIT("baitsack", "Bait Sack", false), SACK("sacks", "Sack of Sacks", false), INTO_SACKS("sacks", "Sack of Sacks", false);
 		final String command, title;
-		Bag(String command, String title) { this.command = command; this.title = title; }
+		final boolean cookie;
+		Bag(String command, String title, boolean cookie) { this.command = command; this.title = title; this.cookie = cookie; }
+		/** Hypixel's own button ("Insert inventory") puts these in. The Bait Sack is a sack since October 2026: if its menu has such a button it gets the frame, otherwise the bait. */
+		boolean button(Screen s) { return this == INTO_SACKS || this == BAIT && s instanceof AbstractContainerScreen<?> c && c.getMenu().slots.stream().anyMatch(Bags::inserts); }
 	}
 
 	/** The last line of every SkyBlock item: how rare it is and what it is. */
@@ -70,18 +73,19 @@ public final class Bags {
 		if (lore != null) for (int i = lore.lines().size() - 1; i >= 0 && kind.isEmpty(); i--) { Matcher m = KIND.matcher(plain(lore.lines().get(i).getString())); if (m.matches()) kind = m.group(1); }
 		if (kind.endsWith("CESSORY")) return Bag.ACCESSORIES;               // ACCESSORY and HATCESSORY
 		if (kind.equals("ARROW")) return Bag.QUIVER;
-		if (kind.equals("BAIT")) return Bag.FISHING;
+		if (kind.equals("BAIT")) return Bag.BAIT;                              // the Fishing Bag became the Bait Sack in October 2026
 		if (kind.equals("SACK")) return Bag.SACK;
 		Matcher m = ID.matcher(String.valueOf(st.get(DataComponents.CUSTOM_DATA)));
 		if (!m.find()) return null;
 		String id = m.group(1);
 		if (id.equals("POTION") && plain(st.getHoverName().getString()).contains("Potion") || id.startsWith("GOD_POTION") || id.endsWith("_MIXIN")) return Bag.POTIONS;
-		if (id.matches("RAW_FISH([:-]\\d)?")) return Bag.FISHING;
 		if (id.endsWith("_SACK") && !id.equals("INK_SACK")) return Bag.SACK;
 		return sackable(id) ? Bag.INTO_SACKS : null;
 	}
 
-	private static boolean open(Screen s, Bag bag) { return bag != null && plain(s.getTitle().getString()).startsWith(bag.title); }
+	private static boolean inserts(Slot slot) { return !(slot.container instanceof Inventory) && slot.hasItem() && plain(slot.getItem().getHoverName().getString()).toLowerCase(java.util.Locale.ROOT).startsWith("insert"); }
+	private static boolean open(Screen s, Bag bag) { return bag != null && plain(s.getTitle().getString()).contains(bag.title); }
+	private static boolean yours(Screen s) { return plain(s.getTitle().getString()).contains("Your Bags"); }
 
 	static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
@@ -100,24 +104,28 @@ public final class Bags {
 		going = Locks.keyOf(slot.getItem());
 		into = bag;
 		until = System.currentTimeMillis() + 20_000;
-		if (open(screen, bag)) return true;                                 // the bag is open already: only show the frame again
-		testSent = bag.command;
-		mc.player.connection.sendCommand(bag.command);
+		if (open(screen, bag) || bag.cookie && Cookie.off() && yours(screen)) return true;                                 // the bag is open already: only show the frame again
+		testSent = bag.cookie ? Cookie.way(bag.command) : bag.command;
+		mc.player.connection.sendCommand(testSent);
 		return true;
 	}
 
 	/** The frame round the item while the bag is open; it breathes, so you find it at once. What goes into the sacks has a button of Hypixel's for it: then that one gets the frame. */
 	public static void draw(GuiGraphicsExtractor g, Screen screen, Slot slot) {
-		if (going.isEmpty() || !slot.hasItem() || !open(screen, into)) return;
+		if (going.isEmpty() || !slot.hasItem()) return;
+		boolean step = into != null && into.cookie && yours(screen);        // no Cookie Buff: first the right bag in "Your Bags"
+		if (!step && !open(screen, into)) return;
 		long now = System.currentTimeMillis();
 		if (now > until) { going = ""; return; }
 		boolean mine = slot.container instanceof Inventory;
-		if (into == Bag.INTO_SACKS ? mine || !plain(slot.getItem().getHoverName().getString()).equalsIgnoreCase("Insert Inventory") : !mine || !Locks.keyOf(slot.getItem()).equals(going)) return;
+		String name = plain(slot.getItem().getHoverName().getString());
+		if (step ? mine || !name.contains(into.title) : into.button(screen) ? !inserts(slot) : !mine || !Locks.keyOf(slot.getItem()).equals(going)) return;
 		int x = slot.x, y = slot.y, shine = (int) (70 + 50 * Math.sin(now / 160.0)) << 24 | 0xFFD24A, dark = 0xFF5A2E08, light = 0xFFFFE27A, gold = 0xFFF2A81E;
 		g.fill(x, y, x + 16, y + 16, shine);                                 // a warm light over the item, and a gold frame with a dark line inside, so it stands out on light and dark menus
 		g.fill(x - 1, y - 1, x + 17, y, light); g.fill(x - 1, y, x, y + 17, light);
 		g.fill(x, y + 16, x + 17, y + 17, gold); g.fill(x + 16, y, x + 17, y + 16, gold);
 		g.fill(x, y, x + 16, y + 1, dark); g.fill(x, y + 15, x + 16, y + 16, dark); g.fill(x, y + 1, x + 1, y + 15, dark); g.fill(x + 15, y + 1, x + 16, y + 15, dark);
-		Locks.say(into == Bag.INTO_SACKS ? "Insert inventory puts everything into your sacks" : "Shift-click puts it into the bag", 300);
+		if (step) { until = now + 20_000; Locks.say("No Cookie Buff: click the " + into.title, 300); return; }
+		Locks.say(into.button(screen) ? "Insert inventory puts everything into your sacks" : "Shift-click puts it into the bag", 300);
 	}
 }

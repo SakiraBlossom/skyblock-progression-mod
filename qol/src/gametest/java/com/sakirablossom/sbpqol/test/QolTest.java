@@ -304,6 +304,14 @@ public final class QolTest implements FabricClientGameTest {
 			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(77, me.getInventory(), new net.minecraft.world.SimpleContainer(54)), me.getInventory(), Component.literal("Accessory Bag (1/2)")); });
 			context.waitTicks(6); context.takeScreenshot("q10a-accessory-bag");
 			context.setScreen(() -> null); context.waitTicks(5);
+			// without the Cookie Buff Hypixel refuses the short commands: then "Your Bags" opens, and the right bag gets the frame
+			String ways = context.computeOnClient(mc -> { String r = ""; for (String f : new String[]{"Active Effects\n\u00A7d\u00A7lCookie Buff\n\u00A7f3d 4h\n\nx", "\u00A7d\u00A7lCookie Buff\u00A7r\n\u00A77Not active! Obtain booster cookies from the community\n\u00A77shop in the hub.\n", ""}) { com.sakirablossom.sbpqol.Cookie.footer(f); r += com.sakirablossom.sbpqol.Cookie.way("quiver") + " "; }
+				com.sakirablossom.sbpqol.Cookie.chat("Someone: I need the Cookie Buff"); r += com.sakirablossom.sbpqol.Cookie.way("quiver") + " "; com.sakirablossom.sbpqol.Cookie.chat("\u00A7cYou need the Cookie Buff to use this command!"); return r + com.sakirablossom.sbpqol.Cookie.way("quiver"); });
+			if (!ways.equals("quiver bags quiver quiver bags")) throw new AssertionError("Cookie Buff: " + ways);
+			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(16)); var box = new net.minecraft.world.SimpleContainer(54);
+				String[] names = {"Sack of Sacks", "Quiver", "Accessory Bag", "Potion Bag"}; for (int i = 0; i < 4; i++) { var st = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); st.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7a" + names[i])); box.setItem(20 + i, st); }
+				return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(79, me.getInventory(), box), me.getInventory(), Component.literal("Your Bags")); });
+			context.waitTicks(6); context.takeScreenshot("q10c-your-bags"); context.runOnClient(mc -> com.sakirablossom.sbpqol.Cookie.footer("Cookie Buff\n1d 2h")); context.setScreen(() -> null); context.waitTicks(5);
 			// cobblestone goes into the sacks: there Hypixel's own button gets the frame
 			context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(17)); var box = new net.minecraft.world.SimpleContainer(54);
 				var button = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); button.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aInsert inventory")); box.setItem(48, button);
@@ -320,7 +328,15 @@ public final class QolTest implements FabricClientGameTest {
 				bags += t[1] + ": " + context.computeOnClient(mc -> String.valueOf(com.sakirablossom.sbpqol.Bags.of(mc.player.getInventory().getItem(15)))) + " | ";
 			}
 			System.out.println("BAGS " + bags);
-			if (!bags.equals("Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: FISHING | Raw Cod: FISHING | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_SACKS | Aspect of the End: null | Balloon Hat: ACCESSORIES | ")) throw new AssertionError("Which bag an item belongs in: " + bags);
+			if (!bags.equals("Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: BAIT | Raw Cod: INTO_SACKS | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_SACKS | Aspect of the End: null | Balloon Hat: ACCESSORIES | ")) throw new AssertionError("Which bag an item belongs in: " + bags);
+			// the Bait Sack: with an Insert button that one gets the frame, without it the bait
+			world.getServer().runCommand("/item replace entity @a inventory.6 with paper[custom_name=\"Whale Bait\",custom_data={id:\"WHALE_BAIT\"},lore=[\"\",\"RARE BAIT\"]]"); context.waitTicks(3);
+			for (boolean insert : new boolean[]{true, false}) {
+				context.setScreen(() -> { var me = net.minecraft.client.Minecraft.getInstance().player; com.sakirablossom.sbpqol.Bags.testGo(me.getInventory().getItem(15)); var box = new net.minecraft.world.SimpleContainer(54);
+					if (insert) { var button = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST); button.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("\u00A7aInsert Inventory")); box.setItem(48, button); }
+					return new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(80, me.getInventory(), box), me.getInventory(), Component.literal("Large Bait Sack")); });
+				context.waitTicks(6); context.takeScreenshot(insert ? "q10d-bait-button" : "q10d-bait-item"); context.setScreen(() -> null); context.waitTicks(5);
+			}
 			world.getServer().runCommand("/item replace entity @a inventory.5 with air"); world.getServer().runCommand("/item replace entity @a inventory.6 with air"); world.getServer().runCommand("/item replace entity @a inventory.7 with air"); world.getServer().runCommand("/item replace entity @a inventory.8 with air"); context.waitTicks(5);
 
 			// item locks: the lock key puts a padlock on the item; a locked item cannot be dropped, thrown out or clicked into a menu that takes it

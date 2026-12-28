@@ -350,6 +350,21 @@ public final class MenuShots implements FabricClientGameTest {
 			context.runOnClient(mc -> Pets.chat("\u00A7aYou despawned your \u00A7r\u00A7dElephant\u00A7r\u00A7a!")); pet(context, "", "air");
 			context.runOnClient(mc -> { Pets.testReload(); Pets.line(" \u00A7r\u00A77[Lvl 43] \u00A76Bee"); }); pet(context, "[Lvl 43] Bee", "honeycomb");
 			context.runOnClient(mc -> Pets.line(" [Lvl 9] Wolf")); pet(context, "[Lvl 9] Wolf", "air");
+			// the bag buttons: with the Cookie Buff the bag itself, without it "Your Bags"
+			String ways = context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Cookie.footer("Cookie Buff\nNot active! Obtain booster cookies"); String r = com.sakirablossom.sbpgui.Cookie.bag("quiver") + " " + com.sakirablossom.sbpgui.Cookie.bag("baitsack"); com.sakirablossom.sbpgui.Cookie.footer("\u00A7dCookie Buff\n\u00A7f2d 3h\n"); return r + " " + com.sakirablossom.sbpgui.Cookie.bag("quiver"); });
+			if (!ways.equals("bags baitsack quiver")) throw new AssertionError("Bag buttons: " + ways);
+			// a pet turned into an item: no message, so the menu or the inventory has to tell
+			menu(context, world, "(1/2) Pets", c -> { c.setItem(10, item("honeycomb", "\u00A77[Lvl 42] \u00A76Bee", "", "\u00A7eLeft-click to summon!")); c.setItem(11, item("rabbit_foot", "\u00A77[Lvl 27] \u00A75Rabbit", "", "\u00A7cClick to despawn!")); });
+			pet(context, "[Lvl 27] Rabbit", "rabbit_foot");
+			world.getServer().runOnServer(s -> board.setItem(11, item("black_stained_glass_pane", " "))); context.waitTicks(30); pet(context, "[Lvl 27] Rabbit", "rabbit_foot");      // could be on the other page
+			world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(20, item("rabbit_foot", "\u00A77[Lvl 27] \u00A75Rabbit"))); context.waitTicks(25); close(context); pet(context, "", "air");
+			context.runOnClient(mc -> Pets.line(" [Lvl 27] Rabbit")); pet(context, "", "air");                         // the player list lags
+			context.runOnClient(mc -> Pets.chat("You summoned your Bee!")); pet(context, "Bee", "honeycomb");
+			menu(context, world, "Pets", c -> { c.setItem(10, item("honeycomb", "\u00A77[Lvl 42] \u00A76Bee", "", "\u00A7cClick to despawn!")); c.setItem(12, item("wheat", "\u00A77[Lvl 100] \u00A7dElephant \u00A76\u2726", "", "\u00A7eLeft-click to summon!")); });
+			pet(context, "[Lvl 42] Bee", "honeycomb");
+			world.getServer().runOnServer(s -> board.setItem(10, item("black_stained_glass_pane", " "))); context.waitTicks(30); close(context); pet(context, "", "air");
+			context.runOnClient(mc -> Pets.chat("Autopet equipped your [Lvl 100] Elephant! VIEW RULE")); pet(context, "Elephant", "wheat");
+			context.runOnClient(mc -> Pets.line("No pet selected")); pet(context, "", "air");
 			context.runOnClient(mc -> { Pets.chat("You summoned your Bee!"); GuiMod.config().sidebar = false; });
 			context.takeScreenshot("b0-no-sidebar");
 			// the equipment menu: the same place as in the inventory, but the slots are real
