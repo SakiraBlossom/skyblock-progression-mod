@@ -3,6 +3,7 @@
 	"id": "great-dubbing-project",
 	"version": "${version}",
 	"name": "The Great Dubbing Project",
+	"icon": "assets/great-dubbing-project/icon.png",
 	"description": "Gives the characters of Hypixel SkyBlock a voice, recorded by real people. Early test version. Fan-made, not affiliated with Hypixel or Mojang.",
 	"authors": [
 		"SakiraBlossom"

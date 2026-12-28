@@ -61,6 +61,32 @@ public final class QolTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(at[0], at[1]); context.waitTicks(4);
 	}
+	/** Every mod of ours has its picture for the mod list, square and not empty. With Mod Menu installed (the check with all mods) the list itself is opened. */
+	private static void icons(ClientGameTestContext context) {
+		var loader = net.fabricmc.loader.api.FabricLoader.getInstance();
+		StringBuilder seen = new StringBuilder();
+		for (var mod : loader.getAllMods()) {
+			String id = mod.getMetadata().getId();
+			if (!id.equals("skyblock-progression") && !id.matches("skyblock-progression-(gui|chart|secrets|qol|optimizations)")) continue;
+			String path = mod.getMetadata().getIconPath(64).orElseThrow(() -> new AssertionError(id + " has no icon"));
+			try (var in = java.nio.file.Files.newInputStream(mod.findPath(path).orElseThrow(() -> new AssertionError(id + ": there is no " + path)))) {
+				var picture = javax.imageio.ImageIO.read(in);
+				if (picture.getWidth() != 128 || picture.getHeight() != 128) throw new AssertionError(id + ": the icon is " + picture.getWidth() + " x " + picture.getHeight());
+				seen.append(id).append(' ');
+			} catch (java.io.IOException e) { throw new AssertionError(id + ": " + e); }
+		}
+		System.out.println("ICONS " + seen);
+		if (!seen.toString().contains("skyblock-progression-qol ")) throw new AssertionError("The icons were not looked at: " + seen);
+		if (!loader.isModLoaded("modmenu")) return;
+		context.runOnClient(mc -> mc.options.guiScale().set(2));
+		context.setScreen(() -> {
+			try { return (net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.gui.ModsScreen").getConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(new Object[]{null}); }
+			catch (ReflectiveOperationException e) { throw new AssertionError("Mod Menu's list: " + e); }
+		});
+		context.waitTicks(20);
+		context.takeScreenshot("q18-mod-menu");
+		context.setScreen(() -> null); context.waitTicks(3);
+	}
 	private static void chests(ClientGameTestContext context) {
 		boolean gui = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-gui");      // only in the check with all mods
 		context.runOnClient(mc -> {
@@ -497,6 +523,8 @@ public final class QolTest implements FabricClientGameTest {
 			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Zoom.locked = true; QolMod.config().noteAngles = true; }); context.waitTicks(15);
 			context.takeScreenshot("q14-mouse-lock");
 			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Zoom.locked = false; QolMod.config().noteAngles = false; });
+
+			icons(context);
 
 			// the settings page, section by section
 			for (int i = 0; i < 5; i++) {

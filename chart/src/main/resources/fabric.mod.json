@@ -3,6 +3,7 @@
 	"id": "skyblock-progression-chart",
 	"version": "${version}",
 	"name": "Skyblock Progression Chart",
+	"icon": "assets/skyblock-progression-chart/icon.png",
 	"description": "The Skyblock Progression chart inside the game: your next steps, NPC quests and the whole tree. Only shows information. Fan-made, not affiliated with Hypixel or Mojang.",
 	"authors": [
 		"SakiraBlossom"

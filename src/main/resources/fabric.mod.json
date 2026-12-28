@@ -3,6 +3,7 @@
 	"id": "skyblock-progression",
 	"version": "${version}",
 	"name": "Skyblock Progression",
+	"icon": "assets/skyblock-progression/icon.png",
 	"description": "Ticks steps on your skyblockprogression.com chart while you play Hypixel SkyBlock Ironman. Only reads what the game shows you; never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
 	"authors": ["SakiraBlossom"],
 	"contact": {

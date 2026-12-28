@@ -3,6 +3,7 @@
 	"id": "skyblock-progression-gui",
 	"version": "${version}",
 	"name": "Skyblock Progression GUI",
+	"icon": "assets/skyblock-progression-gui/icon.png",
 	"description": "A clean new hotbar with health and mana bars for Hypixel SkyBlock. Only changes how the game looks; never plays for you. Fan-made, not affiliated with Hypixel or Mojang.",
 	"authors": ["SakiraBlossom"],
 	"contact": {

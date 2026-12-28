@@ -3,6 +3,7 @@
 	"id": "skyblock-progression-optimizations",
 	"version": "${version}",
 	"name": "Skyblock Progression Optimizations",
+	"icon": "assets/skyblock-progression-optimizations/icon.png",
 	"description": "Speed-ups made for Hypixel SkyBlock: in a crowd only the nearest players are drawn, and bursts of particles are thinned out. Works next to Sodium and the other speed mods. Fan-made, not affiliated with Hypixel or Mojang.",
 	"authors": ["SakiraBlossom"],
 	"contact": {
