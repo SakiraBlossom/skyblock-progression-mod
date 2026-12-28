@@ -105,12 +105,15 @@ def main():
             else: call('POST','/channels/%s/messages'%ch[n],b,fs)
     # ---- helpers against spam
     def automod():
-        have={r['name'] for r in call('GET',G+'/auto-moderation/rules')}; block=[dict(type=1,metadata=dict(custom_message='That is not allowed here, see the rules.'))]; ex=dict(exempt_roles=[role['Owner']],enabled=True,event_type=1)
+        have={r['name']:r['id'] for r in call('GET',G+'/auto-moderation/rules')}; ex=dict(exempt_roles=[role['Owner']],enabled=True,event_type=1)
+        block=[dict(type=1,metadata=dict(custom_message='That is not allowed here, see the rules.')),dict(type=2,metadata=dict(channel_id=ch['staff']))]      # stop the message and tell the owner in #staff
         for r in (dict(name='No invites to other servers',trigger_type=1,trigger_metadata=dict(regex_patterns=[r'(?i)discord(?:\.gg|(?:app)?\.com/invite)/\w+']),actions=block),
                   dict(name='No slurs, nothing sexual',trigger_type=4,trigger_metadata=dict(presets=[2,3]),actions=block),
                   dict(name='No spam',trigger_type=3,actions=block),
                   dict(name='No mass pings',trigger_type=5,trigger_metadata=dict(mention_total_limit=5,mention_raid_protection_enabled=True),actions=block)):
-            if r['name'] not in have: soft('Filter "%s"'%r['name'],lambda:call('POST',G+'/auto-moderation/rules',dict(r,**ex)))
+            n=r['name']; b=dict(r,**ex)
+            if n in have: b.pop('trigger_type'); soft('Filter "%s"'%n,lambda:call('PATCH',G+'/auto-moderation/rules/'+have[n],b))
+            else: soft('Filter "%s"'%n,lambda:call('POST',G+'/auto-moderation/rules',b))
     soft('Filters',automod)
     # ---- the question when somebody joins
     every=[ch[x[0]] for x in flat if x[2]!=HIDDEN and x[1]!='voice']

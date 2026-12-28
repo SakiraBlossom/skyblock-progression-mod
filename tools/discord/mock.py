@@ -69,8 +69,11 @@ class H(http.server.BaseHTTPRequestHandler):
             if m=='POST': k=dict(b,id=nid(),type=0,author=dict(id=BOT)); l.append(k); return s.out(200,k)
             k=next(k for k in l if k['id']==x[2]); k.update(b); return s.out(200,k)
         if p==g+'/auto-moderation/rules':
-            if m=='POST': S['rules'].append(b); return s.out(200,dict(b,id=nid()))
+            if m=='POST': b['id']=nid(); S['rules'].append(b); return s.out(200,b)
             return s.out(200,S['rules'])
+        if p.startswith(g+'/auto-moderation/rules/'):
+            if 'trigger_type' in b or not any(a['type']==2 for a in b['actions']): return bad('rule')
+            r=next(r for r in S['rules'] if r['id']==p.split('/')[-1]); r.update(b); return s.out(200,r)
         if p==g+'/onboarding':
             if m=='PUT':
                 cs=[next(c for c in S['channels'] if c['id']==i) for i in b['default_channel_ids']]; opened=[c for c in cs if not any(o['id']==GID and int(o['deny'])&(1<<11) for o in c['permission_overwrites'])]
