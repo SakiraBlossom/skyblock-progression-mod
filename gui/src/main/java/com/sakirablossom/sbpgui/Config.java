@@ -49,6 +49,8 @@ public final class Config {
 	public boolean secretMarkers = true;
 	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
 	public boolean mobMarkers = false;
+	/** Dungeon: name tags that dead mobs left hanging in the air are not drawn. */
+	public boolean hideDeadTags = true;
 	/** Stars and skulls in every room, not only where the next key can be. */
 	public boolean mobsEverywhere = false;
 	/** In a dungeon: a marker over every door that is still locked. */

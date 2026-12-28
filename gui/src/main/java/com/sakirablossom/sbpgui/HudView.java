@@ -38,8 +38,10 @@ public final class HudView {
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, old -> (g, t) -> { if (!GuiMod.active() || GuiMod.config().sidebar && !bagOpen()) old.extractRenderState(g, t); });
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, old -> (g, t) -> { if (!(Minecraft.getInstance().gui.screen() instanceof NpcTalk.TalkScreen)) old.extractRenderState(g, t); });
 		// The hotbar left the bottom, so what sat on top of it moves down.
-		shift(VanillaHudElements.AIR_BAR, 10);
-		shift(VanillaHudElements.OVERLAY_MESSAGE, 50);
+		// The game draws the breath and the hearts of a mount over the right half of the hotbar, 8 pixels for each, up to 91 pixels from the middle. Without a hotbar there they belong in the middle.
+		shift(VanillaHudElements.AIR_BAR, () -> middle(10), () -> mount() == null ? 10 : 0);
+		shift(VanillaHudElements.MOUNT_HEALTH, () -> middle(mount() == null ? 10 : Math.clamp((int) (mount().getMaxHealth() + .5f) / 2, 1, 10)), () -> 0);
+		shift(VanillaHudElements.OVERLAY_MESSAGE, () -> 0, () -> 50);
 		// Potion effects sit just under the hotbar, starting at its left edge.
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, old -> (g, t) -> {
 			Minecraft mc = Minecraft.getInstance();
@@ -66,10 +68,15 @@ public final class HudView {
 		HudElementRegistry.replaceElement(id, old -> (g, t) -> { if (!GuiMod.active()) old.extractRenderState(g, t); });
 	}
 
-	private static void shift(Identifier id, int down) {
+	/** The animal you ride, or null. */
+	private static net.minecraft.world.entity.LivingEntity mount() { var p = Minecraft.getInstance().player; return p != null && p.getVehicle() instanceof net.minecraft.world.entity.LivingEntity v ? v : null; }
+	/** How far a row of this many pictures has to go to the side, so that its middle is the middle of the screen. */
+	private static int middle(int many) { return (many * 8 + 1) / 2 - 91; }
+
+	private static void shift(Identifier id, java.util.function.IntSupplier side, java.util.function.IntSupplier down) {
 		HudElementRegistry.replaceElement(id, old -> (g, t) -> {
 			g.pose().pushMatrix();
-			if (GuiMod.active()) g.pose().translate(0, down);
+			if (GuiMod.active()) g.pose().translate(side.getAsInt(), down.getAsInt());
 			old.extractRenderState(g, t);
 			g.pose().popMatrix();
 		});

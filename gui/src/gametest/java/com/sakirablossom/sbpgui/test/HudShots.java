@@ -162,6 +162,13 @@ public final class HudShots implements FabricClientGameTest {
 			bar(world, "\u00A7c2,400/12,000\u2764     \u00A7b1,900/2,000\u270E Mana");
 			context.waitTicks(5);
 			context.takeScreenshot("7-numbers-hidden");
+			// under water: the breath is in the middle of the screen; and so are the hearts of a horse
+			world.getServer().runCommand("/execute as @a at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:glass"); world.getServer().runCommand("/execute as @a at @s run fill ~ ~ ~ ~ ~2 ~ minecraft:water"); context.waitTicks(50);
+			context.takeScreenshot("7b-breath");
+			world.getServer().runCommand("/execute as @a at @s run fill ~-1 ~-1 ~-1 ~1 ~3 ~1 minecraft:air replace minecraft:glass"); world.getServer().runCommand("/execute as @a at @s run fill ~-3 ~-1 ~-3 ~3 ~3 ~3 minecraft:air replace minecraft:water"); context.waitTicks(5);
+			world.getServer().runCommand("/execute at @a run summon horse ~ ~ ~ {Tame:1b,NoAI:1b,Tags:[\"ride\"],attributes:[{id:\"minecraft:max_health\",base:20}],Health:20f}"); world.getServer().runCommand("/ride @p mount @e[tag=ride,limit=1]"); context.waitTicks(10);
+			context.takeScreenshot("7c-mount");
+			world.getServer().runCommand("/ride @p dismount"); world.getServer().runCommand("/kill @e[tag=ride]"); context.waitTicks(25);
 			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 			context.getInput().setCursorPos(1600, 48);
 			context.waitTicks(3);
@@ -637,7 +644,8 @@ public final class HudShots implements FabricClientGameTest {
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testBiome(null)); context.waitTicks(20);
 			// the mobs you must kill: a name tag with a star in it, and a bat
 			context.runOnClient(mc -> GuiMod.config().mobMarkers = GuiMod.config().mobsEverywhere = true);
-			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier\"}");
+			world.getServer().runCommand("/execute at @a run summon armor_stand ~1 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Zombie Soldier 187.5k\u2764\"}");
+			world.getServer().runCommand("/execute at @a run summon armor_stand ~-3 ~1 ~6 {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"CLICK HERE\"}");
 			world.getServer().runCommand("/execute at @a run summon husk ~1 ~ ~6 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"body\"]}");
 			// Hypixel sometimes leaves the name tag of a dead mob in the air: no body under it, no star. Also not when it hangs right next to one that lives
 			for (String side : new String[]{"~4 ~1 ~6", "~1.9 ~1 ~6.2"}) world.getServer().runCommand("/execute at @a run summon armor_stand " + side + " {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\u272F Dead Soldier 240k\u2764\"}");
@@ -649,11 +657,19 @@ public final class HudShots implements FabricClientGameTest {
 			System.out.println("FINDERS " + found);
 			context.takeScreenshot(found.contains("| mobs 2 |") ? "g5-starred-mobs" : "g5-starred-mobs-WRONG");
 			if (!found.contains("| mobs 2 |")) throw new AssertionError("A starred name tag and a bat are two mobs to mark (the bat that carries a block is none, and neither are the two tags without a body), but: " + found);
+			// those two tags are not drawn any more; the one of the living mob and the sign are
+			context.waitTicks(25); String gone = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testHidden()); context.takeScreenshot("g5a-dead-tags-hidden");
+			if (!gone.equals("\u272F Dead Soldier 240k\u2764, \u272F Dead Soldier 240k\u2764")) throw new AssertionError("The tags of dead mobs should be hidden, and only those: " + gone);
 			// the mob dies and its tag stays: the star goes, the bat stays
 			world.getServer().runCommand("/kill @e[tag=body]"); context.waitTicks(45);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
 			context.takeScreenshot(found.contains("| mobs 1 |") ? "g5b-dead-mobs" : "g5b-dead-mobs-WRONG");
 			if (!found.contains("| mobs 1 |")) throw new AssertionError("A dead mob gets no star, also when its name tag stays, but: " + found);
+			gone = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testHidden());
+			if (gone.split(", ").length != 3 || !gone.contains("Zombie Soldier")) throw new AssertionError("Now the tag of the mob that died should be hidden too: " + gone);
+			context.runOnClient(mc -> GuiMod.config().hideDeadTags = false); context.waitTicks(5);
+			gone = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testHidden()); context.runOnClient(mc -> GuiMod.config().hideDeadTags = true);
+			if (!gone.isEmpty()) throw new AssertionError("Switched off, every tag should be back: " + gone);
 			// in the boss room the crowd only watches: once the boss has spoken, no mob gets a marker
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of(), java.util.List.of(), "me"));
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("\u00A7c[BOSS] Bonzo\u00A7r\u00A7f: Gratz for making it this far, but I'm basically unbeatable.")); context.waitTicks(20);
