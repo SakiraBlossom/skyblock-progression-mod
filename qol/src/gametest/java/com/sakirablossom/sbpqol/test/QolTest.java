@@ -84,6 +84,7 @@ public final class QolTest implements FabricClientGameTest {
 			catch (ReflectiveOperationException e) { throw new AssertionError("Mod Menu's list: " + e); }
 		});
 		context.waitTicks(20);
+		context.getInput().typeChars("Skyblock Progression"); context.waitTicks(10);      // only ours in the list
 		context.takeScreenshot("q18-mod-menu");
 		context.setScreen(() -> null); context.waitTicks(3);
 	}
