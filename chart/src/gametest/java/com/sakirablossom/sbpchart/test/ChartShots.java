@@ -37,6 +37,34 @@ public final class ChartShots implements FabricClientGameTest {
 			open(context, null, null);
 			context.takeScreenshot("2-next-and-tree");
 			System.out.println("RANK " + ChartMod.rank() + " NEXT " + ChartMod.next());
+			// the tree: closer with a click, details with the next one, then over the whole screen with search, and the goal you track
+			StringBuilder tour = new StringBuilder();
+			context.getInput().setCursorPos(1900, 1070);
+			context.waitTicks(15); context.takeScreenshot("tree-1-book"); context.runOnClient(mc -> ((ChartScreen) mc.gui.screen()).testAll()); context.waitTicks(25); context.takeScreenshot("tree-1-book-all"); context.runOnClient(mc -> ((ChartScreen) mc.gui.screen()).testLook(0, 250, .03f)); context.waitTicks(3); tour.append(view(context));
+			click(context, coin(context, "m1")); context.waitTicks(15); context.takeScreenshot("tree-2-closer"); tour.append(" | ").append(view(context));
+			click(context, coin(context, "m1")); tour.append(" | ").append(view(context));
+			click(context, context.computeOnClient(mc -> new int[]{(int) (mc.getWindow().getGuiScaledWidth() * .5), 12}));
+			tour.append(" | ").append(view(context));
+			click(context, context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testButton("Full screen"))); context.waitTicks(4); tour.append(" | ").append(view(context));
+			context.getInput().setCursorPos(1900, 1070); context.waitTicks(2); context.takeScreenshot("tree-3-full");
+			click(context, coin(context, "m1:first-titanium-found")); context.waitTicks(15); context.takeScreenshot("tree-4-step"); tour.append(" | ").append(view(context));
+			context.runOnClient(mc -> { ChartMod.testGuide("m1:do-fetchur-s-daily-request", ""); ((ChartScreen) mc.gui.screen()).show(null, null); });
+			context.waitTicks(3); context.takeScreenshot("tree-5-goal");
+			context.runOnClient(mc -> ((ChartScreen) mc.gui.screen()).testLook(200, 60, .3f)); context.waitTicks(3); context.takeScreenshot("tree-6-middle");
+			context.runOnClient(mc -> ((ChartScreen) mc.gui.screen()).testAll()); context.waitTicks(25); context.takeScreenshot("tree-7-all");
+			context.runOnClient(mc -> ((ChartScreen) mc.gui.screen()).testSearch("hyper", false)); context.waitTicks(3); context.takeScreenshot("tree-8-search");
+			String first = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testFound());
+			click(context, context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testButton("found " + first))); context.waitTicks(15); tour.append(" | ").append(first).append(" -> ").append(view(context));
+			context.takeScreenshot("tree-9-found");
+			for (int scale : new int[]{2, 4}) {
+				context.runOnClient(mc -> { mc.options.guiScale().set(scale); mc.resizeGui(); ((ChartScreen) mc.gui.screen()).show(null, null); ((ChartScreen) mc.gui.screen()).testSearch("", false); ((ChartScreen) mc.gui.screen()).testLook(0, 250, .03f); });
+				context.waitTicks(4); context.takeScreenshot("tree-scale" + scale);
+			}
+			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); });
+			System.out.println("TREE " + context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testCoins()) + ", " + ChartScreen.testDraw / 1000 / Math.max(1, ChartScreen.testDraws) + " us per picture | " + tour);
+			String way = tour.toString();
+			if (!way.contains("book stage m1") || !way.contains("full step m1:first-titanium-found") || !way.contains(first + " -> ") || !way.endsWith("full step " + first)) throw new AssertionError("The tree does not go where you click: " + way);
+			context.setScreen(() -> null);
 			open(context, null, "m2");
 			context.takeScreenshot("3-stage");
 			open(context, "m3:enter-the-crystal-hollows", "m3");
@@ -183,6 +211,8 @@ public final class ChartShots implements FabricClientGameTest {
 		}
 	}
 
+	private static String view(ClientGameTestContext c) { return c.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testView()); }
+	private static int[] coin(ClientGameTestContext c, String id) { return c.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testCoin(id)); }
 	private static void click(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext context, int[] at) {
 		double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
 		context.getInput().setCursorPos(at[0] * scale, at[1] * scale); context.waitTicks(2);

@@ -21,7 +21,7 @@ import java.util.Map;
 
 /** The quest book: your next steps or the NPC quests on the left, the whole tree on the right. */
 public final class ChartScreen extends Screen {
-	private static final int COL = 112, LANE = 58, ROW = 23, TRUNK = 26;
+	private static final int ROW = 23;
 	private static final String[] TIERS = {"Meadow", "Ocean", "Frost", "Amethyst", "Honey", "Ember", "Blossom Night", "Dragon", "Starlight"};
 	/** A fitting item for every stage. */
 	private static final Map<String, String> ICONS = new HashMap<>();
@@ -40,14 +40,13 @@ public final class ChartScreen extends Screen {
 	private final Map<String, ItemStack> items = new HashMap<>();
 	private final List<Hit> hits = new ArrayList<>();
 	private EditBox search;
-	private int mid, right, rightX, rightW, top, bottom;
+	private int mid, right, top, bottom;
 	/** Left edge and width of the text on the left page. */
 	private static final int L = 19;
 	private int lw;
 	private boolean quests = false;
 	private int listScroll = 0, sideScroll = 0, listMax = 0, sideMax = 0;
-	private float zoom = 1, panX = 0, panY = 0;
-	private boolean placed = false, dragging = false;
+	private boolean dragging = false;
 	private Data.Stage stage, peek;
 	private int peekReady = 0;
 	private Data.Step step;
@@ -56,12 +55,7 @@ public final class ChartScreen extends Screen {
 
 	@Override
 	protected void init() {
-		top = 25; bottom = height - 11;                                  // the pages, without the cover
-		int all = width - 36;
-		mid = 9 + (int) Math.round(all * .43);
-		right = 9 + all;
-		lw = mid - 14 - L;
-		rightX = mid + 4; rightW = right - rightX;
+		layout();
 		String text = search == null ? "" : search.getValue();
 		search = new EditBox(font, L + 5, top + 45, lw - 12, 10, Component.literal("Search"));
 		search.setBordered(false);
@@ -69,11 +63,19 @@ public final class ChartScreen extends Screen {
 		search.setValue(text);
 		search.setResponder(s -> listScroll = 0);
 		addRenderableWidget(search);
-		if (!placed) { placed = true; zoom = width < 560 ? .7f : .8f; panX = 14; panY = 24; }
+		placeSearch();
+	}
+
+	private void layout() {
+		top = 25; bottom = height - 11;                                  // the pages, without the cover
+		int all = width - 36;
+		mid = 9 + (int) Math.round(all * .43);
+		right = 9 + all;
+		lw = mid - 14 - L;
 	}
 
 	/** For the automatic screenshots. */
-	public void show(String stepId, String stageId) { step = stepId == null ? null : data.byId.get(stepId); stage = stageId == null ? null : data.stages.stream().filter(s -> s.id.equals(stageId)).findFirst().orElse(null); sideScroll = 0; }
+	public void show(String stepId, String stageId) { step = stepId == null ? null : data.byId.get(stepId); stage = stageId == null ? null : data.stages.stream().filter(s -> s.id.equals(stageId)).findFirst().orElse(null); sideScroll = 0; lastStep = step; lastStage = step == null ? stage : null; if (step != null) aim(step); }
 
 	private String query() { return search.getValue().toLowerCase(Locale.ROOT).trim(); }
 
@@ -83,14 +85,16 @@ public final class ChartScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
 		g.fillGradient(0, 0, width, height, 0xB0100C16, 0xD0100C16);
 		hits.clear();
-		peek = null;
+		peek = null; spot = null;
 		Skin k = Skin.now();
+		if (wide) { wide(g, mx, my); if (peek != null) peek(g, mx, my); if (spot != null) spot(g, mx, my); return; }
 		tabs(g, k, mx, my);
 		k.openBook(g, 2, 20, width - 22, height - 24, mid);
 		if (step != null || stage != null) side(g, mx, my); else tree(g, mx, my);
 		left(g, mx, my);
 		flags(g, k, mx, my);
 		if (peek != null) peek(g, mx, my);
+		if (spot != null) spot(g, mx, my);
 	}
 
 	/** A quick look at a stage: what it is and what you can do there next. */
@@ -118,7 +122,7 @@ public final class ChartScreen extends Screen {
 		tab(g, k, 20, w, "Next steps", Skin.Icon.MENU, !quests, mx, my, () -> { quests = false; listScroll = 0; });
 		tab(g, k, 22 + w, w, "NPC quests", Skin.Icon.QUESTS, quests, mx, my, () -> { quests = true; listScroll = 0; });
 		int room = right - mid - 22, t = Math.min(88, room / 2);
-		tab(g, k, mid + 12, t, "Whole tree", Skin.Icon.RECIPES, !open, mx, my, () -> { step = null; stage = null; sideScroll = 0; });
+		tab(g, k, mid + 12, t, "Whole tree", Skin.Icon.RECIPES, !open, mx, my, () -> { if (step == null && stage == null) tree().home(); step = null; stage = null; sideScroll = 0; });
 		if (open) tab(g, k, mid + 14 + t, Math.min(120, room - t), step == null ? stage.title : step.stage != null ? step.stage.title : step.npc, Skin.Icon.CHECK, true, mx, my, () -> { if (step != null) { step = null; sideScroll = 0; } });
 	}
 	private void tab(GuiGraphicsExtractor g, Skin k, int x, int w, String t, Skin.Icon i, boolean on, int mx, int my, Runnable click) {
@@ -217,7 +221,7 @@ public final class ChartScreen extends Screen {
 		g.pose().popMatrix();
 	}
 	private String cut2(String s, int w) { return cut(s, w * 4 / 3); }
-	private void icon(GuiGraphicsExtractor g, Skin.Icon i, int x, int y, int size) {
+	static void icon(GuiGraphicsExtractor g, Skin.Icon i, int x, int y, int size) {
 		if (size < 14 && Skin.mini(g, i, x + (size - 9) / 2, y + (size - 9) / 2)) return;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
@@ -231,7 +235,7 @@ public final class ChartScreen extends Screen {
 
 	/** For the tests: search for something with one of the tabs open; the headings and how many steps follow each. */
 	public String testSearch(String text, boolean npc) {
-		quests = npc; search.setValue(text);
+		quests = npc; search.setValue(text); if (wide) { setFocused(search); search.setFocused(true); }
 		StringBuilder b = new StringBuilder();
 		int n = 0;
 		for (Object o : rows()) if (o instanceof String h) { if (!b.isEmpty()) b.append(' ').append(n).append(" | "); b.append(h); n = 0; } else n++;
@@ -273,59 +277,188 @@ public final class ChartScreen extends Screen {
 
 	// ---------- the tree ----------
 
-	private float sx(float x) { return rightX + panX + x * zoom; }
-	private float sy(float y) { return top + panY + y * zoom; }
+	/** One tree for the whole game, so it opens where you left it. */
+	private static Tree tree;
+	/** The tree fills the whole screen. It always opens in the book. */
+	private boolean wide = false;
+	/** What you looked at last keeps a soft light in the tree. */
+	private Data.Stage lastStage;
+	private Data.Step lastStep;
+	public void testTree(boolean full) { wide = full; layout(); placeSearch(); }
+	public String testView() { return Math.round(tree().cx) + "," + Math.round(tree.cy) + " zoom " + Math.round(tree.zoom * 1000) + (wide ? " full" : " book") + (step != null ? " step " + step.id : stage != null ? " stage " + stage.id : ""); }
+	/** Where a coin is on the screen. */
+	public int[] testCoin(String id) { for (Tree.Spot s : tree().spots) if (s.kind == Tree.Kind.STEP && s.step().id.equals(id) || s.kind == Tree.Kind.STAGE && s.stage != null && s.stage.id.equals(id)) return tree.testAt(s); return null; }
+	public static long testDraw = 0, testDraws = 0;
+	public void testAll() { tree().all(); }
+	public void testLook(float x, float y, float z) { tree().jump(x, y, z); }
+	public String testCoins() { return tree().spots.size() + " coins, " + tree().branches.size() + " branches"; }
+	private Tree tree() { if (tree == null) { tree = new Tree(data, pro); tree.jump(0, 250, .03f); } return tree; }
 
 	private void tree(GuiGraphicsExtractor g, int mx, int my) {
-		Skin k = Skin.now();
 		int x0 = mid + 9, y0 = top + 6, x1 = right - 6, y1 = bottom - 11;
-		panX = Math.clamp(panX, Math.min(14, rightW - 20 - (8 * COL + TRUNK + 40) * zoom), 14);
-		panY = Math.clamp(panY, Math.min(24, bottom - top - 14 - (data.lanes.size() * LANE + 8) * zoom), 24);
-		g.enableScissor(x0, y0, x1, y1);
-		g.pose().pushMatrix();
-		g.pose().translate(rightX + panX, top + panY);
-		g.pose().scale(zoom, zoom);
-		boolean hub = pro.part(data.lanes.getFirst().getLast()) >= 1;
-		int dim = 0xFFB08A60, lit = k.inkAccent();
-		// from "Hub" down to every branch
-		int lastLane = data.lanes.size() - 1;
-		int first = 11 + COL + 11;
-		wire(g, first, 38, first, LANE - 14, hub ? lit : dim);
-		wire(g, 0, LANE - 14, first, LANE - 14, hub ? lit : dim);
-		wire(g, 0, LANE - 14, 0, lastLane * LANE + 23, hub ? lit : dim);
-		for (int l = 0; l < data.lanes.size(); l++) {
-			List<Data.Stage> lane = data.lanes.get(l);
-			Data.Branch b = data.branch.get(lane.getFirst().branch);
-			int y = l * LANE;
-			if (l > 0) wire(g, 0, y + 23, 9, y + 23, hub ? lit : dim);
-			g.text(font, b.name, 13, y - 1, Skin.onPaper(b.rgb()), false);
-			for (Data.Stage s : lane) {
-				int x = 11 + s.column * COL;
-				float p = pro.part(s);
-				if (s.column > 0) wire(g, x - 7, y + 23, x - 2, y + 23, pro.part(lane.get(s.column - 1)) >= 1 ? Skin.onPaper(b.rgb()) : dim);
-			}
-			for (Data.Stage s : lane) {
-				int x = 11 + s.column * COL;
-				float p = pro.part(s);
-				float hx = sx(x), hy = sy(y + 10);
-				boolean in = mx >= x0 && my >= y0 && mx < x1 && my < y1 && mx < right - 2, hot = in && mx >= hx - 2 && my >= hy && mx < hx + (COL - 6) * zoom && my < hy + 40 * zoom;
-				k.bigSlot(g, x, y + 12, s == stage || step != null && step.stage == s || hot);
-				g.item(item(s), x + 3, y + 15);
-				if (p >= 1) icon(g, Skin.Icon.CHECK, x + 12, y + 23, 12);
-				g.text(font, cut(s.title, COL - 34), x + 26, y + 14, Skin.INK, false);
-				small(g, Math.round(p * s.steps.size()) + " of " + s.steps.size(), x + 26, y + 25, Skin.INK_SOFT);
-				bar(g, x + 26, y + 32, COL - 36, p, b.rgb());
-				int ready = 0; for (Data.Step st : s.steps) if (!st.optional && !pro.done.contains(st.id) && pro.open(st)) ready++;
-				if (ready > 0 && p < 1) { g.fill(x - 3, y + 8, x + 3, y + 18, 0xFF221428); g.fill(x - 2, y + 9, x + 2, y + 14, 0xFFFFD33D); g.fill(x - 2, y + 15, x + 2, y + 17, 0xFFFFD33D); g.fill(x - 2, y + 9, x, y + 14, 0xFFFFEE9A); }
-				if (hot) { peek = s; peekReady = ready; }
-				if (in) hits.add(new Hit((int) hx, (int) hy, (int) ((COL - 6) * zoom), (int) (40 * zoom), () -> { stage = s; step = null; sideScroll = 0; }));
-			}
+		g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 0xFF4A2B22);
+		tree().cover = 18;
+		long t0 = System.nanoTime();
+		tree.draw(g, x0, y0, x1, y1, this::item, lastStage, lastStep, data.byId.get(pro.tracked()), mx, my);
+		testDraw += System.nanoTime() - t0; testDraws++;
+		// everything at once, then the branches as small diamonds
+		int n = tree.branches.size(), x = (x0 + x1) / 2 - (n * 13 + 17) / 2, y = y0 + 6;
+		Tree.Branch over = null;
+		g.fill(x - 4, y - 3, x + n * 13 + 20, y + 12, 0xC00D0C16);
+		boolean all = mx >= x - 4 && mx < x + 15 && my >= y - 3 && my < y + 12;
+		small(g, "All", x + 1, y + 2, all ? 0xFFFFE9A8 : 0xFFE9DFF0);
+		hits.add(new Hit(x - 4, y - 3, 19, 15, () -> { Sounds.page(); tree.all(); }));
+		x += 17;
+		for (Tree.Branch b : tree.branches) {
+			boolean hot = mx >= x && mx < x + 13 && my >= y - 3 && my < y + 12;
+			if (hot) over = b;
+			diamond(g, x + 6, y + 4, hot ? 6 : 5, b.rgb());
+			hits.add(new Hit(x, y - 3, 13, 15, () -> { Sounds.page(); tree.branch(b); }));
+			x += 13;
 		}
-		g.pose().popMatrix();
-		g.disableScissor();
+		int bw = 58;
+		button(g, Skin.now(), x1 - bw - 4, y1 - 20, bw, 16, "Full screen", mx, my, () -> { wide = true; Sounds.page(); placeSearch(); });
 		String help = "Drag to move, scroll to zoom";
-		if (step == null && stage == null) { int w = Math.round(font.width(help) * Skin.fine()) + 8; g.fill(rightX + rightW - w - 10, bottom - 23, rightX + rightW - 10, bottom - 13, 0xA0140F1A); small(g, help, rightX + rightW - w - 6, bottom - 21, 0xFFF3E3C0); }
+		int hw = Math.round(font.width(help) * Skin.fine()) + 8;
+		if (hw + bw + 16 < x1 - x0) { g.fill(x0 + 4, y1 - 15, x0 + 4 + hw, y1 - 4, 0xB00D0C16); small(g, help, x0 + 8, y1 - 12, 0xFFE9DFF0); }
+		hits(g, mx, my, x0, y0, x1, y1);
+		if (over != null) label(g, over.name(), mx, my); else if (all) label(g, "The whole tree", mx, my);
 	}
+	private static void diamond(GuiGraphicsExtractor g, int x, int y, int r, int rgb) {
+		for (int i = -r; i <= r; i++) { int w = r - Math.abs(i); g.fill(x - w - 1, y + i, x + w + 2, y + i + 1, 0xFF0D0C16); }
+		for (int i = 1 - r; i < r; i++) { int w = r - 1 - Math.abs(i); g.fill(x - w, y + i, x + w + 1, y + i + 1, 0xFF000000 | (i < 0 ? Skin.mix(rgb, 0xFFFFFF, .3f) : rgb)); }
+	}
+	private void label(GuiGraphicsExtractor g, String s, int mx, int my) {
+		int w = font.width(s) + 12, x = Math.clamp(mx + 8, 4, width - w - 4), y = Math.min(my + 10, height - 22);
+		g.nextStratum(); g.fill(x + 3, y + 1, x + w - 3, y + 16, Skin.now().dark ? 0xFF1E1624 : 0xFFF2E0BD); Skin.now().soft(g, x, y, w, 17); text(g, s, x + 6, y + 5, Skin.now().text);
+	}
+	/** What a click on a coin does, and the quick look at it. */
+	private void hits(GuiGraphicsExtractor g, int mx, int my, int x0, int y0, int x1, int y1) {
+		Tree.Spot h = tree.hot;
+		if (h == null || covered(mx)) return;
+		for (Hit q : hits) if (q.has(mx, my)) return;                     // a button lies on top
+		hits.add(new Hit(mx - 6, my - 6, 13, 13, () -> press(h)));
+		if (h.kind == Tree.Kind.STAGE && h.stage != null) { peek = h.stage; peekReady = tree.ready(h); return; }
+		spot = h;
+	}
+	private Tree.Spot spot;
+	private void press(Tree.Spot h) {
+		Sounds.page();
+		if (h.kind == Tree.Kind.STEP) { pick(h.step()); return; }
+		boolean near = tree.toZoom > .1f;
+		if (h.stage != null && (wide || near)) { stage = lastStage = h.stage; step = lastStep = null; sideScroll = 0; }       // in the book the details cover the tree: from far away you first go closer
+		float z = h.kind == Tree.Kind.GROUP ? Math.max(tree.toZoom, .26f) : Math.max(tree.toZoom, .16f);
+		tree.go(h.x + (wide && h.stage != null ? 123 / z : 0), h.y, z);
+	}
+	/** A quick look at a group or a step. */
+	private void spot(GuiGraphicsExtractor g, int mx, int my) {
+		Skin k = Skin.now();
+		Tree.Spot h = spot;
+		int st = tree.state(h);
+		String head = h.kind == Tree.Kind.STEP ? h.step().title : h.name, sub = h.kind == Tree.Kind.STEP ? st == 2 ? "Done" : st == 1 ? "You can do this now" : "Locked: something else comes first"
+				: Math.round(tree.part(h) * 100) + "% done, " + h.steps.size() + (h.steps.size() == 1 ? " step" : " steps");
+		int w = Math.max(Math.min(190, font.width(head)), Math.round(font.width(sub) * Skin.fine())) + 20, x = Math.min(mx + 10, width - w - 5), y = Math.clamp(my + 10, 5, height - 38);
+		g.nextStratum();
+		g.fill(x + 3, y + 3, x + w - 3, y + 30, k.dark ? 0xFF1E1624 : 0xFFF2E0BD);
+		k.soft(g, x, y, w, 33);
+		text(g, cut(head, 190), x + 10, y + 8, k.accent);
+		small(g, sub, x + 10, y + 19, st == 1 ? k.text : k.soft);
+	}
+
+	private static final Map<String, String> SHORT = Map.of("core", "Start", "farm", "Farming", "slay", "Slayers", "wild", "Fishing", "rift", "Rift", "events", "Events", "power", "Power", "done", "Finish", "quests", "Quests");
+	private void placeSearch() {
+		if (search == null) return;
+		if (wide) { search.setX(104); search.setY(11); search.setWidth(148); } else { search.setX(L + 5); search.setY(top + 45); search.setWidth(lw - 12); }
+	}
+	/** The tree over the whole screen, like on the website: buttons on top, the details as a page on the right. */
+	private void wide(GuiGraphicsExtractor g, int mx, int my) {
+		Skin k = Skin.now();
+		boolean open = step != null || stage != null;
+		tree().cover = 44;
+		mid = open ? width - 246 : width; right = width - 12;
+		boolean list = search.isFocused() && !query().isEmpty();
+		int rowsH = list ? DROP * 12 + 6 : 0;
+		boolean off = open && mx >= mid - 8 || list && mx >= 98 && mx < 98 + DROP_W && my < 25 + rowsH;                      // the mouse is on something that lies on top of the tree
+		tree().draw(g, 0, 0, width, height, this::item, open ? stage : lastStage, open ? step : lastStep, data.byId.get(pro.tracked()), off ? -99 : mx, my);
+		g.fillGradient(0, 0, width, 60, 0xB0120D1C, 0x00120D1C);
+		// first row: back to the book, search, rank, close
+		button(g, k, 6, 5, 86, 18, "Quest book", mx, my, () -> { wide = false; Sounds.page(); layout(); placeSearch(); });
+		g.fill(98, 5, 256, 23, search.isFocused() ? k.accent : 0xFF8A6248); g.fill(99, 6, 255, 22, 0xF02A1C22);
+		if (!open && width > 440) {
+			int r = pro.rank(), w = 150, x = width - w - 32;
+			String pct = pro.percent() + "%";
+			k.banner(g, x, 5, w);
+			g.text(font, data.rankName(r), x + 8, 8, 0xFF000000 | Skin.mix(data.rankColor(r), 0xFFFFFF, .45f), true);
+			g.text(font, pct, x + w - 8 - font.width(pct), 8, 0xFFFFFFFF, true);
+			double from = data.rankFrom(r), to = r < 9 ? data.rankFrom(r + 1) : 100;
+			bar(g, x + 3, 20, w - 6, r >= 9 ? 1 : (float) Math.clamp((pro.percent() - from) / (to - from), 0, 1), data.rankColor(r));
+		}
+		if (!open) {
+			k.button(g, width - 26, 5, 20, 18, mx >= width - 26 && my >= 5 && my < 23); icon(g, Skin.Icon.CLOSE, width - 22, 8, 12);
+			hits.add(new Hit(width - 26, 5, 20, 18, this::onClose));
+		}
+		// second row: the branches
+		int all = 25, room = open ? mid - 10 : width;
+		boolean names = true;
+		String over = null;
+		for (Tree.Branch b : tree.branches) all += chip(b) + 2;
+		if (all > room - 8) { names = false; all = 25 + tree.branches.size() * 18; }
+		int x = Math.max(4, (room - all) / 2);
+		k.button(g, x, 28, 23, 15, mx >= x && mx < x + 23 && my >= 28 && my < 43); small(g, "All", x + 6, 33, k.text);
+		hits.add(new Hit(x, 28, 23, 15, () -> { Sounds.page(); tree.all(); }));
+		x += 25;
+		for (Tree.Branch b : tree.branches) {
+			int w = names ? chip(b) : 16; boolean hot = mx >= x && mx < x + w && my >= 28 && my < 43;
+			k.button(g, x, 28, w, 15, hot);
+			diamond(g, x + 8, 35, 4, b.rgb());
+			if (names) small(g, short_(b), x + 15, 33, k.text);
+			if (hot) over = b.name();
+			hits.add(new Hit(x, 28, w, 15, () -> { Sounds.page(); tree.branch(b); }));
+			x += w + 2;
+		}
+		if (open) {
+			k.openBook(g, mid - 8, 2, right - mid + 16, height - 6, mid);
+			int t = top, bo = bottom; top = 8; bottom = height - 9;
+			side(g, mx, my);
+			k.button(g, right - 25, 12, 20, 18, mx >= right - 25 && mx < right - 5 && my >= 12 && my < 30); icon(g, Skin.Icon.CLOSE, right - 21, 15, 12);
+			hits.add(new Hit(right - 25, 12, 20, 18, () -> { step = null; stage = null; Sounds.page(); }));
+			top = t; bottom = bo;
+		} else {
+			String help = "Drag to move, scroll to zoom";
+			int w = Math.round(font.width(help) * Skin.fine()) + 8;
+			g.fill(width / 2 - w / 2, height - 16, width / 2 + w / 2, height - 5, 0xB00D0C16); small(g, help, width / 2 - w / 2 + 4, height - 13, 0xFFE9DFF0);
+		}
+		if (list) drop(g, k, mx, my);
+		if (!off) hits(g, mx, my, 0, 0, width, height);
+		if (over != null && !list) label(g, over, mx, my);
+	}
+	private static final int DROP = 10, DROP_W = 232;
+	/** What the search found, below the search box. */
+	private void drop(GuiGraphicsExtractor g, Skin k, int mx, int my) {
+		List<Object> rows = rows();
+		int y0 = 25, h = Math.max(1, Math.min(DROP, rows.size())) * 12 + 6;
+		listMax = Math.max(0, rows.size() * 12 - DROP * 12);
+		listScroll = Math.clamp(listScroll / 12 * 12, 0, listMax);
+		g.nextStratum();
+		g.fill(98, y0, 98 + DROP_W, y0 + h, 0xFF8A6248); g.fill(99, y0 + 1, 97 + DROP_W, y0 + h - 1, 0xFF2A1C22);
+		if (rows.isEmpty()) small(g, "Nothing found.", 104, y0 + 7, 0xFFA79FB0);
+		for (int i = 0; i < DROP && i + listScroll / 12 < rows.size(); i++) {
+			Object o = rows.get(i + listScroll / 12);
+			int y = y0 + 3 + i * 12;
+			if (o instanceof String head) { small(g, head, 104, y + 4, k.dark ? k.accent : 0xFFFFC766); continue; }
+			Data.Step s = (Data.Step) o;
+			if (mx >= 99 && mx < 97 + DROP_W && my >= y && my < y + 12) g.fill(99, y, 97 + DROP_W, y + 12, 0x50FFFFFF);
+			boolean ok = pro.done.contains(s.id);
+			diamond(g, 107, y + 5, 3, color(s));
+			g.text(font, cut(s.title, DROP_W - 36), 115, y + 2, ok ? 0xFFA79FB0 : 0xFFF4F1FF, false);
+			if (ok) Skin.mini(g, Skin.Icon.CHECK, 98 + DROP_W - 16, y + 1); else if (!pro.open(s)) Skin.mini(g, Skin.Icon.LOCK, 98 + DROP_W - 16, y + 1);
+			hits.add(new Hit(99, y, DROP_W - 2, 12, () -> pick(s)));
+			testNames.put("found " + s.id, new int[]{140, y + 6});
+		}
+		scrollbar(g, 98 + DROP_W - 4, y0 + 2, y0 + h - 2, listScroll, listMax);
+	}
+	private String short_(Tree.Branch b) { return SHORT.getOrDefault(b.id(), b.name()); }
+	private int chip(Tree.Branch b) { return Math.round(font.width(short_(b)) * Skin.fine()) + 21; }
 
 	private ItemStack item(Data.Stage s) { return items.computeIfAbsent(s.id, i -> new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(ICONS.getOrDefault(i, "paper"))))); }
 
@@ -512,25 +645,29 @@ public final class ChartScreen extends Screen {
 		return y;
 	}
 
-	private void button(GuiGraphicsExtractor g, Skin k, int x, int y, int w, String t, int mx, int my, Runnable click) {
-		k.button(g, x, y, w, 20, mx >= x && my >= y && mx < x + w && my < y + 20);
-		text(g, t, x + (w - font.width(t)) / 2, y + 6, k.text);
-		hits.add(new Hit(x, y, w, 20, click));
-		testNames.put(t, new int[]{x + w / 2, y + 10});
+	private void button(GuiGraphicsExtractor g, Skin k, int x, int y, int w, String t, int mx, int my, Runnable click) { button(g, k, x, y, w, 20, t, mx, my, click); }
+	private void button(GuiGraphicsExtractor g, Skin k, int x, int y, int w, int h, String t, int mx, int my, Runnable click) {
+		k.button(g, x, y, w, h, mx >= x && my >= y && mx < x + w && my < y + h);
+		if (h < 20 && font.width(t) > w - 14) small(g, t, x + (w - Math.round(font.width(t) * Skin.fine())) / 2, y + (h - 5) / 2, k.text);
+		else text(g, t, x + (w - font.width(t)) / 2, y + (h - 8) / 2, k.text);
+		hits.add(new Hit(x, y, w, h, click));
+		testNames.put(t, new int[]{x + w / 2, y + h / 2});
 	}
 	/** For the automatic tests: where a button is. */
 	private final java.util.Map<String, int[]> testNames = new java.util.HashMap<>();
 	public String testStep() { return step == null ? "" : step.id; }
+	public String testFound() { for (Object o : rows()) if (o instanceof Data.Step s) return s.id; return ""; }
 	public int[] testButton(String name) { return testNames.get(name); }
 
 	/** Shows a step and moves the tree so that its stage can be seen left of the details. */
 	private void pick(Data.Step s) {
 		Sounds.page();
-		step = s; stage = s.stage; sideScroll = 0;
-		if (s.stage == null) return;
-		int room = rightW;
-		panX = Math.max(20, room / 2f - 40) - (11 + s.stage.column * COL) * zoom;
-		panY = (bottom - top) / 2f - (s.stage.lane * LANE + 24) * zoom;
+		step = lastStep = s; stage = s.stage; lastStage = null; sideScroll = 0;
+		aim(s);
+	}
+	private void aim(Data.Step s) {
+		Tree.Spot at = tree().find(s);
+		if (at != null) tree.go(at.x + (wide ? 123 / .28f : 0), at.y, .28f);
 	}
 
 	// ---------- mouse and keys ----------
@@ -543,7 +680,7 @@ public final class ChartScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
 		if (search.isFocused() && !search.isMouseOver(e.x(), e.y())) { search.setFocused(false); setFocused(null); }
 		if (super.mouseClicked(e, doubled)) return true;
-		boolean tree = e.x() > mid && e.x() < right && !covered(e.x());
+		boolean tree = (wide || e.x() > mid && e.x() < right) && !covered(e.x());
 		pressed = null; moved = 0;
 		for (Hit h : hits.reversed()) if (h.has(e.x(), e.y())) { if (tree) { pressed = h; break; } net.minecraft.client.gui.components.AbstractWidget.playButtonClickSound(minecraft.getSoundManager()); h.click().run(); return true; }
 		return dragging = tree;
@@ -562,18 +699,16 @@ public final class ChartScreen extends Screen {
 		if (!dragging) return super.mouseDragged(e, dx, dy);
 		moved += Math.abs(dx) + Math.abs(dy);
 		if (pressed != null && moved < 4) return true;                   // a tiny wobble is still a click
-		panX += (float) dx; panY += (float) dy;
+		tree().drag(dx, dy);
 		return true;
 	}
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		if (mx < mid) { listScroll = Math.clamp(listScroll - (int) (dy * 24), 0, listMax); return true; }
+		if (wide && search.isFocused() && !query().isEmpty() && mx >= 98 && mx < 98 + DROP_W && my < 25 + DROP * 12 + 6) { listScroll = Math.clamp(listScroll - (int) (dy * 24), 0, listMax); return true; }
+		if (!wide && mx < mid) { listScroll = Math.clamp(listScroll - (int) (dy * 24), 0, listMax); return true; }
 		if (covered(mx)) { sideScroll = Math.clamp(sideScroll - (int) (dy * 24), 0, sideMax); return true; }
-		float old = zoom;
-		zoom = Math.clamp(zoom * (dy > 0 ? 1.15f : 1 / 1.15f), .4f, 2f);
-		float tx = (float) mx - rightX, ty = (float) my - top;           // keep the point under the mouse in place
-		panX = tx - (tx - panX) * zoom / old; panY = ty - (ty - panY) * zoom / old;
+		tree().scroll(mx, my, dy);
 		return true;
 	}
 

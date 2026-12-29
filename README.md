@@ -41,6 +41,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 `./gradlew build` (Java 25). GitHub Actions builds the release `.jar` against Minecraft 26.1 and checks that the code compiles on 26.2, 26.3 and 26.4.1.
 
 The step rules (`src/main/resources/sbp-rules.json`) are made from the website's `tree-data.js` with `node tools/make-rules.js path/to/tree-data.js`.
+The tree in the quest book (`chart/src/main/resources/tree.json`) has the same shape as on the website: `python3 tools/tree/export.py path/to/website chart/src/main/resources/tree.json`.
 
 ## License
 
