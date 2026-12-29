@@ -1,0 +1,300 @@
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[05:13:53] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$283(Minecraft.java:959)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$283$284(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zlf000$fabric-client-gametest-api-v1$onRun(Minecraft.java:5179)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[05:13:53] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[05:13:54] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[05:13:58] [Render thread/INFO] (Minecraft) Loaded 1585 recipes
+[05:13:58] [Render thread/INFO] (Minecraft) Loaded 1688 advancements
+[05:13:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@2787f8bc
+[05:13:58] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 1.217 ms
+[05:13:58] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.2
+[05:13:58] [Server thread/INFO] (Minecraft) Generating keypair
+[05:13:58] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[05:13:59] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[05:13:59] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[05:13:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[05:13:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[05:13:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[05:13:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[05:13:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[05:13:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[05:13:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[05:13:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:13:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:13:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:13:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:13:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:13:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[05:14:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Server thread/INFO] (Minecraft) Time elapsed: 1825 ms
+[05:14:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:00] [Server thread/INFO] (Minecraft) Player0[local:E:b68662cf] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[05:14:01] [Server thread/INFO] (Minecraft) Player0 joined the game
+[05:14:01] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[05:14:01] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[05:14:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:01] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[05:14:01] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[05:14:01] [Download-2/ERROR] (Minecraft) Failed to retrieve profile key pair
+
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[05:14:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:01] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[05:14:01] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[05:14:01] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[05:14:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:01] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[05:14:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:01] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[05:14:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@671e0dd9
+[05:14:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[05:14:03] [Server thread/INFO] (Minecraft) Created new objective [SKYBLOCK]
+[05:14:03] [Server thread/INFO] (Minecraft) Set display slot sidebar to show objective SKYBLOCK
+[05:14:03] [Server thread/INFO] (Minecraft) Created team [dgt]
+[05:14:03] [Server thread/INFO] (Minecraft) Team prefix set to The Catacombs (F3)
+[05:14:03] [Server thread/INFO] (Minecraft) Added dgline to team [dgt]
+[05:14:03] [Server thread/INFO] (Minecraft) Set [SKYBLOCK] for dgline to 5
+[05:14:03] [Server thread/INFO] (Minecraft) Teleported Player0 to 7.500000, 71.000000, 8.500000
+[05:14:03] [Render thread/INFO] (Minecraft) Loaded 3 advancements
+[05:14:04] [Render thread/INFO] (skyblock-progression-secrets) This room is Trinity (trinity-4, turned NE), 0 misses in 1288 blocks
+[05:14:05] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS trinity-4|NE|9|-7,76,11|-1/-1|9
+[05:14:06] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS shown Trinity  ·  0/4 secrets | 4
+[05:14:06] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[05:14:06] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 9 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 9 | mobs 0 | doors 0 | chest none
+[05:14:06] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §71/4 Secrets
+[05:14:06] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 1 - Chest is taken (nothing is there)
+[05:14:06] [Server thread/INFO] (Minecraft) Teleported Player0 to 7.500000, 90.000000, 40.500000
+[05:14:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2943ms or 58 ticks behind
+[05:14:07] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS outside no room /  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 7 | mobs 0 | doors 0 | chest none
+[05:14:08] [Server thread/INFO] (Minecraft) Teleported Player0 to 7.500000, 71.000000, 8.500000
+[05:14:09] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §74/4 Secrets
+[05:14:11] [Server thread/INFO] (Minecraft) Successfully filled 6 block(s)
+[05:14:11] [Server thread/INFO] (Minecraft) Successfully filled 2 block(s)
+[05:14:11] [Server thread/INFO] (Minecraft) Successfully filled 10 block(s)
+[05:14:11] [Server thread/INFO] (Minecraft) Successfully filled 8 block(s)
+[05:14:11] [Server thread/INFO] (Minecraft) Changed the block at -5, 75, 6
+[05:14:11] [Server thread/INFO] (Minecraft) Changed the block at -2, 91, 9
+[05:14:11] [Server thread/INFO] (Minecraft) Summoned new Ender Pearl
+[05:14:11] [Server thread/INFO] (Minecraft) Summoned new Bat
+[05:14:11] [Server thread/INFO] (Minecraft) Summoned new Bat
+[05:14:11] [Server thread/INFO] (Minecraft) Cleared any objectives in display slot sidebar
+[05:14:12] [Server thread/INFO] (Minecraft) Set display slot sidebar to show objective SKYBLOCK
+[05:14:12] [Render thread/INFO] (skyblock-progression-secrets) This room is Trinity (trinity-4, turned NE), 0 misses in 1286 blocks
+[05:14:17] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §70/4 Secrets
+[05:14:18] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+[05:14:20] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+[05:14:27] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+[05:14:27] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 1 - Chest is taken (its lid is up)
+[05:14:28] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §71/4 Secrets
+[05:14:30] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+[05:14:30] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §72/4 Secrets
+[05:14:30] [Server thread/INFO] (Minecraft) Killed 4 entities
+[05:14:31] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 2 - Item is taken (all others are still there)
+[05:14:32] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+[05:14:32] [Server thread/INFO] (Minecraft) Changed the block at -2, 91, 9
+[05:14:33] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 4 - Superboom is taken (the wall is gone)
+[05:14:33] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Bat
+[05:14:33] [Server thread/INFO] (Minecraft) Killed Bat
+[05:14:33] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §73/4 Secrets
+[05:14:34] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 4 - Bat is taken (the bat is gone)
+[05:14:36] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat
+[05:14:36] [Server thread/INFO] (Minecraft) Changed the block at -5, 75, 6
+[05:14:36] [Server thread/INFO] (Minecraft) Cleared any objectives in display slot sidebar
+[05:14:37] [Server thread/INFO] (Minecraft) Set display slot sidebar to show objective SKYBLOCK
+[05:14:37] [Render thread/INFO] (skyblock-progression-secrets) This room is Trinity (trinity-4, turned NE), 0 misses in 1278 blocks
+[05:14:38] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §73/4 Secrets
+[05:14:39] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 1 - Chest is taken (all others are still there)
+[05:14:39] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 2 - Item is taken (all others are still there)
+[05:14:39] [Render thread/INFO] (skyblock-progression-secrets) Trinity: 4 - Bat is taken (all others are still there)
+[05:14:41] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat
+[05:14:41] [Server thread/INFO] (Minecraft) §c2,000/2,000❤     §74/4 Secrets
+[05:14:42] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 
+[05:14:42] [Server thread/INFO] (Minecraft) Killed Bat
+[05:14:43] [Test thread/INFO] (Minecraft) [STDOUT]: PICTURES e,p
+[05:14:44] [Render thread/INFO] (skyblock-progression-secrets) A room your team opened is Water Board (water-puzzle, turned NW), 0 misses in 3491 blocks
+[05:14:44] [Test thread/INFO] (Minecraft) [STDOUT]: LABELS #water,✔
+[05:14:45] [Server thread/INFO] (Minecraft) Marked 6 chunks in minecraft:overworld from [12, 12] to [14, 13] to be force loaded
+[05:14:46] [Server thread/INFO] (Minecraft) Successfully filled 441 block(s)
+[05:14:46] [Server thread/INFO] (Minecraft) Changed the block at 215, 70, 209
+[05:14:46] [Server thread/INFO] (Minecraft) Changed the block at 215, 70, 208
+[05:14:46] [Server thread/INFO] (Minecraft) Teleported Player0 to 215.500000, 70.000000, 203.500000
+[05:14:47] [Server thread/INFO] (Minecraft)                            What is the name of the person that upgrades pets?
+[05:14:47] [Server thread/INFO] (Minecraft)      ⓐ Elle
+[05:14:47] [Server thread/INFO] (Minecraft)      ⓑ Kat
+[05:14:47] [Server thread/INFO] (Minecraft)      ⓒ Jamie
+[05:14:47] [Render thread/INFO] (Minecraft) [System] [CHAT]                            What is the name of the person that upgrades pets?
+[05:14:47] [Render thread/INFO] (Minecraft) [System] [CHAT]      ⓐ Elle
+[05:14:47] [Render thread/INFO] (Minecraft) [System] [CHAT]      ⓑ Kat
+[05:14:47] [Render thread/INFO] (Minecraft) [System] [CHAT]      ⓒ Jamie
+[05:14:48] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz ⓑ Kat | fish none | water none | 1 texts 1 marks 0 lines
+[05:14:48] [Server thread/INFO] (Minecraft) [STATUE] Oruo the Omniscient: Steve answered Question #1 correctly!
+[05:14:48] [Render thread/INFO] (Minecraft) [System] [CHAT] [STATUE] Oruo the Omniscient: Steve answered Question #1 correctly!
+[05:14:49] [Server thread/INFO] (Minecraft)                            How many Fairy Souls are there in The Hub?
+[05:14:49] [Server thread/INFO] (Minecraft)      ⓐ 79 Fairy Souls
+[05:14:49] [Server thread/INFO] (Minecraft)      ⓑ 80 Fairy Souls
+[05:14:49] [Server thread/INFO] (Minecraft)      ⓒ 81 Fairy Souls
+[05:14:49] [Render thread/INFO] (Minecraft) [System] [CHAT]                            How many Fairy Souls are there in The Hub?
+[05:14:49] [Render thread/INFO] (Minecraft) [System] [CHAT]      ⓐ 79 Fairy Souls
+[05:14:49] [Render thread/INFO] (Minecraft) [System] [CHAT]      ⓑ 80 Fairy Souls
+[05:14:49] [Render thread/INFO] (Minecraft) [System] [CHAT]      ⓒ 81 Fairy Souls
+[05:14:49] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz ⓒ 81 Fairy Souls | fish none | water none | 1 texts 1 marks 0 lines
+[05:14:49] [Server thread/INFO] (Minecraft) [STATUE] Oruo the Omniscient: Steve answered Question #2 correctly!
+[05:14:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [STATUE] Oruo the Omniscient: Steve answered Question #2 correctly!
+[05:14:50] [Server thread/INFO] (Minecraft) Marked 6 chunks in minecraft:overworld from [19, 12] to [20, 14] to be force loaded
+[05:14:51] [Server thread/INFO] (Minecraft) Successfully filled 425 block(s)
+[05:14:51] [Server thread/INFO] (Minecraft) Changed the block at 313, 67, 224
+[05:14:51] [Server thread/INFO] (Minecraft) Summoned new Silverfish
+[05:14:51] [Server thread/INFO] (Minecraft) Changed the block at 315, 69, 204
+[05:14:51] [Server thread/INFO] (Minecraft) Teleported Player0 to 315.500000, 70.000000, 204.500000
+[05:14:53] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish 2 pushes | water none | 0 texts 0 marks 2 lines
+[05:14:53] [Server thread/INFO] (Minecraft) Killed Silverfish
+[05:14:53] [Server thread/INFO] (Minecraft) Marked 6 chunks in minecraft:overworld from [25, 12] to [26, 14] to be force loaded
+[05:14:54] [Server thread/INFO] (Minecraft) Successfully filled 420 block(s)
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 415, 59, 205
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 415, 60, 205
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 420, 61, 210
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 420, 61, 215
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 420, 61, 220
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 410, 61, 220
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 410, 61, 215
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 410, 61, 210
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 416, 77, 226
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 414, 77, 227
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 415, 76, 226
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 416, 74, 227
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 415, 73, 227
+[05:14:54] [Server thread/INFO] (Minecraft) Changed the block at 414, 68, 227
+[05:14:54] [Server thread/INFO] (Minecraft) Successfully filled 3 block(s)
+[05:14:54] [Server thread/INFO] (Minecraft) Teleported Player0 to 415.500000, 61.000000, 222.500000
+[05:14:55] [Render thread/INFO] (skyblock-progression-secrets) Water Board: board 1, doors 012 shut, plan {COAL=[], GOLD=[0.0], QUARTZ=[0.0, 10.0], DIAMOND=[0.0], EMERALD=[7.9], TERRACOTTA=[0.0], WATER=[0.0]}
+[05:14:56] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT | 2 texts 6 marks 0 lines
+[05:14:56] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES texts Water: step 1, pull every lever marked PULL / Then 2 timed pulls: Emerald 7.9s, Quartz 10.0s
+[05:14:56] [Server thread/INFO] (Minecraft) Changed the block at 420, 61, 215
+[05:14:56] [Server thread/INFO] (Minecraft) Changed the block at 420, 61, 220
+[05:14:56] [Server thread/INFO] (Minecraft) Changed the block at 410, 61, 220
+[05:14:56] [Server thread/INFO] (Minecraft) Changed the block at 410, 61, 210
+[05:14:56] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Gold lever was pulled before the water ran (by somebody else); its times were [0.0]; doors shut: 012
+[05:14:56] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Quartz lever was pulled before the water ran (by somebody else); its times were [0.0, 10.0]; doors shut: 012
+[05:14:56] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Diamond lever was pulled before the water ran (by somebody else); its times were [0.0]; doors shut: 012
+[05:14:56] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Clay lever was pulled before the water ran (by somebody else); its times were [0.0]; doors shut: 012
+[05:14:57] [Server thread/INFO] (Minecraft) Changed the block at 415, 60, 205
+[05:14:57] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Water lever was pulled before the water ran (by somebody else); its times were [0.0]; doors shut: 012
+[05:14:57] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the water runs; time is kept by your own clock
+[05:14:58] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water running: quartz=PULL@10.0 emerald=PULL@7.9 | 1 texts 2 marks 0 lines
+[05:14:58] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES texts Water: next Emerald lever in {t}  ·  1 more after it
+[05:14:58] [Server thread/INFO] (Minecraft) Changed the block at 415, 60, 205
+[05:14:58] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Water lever was pulled 0.80 s after the water started (by somebody else); its times were []; doors shut: 012
+[05:14:58] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the water was switched off; a new plan comes once it has run out
+[05:14:58] [Render thread/INFO] (skyblock-progression-secrets) Water Board: board 1, doors 012 shut, plan {COAL=[], GOLD=[0.0], QUARTZ=[0.0, 10.0], DIAMOND=[0.0], EMERALD=[7.9], TERRACOTTA=[0.0], WATER=[0.0]}
+[05:14:58] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT | 2 texts 6 marks 0 lines
+[05:14:58] [Server thread/INFO] (Minecraft) Changed the block at 415, 57, 219
+[05:14:58] [Server thread/INFO] (Minecraft) Changed the block at 415, 60, 205
+[05:14:58] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Water lever was pulled before the water ran (by somebody else); its times were [0.0]; doors shut: 12
+[05:14:58] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the water runs; time is kept by your own clock
+[05:14:59] [Server thread/INFO] (Minecraft) Changed the block at 415, 60, 205
+[05:14:59] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Water lever was pulled 0.75 s after the water started (by somebody else); its times were []; doors shut: 12
+[05:14:59] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the water was switched off; a new plan comes once it has run out
+[05:15:00] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water doors 12 | 1 texts 0 marks 0 lines texts Water: 2 of 5 doors are shut. There is only a plan for 3, so this one is by hand
+[05:15:00] [Server thread/INFO] (Minecraft) Changed the block at 415, 57, 219
+[05:15:00] [Render thread/INFO] (skyblock-progression-secrets) Water Board: board 1, doors 012 shut, plan {COAL=[], GOLD=[0.0], QUARTZ=[0.0, 10.0], DIAMOND=[0.0], EMERALD=[7.9], TERRACOTTA=[0.0], WATER=[0.0]}
+[05:15:01] [Server thread/INFO] (Minecraft) Changed the block at 415, 60, 205
+[05:15:01] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the Water lever was pulled before the water ran (by somebody else); its times were [0.0]; doors shut: 012
+[05:15:01] [Render thread/INFO] (skyblock-progression-secrets) Water Board: the water runs; time is kept by your own clock
+[05:15:01] [Server thread/INFO] (Minecraft) Successfully filled 3 block(s)
+[05:15:01] [Render thread/INFO] (skyblock-progression-secrets) Water Board: solved 0.95 s after the water started
+[05:15:02] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[05:15:02] [Server thread/INFO] (Minecraft) Player0 left the game
+[05:15:02] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[05:15:02] [Server thread/INFO] (Minecraft) Stopping server
+[05:15:02] [Server thread/INFO] (Minecraft) Saving players
+[05:15:02] [Server thread/INFO] (Minecraft) Saving worlds
+[05:15:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[05:15:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[05:15:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[05:15:03] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[05:15:03] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[05:15:03] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[05:15:03] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[05:15:03] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[05:15:03] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[05:15:03] [Render thread/ERROR] (Minecraft) @ Render
+[05:15:03] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[05:15:03] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798521216674.json
+
+BUILD SUCCESSFUL in 1m 28s
+14 actionable tasks: 7 executed, 7 up-to-date
+Configuration cache entry stored.
