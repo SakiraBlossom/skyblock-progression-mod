@@ -582,6 +582,8 @@ public final class ChartScreen extends Screen {
 	private int souls(GuiGraphicsExtractor g, Skin k, int x, int y, int w, int start, int end, int mx, int my) {
 		String area = Guide.area(minecraft);
 		double[] me = minecraft.player == null ? new double[3] : new double[]{minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ()};
+		for (FormattedCharSequence l : font.split(Component.literal("Easier with: God Potion (faster, jumps higher), Aspect of the End (teleports you), Grappling Hook."), w)) { g.text(font, l, x, y + 4, Skin.INK_SOFT, false); y += 10; }
+		y += 4;
 		for (Souls.Isle isle : Souls.of(step)) {
 			boolean here = Souls.where(step, area).isEmpty() && isle.areas.stream().anyMatch(area::equalsIgnoreCase);
 			String n = Souls.found(isle.all) + "/" + isle.all.size();

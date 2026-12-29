@@ -114,6 +114,7 @@ public final class ChartMod implements ClientModInitializer {
 	public static void testGo(int x, int y, int z) { Way.forget(); Guide.go("Test", Guide.pretend, x, y, z); }
 	public static int testPaintings() { return Guide.testPaintings(); }
 	public static String testJump() { return Guide.testJump(); }
+	public static String testSaid() { return Guide.testSaid(); }
 	public static boolean testEnded() { return Guide.testEnded(); }
 	public static void testNote() { PathNote.start(Minecraft.getInstance()); }
 	public static void testStop() { Guide.stop(); }

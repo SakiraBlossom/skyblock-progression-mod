@@ -72,8 +72,11 @@ public final class OptTest implements FabricClientGameTest {
 
 			// whose lag is it? Five made-up minutes: calm, the server stands still, the line hangs, the PC hangs, the server is slow
 			String[] want = {"Hypixel 0.0 s, your connection 0.0 s, your PC 0.0 s | 100%", "Hypixel 2.0 s (stood still once, longest 2.0 s), your connection 0.0 s, your PC 0.0 s | 100%", "Hypixel 0.0 s, your connection 1.0 s (once), your PC 0.0 s | 100%",
-				"Hypixel 0.0 s, your connection 0.0 s, your PC 0.5 s (once) | 100%", "Hypixel 18.0 s, your connection 0.0 s, your PC 0.0 s | 70%"};
+				"Hypixel 0.0 s, your connection 0.0 s, your PC 0.5 s (once) | 100%", "Hypixel 18.0 s (ran slowly), your connection 0.0 s, your PC 0.0 s | 70%"};
 			for (int k = 0; k < want.length; k++) { String is = Lag.testRun(k); System.out.println("LAG " + is); if (!is.equals(want[k])) throw new AssertionError("Whose lag, case " + k + ": " + is); }
+			String begun = context.computeOnClient(mc -> Lag.testChat("\u00A7e[NPC] \u00A7bMort\u00A7f: Here, I found this map when I first entered the dungeon.", "[NPC] Mort: Good luck.")) + " | " + context.computeOnClient(mc -> Lag.testChat("   \u00A7r\u00A7fTeam Score: \u00A7a300 (S+)"));
+			System.out.println("RUN " + begun);
+			if (!begun.equals("2>0 | 2>2 over")) throw new AssertionError("When a run begins and ends: " + begun);
 			String rhythm = Lag.testRhythm(); System.out.println("RHYTHM " + rhythm);
 			if (!rhythm.equals("1+0-0-")) throw new AssertionError("When silence means something: " + rhythm);
 			// which floating texts are damage numbers, and which are not

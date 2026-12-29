@@ -100,7 +100,8 @@ final class Souls {
 		if (far < 16 || far < 64 && teleports(mc.player.getMainHandItem())) return false;
 		return jumped = true;
 	}
-	private static boolean teleports(net.minecraft.world.item.ItemStack st) {
+	/** A sword that teleports you, or a pearl: by what its own text says. */
+	static boolean teleports(net.minecraft.world.item.ItemStack st) {
 		if (st.isEmpty()) return false;
 		if (st.getHoverName().getString().contains("Pearl")) return true;
 		var lore = st.get(net.minecraft.core.component.DataComponents.LORE);

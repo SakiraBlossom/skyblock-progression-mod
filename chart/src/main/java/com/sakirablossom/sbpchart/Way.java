@@ -239,12 +239,12 @@ final class Way {
 				if (up <= 1.2 || !firm) { reach(c, x, y + 1, z, step + (up > .6 ? .4 : 0)); continue; }
 			}
 			if (shut && !rail || !free(x, y, z)) continue;
-			int drop = 0;
+			int drop = 0; boolean air = true;
 			for (int d = 1; d <= (diagonal ? 3 : FALL); d++) {                       // over an edge: a long drop costs a lot, so stairs nearby are the better way
 				if (stand(x, y - d, z)) { drop = d; reach(c, x, y - d, z, step + d * .4 + (d > 3 && kind(x, y - d, z) != WATER ? (d - 3) * 2.5 : 0)); break; }
-				if (kind(x, y - d, z) > GATE) break;
+				if (kind(x, y - d, z) > GATE) { air = false; break; }
 			}
-			if (clear) leap(c, dx, dz, diagonal, drop == 1);
+			if (clear) { risk = drop == 0 && air && bottomless(level, x, y - 1, z) ? 32 : 0; leap(c, dx, dz, diagonal, drop == 1); risk = 0; }       // over the void only when there is no other way within reason
 		}
 		if (room && high > 1.45) spring(c);
 	}
@@ -274,6 +274,20 @@ final class Way {
 	}
 	/** Can you fly on into this place? A fence below is higher than it looks. */
 	private boolean over(int x, int y, int z, int toX, int toZ) { return free(toX, y, toZ) && kind(toX, y - 1, toZ) != TALL && !shut(x, y, z, toX - x, toZ - z); }
+	/** Nothing below this place but the void: who misses the jump dies. */
+	static boolean bottomless(ClientLevel level, int x, int y, int z) {
+		var chunk = level.getChunk(x >> 4, z >> 4);
+		var p = new BlockPos.MutableBlockPos(x, y, z);
+		for (int h = y; h >= level.getMinY(); h--) if (!chunk.getBlockState(p.setY(h)).isAir()) return false;
+		return true;
+	}
+	/** Does a jump from here to there go over the void? */
+	static boolean overVoid(ClientLevel level, Cell a, Cell b) {
+		int n = Math.max(Math.abs(b.x - a.x), Math.abs(b.z - a.z));
+		if (n < 2 || a.floats()) return false;
+		for (int i = 1; i < n; i++) if (bottomless(level, Math.round(a.x + (b.x - a.x) * i / (float) n), Math.min(a.y, b.y) - 1, Math.round(a.z + (b.z - a.z) * i / (float) n))) return true;
+		return false;
+	}
 	/** Where a jump ends in this column. False when you could fly on over it. */
 	private boolean land(Cell c, int x, int z, double cost, boolean ditch, boolean up) {
 		int y = c.y;
@@ -315,9 +329,10 @@ final class Way {
 		if (up > 1.2 && up <= high && kind(x, y, z) != WATER && (block(x, y - 1, z) >> 4 & 1) == 0) reach(c, x, y, z, cost);
 		return true;
 	}
+	private double risk;
 	private void reach(Cell from, int x, int y, int z, double step) {
 		Cell c = cell(x, y, z);
-		double k = from.cost + step + (c.kind == WATER ? 3 : c.kind == GATE ? 1 : 0);
+		double k = from.cost + step + risk + (c.kind == WATER ? 3 : c.kind == GATE ? 1 : 0);
 		if (!c.floats() && c.kind != LOW && (block(x, y - 1, z) >> 4 & 1) != 0) k += 4;             // on top of a lantern or a fence: only when nothing else leads there
 		if (k >= c.cost) return;
 		c.cost = k;

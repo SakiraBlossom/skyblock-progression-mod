@@ -172,16 +172,64 @@ final class Guide {
 		if (style() != PETALS) draw(mc);
 		if (style() != LINE) sparkle(mc);
 		painting(mc);
+		hard(mc);
 		end(mc);
 	}
+
+	private static boolean teleport;
+	/** What makes a hard climb easier. What you already have is not suggested again. */
+	private static String easier(Minecraft mc) {
+		if (tick % 20 == 3 || tick < 3) {
+			teleport = false;
+			for (int i = 0; i < mc.player.getInventory().getContainerSize() && !teleport; i++) teleport = Souls.teleports(mc.player.getInventory().getItem(i));
+		}
+		boolean boost = Way.strength > 1.45;
+		return boost ? teleport ? "" : "Easier with an Aspect of the End or a Grappling Hook" : teleport ? "A God Potion lets you jump higher" : "Easier with a God Potion or an Aspect of the End";
+	}
+	private static Way.Cell takeOff, landing;
+	private static boolean deadly;
+	/** The next jump that is hard: over the void, over three blocks of air, or higher than you could jump without a boost. It gets a word, so you know that it is meant like that, and what would help. */
+	private static void hard(Minecraft mc) {
+		if (line.isEmpty() || start == null || !whole) { landing = null; return; }
+		if (tick % 5 == 0 || landing == null) {
+			landing = null;
+			double gone = 0;
+			for (int i = Math.max(0, place(mc.player.getX(), mc.player.getY(), mc.player.getZ()) - 1); i + 1 < cells.size() && gone < 20; i++) {
+				Way.Cell a = cells.get(i), b = cells.get(i + 1);
+				deadly = Way.overVoid(mc.level, a, b);
+				if (deadly || !b.floats() && (Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) >= 4 || !a.floats() && b.floor - a.floor > 1.25)) { takeOff = a; landing = b; break; }
+				gone += Way.far(a, b);
+			}
+		}
+		if (landing == null) deadly = false;
+		if (landing == null || mc.player.distanceToSqr(landing.x + .5, landing.floor, landing.z + .5) < 1.5) return;
+		Vec3 at = new Vec3(landing.x + .5, landing.floor + 1.75, landing.z + .5);
+		if (!deadly) for (var e : paintings) if (e.distanceToSqr(at) < 9) return;           // the painting says it already
+		boolean high = landing.floor - takeOff.floor > 1.25;
+		if (deadly) word("Careful, the void is below! Coins are safer in the bank.", at.add(0, .85, 0), 0xFFFF9A7A, .42f);
+		String more = easier(mc);
+		if (high && teleport) more = "Or use your teleport"; else if (high) more = "Or teleport up with an Aspect of the End";
+		boolean wide = Math.max(Math.abs(landing.x - takeOff.x), Math.abs(landing.z - takeOff.z)) >= 4;
+		String title = high ? "High jump: your jump boost makes it" : wide ? "Long jump: sprint first" : "Jump";
+		said = (deadly ? "VOID " : "") + title + " / " + more;
+		word(title, at.add(0, .4, 0), 0xFFFFE28A, .48f);
+		if (!more.isEmpty()) word(more, at, 0xFFFFF6E6, .38f);
+	}
+	private static void word(String s, Vec3 at, int color, float size) { Gizmos.billboardText(s, at, net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(color).withScale(size)).setAlwaysOnTop(); }
+	private static String said = "";
+	/** For the tests: what was last written at a hard jump or at the end of the trail. */
+	static String testSaid() { String s = said; said = ""; return s; }
 	/** No way is known all the way: say so where the trail stops, so nobody looks for a hole in the roof. */
 	private static void end(Minecraft mc) {
 		if (whole || !tried || back != null || lost || line.isEmpty() || cells.isEmpty() || flat && Math.hypot(cells.getLast().x - to.getX(), cells.getLast().z - to.getZ()) < 6) return;
 		double[] e = line.getLast();
 		if (mc.player.distanceToSqr(e[0], e[1], e[2]) > 40 * 40) return;
 		ended = true;
-		Gizmos.billboardText("The trail ends here", new Vec3(e[0], e[1] + 1.75, e[2]), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFFFE28A).withScale(.45f)).setAlwaysOnTop();
-		Gizmos.billboardText("No way on found: look around or use a teleport", new Vec3(e[0], e[1] + 1.4, e[2]), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFE8DCC8).withScale(.3f)).setAlwaysOnTop();
+		String more = easier(mc), what = teleport ? "No way on found: look around or use your teleport" : "No way on found: look around";
+		said = what + " / " + more;
+		word("The trail ends here", new Vec3(e[0], e[1] + 1.75, e[2]), 0xFFFFE28A, .45f);
+		word(what, new Vec3(e[0], e[1] + 1.4, e[2]), 0xFFE8DCC8, .3f);
+		if (!more.isEmpty()) word(more, new Vec3(e[0], e[1] + 1.12, e[2]), 0xFFE8DCC8, .3f);
 	}
 	private static boolean ended;
 	static boolean testEnded() { boolean e = ended; ended = false; return e; }
@@ -288,7 +336,10 @@ final class Guide {
 	private static void look(Minecraft mc) {
 		BlockPos me = mc.player.blockPosition();
 		double jump = Way.strength(mc.player);
-		if (Math.abs(jump - Way.strength) > .4) { search = null; searched = tick - 201; }                       // a jump boost came or went: other ways are open now
+		if (Math.abs(jump - Way.strength) > .4) {                                     // a jump boost came or went: other ways are open now
+			search = null; searched = tick - 201;
+			for (int i = place(mc.player.getX(), mc.player.getY(), mc.player.getZ()); i + 1 < cells.size() && !lost; i++) if (!cells.get(i).floats() && cells.get(i + 1).floor - cells.get(i).floor > Math.max(1.26, jump)) lost = true;      // and this one has a step that is too high now
+		}
 		Way.strength = jump;
 		boolean none = line.isEmpty();
 		if (tick % 20 == 7 && whole && !lost && back == null && !Way.still(mc.level, cells, place(mc.player.getX(), mc.player.getY(), mc.player.getZ()) + 1)) { lost = true; search = null; searched = tick - 6; }
@@ -306,7 +357,13 @@ final class Guide {
 		if (done) { tried = !search.reached; if (whole && failed == 1) searched = Math.min(searched, tick - 160); search = null; }
 	}
 	/** Clearly shorter than what is left of the way you follow: only then it changes, so the line does not jump about. */
-	private static boolean better(Minecraft mc, List<Way.Cell> way) { return Way.length(way, 0) < Way.length(cells, place(mc.player.getX(), mc.player.getY(), mc.player.getZ())) * .93 - 1.5; }
+	private static boolean better(Minecraft mc, List<Way.Cell> way) {
+		int at = place(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+		boolean now = risky(mc, cells, at), then = risky(mc, way, 0);
+		if (now != then) return now;                                                    // a way without a jump over the void always wins
+		return Way.length(way, 0) < Way.length(cells, at) * .93 - 1.5;
+	}
+	private static boolean risky(Minecraft mc, List<Way.Cell> way, int from) { for (int i = from; i + 1 < way.size(); i++) if (Way.overVoid(mc.level, way.get(i), way.get(i + 1))) return true; return false; }
 
 	private static void set(Way w, List<Way.Cell> way) {
 		found = w; cells = way; line = w.line(way); whole = w.reached; sees = w.open(way); piece = 0; start = null;

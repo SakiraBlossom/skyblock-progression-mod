@@ -65,20 +65,32 @@ public final class Lag {
 		math.settle(ms(now));
 		if (run != null) run.settle(ms(now));
 		for (int i = before; i < math.verdicts.size(); i++) { var v = math.verdicts.get(i); if (v.long_() >= 300) OptMod.LOG.info("lag: {} for {} s, server speed {}%", v.who(), one(v.long_()), Math.round(100 * math.speed(0))); }
-		if (OptMod.dungeon() && run == null && endAt == 0) { run = new LagMath(); frames = looks = 0; fewest = Integer.MAX_VALUE; gcBefore = gc(); }
+		if (OptMod.dungeon() && run == null && endAt == 0) begin();
+		if (run != null && endAt == 0 && ms(now - notedAt) > 30_000) { notedAt = now; OptMod.LOG.info("lag so far: {}, server speed {}%", words(run), Math.round(100 * run.speed(0))); }
 		if (run != null && settled && since < 170) { int f = mc.getFps(); if (f > 0) { frames += f; looks++; fewest = Math.min(fewest, f); } }
 		if (endAt != 0 && run != null && ms(now - endAt) > LagMath.SETTLE + 1500) { summary(mc); run = null; }
 	}
 	private static void hang(double from, double to) { math.hang(from, to); if (run != null) run.hang(from, to); }
 
-	/** The chat says that the run is over. */
-	static void chat(String text) { if (run != null && endAt == 0 && text.replaceAll("\u00A7.", "").trim().startsWith("Team Score:")) endAt = System.nanoTime(); }
+	private static long notedAt;
+	private static void begin() { run = new LagMath(); frames = looks = 0; fewest = Integer.MAX_VALUE; gcBefore = gc(); notedAt = System.nanoTime(); }
+	/** The chat says when the run really begins (Mort hands out the map; what was before is only the wait at the door) and when it is over. */
+	static void chat(String text) {
+		if (run == null || endAt != 0) return;
+		String s = text.replaceAll("\u00A7.", "").trim();
+		if (s.startsWith("[NPC] Mort: Here, I found this map")) { OptMod.LOG.info("lag before the start: {}", words(run)); begin(); }
+		else if (s.startsWith("Team Score:")) endAt = System.nanoTime();
+	}
+	/** For the tests: chat lines, and what was counted for the run after them. */
+	public static String testChat(String... lines) { if (run == null) begin(); run.beat(0, 0); run.beat(1000, 20); int before = run.testBeats(); for (String l : lines) chat(l); String s = before + ">" + run.testBeats() + (endAt != 0 ? " over" : ""); endAt = 0; run = null; return s; }
 
 	private static String one(double ms) { return String.format(Locale.ROOT, "%.1f", ms / 1000); }
 	/** "Hypixel 6.4 s (3 times, longest 2.1 s), your connection 0 s, your PC 0.3 s" */
 	static String words(LagMath m) {
 		double hypixel = Math.max(m.hypixel(), m.sum[0]);
-		String s = "Hypixel " + one(hypixel) + " s" + (m.times[0] > 0 ? " (stood still " + times(m.times[0]) + ", longest " + one(m.longest[0]) + " s)" : "");
+		boolean slow = hypixel - m.sum[0] > 2000;
+		String how = (m.times[0] > 0 ? "stood still " + times(m.times[0]) + ", longest " + one(m.longest[0]) + " s" : "") + (slow ? m.times[0] > 0 ? ", slow for the rest" : "ran slowly" : "");
+		String s = "Hypixel " + one(hypixel) + " s" + (how.isEmpty() ? "" : " (" + how + ")");
 		s += ", your connection " + one(m.sum[1]) + " s" + (m.times[1] > 0 ? " (" + times(m.times[1]) + ")" : "");
 		return s + ", your PC " + one(m.sum[2]) + " s" + (m.times[2] > 0 ? " (" + times(m.times[2]) + ")" : "");
 	}

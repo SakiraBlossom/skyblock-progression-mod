@@ -200,8 +200,21 @@ public final class ChartShots implements FabricClientGameTest {
 			String boosted = context.computeOnClient(mc -> ChartMod.testPaintings() + " " + ChartMod.testJump() + " " + ChartMod.testLine()); context.takeScreenshot("c-way-boost");
 			// a tower six blocks high: only with the boost
 			for (String c : new String[]{"fill 104 -60 -72 107 -55 -69 minecraft:stone_bricks", "tp @a 105.5 -60 -78 0 -10"}) world.getServer().runCommand("/" + c);
-			context.waitTicks(20); String tower = context.computeOnClient(mc -> ChartMod.testWay(105, -54, -70)), nowhere = context.computeOnClient(mc -> ChartMod.testWay(105, -30, -70)); context.runOnClient(mc -> ChartMod.testGo(105, -54, -70)); context.waitTicks(40); context.takeScreenshot("c-way-tower");
+			context.waitTicks(20); String tower = context.computeOnClient(mc -> ChartMod.testWay(105, -54, -70)), nowhere = context.computeOnClient(mc -> ChartMod.testWay(105, -30, -70)); context.runOnClient(mc -> ChartMod.testGo(105, -54, -70)); context.waitTicks(40); context.takeScreenshot("c-way-tower"); String[] tips = new String[4]; tips[0] = context.computeOnClient(mc -> ChartMod.testSaid());
 			world.getServer().runCommand("/effect clear @a"); context.waitTicks(40); String plain = context.computeOnClient(mc -> ChartMod.testWay(105, -54, -70) + " " + ChartMod.testEnded());
+			context.waitTicks(80); context.computeOnClient(mc -> ChartMod.testSaid()); context.waitTicks(5); tips[1] = context.computeOnClient(mc -> ChartMod.testSaid()); context.takeScreenshot("c-way-tower-plain");
+			world.getServer().runCommand("/give @a diamond_sword[custom_name=\"Aspect of the End\",lore=[\"Teleport 8 blocks ahead of you\"]]"); context.waitTicks(40); tips[2] = context.computeOnClient(mc -> ChartMod.testSaid()); world.getServer().runCommand("/clear @a diamond_sword");
+			// two roofs with three blocks of air in between
+			for (String c : new String[]{"fill 128 -51 -72 131 -51 -70 minecraft:stone_bricks", "fill 135 -51 -72 138 -51 -70 minecraft:stone_bricks", "tp @a 128.5 -50 -70.5 -90 5"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(40); context.runOnClient(mc -> ChartMod.testGo(137, -50, -71)); context.waitTicks(50); tips[3] = context.computeOnClient(mc -> ChartMod.testSaid()); context.takeScreenshot("c-way-gap");
+			// the same gap with the void below: a warning, and with a bridge further along the trail does not jump at all
+			world.getServer().runCommand("/fill 132 -64 -76 134 -61 -56 minecraft:air"); context.waitTicks(200); context.computeOnClient(mc -> ChartMod.testSaid()); context.waitTicks(5); String over = context.computeOnClient(mc -> ChartMod.testSaid()); context.takeScreenshot("c-way-void");
+			for (String c : new String[]{"fill 131 -51 -69 131 -51 -60 minecraft:stone_bricks", "fill 135 -51 -69 135 -51 -60 minecraft:stone_bricks", "fill 131 -51 -60 135 -51 -60 minecraft:stone_bricks"}) world.getServer().runCommand("/" + c);
+			context.runOnClient(mc -> ChartMod.testGo(138, -50, -71)); context.waitTicks(220); context.computeOnClient(mc -> ChartMod.testSaid()); context.waitTicks(5); String round = context.computeOnClient(mc -> ChartMod.testSaid()); context.takeScreenshot("c-way-void-bridge");
+			System.out.println("VOID " + over + " | with a bridge: " + round);
+			if (!over.startsWith("VOID Long jump") || !round.isEmpty()) throw new AssertionError("Over the void: " + over + " | with a bridge: " + round);
+			System.out.println("TIPS " + String.join(" | ", tips));
+			if (!String.join(" | ", tips).equals("High jump: your jump boost makes it / Or teleport up with an Aspect of the End | No way on found: look around / Easier with a God Potion or an Aspect of the End | No way on found: look around or use your teleport / A God Potion lets you jump higher | Long jump: sprint first / Easier with a God Potion or an Aspect of the End")) throw new AssertionError("What helps at hard jumps: " + String.join(" | ", tips));
 			System.out.println("WAY with a boost (" + boosted + "): " + boost); System.out.println("WAY onto the tower: " + tower + " || without the boost: " + plain + " || nowhere: " + nowhere);
 			if (!boost.contains(", reached") || !boost.endsWith(" 0 in blocks") || !boosted.startsWith("1 [jump]") || !tower.contains(", reached") || !tower.endsWith(" 0 in blocks") || !plain.contains("not reached")) throw new AssertionError("The way should fit how high you can jump: " + boost + " / " + boosted + " / " + tower + " / " + plain);
 			// a ladder that starts one block up, a walkway with a railing of open trapdoors, and a platform below it
