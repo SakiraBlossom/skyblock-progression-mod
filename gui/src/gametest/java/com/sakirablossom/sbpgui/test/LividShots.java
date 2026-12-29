@@ -56,6 +56,10 @@ public final class LividShots implements FabricClientGameTest {
 				if (!look(context).startsWith(i + " " + (i - 4) * 2)) { context.takeScreenshot("l-WRONG"); throw new AssertionError("A ceiling of " + WOOL[i] + " wool means " + NAMES[i] + " Livid, but: " + look(context)); }
 				if (i == 2 || i == 4 || i == 6 || i == 8) context.takeScreenshot("l" + i + "-" + WOOL[i]);
 			}
+			// in the boss room Hypixel gives everybody another map: still the same run
+			for (int id : new int[]{71, 72}) { server.runCommand("/item replace entity @a hotbar.8 with filled_map[map_id=" + id + "]"); context.waitTicks(25); }
+			if (!look(context).startsWith("8 8") || !context.computeOnClient(mc -> Dungeon.testBoss())) throw new AssertionError("Another map in the boss room is not a new run, but: " + look(context));
+			server.runCommand("/item replace entity @a hotbar.8 with air");
 			// the real one is behind you: the marker waits at the edge of the screen
 			server.runCommand("/execute as @p at @s run tp @s ~ ~ ~ 150 2"); context.waitTicks(15);
 			context.takeScreenshot("l9-behind-you");
@@ -72,6 +76,15 @@ public final class LividShots implements FabricClientGameTest {
 			server.runCommand("/setblock " + at + " green_wool"); context.waitTicks(20);
 			context.takeScreenshot("l10-name-tags");
 			if (!look(context).startsWith("3 -3")) throw new AssertionError("The dark green name tag is at -3 to the side, but: " + look(context));
+			// you come in after the last thing he said: the ceiling is enough
+			context.runOnClient(mc -> Dungeon.testDoorsReset()); context.waitTicks(20);
+			if (!look(context).startsWith("3 -3")) throw new AssertionError("Under his ceiling the fight is on, whatever was said, but: " + look(context));
+			// his own switch: off with the mobs on, and on with the mobs off
+			context.runOnClient(mc -> GuiMod.config().livid = 0); context.waitTicks(5); context.takeScreenshot("l11-off");
+			boolean hidden = context.computeOnClient(mc -> !Finders.testStatus().contains("Livid:"));
+			context.runOnClient(mc -> { GuiMod.config().livid = 1; GuiMod.config().mobMarkers = false; }); context.waitTicks(20); context.takeScreenshot("l12-own-switch");
+			if (!hidden || !look(context).startsWith("3 -3")) throw new AssertionError("Livid has a switch of his own: " + hidden + " " + look(context));
+			context.runOnClient(mc -> { GuiMod.config().livid = -1; GuiMod.config().mobMarkers = true; }); context.waitTicks(10);
 			// the run is over
 			context.runOnClient(mc -> Dungeon.testEnd()); context.waitTicks(10);
 			if (!look(context).equals("-1 -")) throw new AssertionError("After the run nothing may stay, but: " + look(context));

@@ -16,6 +16,8 @@ public final class Config {
 	public boolean zoom = true;
 	/** How many times closer things look when the zoom key goes down. The mouse wheel changes it while the key is held. */
 	public double zoomTimes = 4;
+	/** The next zoom starts where the mouse wheel left the last one. Off: every zoom starts at zoomTimes. */
+	public boolean zoomKeeps = true;
 	/** The cursor stays in its place when one menu closes and the next one opens. */
 	public boolean cursor = true;
 	/** The mouse wheel on an accessory in your inventory opens the accessory bag (see Accessory). */

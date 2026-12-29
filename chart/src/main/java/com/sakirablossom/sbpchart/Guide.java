@@ -95,7 +95,7 @@ final class Guide {
 	/** Look for the way again at the next tick: the goal has changed. */
 	static void again() { tick = 0; clear(); }
 	static void stop() { target = null; clear(); tick = 0; }
-	private static void clear() { cells = List.of(); line = List.of(); start = null; found = null; search = back = null; to = null; piece = 0; lost = whole = sees = false; searched = tick - 100; paintings = List.of(); }
+	private static void clear() { cells = List.of(); line = List.of(); start = null; found = null; search = back = null; to = null; piece = 0; lost = whole = sees = tried = false; failed = 0; searched = tick - 100; paintings = List.of(); }
 	static boolean going(String name) { return target != null && target.name().equals(name); }
 
 	private static String areaNow = "";
@@ -128,6 +128,9 @@ final class Guide {
 	private static BlockPos to;
 	private static ClientLevel world;
 	private static boolean whole, flat, lost, sees;
+	/** A search looked everywhere and did not get to the goal. */
+	private static boolean tried;
+	private static int failed;
 	private static int searched;
 	private static BlockPos from = BlockPos.ZERO;
 	/** The places of the way, the same way as a line on the ground, and which piece of the line you are at. */
@@ -169,12 +172,24 @@ final class Guide {
 		if (style() != PETALS) draw(mc);
 		if (style() != LINE) sparkle(mc);
 		painting(mc);
+		end(mc);
 	}
+	/** No way is known all the way: say so where the trail stops, so nobody looks for a hole in the roof. */
+	private static void end(Minecraft mc) {
+		if (whole || !tried || back != null || lost || line.isEmpty() || cells.isEmpty() || flat && Math.hypot(cells.getLast().x - to.getX(), cells.getLast().z - to.getZ()) < 6) return;
+		double[] e = line.getLast();
+		if (mc.player.distanceToSqr(e[0], e[1], e[2]) > 40 * 40) return;
+		ended = true;
+		Gizmos.billboardText("The trail ends here", new Vec3(e[0], e[1] + 1.75, e[2]), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFFFE28A).withScale(.45f)).setAlwaysOnTop();
+		Gizmos.billboardText("No way on found: look around or use a teleport", new Vec3(e[0], e[1] + 1.4, e[2]), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFE8DCC8).withScale(.3f)).setAlwaysOnTop();
+	}
+	private static boolean ended;
+	static boolean testEnded() { boolean e = ended; ended = false; return e; }
 
 	private static List<net.minecraft.world.entity.Entity> paintings = List.of();
 	/** The way leads through a painting that hides a passage: nobody guesses that, so the painting gets a golden frame and a word. */
 	private static void painting(Minecraft mc) {
-		if (line.isEmpty() || start == null) { paintings = List.of(); return; }
+		if (line.isEmpty() || start == null || !whole) { paintings = List.of(); return; }                  // a way that does not get there is no reason to send you through a painting
 		if (tick % 10 == 0 || fill) {
 			List<net.minecraft.world.entity.Entity> out = new ArrayList<>();
 			for (var e : mc.level.entitiesForRendering()) {
@@ -192,10 +207,20 @@ final class Guide {
 		for (var e : paintings) {
 			AABB box = e.getBoundingBox();
 			Gizmos.cuboid(box.inflate(.05), GizmoStyle.stroke(0xFFFFD33D, 4f)).setAlwaysOnTop();
-			Gizmos.billboardText("Walk through this painting", new Vec3((box.minX + box.maxX) / 2, box.maxY + .35, (box.minZ + box.maxZ) / 2), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFFFE28A).withScale(.45f)).setAlwaysOnTop();
+			Gizmos.billboardText(jump(box) ? "Jump through this painting" : "Walk through this painting", new Vec3((box.minX + box.maxX) / 2, box.maxY + .35, (box.minZ + box.maxZ) / 2), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFFFE28A).withScale(.45f)).setAlwaysOnTop();
 		}
 	}
+	/** Does the way jump up to this painting? */
+	private static boolean jump(AABB box) {
+		for (int i = 0; i + 1 < cells.size(); i++) {
+			Way.Cell a = cells.get(i), b = cells.get(i + 1);
+			if ((Math.abs(a.x - b.x) > 1 || Math.abs(a.z - b.z) > 1 || b.floor - a.floor > 1.25) && (box.distanceToSqr(new Vec3(b.x + .5, b.floor + 1, b.z + .5)) < 1.6
+				|| box.inflate(.2, .6, .2).clip(new Vec3(a.x + .5, Math.max(a.floor, b.floor) + 1, a.z + .5), new Vec3(b.x + .5, b.floor + 1, b.z + .5)).isPresent())) return true;
+		}
+		return false;
+	}
 	/** For the tests. */
+	static String testJump() { return paintings.stream().map(e -> jump(e.getBoundingBox()) ? "jump" : "walk").toList().toString(); }
 	static int testPaintings() { return paintings.size(); }
 
 	/** How the way looks: the line on the ground, the trail of sparkles and petals, or both. */
@@ -262,17 +287,23 @@ final class Guide {
 	 */
 	private static void look(Minecraft mc) {
 		BlockPos me = mc.player.blockPosition();
+		double jump = Way.strength(mc.player);
+		if (Math.abs(jump - Way.strength) > .4) { search = null; searched = tick - 201; }                       // a jump boost came or went: other ways are open now
+		Way.strength = jump;
 		boolean none = line.isEmpty();
+		if (tick % 20 == 7 && whole && !lost && back == null && !Way.still(mc.level, cells, place(mc.player.getX(), mc.player.getY(), mc.player.getZ()) + 1)) { lost = true; search = null; searched = tick - 6; }
 		if (search == null && back == null && (none && tick - searched > 5 || lost && tick - searched > 5 || !whole && me.distSqr(from) > 36 || tick - searched > 200 || tick < searched)) {
 			search = new Way(mc.level, me, to, flat);
 			from = me; searched = tick;
 		}
 		if (search == null) return;
-		boolean done = search.go(none || lost ? 5_000_000L : 1_200_000L);
+		boolean done = search.go(none || lost ? 5_000_000L : !whole && !tried ? 3_000_000L : 1_200_000L);
 		if (!done && !(none && search.looked > 5000)) return;
 		List<Way.Cell> way = search.cells();
-		if (none || lost || !whole || search.reached && better(mc, way)) { if (way.size() > 1 || none) { fill |= none || lost; set(search, way); lost = false; } }
-		if (done) { search = null; }
+		if (done) failed = search.reached ? 0 : failed + 1;
+		boolean gone = done && whole && failed >= 2;                                      // the way you follow does not get there any more (a door shut, stairs are gone); seen twice, because once can be a jump in the middle of it
+		if (none || lost || !whole || gone || search.reached && better(mc, way)) { if (way.size() > 1 || none) { fill |= none || lost; set(search, way); lost = false; } }
+		if (done) { tried = !search.reached; if (whole && failed == 1) searched = Math.min(searched, tick - 160); search = null; }
 	}
 	/** Clearly shorter than what is left of the way you follow: only then it changes, so the line does not jump about. */
 	private static boolean better(Minecraft mc, List<Way.Cell> way) { return Way.length(way, 0) < Way.length(cells, place(mc.player.getX(), mc.player.getY(), mc.player.getZ())) * .93 - 1.5; }
@@ -357,7 +388,7 @@ final class Guide {
 	static BlockPos goal() { return flat ? null : to; }
 	/** For the tests: "how many places looked at, how long all of it takes, the longest tick, reached or not, how far its end is from the goal, points inside of blocks". */
 	static String test(Minecraft mc, BlockPos goal) {
-		Way.forget();
+		Way.forget(); Way.strength = Way.strength(mc.player);
 		Way all = new Way(mc.level, mc.player.blockPosition(), goal, false);
 		long t = System.nanoTime();
 		all.go(Long.MAX_VALUE / 2);

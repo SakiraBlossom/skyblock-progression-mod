@@ -212,6 +212,15 @@ public final class QolTest implements FabricClientGameTest {
 			context.runOnClient(mc -> { Zoom.testHeld = false; QolMod.config().zoomTimes = 4; }); context.waitTicks(30);
 			if (Math.abs(again - closer) > .5f) throw new AssertionError("The zoom was not remembered: " + closer + ", then " + again);
 			if (context.computeOnClient(mc -> Zoom.scroll(1))) throw new AssertionError("Without the key the wheel belongs to the hotbar");
+			// or every zoom starts the same: the wheel still works, but only for this one
+			context.runOnClient(mc -> { QolMod.config().zoomKeeps = false; Zoom.testHeld = true; }); context.waitTicks(20);
+			context.runOnClient(mc -> Zoom.scroll(4)); context.waitTicks(20);
+			String scrolled = context.computeOnClient(mc -> { Zoom.testHeld = false; return Zoom.testState(); }); context.waitTicks(20);
+			context.runOnClient(mc -> Zoom.testHeld = true); context.waitTicks(30);
+			String same = context.computeOnClient(mc -> Zoom.testState() + " set " + QolMod.config().zoomTimes);
+			context.runOnClient(mc -> { Zoom.testHeld = false; QolMod.config().zoomKeeps = true; }); context.waitTicks(30);
+			System.out.println("ZOOM always the same: scrolled " + scrolled + ", then " + same);
+			if (!scrolled.endsWith("wanted 8.29") || !same.equals("zoom 4.00 wanted 4.00 set 4.0")) throw new AssertionError("Every zoom should start the same: " + scrolled + ", then " + same);
 
 			// the chat buttons: All, Party and Co-op over the chat box; a click picks where the next message goes
 			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(20);

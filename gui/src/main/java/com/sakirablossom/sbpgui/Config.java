@@ -49,6 +49,11 @@ public final class Config {
 	public boolean secretMarkers = true;
 	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
 	public boolean mobMarkers = false;
+	/** Dungeon: the mask over the real Livid of Floor V. -1 until you choose: then it goes with the mob markers. */
+	public int livid = -1;
+	public boolean livid() { return livid < 0 ? mobMarkers : livid > 0; }
+	/** Dungeon: a sign on the screen the moment the score gets to 300 (S+). */
+	public boolean scoreSign = true;
 	/** What shows when a skill, a collection or the SkyBlock level goes up: 0 nothing, 1 a ribbon, 2 the seal, 3 a small sign. */
 	public int levelUp = 1;
 	/** Dungeon: name tags that dead mobs left hanging in the air are not drawn. */

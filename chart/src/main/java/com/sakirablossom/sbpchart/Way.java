@@ -53,7 +53,17 @@ final class Way {
 	}
 	private record Node(Cell cell, double cost, double guess) {}
 
+	/** How many blocks up you can jump right now: 1.25 without any boost. */
+	static double strength = 1.25;
+	static double strength(net.minecraft.world.entity.LivingEntity me) {
+		double v = me.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) + me.getJumpBoostPower(), g = Math.max(.01, me.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY)), h = 0;
+		for (int i = 0; i < 200 && v > 0; i++) { h += v; v = (v - g) * .98; }
+		return h;
+	}
+
 	private final ClientLevel level;
+	/** The highest step this search takes with a jump. */
+	private final double high = Math.clamp(strength - .05, 1.2, 9);
 	final BlockPos goal;
 	/** We only know where the goal is, not how high. */
 	private final boolean flat;
@@ -62,7 +72,8 @@ final class Way {
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private Cell best, seen;
 	private double bestLeft = Double.MAX_VALUE, seenLeft = Double.MAX_VALUE;
-	private int seenAt;
+	private int seenAt, besideAt;
+	private Cell beside;
 	int looked;
 	boolean reached, done;
 
@@ -178,7 +189,7 @@ final class Way {
 	boolean go(long nanos) {
 		if (done) return true;
 		long end = System.nanoTime() + nanos;
-		while (!open.isEmpty() && looked < (old != null ? 6000 : MAX)) {
+		while (!open.isEmpty() && looked < (old != null ? 6000 : high > 1.45 ? MAX / 2 : MAX)) {
 			Node n = open.poll();
 			Cell c = n.cell();
 			if (n.cost() > c.cost) continue;
@@ -193,47 +204,116 @@ final class Way {
 				if (left < (flat ? 2.5 : 1.6) && (flat || left < 1.1 || sees(c))) { reached = true; best = c; break; }
 				if (!flat && left < 4.3 && left < seenLeft && sees(c)) { if (seen == null) seenAt = looked; seen = c; seenLeft = left; }       // near enough to talk to somebody behind a counter
 				if (seen != null && looked - seenAt > 500) break;
+				if (!flat && left < 2.6 && Math.abs(c.y - goal.getY()) <= 1 && (beside == null || near < near(beside))) { if (beside == null) besideAt = looked; beside = c; }      // an arm's length away, but something is in between (a fence, a bush)
+				if (beside != null && looked - besideAt > 12_000) break;
 			}
 			around(c);
 			if ((looked & 15) == 0 && System.nanoTime() > end) return false;
 		}
 		if (!reached && seen != null) { reached = true; best = seen; }
+		if (!reached && beside != null) { reached = true; best = beside; }
 		return done = true;
 	}
 
 	private void around(Cell c) {
-		if (c.floats()) {                                                          // up and down a ladder or in water
+		boolean firm = !c.floats();
+		if (!firm) {                                                               // up and down a ladder or in water
 			if (free(c.x, c.y + 1, c.z) && (kind(c.x, c.y + 1, c.z) == WATER || kind(c.x, c.y + 1, c.z) == CLIMB)) reach(c, c.x, c.y + 1, c.z, 1.3);
 			if (stand(c.x, c.y - 1, c.z)) reach(c, c.x, c.y - 1, c.z, 1);
-		} else if (kind(c.x, c.y - 1, c.z) == CLIMB) reach(c, c.x, c.y - 1, c.z, 1);
+		} else {
+			if (kind(c.x, c.y - 1, c.z) == CLIMB) reach(c, c.x, c.y - 1, c.z, 1);
+			if (ladder(c, c.x, c.z)) reach(c, c.x, c.y + 1, c.z, 2.5);
+		}
+		boolean room = firm && head(c.x, c.y + 2, c.z);                            // nothing right over your head: you can jump here
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
 			if (dx == 0 && dz == 0) continue;
 			int x = c.x + dx, y = c.y, z = c.z + dz;
 			boolean diagonal = dx != 0 && dz != 0;
 			if (diagonal && (!free(x, y, c.z) || !free(c.x, y, z))) continue;
-			double step = diagonal ? 1.41 : 1;
-			boolean shut = shut(c.x, y, c.z, dx, dz);
-			if (stand(x, y, z)) { if (!shut && cell(x, y, z).floor - c.floor <= 1.2) reach(c, x, y, z, step); continue; }
+			boolean shut = shut(c.x, y, c.z, dx, dz), clear = room && free(x, y + 1, z) && !shut(c.x, y + 1, c.z, dx, dz), rail = shut && clear && !diagonal;      // a railing of upright trapdoors: you can jump over it
+			double step = (diagonal ? 1.41 : 1) + (rail ? 6 : 0);
+			if (room && !diagonal && !shut(c.x, y + 1, c.z, dx, dz) && ladder(c, x, z)) reach(c, x, y + 1, z, 3.5);
+			if (stand(x, y, z)) { if ((!shut || rail) && cell(x, y, z).floor - c.floor <= 1.2) reach(c, x, y, z, step); continue; }
 			if (!diagonal && holds(x, y, z) && kind(x, y, z) != TALL && stand(x, y + 1, z) && head(c.x, y + 2, c.z) && !shut(c.x, y + 1, c.z, dx, dz)) {
 				double up = cell(x, y + 1, z).floor - c.floor;
-				if (up <= 1.2 || c.floats()) { reach(c, x, y + 1, z, step + (up > .6 ? .4 : 0)); continue; }
+				if (up <= 1.2 || !firm) { reach(c, x, y + 1, z, step + (up > .6 ? .4 : 0)); continue; }
 			}
-			if (shut || !free(x, y, z)) continue;
+			if (shut && !rail || !free(x, y, z)) continue;
 			int drop = 0;
 			for (int d = 1; d <= (diagonal ? 3 : FALL); d++) {                       // over an edge: a long drop costs a lot, so stairs nearby are the better way
 				if (stand(x, y - d, z)) { drop = d; reach(c, x, y - d, z, step + d * .4 + (d > 3 && kind(x, y - d, z) != WATER ? (d - 3) * 2.5 : 0)); break; }
 				if (kind(x, y - d, z) > GATE) break;
 			}
-			if (diagonal || drop == 1 || c.floats() || !head(c.x, y + 2, c.z)) continue;
-			for (int far = 2; far <= 3; far++) {                                     // a jump over a gap of one or two blocks, only where there is no easier way
-				if (!head(x, y + 2, z) || !head(c.x + dx * (far - 1), y + 2, c.z + dz * (far - 1)) || !free(c.x + dx * (far - 1), y, c.z + dz * (far - 1))) break;
-				int tx = c.x + dx * far, tz = c.z + dz * far;
-				if (shut(tx - dx, y, tz - dz, dx, dz)) break;
-				if (stand(tx, y, tz) && kind(tx, y, tz) != WATER) { reach(c, tx, y, tz, far * 1.5 + 4); break; }
-				if (!free(tx, y, tz)) break;
-				if (stand(tx, y - 1, tz) && kind(tx, y - 1, tz) != WATER) { reach(c, tx, y - 1, tz, far * 1.5 + 4); break; }
+			if (clear) leap(c, dx, dz, diagonal, drop == 1);
+		}
+		if (room && high > 1.45) spring(c);
+	}
+	/** A ladder or vine that starts one block above your feet: you jump and hold on to it. */
+	private boolean ladder(Cell c, int x, int z) { return kind(x, c.y + 1, z) == CLIMB && c.y + 1 - c.floor <= 1.2 && free(x, c.y + 1, z); }
+
+	/** A jump over a gap: straight ahead, around a corner or slanting, onto the same height, one higher or some lower. It costs more than walking, so it is only taken where there is no easier way. */
+	private void leap(Cell c, int dx, int dz, boolean diagonal, boolean ditch) {
+		int y = c.y, x = c.x + dx, z = c.z + dz;
+		if (kind(x, y, z) == TALL) return;
+		if (diagonal) {
+			int tx = x + dx, tz = z + dz;
+			if (free(tx, y + 1, tz) && free(x, y + 1, c.z) && free(c.x, y + 1, z) && free(tx, y + 1, z) && free(x, y + 1, tz)) land(c, tx, tz, 9, ditch, true);
+			return;
+		}
+		for (int far = 2; far <= 4; far++) {
+			int px = x, pz = z;
+			x = c.x + dx * far; z = c.z + dz * far;
+			double cost = far == 2 ? 7 : far == 3 ? 8.5 : 14;
+			if (far < 4) for (int q = -1; q <= 1; q += 2) {                          // from the side of some stairs up into a hole in the wall
+				int tx = x + q * dz, tz = z + q * dx;
+				if (!free(tx, y + 1, tz)) continue;
+				if (over(px, y + 1, pz, x, z) && !shut(x, y + 1, z, tx - x, tz - z) || over(px, y + 1, pz, tx - dx, tz - dz) && !shut(tx - dx, y + 1, tz - dz, dx, dz)) land(c, tx, tz, cost + 1, ditch, true);
+			}
+			if (!free(x, y + 1, z) || shut(px, y + 1, pz, dx, dz) || land(c, x, z, cost, ditch, far < 4) || kind(x, y, z) == TALL) break;
+		}
+	}
+	/** Can you fly on into this place? A fence below is higher than it looks. */
+	private boolean over(int x, int y, int z, int toX, int toZ) { return free(toX, y, toZ) && kind(toX, y - 1, toZ) != TALL && !shut(x, y, z, toX - x, toZ - z); }
+	/** Where a jump ends in this column. False when you could fly on over it. */
+	private boolean land(Cell c, int x, int z, double cost, boolean ditch, boolean up) {
+		int y = c.y;
+		if ((block(x, y, z) >> 4 & 1) != 0) return true;                             // a fence post, a lantern: nobody aims at that
+		if (stand(x, y + 1, z)) {
+			if (up && kind(x, y + 1, z) != WATER && cell(x, y + 1, z).floor - c.floor <= 1.2) reach(c, x, y + 1, z, cost + 1);
+			return true;
+		}
+		if (!free(x, y, z)) return true;
+		if (ditch) return false;                                                     // only one block deep: you walk through it
+		for (int d = 0; d < 6; d++) {
+			if (stand(x, y - d, z)) { if (kind(x, y - d, z) != WATER) reach(c, x, y - d, z, cost + d * .4); return d < 2; }
+			if (kind(x, y - d - 1, z) > GATE) break;
+		}
+		return false;
+	}
+	/** With a jump boost: straight up beside a wall and onto it, or onto something up to three blocks away. First it looks whether there is ground at all: mostly there is only air. */
+	private void spring(Cell c) {
+		for (int r = 1; r <= high + 1 && head(c.x, c.y + r + 1, c.z); r++) {
+			int y = c.y + r;
+			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+				int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az), side = Math.min(ax, az);
+				if (far == 0 || side > 1 || far == 3 && side > 0) continue;
+				int x = c.x + dx, z = c.z + dz, k = kind(x, y, z);
+				if (k != LOW && k != CLIMB && !holds(x, y - 1, z)) continue;
+				int sx = Integer.signum(dx), sz = Integer.signum(dz);
+				if (far == 1 && side == 1 ? free(x, y, c.z) && free(c.x, y, z) && !shut(c.x, y, c.z, dx, dz) : flies(c.x, y, c.z, x, z, ax >= az ? sx : 0, ax >= az ? 0 : sz)) onto(c, x, y, z, 4 + r + far + side);
 			}
 		}
+	}
+	/** Straight on through the air, and the last step to the side where the place is beside the line. */
+	private boolean flies(int x, int y, int z, int toX, int toZ, int dx, int dz) {
+		while (dx != 0 ? x != toX : z != toZ) { if (!over(x, y, z, x + dx, z + dz)) return false; x += dx; z += dz; }
+		return x == toX && z == toZ || over(x, y, z, toX, toZ);
+	}
+	private boolean onto(Cell c, int x, int y, int z, double cost) {
+		if (!stand(x, y, z)) return false;
+		double up = cell(x, y, z).floor - c.floor;
+		if (up > 1.2 && up <= high && kind(x, y, z) != WATER && (block(x, y - 1, z) >> 4 & 1) == 0) reach(c, x, y, z, cost);
+		return true;
 	}
 	private void reach(Cell from, int x, int y, int z, double step) {
 		Cell c = cell(x, y, z);
@@ -254,6 +334,16 @@ final class Way {
 		Cell c = w.cell(a.getX(), a.getY(), a.getZ()); c.cost = 0; w.around(c);
 		Cell t = w.cells.get(b.asLong());
 		return t != null && t.came == c ? ", knows this step" : ", DOES NOT KNOW THIS STEP" + (shut(a.getX(), a.getY(), a.getZ(), Integer.signum(b.getX() - a.getX()), Integer.signum(b.getZ() - a.getZ())) ? " (thin wall)" : "");
+	}
+
+	/** Can the next places of this way still be stood on? Not when a door shut or a stair is gone. Places that are not loaded count as fine. */
+	static boolean still(ClientLevel level, List<Cell> way, int from) {
+		Way w = new Way(level, BlockPos.ZERO, BlockPos.ZERO, false);
+		for (int i = Math.max(0, from); i < Math.min(way.size(), from + 60); i++) {
+			Cell c = way.get(i);
+			if (w.block(c.x, c.y, c.z) != AWAY && w.block(c.x, c.y - 1, c.z) != AWAY && !w.stand(c.x, c.y, c.z)) return false;
+		}
+		return true;
 	}
 
 	boolean joined() { return joinAt >= 0; }
@@ -283,6 +373,19 @@ final class Way {
 		}
 		return true;
 	}
+	/** Does something upright stand in the way of a jump between these two, at the height of your feet? */
+	private boolean fence(Cell a, Cell b) {
+		int x = a.x, z = a.z;
+		for (int i = 0; i < 6 && (x != b.x || z != b.z); i++) {
+			int dx = Integer.signum(b.x - x), dz = Integer.signum(b.z - z);
+			if (dx != 0 && dz != 0) { if (Math.abs(b.x - x) >= Math.abs(b.z - z)) dz = 0; else dx = 0; }
+			if (shut(x, a.y, z, dx, dz)) return true;
+			x += dx; z += dz;
+		}
+		return false;
+	}
+	/** Do you jump over a railing between these two? */
+	private boolean rail(Cell a, Cell b) { return !a.floats() && b.y <= a.y && Math.abs(a.x - b.x) + Math.abs(a.z - b.z) == 1 && shut(a.x, a.y, a.z, b.x - a.x, b.z - a.z); }
 	private static double[] middle(Cell c) { return new double[]{c.x + .5, c.floor + (c.floats() ? .5 : 0), c.z + .5}; }
 	private static double[] between(Cell a, Cell b, double k, double y) { return new double[]{a.x + .5 + (b.x - a.x) * k, y, a.z + .5 + (b.z - a.z) * k}; }
 
@@ -295,7 +398,7 @@ final class Way {
 		int n = way.size(), i = 0;
 		while (i < n - 1) {
 			Cell a = way.get(i), b = way.get(i + 1);
-			boolean even = Math.abs(a.floor - b.floor) <= .11 && !a.floats() && !b.floats() && Math.abs(a.x - b.x) <= 1 && Math.abs(a.z - b.z) <= 1;
+			boolean rail = rail(a, b), even = !rail && Math.abs(a.floor - b.floor) <= .11 && !a.floats() && !b.floats() && Math.abs(a.x - b.x) <= 1 && Math.abs(a.z - b.z) <= 1;
 			if (even) {
 				int j = i + 1;
 				for (int k = i + 2; k < n && k - i <= 28; k++) {
@@ -309,7 +412,22 @@ final class Way {
 			}
 			double up = b.floor - a.floor;
 			int dx = Integer.signum(b.x - a.x), dz = Integer.signum(b.z - a.z), far = Math.max(Math.abs(b.x - a.x), Math.abs(b.z - a.z));
-			if (far > 1) { out.add(between(a, b, .5, Math.max(a.floor, b.floor) + .9)); out.add(middle(b)); }                       // a jump
+			if (far > 1 || rail || up > 1.3 && !a.floats() && !b.floats()) {                                                        // a jump
+				boolean fence = far > 1 && fence(a, b);                                                                           // upright trapdoors on the way: over them
+				double top = Math.max(a.floor, b.floor) + (up > 1.3 ? .5 : rail || fence ? 1.15 : .7);
+				if (fence) out.add(new double[]{a.x + .5 + dx * .28, top, a.z + .5 + dz * .28});
+				if (up > 1.3) out.add(new double[]{a.x + .5 + dx * .2, top, a.z + .5 + dz * .2});
+				if (far > 1 && dx != 0 && dz != 0 && Math.abs(b.x - a.x) != Math.abs(b.z - a.z)) {                                   // around a corner
+					boolean wide = Math.abs(b.x - a.x) > 1;
+					int cx = wide ? b.x : a.x, cz = wide ? a.z : b.z, y = (int) Math.floor(Math.max(a.floor, b.floor) + .01);
+					if (!free(cx, y, cz)) { cx = wide ? b.x - dx : b.x; cz = wide ? b.z : b.z - dz; }
+					if (up <= 1.3) out.add(new double[]{(a.x + cx) / 2.0 + .5, top, (a.z + cz) / 2.0 + .5});
+					out.add(new double[]{cx + .5, top, cz + .5});
+				} else if (rail) { out.add(between(a, b, .22, top)); out.add(between(a, b, .78, top)); }
+				else if (up <= 1.3) out.add(between(a, b, .5, top + .2));
+				if (up < -1.2 || up > 1.3 || fence) out.add(new double[]{b.x + .5 - (fence ? dx * .28 : 0), up > 0 || fence ? top : a.floor + .3, b.z + .5 - (fence ? dz * .28 : 0)});
+				out.add(middle(b));
+			}
 			else if (far == 0 || a.floats() || b.floats()) {
 				if (far > 0 && Math.abs(up) > .2) out.add(up > 0 ? between(a, b, .4, b.floor + .1) : between(a, b, .62, a.floor + .1));
 				out.add(middle(b));

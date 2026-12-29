@@ -4,7 +4,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
 /**
- * Hold the zoom key and the world comes closer; the mouse wheel brings it closer still or lets it go back. Let go and all is as before; the next time it is as close as you left it.
+ * Hold the zoom key and the world comes closer; the mouse wheel brings it closer still or lets it go back. Let go and all is as before; the next time it is as close as you left it, or always the same (a setting).
  * Only the picture changes (the field of view), and the mouse turns as much slower as things are closer, so aiming feels the same.
  */
 public final class Zoom {
@@ -26,7 +26,7 @@ public final class Zoom {
 	/** Once per game tick. */
 	static void tick(Minecraft mc) {
 		boolean held = held(mc);
-		if (held && !was) wanted = Math.clamp(QolMod.config().zoomTimes, LEAST, MOST);      // every new press starts where the last one ended
+		if (held && !was) wanted = Math.clamp(QolMod.config().zoomTimes, LEAST, MOST);      // every new press starts where the last one ended, or always at the same
 		if (!held && was && wheeled) { wheeled = false; QolMod.config().save(); }
 		was = held;
 		before = now;
@@ -40,8 +40,7 @@ public final class Zoom {
 		Minecraft mc = Minecraft.getInstance();
 		if (notches == 0 || !held(mc)) return false;
 		wanted = Math.clamp(wanted * Math.pow(1.2, notches), LEAST, MOST);
-		QolMod.config().zoomTimes = wanted;                                    // kept for the next time, also after a restart
-		wheeled = true;
+		if (QolMod.config().zoomKeeps) { QolMod.config().zoomTimes = wanted; wheeled = true; }      // kept for the next time, also after a restart
 		return true;
 	}
 

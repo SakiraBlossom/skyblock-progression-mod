@@ -84,7 +84,7 @@ public final class GuiMod implements ClientModInitializer {
 			NpcTalk.tick(mc);
 			Vault.tick(ticks++);
 			if (++tick % 20 == 0) onSkyblock = checkSkyblock(mc);
-			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.items(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.leave(); }
+			if (tick % 10 == 0 && active()) { Side.read(mc); Pets.items(mc); Pets.list(mc); if (Side.dungeon) Dungeon.read(mc); else Dungeon.away(mc); }
 			if (Side.dungeon && active() && mc.level != null) Dungeon.watch(mc);
 			if (tick % 5 == 0) Pickups.look(mc);
 			Finders.tick(mc);

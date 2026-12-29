@@ -52,7 +52,7 @@ public final class Livid {
 	static String line() { return told < 0 ? "" : "The real Livid: the " + WORDS[told] + " one"; }
 
 	static void tick(Minecraft mc) {
-		if (!Dungeon.atBoss() || !Dungeon.floorCode().endsWith("5")) { forget(); level = mc.level; return; }
+		if (!Dungeon.floorCode().endsWith("5") || !Dungeon.atBoss() && !inRoom(mc)) { forget(); level = mc.level; return; }
 		if (level != mc.level) { forget(); level = mc.level; }
 		long now = System.currentTimeMillis();
 		if (blindAt == 0 && mc.player.hasEffect(MobEffects.BLINDNESS)) blindAt = now;
@@ -77,6 +77,9 @@ public final class Livid {
 		if (told != wool) { told = wool; GuiMod.LOG.info("[Skyblock Progression GUI] the ceiling is {}: the real one is {} Livid", WOOL[wool], NAMES[wool]); }
 		at = real != null ? new Vec3(real.getX(), real.getBoundingBox().maxY + .6, real.getZ()) : tag != null ? new Vec3(tag.getX(), tag.getBoundingBox().maxY + .3, tag.getZ()) : null;
 	}
+
+	/** You stand under that ceiling: then the fight is on, even if you came in after the last thing he said. */
+	private static boolean inRoom(Minecraft mc) { BlockPos p = testBlock != null ? testBlock : CEILING[0]; return mc.player.blockPosition().closerThan(p, 70) && ceiling(mc) >= 0; }
 
 	/** The color of the wool on the ceiling, or -1. */
 	private static int ceiling(Minecraft mc) {

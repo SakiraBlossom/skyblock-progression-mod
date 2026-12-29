@@ -1236,7 +1236,7 @@ public final class Finders {
 		boolean rooms = (Side.dungeon || GuiMod.pretend) && !Dungeon.atBoss();
 		if (rooms && (c.mobMarkers || c.hideDeadTags || !HIDDEN.isEmpty())) { look(mc); hideGhosts(c.hideDeadTags); }
 		if (c.mobMarkers && rooms) mobs(mc, out); else mobMarks = 0;
-		if (c.mobMarkers) { Livid.tick(mc); if (Livid.at() != null) out.add(new Mark(Livid.at(), MarkerArt.LIVID + Livid.color(), null, true, "REAL LIVID", Livid.TEXT[Livid.color()], 0)); }
+		if (c.livid()) { Livid.tick(mc); if (Livid.at() != null) out.add(new Mark(Livid.at(), MarkerArt.LIVID + Livid.color(), null, true, "REAL LIVID", Livid.TEXT[Livid.color()], 0)); }
 		if (c.doorMarkers && (Side.dungeon || GuiMod.pretend)) doors(mc, out); else doorMarks = doorKeys = doorDrops = 0;
 
 		Vec3 eye = mc.player.getEyePosition();
@@ -1454,7 +1454,7 @@ public final class Finders {
 		out.add("\u00A7d[GUI] \u00A7fSeen now: mushrooms " + MUSHROOMS.size() + ", lushlilacs " + lilac + ", sea lumies " + lumie + ", veilshrooms " + veil + ", hives " + hive + ", invisibug sparks " + BUGS.size() + ", critters " + critters + ", eggs " + EGGS.size() + ", ender nodes " + NODES.size() + ", corpses " + CORPSES.size() + ", secrets " + secretMarks + ", mobs " + mobMarks + ", shut doors " + doorMarks + ", keys on the ground " + doorDrops + ".");
 		if (c.mobMarkers && Side.dungeon) out.add("\u00A7d[GUI] \u00A7fMobs: " + (c.mobsEverywhere ? "all rooms" : "only rooms with the next key; " + Dungeon.keyStatus() + "; left out in other rooms: " + keyless) + ". Name tags without a living mob: " + ghosts + ".");
 		if (c.hideDeadTags && Side.dungeon) out.add("\u00A7d[GUI] \u00A7fName tags of dead mobs hidden now: " + stands.stream().filter(a -> HIDDEN.contains(a.getId())).count() + " of " + stands.size() + " tags near you.");
-		if (c.mobMarkers && Dungeon.atBoss() && Dungeon.floorCode().endsWith("5")) out.add("\u00A7d[GUI] \u00A7fLivid: " + Livid.status() + ".");
+		if (c.livid() && Dungeon.atBoss() && Dungeon.floorCode().endsWith("5")) out.add("\u00A7d[GUI] \u00A7fLivid: " + Livid.status() + ".");
 		if (c.findPuzzles) out.add("\u00A7d[GUI] \u00A7fPuzzle helpers: " + (puzzle.isEmpty() ? "blaze none" : puzzle) + ", " + ttt + ", " + beamState + ", " + maze + ", " + iceState + ", " + boulderState + ", weirdos " + (weirdo.isEmpty() ? "none" : weirdo + (weirdoChest == null ? " (chest not found)" : " (chest found)")) + ".");
 		return out;
 	}

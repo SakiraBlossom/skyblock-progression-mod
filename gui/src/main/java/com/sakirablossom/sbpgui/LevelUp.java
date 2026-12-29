@@ -31,6 +31,8 @@ public final class LevelUp {
 		Map.entry("runecrafting", "magma_cream"), Map.entry("social", "emerald"), Map.entry("hunting", "lead"));
 	private static final Pattern NUMBER = Pattern.compile("[IVXLCDM]+|\\d+"), LAST = Pattern.compile("(\\d+)\\D*$");
 	private static final int CREAM = 0xFFF6E6;
+	private static final String RANK = "S+ reached";
+	private static final Identifier SPLUS = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "textures/gui/splus.png");
 
 	/** One thing that went up. */
 	private static final class Show {
@@ -41,6 +43,8 @@ public final class LevelUp {
 		ItemStack item;
 		Show(String kind, String name, int level) { this.kind = kind; this.name = name; this.level = level; }
 		boolean same(Show o) { return kind.equals(o.kind) && name.equals(o.name); }
+		/** Not a level: the dungeon run got to S+. */
+		boolean rank() { return kind.equals(RANK); }
 		String words() { return name + " " + level; }
 	}
 	private static final List<Show> WAITING = new ArrayList<>();
@@ -98,6 +102,12 @@ public final class LevelUp {
 		WAITING.add(s);
 	}
 
+	/** The score of a dungeon run got to 300: the same show, with a golden S+. It goes before everything else that waits, and it also shows when the level-up show is off. */
+	static void rank() {
+		if (now != null && now.rank()) return;
+		WAITING.removeIf(Show::rank); WAITING.addFirst(new Show(RANK, "Score", 300));
+	}
+
 	/** To see what it looks like: plays as soon as no menu is open. */
 	static void example(boolean two) {
 		WAITING.removeIf(s -> s.kind.equals("Example")); if (now != null && now.kind.equals("Example")) now = null;
@@ -139,7 +149,8 @@ public final class LevelUp {
 	private static void picture(GuiGraphicsExtractor g, Show s, float cx, float cy, float size) {
 		if (size <= .05f) return;
 		g.pose().pushMatrix(); g.pose().translate(cx, cy); g.pose().scale(size, size);
-		if (s.name.equals("SkyBlock Level")) Skin.icon(g, Skin.Icon.MENU, -8, -8);
+		if (s.rank()) g.blit(RenderPipelines.GUI_TEXTURED, SPLUS, -11, -9, 0, 0, 22, 17, 22, 17);
+		else if (s.name.equals("SkyBlock Level")) Skin.icon(g, Skin.Icon.MENU, -8, -8);
 		else {
 			if (s.item == null || s.item.isEmpty()) s.item = item(s);
 			if (s.item.isEmpty()) Skin.icon(g, Skin.Icon.COLLECTIONS, -8, -8); else g.item(s.item, -8, -8);
@@ -171,7 +182,7 @@ public final class LevelUp {
 		frame = time;
 		if (mc.gui.screen() != null && !(mc.gui.screen() instanceof ChatScreen)) return;        // in a menu it would be hidden: wait until you are back
 		int look = GuiMod.config().levelUp;
-		if (look <= 0 || look >= NAMES.length) { WAITING.clear(); now = null; return; }
+		if (look <= 0 || look >= NAMES.length) { look = 1; WAITING.removeIf(s -> !s.rank()); if (now != null && !now.rank()) now = null; }
 		if (now == null) {
 			WAITING.removeIf(s -> time - s.at > 300_000);
 			// a moment of patience: what comes at the same time is known then, and a jump of several levels is one show

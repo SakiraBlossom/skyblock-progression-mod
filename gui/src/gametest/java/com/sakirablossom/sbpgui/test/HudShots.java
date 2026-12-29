@@ -182,6 +182,16 @@ public final class HudShots implements FabricClientGameTest {
 			context.setScreen(() -> null); context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(.3f)); context.waitTicks(3); wait += " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState());
 			if (!wait.equals("- | Taming 1 # 0 / Skill level up: Taming 1 (spawner) # 1")) throw new AssertionError("Level up: waits for the menu, but: " + wait);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); });
+			// 300 points in a dungeon: a golden S+, in every look, also when the level-up show is off, and before anything else that waits
+			for (int look : new int[]{0, 1, 2, 3}) {
+				context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); GuiMod.config().levelUp = look; com.sakirablossom.sbpgui.LevelUp.chat("SKILL LEVEL UP Taming I"); com.sakirablossom.sbpgui.Dungeon.testReach(250, 280, 302, 305); });
+				context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.25f)); context.waitTicks(2); context.takeScreenshot("7m-splus-" + look);
+				String s4 = context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState()); System.out.println("SPLUS " + s4);
+				if (!s4.equals("S+ reached: Score 300" + (look == 0 ? "" : " | Taming 1") + " # 1")) throw new AssertionError("At 300 points the golden S+ shows, but: " + s4);
+			}
+			context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); GuiMod.config().levelUp = 1; GuiMod.config().scoreSign = false; com.sakirablossom.sbpgui.Dungeon.testReach(250, 302); }); context.waitTicks(12);
+			String off = context.computeOnClient(mc -> { GuiMod.config().scoreSign = true; return com.sakirablossom.sbpgui.LevelUp.testState(); });
+			if (!off.equals("- # 0")) throw new AssertionError("The S+ sign is switched off, but: " + off);
 			for (Skin look : Skin.values()) if (look != Skin.BLOSSOM) { context.runOnClient(mc -> { Skin.use(look); com.sakirablossom.sbpgui.LevelUp.testClear(); com.sakirablossom.sbpgui.LevelUp.chat("SKILL LEVEL UP Farming XXIV\u279CXXV"); }); context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.3f)); context.waitTicks(1); context.takeScreenshot("7m-level-up-" + look.name().toLowerCase(java.util.Locale.ROOT)); }
 			context.runOnClient(mc -> { Skin.use(Skin.BLOSSOM); com.sakirablossom.sbpgui.LevelUp.testClear(); com.sakirablossom.sbpgui.LevelUp.testHold = false; });
 			// under water: the breath is in the middle of the screen; and so are the hearts of a horse
@@ -324,6 +334,7 @@ public final class HudShots implements FabricClientGameTest {
 			if (!score.equals("F3 9 rooms -> 194 B | secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts")) throw new AssertionError("The score of the run: " + score);
 			// the ring when a run gets to S and to S+: once each, and S+ straight away also counts as S
 			String reached = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(194, 271, 280, 301, 305)) + " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testReach(250, 302, 275));
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testClear());
 			if (!reached.equals("194: 271:S 280: 301:S+ 305: / 250: 302:S+ 275:")) throw new AssertionError("Reaching S and S+: " + reached);
 			// the tip line: what the run needs next, step by step as Hypixel's chat tells it
 			String firstTip = context.computeOnClient(mc -> { com.sakirablossom.sbpgui.Dungeon.testDoorsReset(); return com.sakirablossom.sbpgui.Dungeon.testNext(); });

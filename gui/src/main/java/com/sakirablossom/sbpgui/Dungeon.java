@@ -63,6 +63,7 @@ public final class Dungeon {
 	private static int roomsDone;
 	private static double secretsPart;
 	private static boolean watcherDone, mimicDead, bossBegun;
+	private static final Pattern LIVID_DEAD = Pattern.compile("^\\[BOSS\\] \\w+ Livid: Impossible!");
 	private static final Pattern BOSS_TALKS = Pattern.compile("^\\[BOSS\\] (?:Bonzo|Scarf|The Professor|Thorn|Livid|Sadan|Maxor): ");
 
 	/**
@@ -110,6 +111,7 @@ public final class Dungeon {
 		else if (score >= 270 && !reachedS) { reachedS = true; what = "S"; }
 		if (!what.isEmpty()) {
 			reachedAt = System.currentTimeMillis();
+			if (what.equals("S+") && GuiMod.config().scoreSign) LevelUp.rank();
 			Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, what.equals("S+") ? 1.3f : 1f));
 		}
 		return what;
@@ -170,6 +172,8 @@ public final class Dungeon {
 
 	static void read(Minecraft mc) {
 		if (mc.getConnection() == null || mc.player == null) return;
+		gone = 0;
+		if (run == null) run = mc.level;
 		MapItemSavedData d = data(mc);
 		if (d != null) { paint(d); anchor(mc, d); doors(mc, d); note(mc, d); }
 		if (frozen) return;
@@ -208,7 +212,10 @@ public final class Dungeon {
 	}
 	/** "F5" on Floor V, "M5" on its master floor, "E" in the entrance. */
 	static String floorCode() { return floor; }
-	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; GHOSTS.clear(); last = null; unanchor(); }
+	/** The list beside the screen does not name the dungeon: Hypixel sometimes rebuilds it, so only five seconds without it, or another world, mean that you left. */
+	static void away(Minecraft mc) { if (!frozen && mc.level == run && ++gone < 10) return; leave(); }
+	private static int gone;
+	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; GHOSTS.clear(); last = null; run = null; unanchor(); run = null; }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
 	public static void chat(String text) {
@@ -216,6 +223,7 @@ public final class Dungeon {
 		Matcher m;
 		if (s.equals("The BLOOD DOOR has been opened!")) { bloodOpen = true; bloodKey = false; }
 		else if (s.startsWith("[BOSS] The Watcher: You have proven yourself")) watcherDone = true;      // the blood room is done
+		else if (LIVID_DEAD.matcher(s).find()) GuiMod.LOG.info("[Skyblock Progression GUI] Livid is dead: floor {}, boss {}, {}", floor, bossBegun, Livid.status());
 		else if (BOSS_TALKS.matcher(s).find()) bossBegun = true;                                         // the floor's boss speaks: the fight has begun
 		else if (s.matches("^(?:Party > )?(?:\\[[^\\]]+\\] )?\\w{2,16}: .*Mimic (?:[Kk]illed|[Dd]ead)!?$")) mimicDead = true;     // what teammates' mods say in party chat
 		else if (!s.contains(": ")) {                                   // not what a player wrote: a key was picked up, or used on a door
@@ -268,6 +276,7 @@ public final class Dungeon {
 		floor = fl; roomsDone = rooms;
 		try { secretsPart = part.isEmpty() ? 0 : Double.parseDouble(part.replace("%", "").trim()); } catch (NumberFormatException e) { secretsPart = 0; }
 		secrets = count.isEmpty() ? part : part.isEmpty() ? count : count + " (" + part + ")";
+		if (GuiMod.config().scoreSign && score() >= 0) reach(score());              // also when the dungeon corner is not on the screen
 	}
 
 	// ---------- Hypixel's map ----------
@@ -282,7 +291,7 @@ public final class Dungeon {
 	private static MapItemSavedData data(Minecraft mc) {
 		ItemStack st = mc.player.getInventory().getItem(8);
 		MapId id = st.is(net.minecraft.world.item.Items.FILLED_MAP) ? st.get(DataComponents.MAP_ID) : null;
-		if (id != null && !id.equals(last)) unanchor();                   // a new run has a new map
+		if (id != null && (!id.equals(last) || mc.level != run)) unanchor();                   // a new run has a new map
 		if (id != null) last = id;
 		return last == null || mc.level == null ? null : MapItem.getSavedData(last, mc.level);
 	}
@@ -550,7 +559,16 @@ public final class Dungeon {
 	private static int roomPx = 0, phaseX, phaseY, originX, originY, votes;
 	private static long lastDraw = 0;
 
-	private static void unanchor() { roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; bloodOpen = witherKey = bloodKey = false; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; OPEN_DOORS.clear(); shutDoors = List.of(); clearedCells = keyCells = java.util.Set.of(); }
+	/** The world this run is in: every run has one of its own. */
+	private static Object run;
+	/** Another map than before. In the boss room Hypixel gives you a new one too, so what happened in this run is only forgotten in another world. */
+	private static void unanchor() {
+		roomPx = 0; votes = 0; VOTES.clear(); GLIDE.clear(); viewZoom = 0; shutDoors = List.of(); clearedCells = keyCells = java.util.Set.of(); OPEN_DOORS.clear();
+		Object here = Minecraft.getInstance().level;
+		if (here == run && here != null) return;
+		run = here;
+		bloodOpen = witherKey = bloodKey = watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false;
+	}
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
 	private static boolean grid(byte[] c) {
@@ -990,9 +1008,9 @@ public final class Dungeon {
 		for (Object[] l : roomLines()) y = small(g, f, String.valueOf(l[0]), right, y, (Integer) l[1], low);      // the room you are in
 		y = small(g, f, join(time, cleared.isEmpty() ? "" : "Cleared " + cleared), right, y, 0xFFEDE4F4, low);
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
-		int score = GuiMod.config().dungeonScore ? score() : -1;
-		if (score >= 0) {
-			reach(score);
+		int score = GuiMod.config().dungeonScore || GuiMod.config().scoreSign ? score() : -1;
+		if (score >= 0) reach(score);
+		if (score >= 0 && GuiMod.config().dungeonScore) {
 			long since = System.currentTimeMillis() - reachedAt;
 			boolean blink = since < 4000 && since / 250 % 2 == 0;      // just reached S or S+
 			y = small(g, f, "Score about " + score + " (" + Score.grade(score) + ")" + (since < 4000 ? " reached" : ""), right, y, blink ? 0xFFFFFFFF : Score.color(score), low);
@@ -1001,7 +1019,7 @@ public final class Dungeon {
 		}
 		String next = GuiMod.config().dungeonTips ? next() : "";
 		if (!next.isEmpty()) y = small(g, f, next, right, y, 0xFF8FD8F0, low);
-		if (GuiMod.config().mobMarkers && bossBegun && !Livid.line().isEmpty()) y = small(g, f, Livid.line(), right, y, Livid.TEXT[Livid.color()], low);
+		if (GuiMod.config().livid() && !Livid.line().isEmpty()) y = small(g, f, Livid.line(), right, y, Livid.TEXT[Livid.color()], low);
 		for (String[] p : puzzles) {
 			int col = p[1].equals("\u2714") ? 0xFF8FE36A : p[1].equals("\u2716") ? 0xFFFF7A6E : 0xFFFFD86B;
 			y = small(g, f, p[1] + " " + p[0], right, y, col, low);
@@ -1028,6 +1046,7 @@ public final class Dungeon {
 
 	/** For the automatic tests: a made-up run. */
 	public static void testFeed(List<String> tab, List<String> side, String self) { frozen = false; feed(tab, side, self); frozen = true; }
+	public static boolean testBoss() { return bossBegun; }
 	public static void testEnd() { frozen = false; leave(); }
 	public static String testTeam() { StringBuilder b = new StringBuilder(); for (Mate m : team) b.append(m.name).append(':').append(m.kind).append(':').append(m.dead ? "dead" : m.health).append(' '); return b.toString().trim() + " | " + time + " | " + cleared + " | " + secrets + " | " + crypts + " | " + deaths + " | " + puzzles.size(); }
 	public static boolean testCleared(double x, double z) { return clearedAt(x, z); }
