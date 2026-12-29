@@ -164,6 +164,7 @@ public final class HudShots implements FabricClientGameTest {
 			context.takeScreenshot("7-numbers-hidden");
 			// a skill, a collection, the SkyBlock level go up: three looks, several levels as one, different things one after the other
 			String up = "\u00A7r  \u00A7r\u00A7b\u00A7lSKILL LEVEL UP \u00A7r\u00A73Fishing \u00A7r\u00A78";
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testHold = true);
 			for (int look = 1; look <= 3; look++) {
 				int lk = look; context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); GuiMod.config().levelUp = lk; for (String s : new String[]{"XXIV\u279C\u00A7r\u00A73XXV", "XXV\u279C\u00A7r\u00A73XXVI", "XXVI\u279C\u00A7r\u00A73XXVII"}) com.sakirablossom.sbpgui.LevelUp.chat(up + s);
 					com.sakirablossom.sbpgui.LevelUp.chat("\u00A7r  \u00A7r\u00A73\u00A7lSKYBLOCK LEVEL UP"); com.sakirablossom.sbpgui.LevelUp.chat("\u00A7r"); com.sakirablossom.sbpgui.LevelUp.chat("   \u00A7bLevel \u00A7895 \u27A1 \u00A78[\u00A7b96\u00A78]");
@@ -182,7 +183,7 @@ public final class HudShots implements FabricClientGameTest {
 			if (!wait.equals("- | Taming 1 # 0 / Skill level up: Taming 1 (spawner) # 1")) throw new AssertionError("Level up: waits for the menu, but: " + wait);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); });
 			for (Skin look : Skin.values()) if (look != Skin.BLOSSOM) { context.runOnClient(mc -> { Skin.use(look); com.sakirablossom.sbpgui.LevelUp.testClear(); com.sakirablossom.sbpgui.LevelUp.chat("SKILL LEVEL UP Farming XXIV\u279CXXV"); }); context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.3f)); context.waitTicks(1); context.takeScreenshot("7m-level-up-" + look.name().toLowerCase(java.util.Locale.ROOT)); }
-			context.runOnClient(mc -> { Skin.use(Skin.BLOSSOM); com.sakirablossom.sbpgui.LevelUp.testClear(); });
+			context.runOnClient(mc -> { Skin.use(Skin.BLOSSOM); com.sakirablossom.sbpgui.LevelUp.testClear(); com.sakirablossom.sbpgui.LevelUp.testHold = false; });
 			// under water: the breath is in the middle of the screen; and so are the hearts of a horse
 			world.getServer().runCommand("/execute as @a at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:glass"); world.getServer().runCommand("/execute as @a at @s run fill ~ ~ ~ ~ ~2 ~ minecraft:water"); context.waitTicks(50);
 			context.takeScreenshot("7b-breath");

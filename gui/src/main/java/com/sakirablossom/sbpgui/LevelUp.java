@@ -178,7 +178,7 @@ public final class LevelUp {
 			if (WAITING.isEmpty() || time - over < 120 || time - WAITING.getFirst().at < 350) return;
 			now = WAITING.removeFirst(); shownCount++;
 			now.length = LONG[look] - (WAITING.size() >= 2 ? .8f : 0);                       // a long queue goes a little faster
-		} else now.t += dt;
+		} else if (!testHold) now.t += dt;
 		if (now.t >= now.length) { now = null; over = time; return; }
 		int[] compass = Compass.box();
 		int cx = g.guiWidth() / 2, y = compass == null ? 28 : compass[1] + 59;
@@ -248,6 +248,8 @@ public final class LevelUp {
 
 	public static String testState() { StringBuilder b = new StringBuilder(now == null ? "-" : now.kind + ": " + now.words() + (now.item == null || now.item.isEmpty() ? "" : " (" + BuiltInRegistries.ITEM.getKey(now.item.getItem()).getPath() + ")")); for (Show s : WAITING) b.append(" | ").append(s.words()); return b + " # " + shownCount; }
 	public static void testClear() { WAITING.clear(); now = null; shownCount = 0; expect = 0; }
-	/** Stands still at this second of the show. */
+	/** The clock of the show stands still, so a slow machine sees the same as a fast one. Only testAt moves it. */
+	public static boolean testHold = false;
+	/** Goes to this second of the show. */
 	public static void testAt(float t) { if (now != null) now.t = t; }
 }
