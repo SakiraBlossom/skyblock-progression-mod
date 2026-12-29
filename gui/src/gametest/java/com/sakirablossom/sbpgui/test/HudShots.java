@@ -169,7 +169,7 @@ public final class HudShots implements FabricClientGameTest {
 				int lk = look; context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); GuiMod.config().levelUp = lk; for (String s : new String[]{"XXIV\u279C\u00A7r\u00A73XXV", "XXV\u279C\u00A7r\u00A73XXVI", "XXVI\u279C\u00A7r\u00A73XXVII"}) com.sakirablossom.sbpgui.LevelUp.chat(up + s);
 					com.sakirablossom.sbpgui.LevelUp.chat("\u00A7r  \u00A7r\u00A73\u00A7lSKYBLOCK LEVEL UP"); com.sakirablossom.sbpgui.LevelUp.chat("\u00A7r"); com.sakirablossom.sbpgui.LevelUp.chat("   \u00A7bLevel \u00A7895 \u27A1 \u00A78[\u00A7b96\u00A78]");
 					com.sakirablossom.sbpgui.LevelUp.chat("  \u00A76\u00A7lCOLLECTION LEVEL UP \u00A7eLapis Lazuli \u00A78VI\u279C\u00A7eVII"); com.sakirablossom.sbpgui.LevelUp.chat("Someone: SKILL LEVEL UP Mining LX"); });
-				context.waitTicks(12); String s1 = context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState()); System.out.println("LEVELUP " + s1);
+				context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(.3f)); context.waitTicks(3); String s1 = context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState()); System.out.println("LEVELUP " + s1);
 				if (!s1.equals("Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1")) throw new AssertionError("Level up: only the last level, the others wait, but: " + s1);
 				for (float at : look == 1 ? new float[]{.18f, .45f, 1.25f, 2.0f} : new float[]{.4f, 1.3f}) { context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(at)); context.waitTicks(1); context.takeScreenshot("7l-level-up-" + look + "-" + Math.round(at * 100)); }
 				context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(9)); context.waitTicks(8); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.2f)); context.waitTicks(1); context.takeScreenshot("7l-level-up-" + look + "-second");
@@ -179,7 +179,7 @@ public final class HudShots implements FabricClientGameTest {
 			// while a menu is open it waits
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); GuiMod.config().levelUp = 1; com.sakirablossom.sbpgui.LevelUp.chat("SKILL LEVEL UP Taming I"); });
 			context.setScreen(SettingsScreen::new); context.waitTicks(12); String wait = context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState());
-			context.setScreen(() -> null); context.waitTicks(12); wait += " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState());
+			context.setScreen(() -> null); context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(.3f)); context.waitTicks(3); wait += " / " + context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState());
 			if (!wait.equals("- | Taming 1 # 0 / Skill level up: Taming 1 (spawner) # 1")) throw new AssertionError("Level up: waits for the menu, but: " + wait);
 			context.runOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testClear(); });
 			for (Skin look : Skin.values()) if (look != Skin.BLOSSOM) { context.runOnClient(mc -> { Skin.use(look); com.sakirablossom.sbpgui.LevelUp.testClear(); com.sakirablossom.sbpgui.LevelUp.chat("SKILL LEVEL UP Farming XXIV\u279CXXV"); }); context.waitTicks(12); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.3f)); context.waitTicks(1); context.takeScreenshot("7m-level-up-" + look.name().toLowerCase(java.util.Locale.ROOT)); }
