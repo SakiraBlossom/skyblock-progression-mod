@@ -101,8 +101,10 @@ public final class ManaVat {
 	/** Another small piece in the metal and the letters of the holder, such as a bead of its chains. */
 	static void piece(GuiGraphicsExtractor g, String[] rows, int x, int y) {
 		int[] metal = holder(Skin.now());
-		for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++)
-			if (rows[j].charAt(i) != '.') g.fill(x + i, y + j, x + i + 1, y + j + 1, metal[KEYS.indexOf(rows[j].charAt(i))]);
+		Baked b = Baked.of(java.util.List.of(rows, Skin.now()), rows[0].length(), rows.length);
+		if (b.empty()) for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++)
+			if (rows[j].charAt(i) != '.') b.fill(i, j, i + 1, j + 1, metal[KEYS.indexOf(rows[j].charAt(i))]);
+		b.draw(g, x, y);
 	}
 	private static int[] holder(Skin skin) {
 		int at = Math.min(skin.ordinal(), METAL.length - 1);
@@ -165,12 +167,26 @@ public final class ManaVat {
 	/** For the tests: how many rows of water the last vat had (0 to 25), or -1 when none was drawn. */
 	public static int testFilled = -1;
 
+	/** The vats that are on the screen (your own, and the ones of the settings page), each painted again only when something in it has moved: the air rises less than a pixel in a second. */
+	private static final java.util.Map<Integer, Baked> VATS = new java.util.HashMap<>();
+	private static final java.util.Map<Integer, Long> PAINTED = new java.util.HashMap<>();
+
 	/** x, y: the top left corner of the picture (W by H). part: how full, from 0 to 1. */
 	public static void draw(GuiGraphicsExtractor g, int ox, int oy, Bars.ManaLook look, float part) {
+		int rows = BOTTOM - TOP + 1, filled = part <= 0 ? 0 : Math.max(1, Math.round(rows * Math.min(1f, part)));
+		testFilled = filled;
+		int which = (Skin.now().ordinal() * 16 + look.ordinal()) * 32 + filled;
+		if (VATS.size() > 40 && !VATS.containsKey(which)) which = which % 7 - 100;                      // never more than a handful of pictures
+		long tenth = System.currentTimeMillis() / 100 * 8192 + (Skin.now().ordinal() * 16 + look.ordinal()) * 32 + filled;
+		Baked b = VATS.computeIfAbsent(which, k -> new Baked(W, H));
+		if (b.empty() || !Long.valueOf(tenth).equals(PAINTED.put(which, tenth))) { b.clear(); paint(b, look, rows, filled); }
+		b.draw(g, ox, oy);
+	}
+	private static void paint(Baked g, Bars.ManaLook look, int rows, int filled) {
+		final int ox = 0, oy = 0;
+		int surface = BOTTOM - filled + 1;
 		int[] tint = tinted(look), metal = holder(Skin.now());
 		for (int[] r : FRAME) g.fill(ox + r[0], oy + r[1], ox + r[0] + r[2], oy + r[1] + 1, r[3] >= GEM_FROM ? tint[WATER.length + r[3] - GEM_FROM] : metal[r[3]]);
-		int rows = BOTTOM - TOP + 1, filled = part <= 0 ? 0 : Math.max(1, Math.round(rows * Math.min(1f, part))), surface = BOTTOM - filled + 1;
-		testFilled = filled;
 		float time = System.currentTimeMillis() % 3_600_000 / 250f;
 		for (int y = TOP; y <= BOTTOM; y++) {
 			int half = (int) Math.floor(Math.sqrt(INSIDE * INSIDE - (y - CY) * (y - CY))), from = CX - half, to = CX + half;

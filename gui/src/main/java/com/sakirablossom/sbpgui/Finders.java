@@ -831,7 +831,20 @@ public final class Finders {
 		TAGS.keySet().retainAll(here);
 	}
 
-	private static String tagText(ArmorStand a) { return a.getCustomName() == null ? "" : a.getCustomName().getString().replaceAll("\u00A7.", ""); }
+	private static String tagText(ArmorStand a) { return a.getCustomName() == null ? "" : words(a); }
+	/** The words on a name tag without their colors. Hundreds of tags hang in a dungeon and are asked for many times: each one is only put together again when Hypixel changes it. */
+	private static final Map<Integer, Object[]> WORDS = new HashMap<>();
+	private static String words(Entity e) {
+		net.minecraft.network.chat.Component name = e.getCustomName();
+		if (name == null) return "";
+		Object[] known = WORDS.get(e.getId());
+		if (known != null && known[0] == name) return (String) known[1];
+		if (WORDS.size() > 3000) WORDS.clear();
+		String s = name.getString();
+		if (s.indexOf('\u00A7') >= 0) s = s.replaceAll("\u00A7.", "");
+		WORDS.put(e.getId(), new Object[]{name, s});
+		return s;
+	}
 	/** The tag of a mob: with its star or its health. Keys, chests, signs and the numbers of your hits are none; they would only take a mob away from its tag. */
 	private static boolean mobTag(ArmorStand a) { String s = tagText(a); return s.contains("\u272F") || HEALTH.matcher(s).find(); }
 
@@ -912,7 +925,7 @@ public final class Finders {
 		int shownMobs = Math.min(found.size(), MOST_MOBS);
 		for (int i = 0; i < shownMobs; i++) { Mark m = found.get(i); out.add(new Mark(m.at(), m.kind(), null, true, "", 0, 0, i == 0)); }
 		mobMarks = shownMobs;
-		if (hiddenBats != hiddenBatsNoted && !GuiMod.pretend) { hiddenBatsNoted = hiddenBats; if (hiddenBats > 0) GuiMod.LOG.info("[Skyblock Progression GUI] mobs: {} bats that cannot be seen or that carry something were left out", hiddenBats); }
+		if (hiddenBats > hiddenBatsNoted && !GuiMod.pretend) { hiddenBatsNoted = hiddenBats; if (hiddenBats > 0) GuiMod.LOG.info("[Skyblock Progression GUI] mobs: {} bats that cannot be seen or that carry something were left out", hiddenBats); }
 	}
 
 	private static int doorMarks, doorKeys, doorDrops;
@@ -940,7 +953,7 @@ public final class Finders {
 		int drops = 0;
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof ArmorStand a) || a.getCustomName() == null || e.distanceToSqr(mc.player) > 96 * 96) continue;
-			String name = a.getCustomName().getString().replaceAll("\u00A7.", "").trim();
+			String name = words(a).trim();
 			if (!name.equals("Wither Key") && !name.equals("Blood Key")) continue;
 			drops++;
 			out.add(new Mark(new Vec3(a.getX(), a.getY() + 1.3, a.getZ()), name.startsWith("Blood") ? MarkerArt.KEY_BLOOD : MarkerArt.KEY_WITHER, null, true, "PICK UP", name.startsWith("Blood") ? 0xFFFF6B6B : 0xFFFFD75A, 0, true));
@@ -1364,7 +1377,9 @@ public final class Finders {
 		g.pose().translate(x, y);
 		g.pose().scale(size, size);
 		g.pose().translate(-MarkerArt.W / 2f, plateOnly ? -6.5f : -rows);
-		for (int[] r : MarkerArt.runs(m.kind(), look, item)) if (!plateOnly || r[2] < 13) g.fill(r[0], r[2], r[1], r[2] + 1, r[3]);
+		Baked b = Baked.of(java.util.List.of("marker", m.kind(), look, item), MarkerArt.W, rows);
+		if (b.empty()) for (int[] r : MarkerArt.runs(m.kind(), look, item)) b.fill(r[0], r[2], r[1], r[2] + 1, r[3]);
+		b.draw(g, 0, 0, plateOnly ? Math.min(13, rows) : rows);
 		if (item) {                                                     // the game's own item, as the game draws it, in the place of our picture
 			g.pose().translate(MarkerArt.pictureX(look), MarkerArt.pictureY(look));
 			g.pose().scale(9 / 16f, 9 / 16f);
@@ -1391,7 +1406,9 @@ public final class Finders {
 		List<Tag> tags = new ArrayList<>();
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof ArmorStand) || e.getCustomName() == null || e.distanceToSqr(mc.player) > 64 * 64) continue;
-			Matcher m = BLAZE.matcher(e.getCustomName().getString().replaceAll("\u00A7.", ""));
+			String tag = words(e);
+			if (!tag.contains("Blaze")) continue;
+			Matcher m = BLAZE.matcher(tag);
 			if (m.find()) try { tags.add(new Tag(e, Integer.parseInt(m.group(1).replace(",", "")))); } catch (NumberFormatException ignored) {}
 		}
 		if (tags.isEmpty()) { puzzle = ""; return null; }

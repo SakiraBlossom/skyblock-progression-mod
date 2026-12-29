@@ -13,7 +13,7 @@ public final class OptScreen extends Page {
 	@Override String[] tabs() { return new String[]{"Speed"}; }
 	@Override int tab() { return 0; }
 	@Override void pick(int t) { }
-	@Override int rows() { return 3; }
+	@Override int rows() { return 4; }
 
 	@Override
 	void build() {
@@ -24,12 +24,18 @@ public final class OptScreen extends Page {
 			"In SkyBlock, how many new particles may appear in one game tick (a twentieth of a second) before the far ones are left out. Few 60, Normal 150, Many 400. Particles close to you keep coming longest.");
 		cell(() -> "Others' rods: " + (c.hideRods ? "Hidden" : "Shown"), () -> c.hideRods = !c.hideRods,
 			"In SkyBlock: the fishing lines and bobbers of other players are not drawn. Yours always is. Good at a crowded fishing spot.");
+		cell(() -> "Dungeon boost: " + Boost.NAMES[c.boost], () -> c.boost = (c.boost + 1) % 3,
+			"Less to draw in a dungeon. Normal: no mobs that are already dead, no blocks that sink away when a door opens, no arrows that stick in the walls. Heavy: also no damage numbers, no heads on walls further than 24 blocks away, and only few particles.");
+		cell(() -> "Lag sign: " + (c.lagSign ? "On" : "Off"), () -> c.lagSign = !c.lagSign,
+			"While it lags, a small line at the edge of your screen says who it is: Hypixel's server, your connection or your PC. Hypixel sends a counter of its own steps, and from that the mod can tell. It only listens and sends nothing.");
+		cell(() -> "Lag summary: " + (c.lagSummary ? "On" : "Off"), () -> c.lagSummary = !c.lagSummary,
+			"After every dungeon run one line in your own chat: how many seconds Hypixel, your connection and your PC cost you.");
 	}
 
 	@Override
 	protected void extras(GuiGraphicsExtractor g) {
 		String now = Crowd.leftOut() + " players not drawn, " + Sparks.dropped() + " particles left out so far";
-		words(g, now, width / 2 - font.width(now) / 2, rowsTop() + 2 * 22 + 6);
+		words(g, now, width / 2 - font.width(now) / 2, rowsTop() + 3 * 22 + 6);
 	}
 
 	@Override

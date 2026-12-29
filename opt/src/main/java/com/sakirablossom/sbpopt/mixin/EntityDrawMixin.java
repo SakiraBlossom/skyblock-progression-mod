@@ -1,6 +1,7 @@
 package com.sakirablossom.sbpopt.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import com.sakirablossom.sbpopt.Boost;
 import com.sakirablossom.sbpopt.Crowd;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class EntityDrawMixin {
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
 	private void sbpopt$crowd(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) Entity entity) {
-		if (Crowd.hide(entity)) cir.setReturnValue(false);
+		if (Crowd.hide(entity) || Boost.hide(entity)) cir.setReturnValue(false);
 	}
 }

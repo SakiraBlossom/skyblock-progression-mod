@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.sakirablossom.sbpopt.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["EntityDrawMixin", "ParticleAddMixin"],
+	"client": ["ArrivalMixin", "EntityDrawMixin", "EntityTickMixin", "HeadDrawMixin", "ParticleAddMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

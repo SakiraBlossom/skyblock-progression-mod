@@ -433,8 +433,9 @@ public final class Dungeon {
 	private static String doorNoted = "";
 	/** Says in the game's log what the mod makes of the doors, each time that changes: when a door is marked wrong, the log shows why. */
 	private static void doorNote(String what) {
-		if (what.equals(doorNoted) || GuiMod.pretend) return;
-		doorNoted = what;
+		String same = what.replaceFirst("\\(\\d+ votes\\)", "");                    // the votes go up all the time and say nothing new
+		if (same.equals(doorNoted) || GuiMod.pretend) return;
+		doorNoted = same;
 		GuiMod.LOG.info("[Skyblock Progression GUI] doors: {}", what);
 	}
 
@@ -724,10 +725,12 @@ public final class Dungeon {
 		g.pose().translate(x, y);
 		g.pose().scale(dot, dot);
 		g.pose().translate(-rows[0].length() / 2f, -rows.length / 2f);
-		for (int pass = 0; pass < 2; pass++) for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++) {
+		Baked b = Baked.of(java.util.List.of(rows, color), rows[0].length() + 2, rows.length + 2);
+		if (b.empty()) for (int pass = 0; pass < 2; pass++) for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++) {
 			if (rows[j].charAt(i) != '#') continue;
-			if (pass == 0) g.fill(i - 1, j - 1, i + 2, j + 2, 0xFF17121C); else g.fill(i, j, i + 1, j + 1, color);
+			if (pass == 0) b.fill(i, j, i + 3, j + 3, 0xFF17121C); else b.fill(i + 1, j + 1, i + 2, j + 2, color);
 		}
+		b.draw(g, -1, -1);
 		g.pose().popMatrix();
 	}
 

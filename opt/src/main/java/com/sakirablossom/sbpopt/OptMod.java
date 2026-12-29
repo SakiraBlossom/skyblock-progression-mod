@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -36,7 +37,11 @@ public final class OptMod implements ClientModInitializer {
 	/** Asked by the GUI mod's settings page: open ours (on the next tick, when its own page has closed). */
 	/** Other mods open this page through the "skyblock-progression:settings" entry. No field may have this name: Fabric Loader refuses an entry that names both a field and a method. */
 	public static void openSettings() { settingsAsked = true; }
-	static boolean onSkyblock() { return onSkyblock || pretend; }
+	static boolean onSkyblock() { return onSkyblock || pretend || pretendDungeon; }
+	private static boolean dungeon;
+	/** For the tests: as if you were in a dungeon. */
+	public static boolean pretendDungeon;
+	static boolean dungeon() { return dungeon && onSkyblock || pretendDungeon; }
 
 	/** Once, the first time you are in SkyBlock with the mod: one line that says where its settings are. */
 	private static void hello(Minecraft mc) {
@@ -56,13 +61,24 @@ public final class OptMod implements ClientModInitializer {
 			if (++tick % 20 == 0) { look(mc); hello(mc); }
 			if (tick % 10 == 0) Crowd.tick(mc);
 			Sparks.tick();
+			Boost.tick(mc);
+			Lag.tick(mc);
 			while (settings.consumeClick()) settingsAsked = true;
 			if (settingsAsked && mc.player != null) { settingsAsked = false; mc.gui.setScreen(new OptScreen()); }
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> onSkyblock = false);
+		Quiet.start();
+		Lag.register();
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (!overlay) Lag.chat(message.getString()); return true; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
-			ClientCommands.literal("sbpopt").executes(c -> { settingsAsked = true; return Command.SINGLE_SUCCESS; })));
+			ClientCommands.literal("sbpopt").executes(c -> { settingsAsked = true; return Command.SINGLE_SUCCESS; })
+				.then(ClientCommands.literal("check").executes(c -> {
+					Minecraft mc = Minecraft.getInstance();
+					Check.toggle(mc);
+					if (mc.player != null) mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("\u00A7b[Optimizations] \u00A7f" + (Check.running() ? "Looking at what your game is busy with. Type /sbpopt check again to end it." : "Done: logs/skyblock-progression-lag.txt")));
+					return Command.SINGLE_SUCCESS;
+				}))));
 	}
 
 	/** Are you in Hypixel SkyBlock? Read from the server address and the title of the board at the side, nothing else. */
@@ -73,6 +89,9 @@ public final class OptMod implements ClientModInitializer {
 			boolean hypixel = mc.level != null && (ip.contains("hypixel.net") || ip.contains("hypixel.io"));
 			Objective o = hypixel ? mc.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR) : null;
 			onSkyblock = o != null && o.getDisplayName().getString().replaceAll("\u00A7.", "").toUpperCase(Locale.ROOT).contains("SKYBLOCK");
-		} catch (RuntimeException e) { onSkyblock = false; }
+			boolean in = false;
+			if (onSkyblock) for (var t : mc.level.getScoreboard().getPlayerTeams()) if ((t.getPlayerPrefix().getString() + t.getPlayerSuffix().getString()).replaceAll("\u00A7.", "").contains("The Catacombs")) { in = true; break; }
+			dungeon = in;
+		} catch (RuntimeException e) { onSkyblock = dungeon = false; }
 	}
 }

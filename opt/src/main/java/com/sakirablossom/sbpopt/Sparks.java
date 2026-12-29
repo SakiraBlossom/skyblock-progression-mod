@@ -17,7 +17,7 @@ public final class Sparks {
 
 	/** A new particle is about to join the world: true when it should be left out. */
 	public static boolean drop(Particle p) {
-		int most = OptMod.config().particles;
+		int most = Boost.particles(OptMod.config().particles);
 		if (most <= 0 || !OptMod.onSkyblock()) return false;
 		if (++thisTick <= most) return false;
 		if (thisTick <= most * 4) {

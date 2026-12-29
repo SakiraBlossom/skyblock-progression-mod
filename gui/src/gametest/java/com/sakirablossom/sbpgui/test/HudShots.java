@@ -20,7 +20,7 @@ public final class HudShots implements FabricClientGameTest {
 	}
 
 	/** A made-up dungeon map, drawn the way Hypixel draws its own: 16 wide rooms, 4 apart, doors in the gaps. */
-	private static byte[] hypixelMap() {
+	static byte[] hypixelMap() {
 		byte[] c = new byte[128 * 128];
 		final int S = 16, P = 20, OX = 30, OY = 10;
 		class Pen {

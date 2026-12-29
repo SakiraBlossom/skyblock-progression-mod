@@ -8,7 +8,7 @@
     "fabric-client-gametest": [
       "com.sakirablossom.sbpgui.test.TalkShots", "com.sakirablossom.sbpgui.test.LividShots", "com.sakirablossom.sbpgui.test.RecipeShots",
       "com.sakirablossom.sbpgui.test.MenuShots",
-      "com.sakirablossom.sbpgui.test.HudShots"
+      "com.sakirablossom.sbpgui.test.HudShots", "com.sakirablossom.sbpgui.test.PerfShots"
     ],
     "skyblock-progression:lead": [
       "com.sakirablossom.sbpgui.test.RecipeShots::lead"
