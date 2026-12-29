@@ -206,7 +206,7 @@ final class Guide {
 		Vec3 at = new Vec3(landing.x + .5, landing.floor + 1.75, landing.z + .5);
 		if (!deadly) for (var e : paintings) if (e.distanceToSqr(at) < 9) return;           // the painting says it already
 		boolean high = landing.floor - takeOff.floor > 1.25;
-		if (deadly) word("Careful, the void is below! Coins are safer in the bank.", at.add(0, .85, 0), 0xFFFF9A7A, .42f);
+		if (deadly) word("Careful, the void is below! Coins are safer in the bank.", at.add(0, .9, 0), 0xFFFF6A5A, .48f);
 		String more = easier(mc);
 		if (high && teleport) more = "Or use your teleport"; else if (high) more = "Or teleport up with an Aspect of the End";
 		boolean wide = Math.max(Math.abs(landing.x - takeOff.x), Math.abs(landing.z - takeOff.z)) >= 4;
@@ -215,7 +215,16 @@ final class Guide {
 		word(title, at.add(0, .4, 0), 0xFFFFE28A, .48f);
 		if (!more.isEmpty()) word(more, at, 0xFFFFF6E6, .38f);
 	}
-	private static void word(String s, Vec3 at, int color, float size) { Gizmos.billboardText(s, at, net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(color).withScale(size)).setAlwaysOnTop(); }
+	/** A word in the world that turns to you, with a dark shadow like the game's own letters: so it can be read against a bright sky and against dark stone. */
+	private static void word(String s, Vec3 at, int color, float size) {
+		var me = Minecraft.getInstance().player;
+		if (me != null) {
+			Vec3 to = at.subtract(me.getEyePosition()).normalize(), right = to.cross(new Vec3(0, 1, 0)).normalize();
+			double dot = size / 16;
+			Gizmos.billboardText(s, at.add(right.scale(dot)).add(0, -dot, 0).add(to.scale(.03)), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFF1E121C).withScale(size)).setAlwaysOnTop();
+		}
+		Gizmos.billboardText(s, at, net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(color).withScale(size)).setAlwaysOnTop();
+	}
 	private static String said = "";
 	/** For the tests: what was last written at a hard jump or at the end of the trail. */
 	static String testSaid() { String s = said; said = ""; return s; }
@@ -255,7 +264,7 @@ final class Guide {
 		for (var e : paintings) {
 			AABB box = e.getBoundingBox();
 			Gizmos.cuboid(box.inflate(.05), GizmoStyle.stroke(0xFFFFD33D, 4f)).setAlwaysOnTop();
-			Gizmos.billboardText(jump(box) ? "Jump through this painting" : "Walk through this painting", new Vec3((box.minX + box.maxX) / 2, box.maxY + .35, (box.minZ + box.maxZ) / 2), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFFFE28A).withScale(.45f)).setAlwaysOnTop();
+			word(jump(box) ? "Jump through this painting" : "Walk through this painting", new Vec3((box.minX + box.maxX) / 2, box.maxY + .35, (box.minZ + box.maxZ) / 2), 0xFFFFE28A, .45f);
 		}
 	}
 	/** Does the way jump up to this painting? */
