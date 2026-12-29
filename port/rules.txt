@@ -3,6 +3,7 @@
 * ¦ import net\.minecraft\.client\.renderer\.RenderPipelines; ¦ import net.minecraft.client.gui.GuiPipeline;
 * ¦ (?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_TEXTURED ¦ GuiPipeline.TEXTURED
 * ¦ \bisHoveredOrFocused\(\) ¦ isHighlighted()
+.*PickupMixin.* ¦ packet\.getItemId\(\) ¦ packet.itemId()
 * ¦ (?:net\.minecraft\.client\.resources\.sounds\.)?SimpleSoundInstance\.forUI\( ¦ OldGame.forUI(
 * ¦ \.visit\(\( ¦ .visitUnbounded((
 * ¦ import net\.minecraft\.client\.renderer\.texture\.DynamicTexture; ¦
