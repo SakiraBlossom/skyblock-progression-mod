@@ -111,6 +111,7 @@ public final class HudView {
 		Pickups.draw(g, mc);
 		GoalBox.hud(g);
 		Compass.draw(g);
+		LevelUp.draw(g);
 		Dungeon.draw(g);
 		bars(g, mc, -1, -1);
 		// Bottom left, just under the chat.

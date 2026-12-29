@@ -63,7 +63,7 @@ public final class GuiMod implements ClientModInitializer {
 		Identifier early = Identifier.fromNamespaceAndPath("skyblock-progression-gui", "early");
 		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(early, Event.DEFAULT_PHASE);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(early, (message, overlay) -> {
-			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else { Cookie.chat(message.getString()); Pets.chat(message.getString()); BossBars.chat(message.getString()); Dungeon.chat(message.getString()); Finders.chat(message.getString()); Vault.chat(message); } }
+			if (onSkyblock || pretend) { if (overlay) onActionBar(message.getString()); else { Cookie.chat(message.getString()); Pets.chat(message.getString()); BossBars.chat(message.getString()); Dungeon.chat(message.getString()); Finders.chat(message.getString()); LevelUp.chat(message.getString()); Vault.chat(message); } }
 			return true;
 		});
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
@@ -114,6 +114,7 @@ public final class GuiMod implements ClientModInitializer {
 					if (me != null) me.sendSystemMessage(Component.literal("[Skyblock Progression] " + BallNote.start()));
 					return Command.SINGLE_SUCCESS;
 				}))
+				.then(ClientCommands.literal("levelup").executes(c -> { LevelUp.example(true); return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("finders").executes(c -> {
 					var me = Minecraft.getInstance().player;
 					if (me != null) for (String s : Finders.status()) me.sendSystemMessage(Component.literal(s));

@@ -99,6 +99,13 @@ public final class Recipes {
 		return ready;
 	}
 	static Item get(String id) { return ready() ? items.get(id) : null; }
+	/** An item by the name people read, like "Lapis Lazuli": the first one that has it (the plain item, not a builder's copy). */
+	static Item named(String name) {
+		if (!ready()) return null;
+		Item best = null;
+		for (Item i : sorted) if (i.plain.equalsIgnoreCase(name) && (best == null || i.id.length() < best.id.length())) best = i;
+		return best;
+	}
 	/** What can be made with it. */
 	static List<Item> uses(String id) { return uses.getOrDefault(id, List.of()); }
 	static int size() { return sorted.size(); }

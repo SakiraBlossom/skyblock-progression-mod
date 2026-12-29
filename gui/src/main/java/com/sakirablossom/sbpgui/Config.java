@@ -49,6 +49,8 @@ public final class Config {
 	public boolean secretMarkers = true;
 	/** Dungeon: a marker over every mob that must be killed (the ones with a star in their name), over the mini-bosses and over bats. */
 	public boolean mobMarkers = false;
+	/** What shows when a skill, a collection or the SkyBlock level goes up: 0 nothing, 1 a ribbon, 2 the seal, 3 a small sign. */
+	public int levelUp = 1;
 	/** Dungeon: name tags that dead mobs left hanging in the air are not drawn. */
 	public boolean hideDeadTags = true;
 	/** Stars and skulls in every room, not only where the next key can be. */
@@ -120,6 +122,7 @@ public final class Config {
 					if (c.quest == null) c.quest = Quest.BOX;
 					if (c.length == null) c.length = Bars.Length.NORMAL;
 					c.fadeStart = Math.clamp(c.fadeStart, 10, 90);
+					c.levelUp = Math.clamp(c.levelUp, 0, 3);
 					if (c.skin.rank > c.bestRank) c.skin = Skin.WOOD;
 					return c;
 				}
