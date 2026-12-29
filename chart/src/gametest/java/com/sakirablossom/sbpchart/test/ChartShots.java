@@ -168,11 +168,20 @@ public final class ChartShots implements FabricClientGameTest {
 			for (String c : new String[]{"fill 66 -60 -80 67 -59 -80 minecraft:iron_trapdoor[facing=south,open=true]", "tp @a 66.5 -60 -86 0 10"}) world.getServer().runCommand("/" + c);
 			context.waitTicks(20);
 			String vault = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
-			for (String c : new String[]{"fill 60 -60 -76 60 -59 -76 minecraft:air", "summon minecraft:painting 59 -59 -76 {facing:1b,variant:\"minecraft:graham\"}"}) world.getServer().runCommand("/" + c);
+			for (String c : new String[]{"fill 60 -60 -76 60 -59 -76 minecraft:air", "setblock 60 -60 -76 minecraft:oak_shelf[facing=north]", "setblock 60 -59 -76 minecraft:oak_shelf[facing=north]", "summon minecraft:painting 59 -59 -76 {facing:1b,variant:\"minecraft:graham\"}"}) world.getServer().runCommand("/" + c);
 			context.waitTicks(6);
 			String hidden = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
+			world.getServer().runCommand("/setblock 60 -59 -76 minecraft:oak_shelf[facing=south]"); context.waitTicks(6); String narrow = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
+			world.getServer().runCommand("/setblock 60 -59 -76 minecraft:oak_shelf[facing=west]"); context.waitTicks(6); String across = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
+			world.getServer().runCommand("/setblock 60 -59 -76 minecraft:oak_shelf[facing=north]"); context.waitTicks(6);
+			System.out.println("WAY too narrow: " + narrow + " || across: " + across);
+			if (!narrow.contains("not reached") || !across.contains("not reached")) throw new AssertionError("Shelves on both walls, or across the way, are no way: " + narrow + " || " + across);
 			context.runOnClient(mc -> ChartMod.testGo(66, -60, -74)); world.getServer().runCommand("/tp @a 54.5 -60 -79 -60 5"); context.waitTicks(30); context.takeScreenshot("c-way-painting");
 			int marked = context.computeOnClient(mc -> ChartMod.testPaintings());
+			context.runOnClient(mc -> ChartMod.testNote()); context.waitTicks(3);
+			for (String foot : new String[]{"57.5 -60 -75.5", "58.5 -60 -75.5", "59.5 -60 -75.5", "60.5 -60 -75.5", "61.5 -60 -75.5", "62.5 -60 -75.5"}) { world.getServer().runCommand("/tp @a " + foot + " -90 0"); context.waitTicks(4); }
+			context.runOnClient(mc -> ChartMod.testNote()); context.waitTicks(3);
+			try { System.out.println("NOTE " + Files.readString(FabricLoader.getInstance().getGameDir().resolve("logs/skyblock-progression-path.txt")).lines().limit(46).collect(java.util.stream.Collectors.joining(" # "))); } catch (java.io.IOException e) { throw new AssertionError(e); }
 			System.out.println("WAY into the vault: " + vault); System.out.println("WAY through the painting (" + marked + " marked): " + hidden);
 			for (String c : new String[]{"fill 76 -61 -80 84 -57 -72 minecraft:stone_bricks hollow", "setblock 80 -60 -80 minecraft:oak_fence_gate[facing=south]", "setblock 80 -59 -80 minecraft:air", "tp @a 80.5 -60 -86 0 10"}) world.getServer().runCommand("/" + c);
 			context.waitTicks(20); String gate = context.computeOnClient(mc -> ChartMod.testWay(80, -60, -76)); System.out.println("WAY through a closed fence gate: " + gate);

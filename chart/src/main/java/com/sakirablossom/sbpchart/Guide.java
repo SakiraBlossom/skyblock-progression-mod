@@ -353,6 +353,8 @@ final class Guide {
 		g.pose().popMatrix();
 	}
 
+	/** Where the trail leads right now, or null. */
+	static BlockPos goal() { return flat ? null : to; }
 	/** For the tests: "how many places looked at, how long all of it takes, the longest tick, reached or not, how far its end is from the goal, points inside of blocks". */
 	static String test(Minecraft mc, BlockPos goal) {
 		Way.forget();

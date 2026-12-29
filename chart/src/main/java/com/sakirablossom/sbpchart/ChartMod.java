@@ -52,10 +52,12 @@ public final class ChartMod implements ClientModInitializer {
 			if (openSoon) { openSoon = false; open(); }
 			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
 			if (mc.level != null) Guide.tick(mc, data().byId.get(progress().tracked()));
+			PathNote.tick(mc);
 		});
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (!overlay) { Souls.chat(message.getString(), Minecraft.getInstance()); } return true; });
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
-			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })));
+			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })
+				.then(ClientCommands.literal("path").executes(c -> { PathNote.start(Minecraft.getInstance()); return Command.SINGLE_SUCCESS; }))));
 	}
 
 	/** Are you in a dungeon run? Hypixel's sidebar says "The Catacombs" then. */
@@ -111,6 +113,7 @@ public final class ChartMod implements ClientModInitializer {
 	public static String testLine() { return Guide.testLine(Minecraft.getInstance()); }
 	public static void testGo(int x, int y, int z) { Guide.go("Test", Guide.pretend, x, y, z); }
 	public static int testPaintings() { return Guide.testPaintings(); }
+	public static void testNote() { PathNote.start(Minecraft.getInstance()); }
 	public static void testStop() { Guide.stop(); }
 	public static void testArea(String area) { Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */

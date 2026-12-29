@@ -99,8 +99,8 @@ final class Way {
 
 	// ---------- the blocks ----------
 
-	/** Kind, "small" (a lantern, a pot, a head: you could stand on it, but nobody walks there), the side with a thin wall (an open door or trapdoor stands
-	 *  upright on one side of its block: 1 north, 2 south, 3 west, 4 east) and height of the top in hundredths, in one number. */
+	/** Kind, "small" (a lantern, a pot, a head: you could stand on it, but nobody walks there), the side where something hangs on the wall or stands
+	 *  upright (a shelf, an open door or trapdoor: 1 north, 2 south, 3 west, 4 east) and height of the top in hundredths, in one number. */
 	private int block(int x, int y, int z) {
 		long key = BlockPos.asLong(x, y, z);
 		int b = BLOCKS.get(key);
@@ -112,15 +112,7 @@ final class Way {
 		boolean opens = state.hasProperty(BlockStateProperties.OPEN), isOpen = opens && state.getValue(BlockStateProperties.OPEN);
 		if (state.isAir()) kind = AIR;
 		else if (state.is(BlockTags.CLIMBABLE)) kind = CLIMB;
-		else if (isOpen && (state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCE_GATES))) {
-			kind = AIR;
-			var shape = state.getCollisionShape(level, pos);
-			if (!shape.isEmpty()) {
-				double w = shape.min(Direction.Axis.X), e = shape.max(Direction.Axis.X), n = shape.min(Direction.Axis.Z), t = shape.max(Direction.Axis.Z);
-				if (e - w < .4 && t - n > .8) side = w < .3 ? 3 : 4; else if (t - n < .4 && e - w > .8) side = n < .3 ? 1 : 2;
-			}
-		}
-		else if (opens && state.is(BlockTags.WOODEN_DOORS)) kind = GATE;                // closed trapdoors and fence gates cannot be opened on Hypixel: those are walls
+		else if (opens && !isOpen && state.is(BlockTags.WOODEN_DOORS)) kind = GATE;                // closed trapdoors and fence gates cannot be opened on Hypixel: those are walls
 		else {
 			var shape = state.getCollisionShape(level, pos);
 			if (shape.isEmpty()) kind = state.getFluidState().isEmpty() ? AIR : state.getFluidState().is(FluidTags.LAVA) ? AWAY : WATER;
@@ -128,7 +120,11 @@ final class Way {
 				double max = shape.max(Direction.Axis.Y), min = shape.min(Direction.Axis.Y);
 				top = (int) Math.round(max * 100);
 				kind = max <= .2 ? LOW : min >= .8 ? HIGH : max > 1 ? TALL : SOLID;
-				small = shape.max(Direction.Axis.X) - shape.min(Direction.Axis.X) < .9 || shape.max(Direction.Axis.Z) - shape.min(Direction.Axis.Z) < .9 ? 1 : 0;
+				if (kind == SOLID || kind == TALL) {                                // hangs on one side only (a shelf, an open door, an upright trapdoor): there is room to walk past it, but not through that side
+					side = shape.max(Direction.Axis.Z) <= .4 ? 1 : shape.min(Direction.Axis.Z) >= .6 ? 2 : shape.max(Direction.Axis.X) <= .4 ? 3 : shape.min(Direction.Axis.X) >= .6 ? 4 : 0;
+					if (side != 0) { kind = AIR; top = 0; }
+				}
+				if (side == 0) small = shape.max(Direction.Axis.X) - shape.min(Direction.Axis.X) < .9 || shape.max(Direction.Axis.Z) - shape.min(Direction.Axis.Z) < .9 ? 1 : 0;
 			}
 		}
 		b = kind | small << 4 | side << 5 | top << 8;
@@ -144,7 +140,11 @@ final class Way {
 	}
 	private int kind(int x, int y, int z) { return block(x, y, z) & 15; }
 	private boolean head(int x, int y, int z) { int k = kind(x, y, z); return k <= CLIMB || k == GATE || k == HIGH; }
-	private boolean free(int x, int y, int z) { return kind(x, y, z) <= GATE && head(x, y + 1, z); }
+	private boolean free(int x, int y, int z) {
+		if (kind(x, y, z) > GATE || !head(x, y + 1, z)) return false;
+		int a = side(x, y, z), b = side(x, y + 1, z);
+		return a == 0 || b == 0 || a == b || (a + 1) / 2 != (b + 1) / 2;             // one thing at your feet and one at your head on opposite walls: too narrow
+	}
 	private boolean holds(int x, int y, int z) { int k = kind(x, y, z); return k == SOLID || k == HIGH || k == TALL; }
 	private boolean stand(int x, int y, int z) {
 		if (!free(x, y, z)) return false;
@@ -164,6 +164,8 @@ final class Way {
 	// ---------- the search ----------
 
 	private double left(Cell c) { double x = c.x - goal.getX(), y = flat ? 0 : c.y - goal.getY(), z = c.z - goal.getZ(); return Math.sqrt(x * x + y * y + z * z); }
+	/** How good a place is as the end of a way that does not reach the goal: right above the goal, on another floor, nobody gets on. */
+	private double near(Cell c) { double x = c.x - goal.getX(), y = flat ? 0 : c.y - goal.getY(), z = c.z - goal.getZ(); y *= y > 1 ? 3 : 1.5; return Math.sqrt(x * x + y * y + z * z); }
 	/** Nothing is between somebody who stands here and the goal. */
 	private boolean sees(Cell c) {
 		Vec3 eye = new Vec3(c.x + .5, c.floor + 1.5, c.z + .5), at = new Vec3(goal.getX() + .5, goal.getY() + .5, goal.getZ() + .5);
@@ -186,8 +188,8 @@ final class Way {
 				if (k >= 0 && c.cost + rest[k] < joinBest) { joinBest = c.cost + rest[k]; joinCost = c.cost; joinAt = k; best = c; }
 				if (joinAt >= 0 && n.cost() > joinCost + 5) break;
 			} else {
-				double left = left(c);
-				if (left < bestLeft) { bestLeft = left; best = c; }
+				double left = left(c), near = near(c);
+				if (near < bestLeft) { bestLeft = near; best = c; }
 				if (left < (flat ? 2.5 : 1.6) && (flat || left < 1.1 || sees(c))) { reached = true; best = c; break; }
 				if (!flat && left < 4.3 && left < seenLeft && sees(c)) { if (seen == null) seenAt = looked; seen = c; seenLeft = left; }       // near enough to talk to somebody behind a counter
 				if (seen != null && looked - seenAt > 500) break;
@@ -241,6 +243,17 @@ final class Way {
 		c.cost = k;
 		c.came = from;
 		open.add(new Node(c, k, old != null ? k : k + left(c) * 1.15));
+	}
+
+	/** For the path note: what this place is for the search. */
+	String note(BlockPos p) { int x = p.getX(), y = p.getY(), z = p.getZ(); return (stand(x, y, z) ? "stands" : free(x, y, z) ? "free, no floor" : "BLOCKED") + " [under " + kind(x, y - 1, z) + " feet " + kind(x, y, z) + " head " + kind(x, y + 1, z) + " above " + kind(x, y + 2, z) + "]"; }
+	/** For the path note: does the search know this step? */
+	String step(BlockPos a, BlockPos b) {
+		if (!stand(a.getX(), a.getY(), a.getZ())) return ", step from a place it does not know";
+		Way w = new Way(level, a, b, false); w.cells.clear(); w.open.clear(); w.done = false;
+		Cell c = w.cell(a.getX(), a.getY(), a.getZ()); c.cost = 0; w.around(c);
+		Cell t = w.cells.get(b.asLong());
+		return t != null && t.came == c ? ", knows this step" : ", DOES NOT KNOW THIS STEP" + (shut(a.getX(), a.getY(), a.getZ(), Integer.signum(b.getX() - a.getX()), Integer.signum(b.getZ() - a.getZ())) ? " (thin wall)" : "");
 	}
 
 	boolean joined() { return joinAt >= 0; }
