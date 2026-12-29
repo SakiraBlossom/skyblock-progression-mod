@@ -32,7 +32,7 @@ draws changes. Nothing is sent, clicked or automated.
 
 `Skyblock-Progression-26.2.mrpack` (built with every version) holds all Skyblock Progression mods and
 the speed mods they were tested with: Sodium, Lithium, FerriteCore, ImmediatelyFast, Entity Culling,
-BadOptimizations, Sodium Extra, Reese's Sodium Options and Mod Menu. Those mods belong to their own authors and are
+Sodium Extra, Reese's Sodium Options and Mod Menu. Those mods belong to their own authors and are
 downloaded from Modrinth when you import the pack. `PACK.txt` next to it lists the exact versions.
 
 ## License
