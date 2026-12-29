@@ -86,6 +86,7 @@ public final class LividShots implements FabricClientGameTest {
 			if (!hidden || !look(context).startsWith("3 -3")) throw new AssertionError("Livid has a switch of his own: " + hidden + " " + look(context));
 			context.runOnClient(mc -> { GuiMod.config().livid = -1; GuiMod.config().mobMarkers = true; }); context.waitTicks(10);
 			// the run is over
+			server.runCommand("/scoreboard objectives setdisplay sidebar"); context.waitTicks(20);      // back in the hub the board does not name the dungeon any more
 			context.runOnClient(mc -> Dungeon.testEnd()); context.waitTicks(10);
 			if (!look(context).equals("-1 -")) throw new AssertionError("After the run nothing may stay, but: " + look(context));
 			context.runOnClient(mc -> { GuiMod.config().mobMarkers = false; Livid.testBlock(null); GuiMod.pretend = false; });
