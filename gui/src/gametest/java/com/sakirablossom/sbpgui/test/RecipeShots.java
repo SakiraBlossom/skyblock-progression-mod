@@ -71,6 +71,8 @@ public final class RecipeShots implements FabricClientGameTest {
 			if (window.equals("no window")) throw new AssertionError("There should be room for the recipe window");
 			context.runOnClient(mc -> Recipes.testFind("cobblestone minion", "ALL", false)); context.waitTicks(4);
 			click(context, context.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).testRecipe("COBBLESTONE_GENERATOR_1")), InputConstants.MOUSE_BUTTON_LEFT, 3);
+			String chose = context.computeOnClient(mc -> mc.gui.screen() instanceof MenuScreen m ? m.testRecipes() : String.valueOf(mc.gui.screen()));
+			if (!chose.endsWith("chosen COBBLESTONE_GENERATOR_1")) throw new AssertionError("One left click in the window only chooses a recipe, but: " + chose);
 			context.takeScreenshot("r1-chosen"); context.getInput().setCursorPos(20, 1000); context.waitTicks(4); context.takeScreenshot("r1-chosen-no-tip");
 			context.runOnClient(mc -> mc.player.closeContainer()); context.waitTicks(4); crafting(context, world, true); context.waitTicks(4); context.takeScreenshot("r2-half-filled");
 
@@ -83,6 +85,13 @@ public final class RecipeShots implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_BACKSPACE); context.waitTicks(4);
 			at = context.computeOnClient(mc -> ((RecipeBook) mc.gui.screen()).testItem());
 			if (!at.equals("COBBLESTONE_GENERATOR_1")) throw new AssertionError("Backspace should go back, but: " + at);
+			click(context, context.computeOnClient(mc -> ((RecipeBook) mc.gui.screen()).testSpot("part COBBLESTONE")), InputConstants.MOUSE_BUTTON_LEFT, 3);
+			click(context, new int[]{333, 353}, InputConstants.MOUSE_BUTTON_RIGHT, 3);
+			at = context.computeOnClient(mc -> ((RecipeBook) mc.gui.screen()).testItem());
+			if (!at.equals("COBBLESTONE")) throw new AssertionError("A right click beside everything should do nothing, but: " + at);
+			click(context, new int[]{333, 353}, RecipeBook.SIDE, 3);
+			at = context.computeOnClient(mc -> ((RecipeBook) mc.gui.screen()).testItem());
+			if (!at.equals("COBBLESTONE_GENERATOR_1")) throw new AssertionError("The side button of the mouse should go back, but: " + at);
 			context.runOnClient(mc -> Recipes.testFind("", "WEAPONS", false));
 			String[] pages = {"ASPECT_OF_THE_END", "ENCHANTED_DIAMOND", "PERFECT_JADE_GEM", "MOSQUITO;4", "SHARPNESS;5", "ROGUE_SWORD", "HYPERION", "SUMMONING_EYE"};
 			for (String id : pages) {

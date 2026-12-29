@@ -196,7 +196,7 @@ final class RecipeWindow {
 		Recipes.Item i = at(mx, my);
 		if (i == null && chosen != null && mx >= gx && mx < gx + cols * CELL && my >= gy + rows * CELL + 4 && my < gy + rows * CELL + 32) { RecipeBook.open(chosen); return true; }
 		if (i == null) return false;
-		if (button == 1 || i == chosen) { chosen = i; RecipeBook.open(i); } else { chosen = i; RecipeBook.tap(); }
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT || i == chosen) { chosen = i; RecipeBook.open(i); } else { chosen = i; RecipeBook.tap(); }
 		return true;
 	}
 	boolean wheel(double mx, double my, double notches) {

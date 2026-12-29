@@ -371,11 +371,14 @@ public final class RecipeBook extends Screen {
 
 	// ---------- mouse and keys ----------
 
+	/** The back button at the side of the mouse. Minecraft counts the buttons from 0 up to 26.2, and from 1 since 26.3 (left, middle, right). */
+	public static final int SIDE = InputConstants.MOUSE_BUTTON_LEFT == 0 ? 3 : 4;
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
 		if (find.isFocused() && !find.isMouseOver(e.x(), e.y())) { find.setFocused(false); setFocused(null); }
 		if (super.mouseClicked(e, doubled)) return true;
-		if (e.button() == 3) { back(); return true; }                          // the back button at the side of the mouse
+		if (e.button() == SIDE) { back(); return true; }
 		for (Hit h : hits.reversed()) if (h.has(e.x(), e.y())) { tap(); h.click().run(); return true; }
 		return false;
 	}
