@@ -516,18 +516,25 @@ public final class MenuShots implements FabricClientGameTest {
 				context.setScreen(() -> null);
 			}
 			if (doneAt[0] != doneAt[1]) throw new AssertionError("The settings page must have one size in every section, but Done sits at " + doneAt[0] + " in Look and at " + doneAt[1] + " in Dungeon");
+			context.runOnClient(mc -> SettingsScreen.testTab("DUNGEONS"));
+			context.setScreen(SettingsScreen::new); context.waitTicks(4);
+			String dungeons = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen()));
+			if (!press(context, "Page 1/2")) throw new AssertionError("No button for the second page of Dungeon: " + dungeons);
+			dungeons += " + " + context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen())); context.takeScreenshot("b9-settings-dungeons-2");
+			for (String must : new String[]{"|S+ sign: On|", "|Dead tags: Hidden|", "|Livid: Off|"}) if (!dungeons.contains(must)) throw new AssertionError("The Dungeon section should have " + must + " but: " + dungeons);
+			context.setScreen(() -> null);
 			context.runOnClient(mc -> SettingsScreen.testTab("FINDERS"));
 			context.setScreen(SettingsScreen::new); context.waitTicks(4);
 			String finders = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen()));
 			System.out.println("FINDERS PAGE 1 " + finders);
-			for (String must : new String[]{"|Secrets: ", "|Mobs: ", "|Livid: ", "|Doors: ", "|Puzzles: ", "|Plants: ", "|Critters: ", "|Mining: ", "|Page 1/2|", "|Done|"})
+			for (String must : new String[]{"|Secrets: ", "|Mobs: ", "|Doors: ", "|Puzzles: ", "|Plants: ", "|Critters: ", "|Mining: ", "|Eggs: ", "|Page 1/2|", "|Done|"})
 				if (!finders.contains(must)) throw new AssertionError("The first page of Finders should have " + must + " but: " + finders);
-			if (finders.contains("|Markers: ") || finders.contains("|Eggs: ") || finders.contains("|Experiments: ")) throw new AssertionError("The first page of Finders holds eight helpers and no more, but: " + finders);
+			if (finders.contains("|Markers: ") || finders.contains("|Experiments: ")) throw new AssertionError("The first page of Finders holds eight helpers and no more, but: " + finders);
 			if (!press(context, "Page 1/2")) throw new AssertionError("No button for the second page of Finders");
 			finders = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen()));
 			System.out.println("FINDERS PAGE 2 " + finders);
 			context.takeScreenshot("b9-settings-finders-2");
-			for (String must : new String[]{"|Eggs: ", "|Experiments: ", "|Look: ", "|Markers: ", "|Page 2/2|", "|Done|"})
+			for (String must : new String[]{"|Experiments: ", "|Look: ", "|Markers: ", "|Page 2/2|", "|Done|"})
 				if (!finders.contains(must)) throw new AssertionError("The second page of Finders should have " + must + " but: " + finders);
 			if (finders.contains("|Secrets: ")) throw new AssertionError("The second page of Finders still shows the first, but: " + finders);
 			// With the QOL mod installed (the pack check) its Fetchur helper has its switch here, and the switch works.

@@ -34,7 +34,6 @@ public final class LividShots implements FabricClientGameTest {
 			for (String c : new String[]{"gamemode survival @a", "effect give @a night_vision infinite 0 true", "execute as @p at @s run tp @s ~ ~ ~ 0 2"}) server.runCommand("/" + c);
 			for (String c : new String[]{"scoreboard objectives add dg dummy \"SKYBLOCK\"", "scoreboard objectives setdisplay sidebar dg", "team add dgt", "team modify dgt prefix \"The Catacombs (F5)\"", "team join dgt dgline", "scoreboard players set dgline dg 5"}) server.runCommand("/" + c);
 			context.waitTicks(5);
-			for (int i = 0; i < 9; i++) server.runCommand("/execute at @p run summon mannequin ~" + (i - 4) * 2 + " ~ ~9 {Rotation:[180f,0f],immovable:1b,CustomName:{text:\"" + NAMES[i] + " Livid\",color:\"" + TEXT[i] + "\"},CustomNameVisible:1b}");
 			BlockPos wool = context.computeOnClient(mc -> mc.player.blockPosition().offset(3, 7, 12));
 			String at = wool.getX() + " " + wool.getY() + " " + wool.getZ();
 			server.runCommand("/setblock " + at + " red_wool");
@@ -46,6 +45,7 @@ public final class LividShots implements FabricClientGameTest {
 			context.runOnClient(mc -> Dungeon.chat("\u00A74[BOSS] Livid\u00A7r\u00A7f: Welcome, you've arrived right on time. I am Livid, the Master of Shadows.")); context.waitTicks(30);
 			if (!look(context).equals("-1 -")) throw new AssertionError("The red ceiling at the start must not count, but: " + look(context));
 			// he blinds everybody and makes his copies; the ceiling stays red: it is the red one
+			for (int i = 0; i < 9; i++) server.runCommand("/execute at @p run summon mannequin ~" + (i - 4) * 2 + " ~ ~9 {Rotation:[180f,0f],immovable:1b,CustomName:{text:\"" + NAMES[i] + " Livid\",color:\"" + TEXT[i] + "\"},CustomNameVisible:1b}");
 			server.runCommand("/effect give @a blindness 1 0 true"); context.waitTicks(70);
 			System.out.println("LIVID " + look(context));
 			context.takeScreenshot("l0-red");
