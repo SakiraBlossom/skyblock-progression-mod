@@ -1,0 +1,245 @@
+1:=== gui on 26.3
+105:[05:01:42] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+110:[05:01:42] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+112:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+113:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+114:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+126:[05:01:42] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+127:[05:01:42] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+128:[05:01:42] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+144:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+170:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+172:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+174:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+175:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+178:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+180:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+182:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+183:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+229:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+325:[05:02:01] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_0", screen null
+332:[05:02:02] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_1", screen null
+338:[05:02:04] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_1", screen null
+345:[05:02:06] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave /selectnpcoption bruuh r_1_2, screen null
+348:[05:02:07] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave , screen null
+350:[05:02:12] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_0", screen null
+422:[05:02:28] [Test thread/INFO] (Minecraft) [STDOUT]: LIVID 0 -8
+441:[05:02:40] [Test thread/INFO] (Minecraft) [STDOUT]: LIVID [GUI] Finders on: Secrets, Mobs. Off: Puzzles, Plants, Critters, Mining, Eggs, Doors. Markers: Everywhere. You change them in the settings, tabs Dungeon and Finders. / [GUI] Area in the player list: not read (a dungeon). Markers on your s
+519:[05:02:51] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES 8365 items, 5732 with a way, 0 can't be shown, 0 unknown parts, unknown pictures []
+520:[05:02:51] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES find 27: [Aspect of the Dragons, Aspect of the End, Aspect of the Jerry, Aspect of the Jerry, Signature Edition, Aspect of the Leech] / 12: [Cobblestone Minion I, Cobblestone Minion II, Cobblestone Minion III, Cobblestone Minion IV, Cob
+522:[05:03:01] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES window 12 x 7, 8365 items, chosen none
+524:[05:03:25] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES lead Weaponsmith, Hub, -51.0 69.0 -86.0
+626:[05:06:45] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES off
+627:[05:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|WATCH|red,blue,red,red,lime|0|sure
+628:[05:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime|0|sure
+629:[05:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime|2|sure
+631:[05:07:11] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime,orange|0|sure
+632:[05:07:17] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue|0|unsure
+633:[05:07:19] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|WATCH|12,30,19,25,14|1
+634:[05:07:21] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|PLAY|12,30,19,25,14|1
+635:[05:07:23] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|PLAY|12,30,19,25,14|3
+636:[05:07:25] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY||0|0
+637:[05:07:27] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:KNOWN 20:KNOWN |2|0
+638:[05:07:28] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:NOW 20:KNOWN |2|0
+639:[05:07:29] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:PAIR1 11:PAIR1 20:KNOWN |3|1
+641:[05:08:19] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS PAGE 1 |Look|Bars|Dungeon|Finders|Extras|Secrets: Markers|Mobs: Off|Doors: Off|Puzzles: Off|Plants: Off|Critters: Off|Mining: Off|Eggs: Off|Done|Page 1/2|
+642:[05:08:21] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS PAGE 2 |Look|Bars|Dungeon|Finders|Extras|Experiments: Off|Look: Pin|Markers: Everywhere|Beams: On|Mythological: Off|Beach ball: Off|Done|Page 2/2|
+643:[05:08:21] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS FETCHUR no switch (the QOL mod is not installed here)
+644:[05:08:22] [Test thread/INFO] (Minecraft) [STDOUT]: OTHER SETTINGS QOL: no button (that mod is not installed here)
+645:[05:08:23] [Test thread/INFO] (Minecraft) [STDOUT]: OTHER SETTINGS Optimizations: no button (that mod is not installed here)
+646:[05:08:26] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | Ender Chest 1 unseen | Ender Chest 2 unseen | Ender Chest 3 unseen | Ender Chest 4 unseen | Ender Chest 5 unseen | Backpack 1 unseen | Backpack 2 unseen | Backpack 3 unseen | Backpack 4 unseen | Room for more backpacks 14 slot
+647:[05:08:43] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | [Ender Chest 1] 45 slots | Ender Chest 2 24 items | Ender Chest 3 7 items | Ender Chest 4 0 items | Ender Chest 5 45 items | Backpack 1 41 items | Backpack 2 12 items | Backpack 3 unseen | Backpack 4 unseen | tools 2
+648:[05:08:51] [Test thread/INFO] (Minecraft) [STDOUT]: STORE E1 38/45 | E2 24/45 | E3 7/45 | E4 0/45 | E5 45/45 | B1 41/45 | B2 12/45 | B3 ? | B4 ?
+650:[05:09:03] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 2 columns | Put your sacks here 29 slots | tools 3
+651:[05:09:06] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | Large Combat Sack unseen | Large Mining Sack unseen | Large Agronomy Sack unseen | Large Gemstone Sack unseen | Room for more sacks 24 slots | tools 3
+652:[05:09:13] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | [Large Combat Sack] 6 slots | Large Mining Sack 5 items | Large Agronomy Sack unseen | Large Gemstone Sack 1 items | tools 2
+653:[05:09:14] [Test thread/INFO] (Minecraft) [STDOUT]: STORE combat 2121741 | mining 35033 | agronomy ? | gemstone 1512
+740:[05:09:48] [Test thread/INFO] (Minecraft) [STDOUT]: ALL KEYS key.attack=key.mouse.left key.use=key.mouse.right key.forward=key.keyboard.w key.left=key.keyboard.a key.back=key.keyboard.s key.right=key.keyboard.d key.jump=key.keyboard.space key.sneak=key.keyboard.left.shift key.sprint=key.keyboard
+742:[05:09:54] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1
+743:[05:09:57] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Collection level up: Lapis Lazuli 7 (lapis_lazuli) # 3
+744:[05:09:58] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1
+745:[05:10:00] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Collection level up: Lapis Lazuli 7 (lapis_lazuli) # 3
+746:[05:10:01] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1
+747:[05:10:03] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Collection level up: Lapis Lazuli 7 (lapis_lazuli) # 3
+763:[05:10:35] [Test thread/INFO] (Minecraft) [STDOUT]: WIND at 6.7 s: -1.6666666
+764:[05:10:37] [Test thread/INFO] (Minecraft) [STDOUT]: WIND at 8.5 s: 2.0
+773:[05:10:59] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 0/300 -> 0 rows of water
+775:[05:11:03] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 100/300 -> 8 rows of water
+777:[05:11:06] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 190/300 -> 16 rows of water
+779:[05:11:10] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 300/300 -> 25 rows of water
+781:[05:11:13] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 450/600 -> 19 rows of water
+784:[05:11:17] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 700/1,200 -> 15 rows of water
+786:[05:11:20] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 2,400/3,000 -> 20 rows of water
+788:[05:11:24] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 1,500/6,000 -> 6 rows of water
+790:[05:11:27] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 11,000/12,000 -> 23 rows of water
+858:[05:11:52] [Test thread/INFO] (Minecraft) [STDOUT]: HEAD by name: true
+880:[05:12:00] [Test thread/INFO] (Minecraft) [STDOUT]: SCORE F3 9 rooms -> 194 B | secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts
+881:[05:12:00] [Test thread/INFO] (Minecraft) [STDOUT]: TIPS Next: find the key for the next door | Next: open a wither door | Next: find the key for the next door | Next: open the blood door | Next: clear the blood room | Next: secrets and puzzles, then the boss | 
+882:[05:12:00] [Test thread/INFO] (Minecraft) [STDOUT]: STATUS [GUI] Floor F3, time 05m 12s, cleared 45%, rooms done 9, secrets 7 (23.5%), crypts 3, deaths 2, puzzles 3 (1 solved), team 3. / [GUI] Score about 194 (B). For more points: secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts. Next: find the 
+883:[05:12:03] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch:78,39 Steve_VeryLong16:39,78 Player0:55,55 exact
+884:[05:12:18] [Test thread/INFO] (Minecraft) [STDOUT]: MAP numbers 125???GGLLX
+885:[05:12:18] [Test thread/INFO] (Minecraft) [STDOUT]: MAP pictures b,e,f,m,p,t
+886:[05:12:22] [Test thread/INFO] (Minecraft) [STDOUT]: BIG MAP middle 0 0 size 234
+888:[05:12:37] [Test thread/INFO] (Minecraft) [STDOUT]: DOOR MARKERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 3 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 3 
+897:[05:12:48] [Test thread/INFO] (Minecraft) [STDOUT]: CLEARED nyyynyn
+898:[05:12:48] [Test thread/INFO] (Minecraft) [STDOUT]: KEY ROOM nynnn / 0,1 0,2 / 0,1 0,2 / none / none / 0,2 / none / 2,1
+899:[05:12:51] [Test thread/INFO] (Minecraft) [STDOUT]: DOORS ???BGLLWWX -> ???GWWX
+900:[05:12:52] [Test thread/INFO] (Minecraft) [STDOUT]: DOOR MARKERS after  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | do
+969:[05:13:32] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 | lilacs 1 | lumies 1 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 
+970:[05:13:33] [Test thread/INFO] (Minecraft) [STDOUT]: FINDER STATUS [GUI] Finders on: Puzzles, Plants, Critters, Secrets. Off: Mining, Eggs, Mobs, Doors. Markers: Everywhere. You change them in the settings, tabs Dungeon and Finders. / [GUI] Area in the player list: not read. Markers on your scree
+971:[05:13:35] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 
+983:[05:13:50] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 
+1004:[05:13:57] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt 3 move 0,2 | beams 2/2 | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secr
+1024:[05:14:04] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze 5 used, last one found | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | cor
+1033:[05:14:10] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice 2 of 2 floors, 30 steps | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mo
+1047:[05:14:16] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 1 | ttt none | beams none | eggs 0 | maze none | ice none | boulder 2 pushes | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 
+1060:[05:14:22] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 1 | hives 1 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | ch
+1069:[05:14:27] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 1 | secrets 0 | mobs 0 | doors 0 | ch
+1074:[05:14:30] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS haunted  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 0 | secrets 0 | mobs 0 | door
+1086:[05:14:33] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 2 | doors 0 | ch
+1106:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+1:=== qol on 26.3
+106:[04:55:17] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+111:[04:55:18] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+113:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+114:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+115:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+127:[04:55:19] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+128:[04:55:19] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+129:[04:55:19] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+145:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+171:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+173:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+175:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+176:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+179:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+181:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+183:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+184:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+293:[04:55:35] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR was 321,234 free 0, then kept 1
+294:[04:55:37] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR was 321,234 free 1, then kept 1
+295:[04:55:38] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR taken, then 427,240 | taken, then 427,240 | 
+296:[04:55:58] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR slow 1 0 , kept 3, put again 0
+297:[04:55:58] [Test thread/INFO] (Minecraft) [STDOUT]: PRICES [Lowest BIN: 1,000,000 (5 h old)][Lowest BIN: 2,000,000 (5 h old)][]
+300:[04:56:01] [Test thread/INFO] (Minecraft) [STDOUT]: ZOOM 70.0 -> 19.85826 -> 9.650858 | zoom 8.29 wanted 8.29
+303:[04:56:08] [Test thread/INFO] (Minecraft) [STDOUT]: CHAT sent pc hello team
+321:[04:56:12] [Test thread/INFO] (Minecraft) [STDOUT]: WIKI https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wolf+Pet
+334:[04:56:15] [Test thread/INFO] (Minecraft) [STDOUT]: ACCESSORY 15: nothing | 17: sacks | 16: quiver | 14: accessories | 
+335:[04:56:19] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Wood +11k (11k/0/0) Wood +11k
+336:[04:56:20] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Emerald +7.36M (7.81M/450k/1) Wood +11k Emerald +7.36M
+338:[04:56:20] [Test thread/INFO] (Minecraft) [STDOUT]: STAFF Click the chest below to purchase | §7Lowest BIN: §61,250,000
+339:[04:56:20] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Obsidian -590k (10k/600k/0) Wood +11k Emerald +7.36M Obsidian -590k
+356:[04:56:23] [Test thread/INFO] (Minecraft) [STDOUT]: BAGS Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: BAIT | Raw Cod: INTO_SACKS | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_
+366:[04:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: LOCKS own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free outside-stopped drag-free salvage-drag-stopped
+367:[04:56:27] [Test thread/INFO] (Minecraft) [STDOUT]: DROP KEY kept / Aspect of the End is locked. To unlock: press L on it in your inventory
+373:[04:56:28] [Test thread/INFO] (Minecraft) [STDOUT]: SHORTCUTS typed /fg -> warp forge, key -> pets
+399:[04:56:35] [Test thread/INFO] (Minecraft) [STDOUT]: CHATVIEW all 29 party 6 still 6 back 30 ALL
+402:[04:56:41] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES Commissions | Mithril Miner  45.5% | Goblin Slayer  done | Titanium Miner  0% | Revenant Horror IV | (1,250/2,000) Combat XP | fishing
+405:[04:56:48] [Test thread/INFO] (Minecraft) [STDOUT]: EVENTS Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor now | Traveling Zoo in 1h 40m | Election opens in 1d 7h |
+406:[04:56:51] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch@0,-59,6 Alex@3,-58,9
+409:[04:56:52] [Test thread/INFO] (Minecraft) [STDOUT]: ICONS skyblock-progression-qol 
+1:=== opt on 26.3
+105:[04:57:12] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+110:[04:57:12] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+112:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+113:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+114:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+126:[04:57:12] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+127:[04:57:12] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+128:[04:57:12] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+144:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+170:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+172:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+174:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+175:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+178:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+180:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+182:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+183:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+296:[04:57:28] [Test thread/INFO] (Minecraft) [STDOUT]: CROWD left out 3, nearest hidden false, farthest hidden true
+300:[04:57:35] [Test thread/INFO] (Minecraft) [STDOUT]: PARTICLES with the limit 150 (left out 2850), without 3000
+1:=== chart on 26.3
+120:[04:57:53] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+125:[04:57:53] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+127:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+128:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+129:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+141:[04:57:54] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+142:[04:57:54] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+143:[04:57:54] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+159:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+185:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+187:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+189:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+190:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+193:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+195:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+197:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+198:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+244:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+332:[04:58:12] [Test thread/INFO] (Minecraft) [STDOUT]: RANK 2 NEXT Get a Rookie Pickaxe
+334:[04:58:32] [Test thread/INFO] (Minecraft) [STDOUT]: TREE 1273 coins, 13 branches, 1439 us per picture | 0,250 zoom 30 book | 4033,1630 zoom 160 book | 4033,1630 zoom 160 book stage m1 | 4033,1630 zoom 160 book | 4033,1630 zoom 160 full | 4911,1121 zoom 280 full step m1:first-titanium-found | d3:
+340:[04:58:47] [Test thread/INFO] (Minecraft) [STDOUT]: PEOPLE Hub 119: Agnes, Alchemist, Alcina | Hub | scroll 0/1199 | nobody || Hub 119: Agnes, Alchemist, Alcina | Hub | scroll 66/1199 | nobody || Hub 119: Agnes, Alchemist, Alcina | Hub | scroll 66/1199 | Angler Marvin || The Barn 3: Farmhand, Hu
+341:[04:58:54] [Test thread/INFO] (Minecraft) [STDOUT]: TRACKED Enter the Crystal Hollows
+342:[04:58:55] [Test thread/INFO] (Minecraft) [STDOUT]: SEARCH NPC quests (6) 6 | Next steps (4) 4 || Next steps (4) 4 | NPC quests (6) 6 ||  0
+347:[04:59:07] [Test thread/INFO] (Minecraft) [STDOUT]: WAY ladder: looked 225, at once 4.9 ms, in 1 ticks of at most 2.0 ms, line 0.3 ms, reached, end 1.0 from the goal, 23 places, 13 points, 0 in blocks
+348:[04:59:07] [Test thread/INFO] (Minecraft) [STDOUT]: WAY into the sky: looked 40171, at once 134.4 ms, in 24 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 7.2 from the goal, 16 places, 12 points, 0 in blocks
+351:[04:59:16] [Test thread/INFO] (Minecraft) [STDOUT]: WAY down: looked 26, at once 0.7 ms, in 1 ticks of at most 0.1 ms, line 0.1 ms, reached, end 1.0 from the goal, 21 places, 11 points, 0 in blocks
+352:[04:59:16] [Test thread/INFO] (Minecraft) [STDOUT]: WAY to a place far away: looked 40251, at once 133.0 ms, in 28 ticks of at most 5.1 ms, line 2.7 ms, not reached, end 382.3 from the goal, 123 places, 16 points, 0 in blocks
+368:[04:59:21] [Test thread/INFO] (Minecraft) [STDOUT]: WAY into the house: looked 57, at once 1.4 ms, in 1 ticks of at most 1.2 ms, line 0.6 ms, reached, end 1.4 from the goal, 14 places, 11 points, 0 in blocks
+369:[04:59:21] [Test thread/INFO] (Minecraft) [STDOUT]: WAY above the ceiling: looked 40123, at once 147.5 ms, in 27 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 6.0 from the goal, 15 places, 14 points, 0 in blocks
+370:[04:59:21] [Test thread/INFO] (Minecraft) [STDOUT]: WAY up the stairs: looked 43, at once 0.1 ms, in 1 ticks of at most 0.1 ms, line 0.2 ms, reached, end 1.0 from the goal, 21 places, 9 points, 0 in blocks
+384:[04:59:27] [Test thread/INFO] (Minecraft) [STDOUT]: WAY too narrow: looked 39958, at once 130.9 ms, in 26 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 7.0 from the goal, 6 places, 2 points, 0 in blocks || across: looked 39959, at once 132.2 ms, in 24 ticks of at most 5.1 ms, line 0.1 m
+395:[04:59:32] [Test thread/INFO] (Minecraft) [STDOUT]: NOTE Skyblock Progression path note # area Hub # goal 66, -60, -74 #  # search from the start: looked 13, at once 0.1 ms, in 1 ticks of at most 0.0 ms, line 0.0 ms, reached, end 1.0 from the goal, 12 places, 9 points, 0 in blocks # 54.50 -60.00
+396:[04:59:32] [Test thread/INFO] (Minecraft) [STDOUT]: WAY into the vault: looked 39958, at once 134.8 ms, in 26 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 7.0 from the goal, 6 places, 2 points, 0 in blocks
+397:[04:59:32] [Test thread/INFO] (Minecraft) [STDOUT]: WAY through the painting (1 marked): looked 142, at once 1.1 ms, in 1 ticks of at most 2.4 ms, line 0.6 ms, reached, end 1.0 from the goal, 19 places, 12 points, 0 in blocks
+402:[04:59:34] [Test thread/INFO] (Minecraft) [STDOUT]: WAY through a closed fence gate: looked 40001, at once 134.8 ms, in 25 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 5.0 from the goal, 6 places, 2 points, 0 in blocks
+408:[04:59:39] [Test thread/INFO] (Minecraft) [STDOUT]: LINE 0.0 away, 16 left, whole, seen, 0 in blocks | 0.0 away, 23 left, whole, seen, 0 in blocks | 0.0 away, 8 left, whole, seen, 0 in blocks | 0.0 away, 14 left, whole, seen, 0 in blocks
+410:[04:59:43] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS 0/81 | next hub:-11,73,-164 | 81 in 3736 | go to 
+411:[04:59:43] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS lock 80 of 80 kept, after a portal the one beside you
+417:[04:59:48] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS beside Souls 0/81: 5 blocks
+418:[04:59:50] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS then Souls 1/81: 15 blocks, up
+420:[04:59:56] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS skipped Souls 1/81: 30 blocks, down, near Blacksmith
+421:[04:59:57] [Test thread/INFO] (Minecraft) [STDOUT]: PLACES 187 of 188 quests, 86 of 846 steps; without: start:hub-explorer | 
+1:=== secrets on 26.3
+111:[05:00:13] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+116:[05:00:13] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+118:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+119:	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+120:	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+132:[05:00:13] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+133:[05:00:13] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+134:[05:00:13] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), 
+150:Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+176:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+178:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+180:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+181:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+184:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+186:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+188:ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+189:ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+302:[05:00:28] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS trinity-4|NE|9|-7,76,11|-1/-1|9
+303:[05:00:29] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS shown Trinity  ·  0/4 secrets | 4
+307:[05:00:29] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 9 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 9 | mobs 0 | doors 0 | che
+312:[05:00:31] [Test thread/INFO] (Minecraft) [STDOUT]: SECRETS outside no room /  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 7 | mobs
+328:[05:00:42] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+329:[05:00:44] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+330:[05:00:51] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 1 - Entrance, 1 - Chest, 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+333:[05:00:54] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+337:[05:00:56] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat
+340:[05:00:57] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Bat
+344:[05:01:00] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat
+353:[05:01:05] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 2/3/4 - Entrance, 3 - Entrance, 3 - Bat
+355:[05:01:06] [Test thread/INFO] (Minecraft) [STDOUT]: OPEN 
+357:[05:01:07] [Test thread/INFO] (Minecraft) [STDOUT]: PICTURES e,p
+359:[05:01:08] [Test thread/INFO] (Minecraft) [STDOUT]: LABELS #water,✔
+373:[05:01:12] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz ⓑ Kat | fish none | water none | 1 texts 1 marks 0 lines
+384:[05:01:13] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz ⓒ 81 Fairy Souls | fish none | water none | 1 texts 1 marks 0 lines
+393:[05:01:17] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish 2 pushes | water none | 0 texts 0 marks 2 lines
+414:[05:01:20] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT | 2 texts 6 marks 0 lines
+415:[05:01:20] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES texts Water: step 1, pull every lever marked PULL / Then 2 timed pulls: Emerald 7.9s, Quartz 10.0s
+427:[05:01:22] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water running: quartz=PULL@10.0 emerald=PULL@7.9 | 1 texts 2 marks 0 lines
+428:[05:01:22] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES texts Water: next Emerald lever in {t}  ·  1 more after it
+433:[05:01:23] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water waiting: gold=PULL quartz=PULL diamond=PULL emerald=at 7.9s terracotta=PULL water=WAIT | 2 texts 6 marks 0 lines
+441:[05:01:24] [Test thread/INFO] (Minecraft) [STDOUT]: PUZZLES quiz none | fish none | water doors 12 | 1 texts 0 marks 0 lines texts Water: 2 of 5 doors are shut. There is only a plan for 3, so this one is by hand

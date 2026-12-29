@@ -1,0 +1,120 @@
+[05:13:57] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt 3 move 0,2 | beams 2/2 | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:13:57] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, -60.000000, 0.000000
+[05:13:58] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, -60.000000, 0.000000
+[05:13:58] [Server thread/INFO] (Minecraft) System chat: Changed the block at 2, -59, -8
+[05:13:58] [Server thread/INFO] (Minecraft) System chat: Changed the block at 14, -59, -8
+[05:13:58] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, -60.000000, 0.000000
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, -60.000000, 0.000000
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Killed Creeper
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Killed 3 entities
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -10, -61, -12
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -4, -61, -12
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -10, -61, -18
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -4, -61, -18
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -10, -61, -24
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -4, -61, -24
+[05:14:01] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -9.500000, -60.000000, -11.500000
+[05:14:02] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -3.500000, -60.187500, -11.500000
+[05:14:02] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -9.500000, -60.187500, -17.500000
+[05:14:03] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -3.500000, -60.187500, -17.500000
+[05:14:03] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -9.500000, -60.187500, -23.500000
+[05:14:04] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze 5 used, last one found | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:14:04] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -9.500000, -60.187500, -23.500000
+[05:14:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4530ms or 90 ticks behind
+[05:14:05] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, -59.887500, 0.000000
+[05:14:06] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 60.000000, -60.000000, 60.000000
+[05:14:07] [Server thread/INFO] (Minecraft) System chat: Successfully filled 9 block(s)
+[05:14:07] [Server thread/INFO] (Minecraft) System chat: Changed the block at 64, -60, 59
+[05:14:07] [Server thread/INFO] (Minecraft) System chat: Changed the block at 62, -60, 61
+[05:14:07] [Server thread/INFO] (Minecraft) System chat: Successfully filled 25 block(s)
+[05:14:10] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice 2 of 2 floors, 30 steps | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:14:10] [Server thread/INFO] (Minecraft) System chat: Changed the block at 59, -58, 60
+[05:14:10] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 59.000000, -57.000000, 60.000000
+[05:14:11] [Server thread/INFO] (Minecraft) System chat: Successfully filled 2 block(s)
+[05:14:13] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 60.000000, -60.000000, 130.000000
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -60, 105
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Successfully filled 189 block(s)
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 51, -60, 118
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 54, -60, 118
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 57, -60, 118
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -60, 118
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 63, -60, 118
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 66, -60, 118
+[05:14:14] [Server thread/INFO] (Minecraft) System chat: Changed the block at 69, -60, 118
+[05:14:16] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 1 | ttt none | beams none | eggs 0 | maze none | ice none | boulder 2 pushes | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:14:16] [Server thread/INFO] (Minecraft) System chat: Changed the block at 55, -59, 126
+[05:14:16] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 55.000000, -58.000000, 126.000000
+[05:14:18] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 55.000000, -60.000000, 166.000000
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Summoned new Shulker
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Summoned new Turtle
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Summoned new Axolotl
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Summoned new Shulker
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Summoned new Parrot
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Summoned new Parrot
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Changed the block at 52, -60, 170
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Changed the block at 58, -60, 170
+[05:14:19] [Server thread/INFO] (Minecraft) System chat: Changed the block at 56, -60, 170
+[05:14:22] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 1 | hives 1 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:14:22] [Server thread/INFO] (Minecraft) System chat: Killed 6 entities
+[05:14:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3444ms or 68 ticks behind
+[05:14:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Shulker
+[05:14:24] [Server thread/INFO] (Minecraft) System chat: Summoned new SPARKLING Rockmite
+[05:14:24] [Server thread/INFO] (Minecraft) System chat: Changed the block at 55, -60, 171
+[05:14:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[05:14:24] [Server thread/INFO] (Minecraft) System chat: Successfully filled 32 block(s)
+[05:14:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[05:14:27] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 1 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:14:28] [Server thread/INFO] (Minecraft) System chat: Summoned new Bat
+[05:14:28] [Server thread/INFO] (Minecraft) System chat: Summoned new Item Display
+[05:14:28] [Server thread/INFO] (Minecraft) System chat: Summoned new Item Display
+[05:14:28] [Server thread/INFO] (Minecraft) System chat: Summoned new Item Display
+[05:14:30] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS haunted  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[05:14:31] [Server thread/INFO] (Minecraft) System chat: Killed Bat
+[05:14:31] [Server thread/INFO] (Minecraft) System chat: Killed 3 entities
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new ✯ Zombie Soldier 187.5k❤
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new CLICK HERE
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new Husk
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new ✯ Dead Soldier 240k❤
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new ✯ Dead Soldier 240k❤
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new Bat
+[05:14:32] [Server thread/WARN] (Minecraft) [net.minecraft.world.entity.EntityType] Serialization errors:
+.Passengers[0]: Failed to decode value '{Name:"minecraft:coal_block"}' from field 'block_state': Failed to parse either. First: Not a string; Second: No key id in MapLike[{Name:"minecraft:coal_block"}]
+[05:14:32] [Server thread/INFO] (Minecraft) System chat: Summoned new Bat
+[05:14:33] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 2 | doors 0 | chest none
+[05:14:35] [Server thread/INFO] (Minecraft) System chat: Killed Husk
+[05:14:40] [Server thread/INFO] (Minecraft) System chat: Killed 15 entities
+[05:14:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3397ms or 67 ticks behind
+[05:14:41] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, -60.000000, 0.000000
+[05:14:42] [Server thread/INFO] (Minecraft) System chat: Killed 3 entities
+[05:14:42] [Server thread/INFO] (Minecraft) System chat: Killed 7 entities
+[05:14:42] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[05:14:42] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[05:14:42] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[05:14:42] [Server thread/INFO] (Minecraft) Stopping server
+[05:14:42] [Server thread/INFO] (Minecraft) Saving players
+[05:14:42] [Server thread/INFO] (Minecraft) Saving worlds
+[05:14:43] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[05:14:43] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[05:14:43] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[05:14:44] [Render thread/INFO] (Minecraft) Stopping!
+[05:14:44] [Render thread/WARN] (Minecraft) Couldn't acquire next surface texture with config Optional[Configuration[width=1920, height=1080, presentMode=FIFO]]
+
+com.mojang.renderpearl.api.device.SurfaceException: Failed to acquire image, swapchain out of date
+	at knot//com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface.acquireNextTexture(VulkanGpuSurface.java:277)
+	at knot//com.mojang.renderpearl.frontend.FrontendGpuSurface.acquireNextTexture(FrontendGpuSurface.java:71)
+	at knot//net.minecraft.client.Minecraft.renderFrame(Minecraft.java:1330)
+	at knot//net.minecraft.client.Minecraft.setScreenAndShow(Minecraft.java:2321)
+	at knot//net.minecraft.client.Minecraft.disconnect(Minecraft.java:2271)
+	at knot//net.minecraft.client.Minecraft.disconnectWithProgressScreen(Minecraft.java:2220)
+	at knot//net.minecraft.client.Minecraft.disconnectWithProgressScreen(Minecraft.java:2216)
+	at knot//net.minecraft.client.Minecraft.exitWorldAndClose(Minecraft.java:1169)
+	at knot//net.minecraft.client.main.Main.main(Main.java:296)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798520489327.json
+
+BUILD SUCCESSFUL in 13m 15s
+10 actionable tasks: 7 executed, 3 up-to-date
+Configuration cache entry stored.

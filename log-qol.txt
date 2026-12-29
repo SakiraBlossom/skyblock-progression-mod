@@ -1,0 +1,120 @@
+[04:56:09] [Server thread/INFO] (Minecraft) System chat: §aA line that stays
+[04:56:09] [Render thread/INFO] (Minecraft) [System] [CHAT] §aA line that stays
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [[Lvl 87] Wolf]
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [[Lvl 100] Sheep]
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Stone Age]
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Cobblestone Minion XI]
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Farming XXV]
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Speed VIII Potion]
+[04:56:10] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[04:56:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Stone Age]
+[04:56:10] [Render thread/INFO] (Minecraft) Loaded 24 advancements
+[04:56:12] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fWiki: Wolf Pet (click to open)
+[04:56:12] [Test thread/INFO] (Minecraft) [STDOUT]: WIKI https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wolf+Pet
+[04:56:12] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Speed Talisman]
+[04:56:12] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Not One]
+[04:56:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2018ms or 40 ticks behind
+[04:56:12] [Render thread/INFO] (Minecraft) Loaded 32 advancements
+[04:56:13] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Flint Arrow]
+[04:56:13] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Cobblestone]
+[04:56:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[04:56:14] [Render thread/INFO] (Minecraft) [System] [CHAT] sacks<--[HERE]
+[04:56:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[04:56:15] [Render thread/INFO] (Minecraft) [System] [CHAT] quiver<--[HERE]
+[04:56:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[04:56:15] [Render thread/INFO] (Minecraft) [System] [CHAT] accessories<--[HERE]
+[04:56:15] [Test thread/INFO] (Minecraft) [STDOUT]: ACCESSORY 15: nothing | 17: sacks | 16: quiver | 14: accessories | 
+[04:56:19] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Wood +11k (11k/0/0) Wood +11k
+[04:56:20] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Emerald +7.36M (7.81M/450k/1) Wood +11k Emerald +7.36M
+[04:56:20] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[04:56:20] [Test thread/INFO] (Minecraft) [STDOUT]: STAFF Click the chest below to purchase | §7Lowest BIN: §61,250,000
+[04:56:20] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Obsidian -590k (10k/600k/0) Wood +11k Emerald +7.36M Obsidian -590k
+[04:56:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Flint Arrow]
+[04:56:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Toxic Arrow Poison]
+[04:56:21] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[04:56:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Speed VIII Potion]
+[04:56:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Water Bottle]
+[04:56:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [God Potion]
+[04:56:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Whale Bait]
+[04:56:22] [Render thread/INFO] (Minecraft) Loaded 36 advancements
+[04:56:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Raw Cod]
+[04:56:22] [Render thread/INFO] (Minecraft) Loaded 39 advancements
+[04:56:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Large Mining Sack]
+[04:56:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Cobblestone]
+[04:56:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Lapis Lazuli]
+[04:56:22] [Render thread/INFO] (Minecraft) Loaded 41 advancements
+[04:56:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[04:56:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Balloon Hat]
+[04:56:23] [Test thread/INFO] (Minecraft) [STDOUT]: BAGS Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: BAIT | Raw Cod: INTO_SACKS | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_SACKS | Aspect of the End: null | Balloon Hat: ACCESSORIES | 
+[04:56:23] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Whale Bait]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[04:56:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Enchanted Hay Bale]
+[04:56:24] [Render thread/INFO] (Minecraft) Loaded 43 advancements
+[04:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: LOCKS own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free outside-stopped drag-free salvage-drag-stopped
+[04:56:27] [Test thread/INFO] (Minecraft) [STDOUT]: DROP KEY kept / Aspect of the End is locked. To unlock: press L on it in your inventory
+[04:56:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fAll 3 locks are off.
+[04:56:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[04:56:28] [Render thread/INFO] (Minecraft) [System] [CHAT] warp forge<--[HERE]
+[04:56:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[04:56:28] [Render thread/INFO] (Minecraft) [System] [CHAT] pets<--[HERE]
+[04:56:28] [Test thread/INFO] (Minecraft) [STDOUT]: SHORTCUTS typed /fg -> warp forge, key -> pets
+[04:56:28] [Server thread/INFO] (Minecraft) System chat: The same line
+[04:56:28] [Server thread/INFO] (Minecraft) System chat: The same line
+[04:56:28] [Server thread/INFO] (Minecraft) System chat: The same line
+[04:56:28] [Server thread/INFO] (Minecraft) System chat: Another line
+[04:56:29] [Render thread/INFO] (Minecraft) [System] [CHAT] The same line
+[04:56:29] [Render thread/INFO] (Minecraft) [System] [CHAT] The same line (x2)
+[04:56:29] [Render thread/INFO] (Minecraft) [System] [CHAT] The same line (x3)
+[04:56:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Another line
+[04:56:30] [Server thread/INFO] (Minecraft) System chat: §e[NPC] Fetchur§f: theyre red and soft
+[04:56:30] [Render thread/INFO] (Minecraft) [System] [CHAT] §e[NPC] Fetchur§f: theyre red and soft
+[04:56:30] [Server thread/INFO] (Minecraft) System chat: §e[NPC] Fetchur§f: theyre red and soft
+[04:56:30] [Render thread/INFO] (Minecraft) [System] [CHAT] §e[NPC] Fetchur§f: theyre red and soft (x2)
+[04:56:30] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fFetchur wants §eRed Wool§f. How many? (wiki)
+[04:56:31] [Server thread/INFO] (Minecraft) System chat: §9Party §8> §b[MVP§c+§b] Notch§f: at the blood room
+[04:56:31] [Server thread/INFO] (Minecraft) System chat: §bCo-op > §aAlex§f: minions are full
+[04:56:31] [Server thread/INFO] (Minecraft) System chat: §2Guild > §7Steve §e[Member]§f: anyone for F3?
+[04:56:31] [Server thread/INFO] (Minecraft) System chat: §dFrom §a[VIP] Bob§7: psst
+[04:56:31] [Server thread/INFO] (Minecraft) System chat: §9Party §8> §aAlex§f: key picked up
+[04:56:31] [Render thread/INFO] (Minecraft) [System] [CHAT] §9Party §8> §b[MVP§c+§b] Notch§f: at the blood room
+[04:56:31] [Render thread/INFO] (Minecraft) [System] [CHAT] §bCo-op > §aAlex§f: minions are full
+[04:56:31] [Render thread/INFO] (Minecraft) [System] [CHAT] §2Guild > §7Steve §e[Member]§f: anyone for F3?
+[04:56:31] [Render thread/INFO] (Minecraft) [System] [CHAT] §dFrom §a[VIP] Bob§7: psst
+[04:56:31] [Render thread/INFO] (Minecraft) [System] [CHAT] §9Party §8> §aAlex§f: key picked up
+[04:56:33] [Server thread/INFO] (Minecraft) System chat: §bCo-op > §aAlex§f: hidden for now
+[04:56:33] [Render thread/INFO] (Minecraft) [System] [CHAT] §bCo-op > §aAlex§f: hidden for now
+[04:56:35] [Test thread/INFO] (Minecraft) [STDOUT]: CHATVIEW all 29 party 6 still 6 back 30 ALL
+[04:56:35] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:midnight
+[04:56:39] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[04:56:41] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES Commissions | Mithril Miner  45.5% | Goblin Slayer  done | Titanium Miner  0% | Revenant Horror IV | (1,250/2,000) Combat XP | fishing
+[04:56:44] [Server thread/INFO] (Minecraft) System chat: §c§lSLAYER MINI-BOSS §r§fPack Enforcer §chas spawned!
+[04:56:44] [Render thread/INFO] (Minecraft) [System] [CHAT] §c§lSLAYER MINI-BOSS §r§fPack Enforcer §chas spawned!
+[04:56:48] [Test thread/INFO] (Minecraft) [STDOUT]: EVENTS Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor now | Traveling Zoo in 1h 40m | Election opens in 1d 7h |
+[04:56:51] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch@0,-59,6 Alex@3,-58,9
+[04:56:51] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> x: 0, y: -60, z: 0
+[04:56:51] [Render thread/INFO] (Minecraft) [CHAT] <Player0> x: 0, y: -60, z: 0
+[04:56:52] [Test thread/INFO] (Minecraft) [STDOUT]: ICONS skyblock-progression-qol 
+[04:56:52] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[04:56:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04:56:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04:56:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04:56:56] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[04:56:56] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[04:56:56] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[04:56:56] [Server thread/INFO] (Minecraft) Stopping server
+[04:56:56] [Server thread/INFO] (Minecraft) Saving players
+[04:56:56] [Server thread/INFO] (Minecraft) Saving worlds
+[04:56:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04:56:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04:56:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04:56:57] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798520082834.json
+
+BUILD SUCCESSFUL in 2m 19s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
