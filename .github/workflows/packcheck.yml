@@ -1,15 +1,20 @@
 # Only on demand (push to the branch "packcheck"): starts the real game with the pack's mods from Modrinth next to ours
-# (Sodium, Lithium and the rest) and plays our tests, to see that they get along. Pictures land in the branch "pack-screens".
+# (Sodium, Lithium and the rest) and plays our tests, to see that they get along, on every Minecraft version the pack is made for.
+# On 26.4 our jars for 26.4.1 play, because there is one jar for both. Pictures land in the branches "pack-26.2", "pack-26.3" and so on.
 name: packcheck
 on:
   push:
     branches: [packcheck]
 jobs:
-  check:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ["26.2 0.161.2+26.2 26.2 0.161.2+26.2", "26.3 0.170.0+26.3 26.3 0.170.0+26.3", "26.4 0.169.4+26.4 26.4.1 0.170.1+26.4.1", "26.4.1 0.170.1+26.4.1 26.4.1 0.170.1+26.4.1"]
+        mod: [gui, qol, opt, chart, secrets]
+    name: ${{ matrix.mod }} on ${{ matrix.game }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -18,36 +23,56 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
-      - name: which mods the pack holds
+      - name: a software Vulkan driver
         run: |
-          python3 tools/make-pack.py --list 26.2 > packmods.txt
-          cat packmods.txt
-          echo "MODS=$(paste -sd, packmods.txt)" >> "$GITHUB_ENV"
-      - name: build our mods
-        run: ./gradlew build -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -q
+          for i in 1 2 3 4; do timeout -k 5 100 sudo sh -c "apt-get update -qq && apt-get install -y -qq mesa-vulkan-drivers libvulkan1" > /dev/null && break || sudo pkill -9 apt-get || true; sleep 3; done
       - name: play with the pack's mods and our other mods
+        env:
+          GAME: ${{ matrix.game }}
+          MOD: ${{ matrix.mod }}
         run: |
-          set -o pipefail
-          jar() { ls "$1"/build/libs/*.jar | grep -v sources | head -1; }
-          ROOT=$(ls build/libs/skyblock-progression-*.jar | grep -v sources | head -1)
-          for m in gui qol opt chart secrets; do
-            # every other mod of ours joins as its finished jar. The GUI mod's own test plays without the Secrets add-on (it has its own test with it).
-            OTHERS="$PWD/$ROOT"
-            for o in gui qol opt chart secrets; do
-              [ "$o" = "$m" ] && continue
-              [ "$m" = "gui" ] && [ "$o" = "secrets" ] && continue
-              OTHERS="$OTHERS,$PWD/$(jar $o)"
-            done
-            echo "=== $m with the pack's mods and $OTHERS" | tee -a log.txt
-            xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :$m:runClientGameTest -Pminecraft_version=26.2 -Pfabric_api_version=0.161.2+26.2 -PpackMods="$MODS" -PpackJars="$OTHERS" --stacktrace 2>&1 | tee -a log.txt
+          set -- $GAME; V=$1; API=$2; echo "V=$V" >> "$GITHUB_ENV"; mkdir -p shots ours; R=FAILED
+          python3 tools/make-pack.py --list $V > packmods.txt 2> left-out.txt; cat packmods.txt left-out.txt
+          MODS=$(paste -sd, packmods.txt)
+          ./gradlew build -Pminecraft_version=$3 -Pfabric_api_version=$4 -q
+          # every other mod of ours joins as its finished jar. The GUI mod's own test plays without the Secrets add-on (it has its own test with it).
+          cp $(ls build/libs/skyblock-progression-*.jar | grep -v sources | head -1) ours/
+          for o in gui qol opt chart secrets; do
+            [ "$o" = "$MOD" ] && continue
+            [ "$MOD" = "gui" ] && [ "$o" = "secrets" ] && continue
+            cp $(ls $o/build/libs/*.jar | grep -v sources | head -1) ours/
           done
-      - name: save the pictures
+          timeout -s INT 1900 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :$MOD:runClientGameTest -Pminecraft_version=$V -Pfabric_api_version=$API -PpackMods="$MODS" -PpackJars="$(ls $PWD/ours/*.jar | paste -sd,)" --stacktrace > log.txt 2>&1 && R=fine
+          echo "$MOD on $V with the pack: $R" | tee shots/result.txt; cat left-out.txt > shots/left-out.txt
+          find $MOD -name '*.png' -path '*screenshots*' -exec cp {} shots/ \;
+          grep -a "Loading [0-9]* mods\|	- \|Minecraft Crash Report\|Description:\|Mixin apply\|AssertionError\|InjectionError\|NoSuch\|Exception\|Caused by\|error:\|STDOUT\|BUILD\|Incompatible\|requires" log.txt | cut -c1-400 | awk '!s[$0]++' > shots/summary.txt || true
+          tail -n 200 log.txt | cut -c1-400 > shots/log.txt
+          [ $R = fine ]
+      - name: keep the pictures
         if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shots-${{ env.V }}-${{ matrix.mod }}
+          path: shots
+          retention-days: 3
+  collect:
+    needs: play
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["26.2", "26.3", "26.4", "26.4.1"]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: shots-${{ matrix.v }}-*
+          path: all
+      - name: save the pictures
         run: |
-          mkdir -p shots
-          for m in gui qol opt chart secrets; do for f in $(find $m -name '*.png' -path '*screenshots*'); do cp "$f" "shots/$m-$(basename "$f")"; done; done
-          grep -a "Loading [0-9]* mods\|\t- \|=== \|AssertionError\|Exception\|BUILD" log.txt | head -300 > shots/summary.txt || true
-          tail -n 300 log.txt > shots/log.txt || true
-          cd shots && git init -q . && git checkout -q -b pack-screens && git add -A
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures with the pack's mods for ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pack-screens
+          cd all; for d in shots-${{ matrix.v }}-*; do mv "$d" "${d##*-}"; done; cat */result.txt | tee result.txt
+          git init -q . && git checkout -q -b pack && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures with the pack on ${{ matrix.v }} for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pack:refs/heads/pack-${{ matrix.v }}

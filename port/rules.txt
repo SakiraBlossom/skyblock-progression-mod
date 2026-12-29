@@ -1,0 +1,30 @@
+# file (a regex of its path, * for all) ¦ what to look for (a regex) ¦ what to put there
+# --- names that changed
+* ¦ import net\.minecraft\.client\.renderer\.RenderPipelines; ¦ import net.minecraft.client.gui.GuiPipeline;
+* ¦ (?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_TEXTURED ¦ GuiPipeline.TEXTURED
+* ¦ \bisHoveredOrFocused\(\) ¦ isHighlighted()
+* ¦ (?:net\.minecraft\.client\.resources\.sounds\.)?SimpleSoundInstance\.forUI\( ¦ OldGame.forUI(
+* ¦ \.visit\(\( ¦ .visitUnbounded((
+* ¦ import net\.minecraft\.client\.renderer\.texture\.DynamicTexture; ¦
+* ¦ Minecraft\.getInstance\(\)\.getTextureManager\(\)\.register\( ¦ DynamicTexture.register(
+* ¦ (?:net\.minecraft\.client\.gui\.screens\.inventory\.)?InventoryScreen\.extractEntityInInventoryFollowsMouse\((.+), mx, my, minecraft\.player\) ¦ net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse($1, minecraft.player)
+* ¦ (\w+)\.visible = ([^;]+); ¦ $1.setVisible($2);
+* ¦ (\w+)\.visible\b ¦ $1.isVisible()
+* ¦ \.mouseHandler\.xpos\(\) ¦ .mouseHandler.getScaledXPos(mc.getWindow()) * mc.getWindow().getGuiScale()
+* ¦ \.mouseHandler\.ypos\(\) ¦ .mouseHandler.getScaledYPos(mc.getWindow()) * mc.getWindow().getGuiScale()
+# --- things on the screen while you play: they are no longer told the time
+* ¦ (replaceElement\([^;{]*?)old -> \(g, t\) -> ¦ $1old -> g ->
+* ¦ old\.extractRenderState\(g, t\) ¦ old.extractRenderState(g)
+* ¦ (addLast\([^;{]*?, )\(g, t\) -> ¦ $1g ->
+* ¦ \(sc, g, mouseX, mouseY, t\) -> overMenu\(g, mouseX, mouseY\) ¦ (sc, g) -> overMenu(g, g.mouseX(), g.mouseY())
+* ¦ \(sc, g, mouseX, mouseY, t\) -> ¦ (sc, g) ->
+# --- our screens and buttons stand on the little classes in 26.4/shared
+^(?!.*/mixin/).* ¦ \bextends Screen \{ ¦ extends OldScreen {
+* ¦ \bextends (?:net\.minecraft\.client\.gui\.components\.)?AbstractWidget \{ ¦ extends OldWidget {
+* ¦ \bextends AbstractContainerScreen<T> \{ ¦ extends OldMenu<T> {
+.*/SbScreen\.java ¦ for \(var c : children\(\)\) if \(c\.isMouseOver\(mx, my\)\) return false; ¦ for (var c : children()) if (!(c instanceof net.minecraft.client.gui.components.inventory.SlotGroup) && c.isMouseOver(mx, my)) return false;
+# --- hooks into the game
+.*/mixin/.* ¦ \(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci\) ¦ (GuiGraphicsExtractor g, CallbackInfo ci)
+.*/ChatScreenMixin\.java ¦ ChatSwitch\.draw\(g, mouseX, mouseY, ¦ ChatSwitch.draw(g, g.mouseX(), g.mouseY(),
+# --- the game tests
+* ¦ (new (?:net\.minecraft\.client\.input\.)?KeyEvent\([\w.]+, 0, 0)\) ¦ $1, false)

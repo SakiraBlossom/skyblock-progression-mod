@@ -3,7 +3,7 @@
 name: build
 on:
   push:
-    branches: ["**", "!peek", "!discord-setup"]
+    branches: ["**", "!peek", "!discord-setup", "!versions", "!packcheck"]
   pull_request:
   workflow_dispatch:
   release:
@@ -14,18 +14,19 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
         include:
-          - mc: "26.1"
-            api: "0.145.1+26.1"
           - mc: "26.2"
             api: "0.161.2+26.2"
+            jar: "26.2"
           - mc: "26.3"
             api: "0.170.0+26.3"
-          - mc: "26.4.1"
-            api: "0.170.0+26.4.1"
-    name: Minecraft ${{ matrix.mc }}
+            jar: "26.3"
+          - mc: "26.4.1"       # the same .jar is for 26.4 (checked in versions.yml and packcheck.yml)
+            api: "0.170.1+26.4.1"
+            jar: "26.4"
+    name: Minecraft ${{ matrix.jar }}
     steps:
       - uses: actions/checkout@v6
       - uses: gradle/actions/wrapper-validation@v6
@@ -40,18 +41,18 @@ jobs:
       - name: name the .jar after its Minecraft version
         run: |
           mkdir -p out
-          for f in build/libs/skyblock-progression-*.jar; do case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
-          for f in gui/build/libs/skyblock-progression-gui-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
-          for f in chart/build/libs/skyblock-progression-chart-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
-          for f in dubbing/build/libs/great-dubbing-project-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
-          for f in secrets/build/libs/skyblock-progression-secrets-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
-          for f in qol/build/libs/skyblock-progression-qol-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
-          for f in opt/build/libs/skyblock-progression-optimizations-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.mc }}.jar";; esac; done
+          for f in build/libs/skyblock-progression-*.jar; do case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
+          for f in gui/build/libs/skyblock-progression-gui-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
+          for f in chart/build/libs/skyblock-progression-chart-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
+          for f in dubbing/build/libs/great-dubbing-project-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
+          for f in secrets/build/libs/skyblock-progression-secrets-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
+          for f in qol/build/libs/skyblock-progression-qol-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
+          for f in opt/build/libs/skyblock-progression-optimizations-*.jar; do [ -e "$f" ] || continue; case "$f" in *-sources.jar) ;; *) cp "$f" "out/$(basename "${f%.jar}")+mc${{ matrix.jar }}.jar";; esac; done
           ls out
       - name: upload the mod (.jar)
         uses: actions/upload-artifact@v7
         with:
-          name: skyblock-progression-mc${{ matrix.mc }}
+          name: skyblock-progression-mc${{ matrix.jar }}
           path: out/*.jar
           if-no-files-found: error
 
@@ -132,15 +133,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           path: repo
-      - name: make the pack file (our mods plus links to the speed mods on Modrinth)
-        run: python3 repo/tools/make-pack.py jars pack 26.2 || echo "No pack file this time"
+      - name: make the pack files (our mods plus links to the speed mods on Modrinth)
+        run: for v in 26.2 26.3 26.4.1; do python3 repo/tools/make-pack.py jars pack $v || echo "No pack file for $v this time"; done
       - name: push the jars to the builds branch
         run: |
           ls jars
           git init -q out && cd out
           git checkout -q -b builds
           mkdir -p latest && cp ../jars/*.jar latest/
-          cp ../pack/*.mrpack ../pack/PACK.txt latest/ 2>/dev/null || true
+          cp ../pack/*.mrpack ../pack/PACK-*.txt latest/ 2>/dev/null || true
           echo "Built from ${{ github.sha }} on $(date -u +%Y-%m-%dT%H:%MZ)" > latest/BUILD.txt
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Jars for ${{ github.sha }}"

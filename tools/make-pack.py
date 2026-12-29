@@ -75,7 +75,8 @@ for name, v in chosen.values():
     lines.append(f"{v.get('name') or name}  ({f['filename']})")
 
 ours = []
-for jar in sorted(glob.glob(os.path.join(JARS, f"*+mc{MC}.jar"))):
+drop = ".".join(MC.split(".")[:2])  # our jar for 26.4 is also the one for 26.4.1
+for jar in sorted(glob.glob(os.path.join(JARS, f"*+mc{MC}.jar")) or glob.glob(os.path.join(JARS, f"*+mc{drop}.jar"))):
     base = os.path.basename(jar)
     if any(base.startswith(p) for p in OURS):
         ours.append(jar)
@@ -96,7 +97,7 @@ with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as z:
     for j in ours:
         z.write(j, "overrides/mods/" + os.path.basename(j))
     z.writestr("overrides/skyblock-progression-pack.txt", "\n".join(notes) + "\n")
-with open(os.path.join(OUT, "PACK.txt"), "w") as f:
+with open(os.path.join(OUT, f"PACK-{MC}.txt"), "w") as f:
     f.write("\n".join(notes) + "\n")
 print("\n".join(notes))
 print("wrote", pack, os.path.getsize(pack), "bytes")

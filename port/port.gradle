@@ -1,0 +1,65 @@
+// Adjusts the code for Minecraft 26.4 before it is compiled. Does nothing for 26.2 and 26.3. See port/README.md.
+def mc = project.minecraft_version.toString()
+if (!mc.startsWith("26.4")) return
+
+abstract class PortCode extends DefaultTask {
+	@InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSources()      // the folders the code is in
+	@InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getInstead()      // folders with files that take the place of others
+	@InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getShared()
+	@InputFile @PathSensitive(PathSensitivity.RELATIVE) abstract RegularFileProperty getRules()
+	@Input abstract Property<String> getMainPackage()
+	@OutputDirectory abstract DirectoryProperty getOut()
+
+	@TaskAction void port() {
+		File target = getOut().get().asFile
+		target.deleteDir()
+		List<String[]> known = getRules().get().asFile.readLines("UTF-8").findAll { !it.isBlank() && !it.startsWith("#") }.collect { String[] p = it.split(" *\u00A6 *", -1); if (p.length != 3) throw new GradleException("Not a rule: " + it); p }
+		def texts = new TreeMap<String, String>()
+		getSources().files.findAll { it.directory }.each { File dir -> dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			if (!f.name.endsWith(".java")) return
+			String path = dir.toPath().relativize(f.toPath()).toString().replace('\\', '/'), t = f.getText("UTF-8")
+			known.each { r -> if (r[0] == "*" || path ==~ r[0]) t = t.replaceAll(r[1], r[2]) }
+			texts[path] = t
+		} }
+		getInstead().files.findAll { it.directory }.each { File dir -> dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			if (f.name.endsWith(".java")) texts[dir.toPath().relativize(f.toPath()).toString().replace('\\', '/')] = f.getText("UTF-8")
+		} }
+		// a shared class comes along when something needs it (also when that is another shared class)
+		String pack = getMainPackage().get()
+		if (!pack.isEmpty()) {
+			def left = getShared().files.findAll { it.name.endsWith(".java") }.collectEntries { [it.name.replace(".java", ""), it.getText("UTF-8")] }
+			for (boolean more = true; more; ) {
+				more = false
+				for (name in new ArrayList(left.keySet())) {
+					String inPackage = pack.replace('.', '/') + "/"
+					if (!texts.any { path, t -> path.startsWith(inPackage) && t =~ "\\b" + name + "\\b" }) continue
+					texts[inPackage + name + ".java"] = left.remove(name).replace("@PACKAGE@", pack)
+					more = true
+				}
+			}
+		}
+		texts.each { path, t -> def f = new File(target, path); f.parentFile.mkdirs(); f.setText(t, "UTF-8") }
+	}
+}
+
+def home = rootProject.file("port")
+def names = [gui: "sbpgui", chart: "sbpchart", qol: "sbpqol", opt: "sbpopt", secrets: "sbpsecrets", dubbing: "dubbing"]
+["main", "gametest"].each { set ->
+	def java = sourceSets.findByName(set)?.java
+	if (java == null) return
+	def from = java.srcDirs.toList()
+	def task = tasks.register("port" + set.capitalize() + "Code", PortCode) {
+		sources.from(from)
+		instead.from(new File(home, "26.4/" + project.name + (set == "main" ? "" : "-" + set)))
+		shared.from(fileTree(new File(home, "26.4/shared")))
+		rules.set(new File(home, "rules.txt"))
+		mainPackage.set(set == "main" ? "com.sakirablossom." + names[project.name] : "")
+		out.set(layout.buildDirectory.dir("port/" + set))
+		if (set == "main" && tasks.names.contains("themeCode")) dependsOn("themeCode")
+	}
+	java.setSrcDirs([task.flatMap { it.out }])
+}
+
+// mixins that only 26.4 needs join the list
+def more = [qol: ["MenuScreenMixin", "SlotDrawMixin"], gui: ["ButtonTextMixin", "DraftTextMixin"]][project.name]
+if (more != null) processResources { inputs.property("portMixins", more); filesMatching("*.mixins.json") { filter { it.replace('"' + more[0] + '"', '"' + more[0] + '", "' + more[1] + '"') } } }

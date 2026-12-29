@@ -1,0 +1,67 @@
+# Only on demand (push to the branch "versions"): plays the game tests of every mod on every Minecraft version Hypixel SkyBlock lets in.
+# The pictures land in the branches "screens-26.2", "screens-26.3" and so on, one folder per mod, with result.txt.
+name: versions
+on:
+  push:
+    branches: [versions]
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ["26.2 0.161.2+26.2", "26.3 0.170.0+26.3", "26.4 0.169.4+26.4", "26.4.1 0.170.1+26.4.1"]
+        mod: [gui, qol, opt, chart, secrets, dubbing]
+    name: ${{ matrix.mod }} on ${{ matrix.game }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew
+      - name: a software Vulkan driver (since 26.3 Minecraft finds no OpenGL window on a machine without a graphics card, but it runs on this)
+        run: |
+          for i in 1 2 3 4; do timeout -k 5 100 sudo sh -c "apt-get update -qq && apt-get install -y -qq mesa-vulkan-drivers libvulkan1" > /dev/null && break || sudo pkill -9 apt-get || true; sleep 3; done
+      - name: play
+        env:
+          GAME: ${{ matrix.game }}
+          MOD: ${{ matrix.mod }}
+        run: |
+          V=${GAME% *}; API=${GAME#* }; echo "V=$V" >> "$GITHUB_ENV"; mkdir -p shots; R=FAILED
+          timeout -s INT 1700 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :$MOD:runClientGameTest -Pminecraft_version=$V -Pfabric_api_version=$API --stacktrace > log.txt 2>&1 && R=fine
+          echo "$MOD on $V: $R" | tee shots/result.txt
+          find $MOD -name '*.png' -path '*screenshots*' -exec cp {} shots/ \;
+          grep -a "Minecraft Crash Report\|Description:\|Mixin apply\|AssertionError\|InjectionError\|NoSuch\|Exception in\|Caused by\|error:\|ackend\|STDOUT" log.txt | cut -c1-400 | awk '!s[$0]++' > shots/summary.txt || true
+          tail -n 200 log.txt | cut -c1-400 > shots/log.txt
+          [ $R = fine ]
+      - name: keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shots-${{ env.V }}-${{ matrix.mod }}
+          path: shots
+          retention-days: 3
+  collect:
+    needs: play
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["26.2", "26.3", "26.4", "26.4.1"]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: shots-${{ matrix.v }}-*
+          path: all
+      - name: save the pictures
+        run: |
+          cd all; for d in shots-${{ matrix.v }}-*; do mv "$d" "${d##*-}"; done; cat */result.txt | tee result.txt
+          git init -q . && git checkout -q -b screens && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures on ${{ matrix.v }} for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens:refs/heads/screens-${{ matrix.v }}

@@ -52,3 +52,6 @@ jar {
 		rename { "${it}_great-dubbing-project" }
 	}
 }
+
+// Minecraft 26.4: the code is adjusted a little before it is compiled, see port/README.md
+apply from: rootProject.file("port/port.gradle")

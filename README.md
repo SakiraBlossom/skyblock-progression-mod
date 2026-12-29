@@ -1,6 +1,6 @@
 # Skyblock Progression mod
 
-A small Fabric mod for **Minecraft 26.1 and newer** that ticks your steps while you play **Hypixel SkyBlock Ironman**. You see them in the quest book of the [chart mod](chart/README.md), and, if you want, on your chart on [skyblockprogression.com](https://skyblockprogression.com).
+A small Fabric mod for **Minecraft 26.2, 26.3 and 26.4** that ticks your steps while you play **Hypixel SkyBlock Ironman**. You see them in the quest book of the [chart mod](chart/README.md), and, if you want, on your chart on [skyblockprogression.com](https://skyblockprogression.com).
 
 **You don't need an account.** Everything is kept on your PC. Signing in on the website is optional and only copies your ticks there.
 
@@ -20,7 +20,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 
 ## Install (Modrinth App)
 
-1. Make a **Fabric** instance for your Minecraft version (26.1 or newer).
+1. Make a **Fabric** instance for your Minecraft version (26.2, 26.3 or 26.4: the ones Hypixel SkyBlock lets in).
 2. Add **Fabric API** from the Modrinth content browser.
 3. Take the zip for your Minecraft version from the Releases page, unpack it, and add the `.jar` files with *Add content → From file*.
 4. Join Hypixel SkyBlock and play. That's all.
@@ -38,7 +38,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 
 ## Building
 
-`./gradlew build` (Java 25). GitHub Actions builds the release `.jar` against Minecraft 26.1 and checks that the code compiles on 26.2, 26.3 and 26.4.1.
+`./gradlew build` (Java 25). For another version than 26.2: `./gradlew build -Pminecraft_version=26.4.1 -Pfabric_api_version=0.170.1+26.4.1`. GitHub Actions builds the `.jar` files for every version Hypixel SkyBlock lets in, and plays the game tests on each of them. How one code base fits all of them: [port/README.md](port/README.md).
 
 The step rules (`src/main/resources/sbp-rules.json`) are made from the website's `tree-data.js` with `node tools/make-rules.js path/to/tree-data.js`.
 The tree in the quest book (`chart/src/main/resources/tree.json`) has the same shape as on the website: `python3 tools/tree/export.py path/to/website chart/src/main/resources/tree.json`.

@@ -17,9 +17,12 @@ dependencies {
 
 processResources {
 	def version = project.version
+	// Each jar only loads on the Minecraft version it was built for ("~26.4" is 26.4 and its small fixes, like 26.4.1).
+	def mcRange = "~" + project.minecraft_version.toString().split("\\.").take(2).join(".")
 	inputs.property "version", version
+	inputs.property "mcRange", mcRange
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "mc_range": mcRange
 	}
 }
 
