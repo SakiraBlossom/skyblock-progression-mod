@@ -89,6 +89,8 @@ final class Souls {
 	/** Where you were a tick ago; and whether you were moved far in one moment since the last look: through a portal, with a warp or a launch pad. */
 	private static double[] was;
 	private static boolean jumped;
+	/** You chose this soul yourself in the list: then not even a portal changes it. */
+	private static boolean picked;
 	/** Called in every tick. True when you were just moved far. Your own sword or pearl that teleports doesn't count, only when it goes very far. */
 	static boolean moved(Minecraft mc) {
 		double[] at = {mc.player.getX(), mc.player.getY(), mc.player.getZ()}, old = was;
