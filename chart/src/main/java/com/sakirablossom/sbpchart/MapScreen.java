@@ -36,7 +36,7 @@ public final class MapScreen extends Screen {
 
 	private static Island[] islands;
 	private static Island last;
-	private static final int LIST = 118;
+	private static final int LIST = 138;
 
 	private final List<Hit> hits = new ArrayList<>();
 	private final Screen before;
@@ -44,8 +44,14 @@ public final class MapScreen extends Screen {
 	private EditBox search;
 	private double zoom = 1, cx = .5, cy = .5;
 	private boolean dragging = false;
-	private int listScroll = 0, listMax = 0, npcScroll = 0, npcMax = 0;
+	private int listScroll = 0, listMax = 0;
 	private Pin picked;
+	/** The area whose people are listed under its button, from A to Z; how far that small window is scrolled; where it is; and who the mouse points at in it. */
+	private Island open;
+	private int peopleScroll = 0, peopleMax = 0;
+	private int[] peopleBox;
+	private boolean reveal = false;
+	private Pin point;
 
 	static Island[] all() {
 		if (islands == null) try (var in = new InputStreamReader(MapScreen.class.getResourceAsStream("/maps.json"), StandardCharsets.UTF_8)) { islands = new Gson().fromJson(in, Island[].class); }
@@ -80,7 +86,14 @@ public final class MapScreen extends Screen {
 		addRenderableWidget(search);
 	}
 
-	private void go(Island i) { isl = last = i; zoom = 1; cx = cy = .5; picked = null; npcScroll = 0; Sounds.page(); }
+	private void go(Island i) { isl = last = i; zoom = 1; cx = cy = .5; picked = null; Sounds.page(); }
+	/** A click on an area shows its map and opens the list of its people; another click closes the list. */
+	private void area(Island i) {
+		boolean close = i == open;
+		if (i != isl) go(i); else Sounds.page();
+		open = close || i.npcs.isEmpty() ? null : i; peopleScroll = 0; reveal = open != null;
+	}
+	private List<Pin> people(Island i) { List<Pin> l = pins(i); l.sort(java.util.Comparator.comparing(Pin::name, String.CASE_INSENSITIVE_ORDER)); return l; }
 	private String query() { return search.getValue().toLowerCase(Locale.ROOT).trim(); }
 
 	private static double num(Object o) { return ((Number) o).doubleValue(); }
@@ -147,6 +160,7 @@ public final class MapScreen extends Screen {
 		double best = 7 * 7;
 		List<Pin> all = pins(isl);
 		if (in) for (Pin p : all) { double dx = px(isl.u(p.x())) - mx, dy = py(isl.v(p.z())) - my, d = dx * dx + dy * dy; if (d < best) { best = d; hot = p; } }
+		if (!in && point != null && open == isl) hot = point;                       // you point at somebody in the list
 		taken.clear();
 		for (List<Object> z : isl.zones) label(g, String.valueOf(z.get(0)), (int) px(isl.u(num(z.get(1)))), (int) py(isl.v(num(z.get(2)))) - 3, 0xFFFFF1CF, true);
 		for (Pin p : all) if (p.quest()) pin(g, p, p == hot || p.equals(picked), q);
@@ -219,18 +233,28 @@ public final class MapScreen extends Screen {
 		int y0 = 47, y1 = height - 17, y;
 		if (q.isEmpty()) {
 			int row = 17;
-			listMax = Math.max(0, all().length * row - (y1 - y0));
+			List<Pin> who = open == null ? List.of() : people(open);
+			int line = 11, room = Math.max(4, Math.min(10, (y1 - y0) * 3 / 5 / line)), tall = open == null ? 0 : Math.min(room, who.size()) * line + 7;
+			listMax = Math.max(0, all().length * row + tall - (y1 - y0));
+			if (reveal) {                                                       // bring the whole small window into view
+				reveal = false;
+				int at = 0; while (all()[at] != open) at++;
+				listScroll = Math.max(listScroll, (at + 1) * row + tall - (y1 - y0)); listScroll = Math.min(listScroll, at * row);
+			}
 			listScroll = Math.clamp(listScroll, 0, listMax);
 			y = y0 - listScroll;
+			point = null; peopleBox = null;
 			g.enableScissor(8, y0, LIST + 2, y1);
 			for (Island i : all()) {
 				boolean hot = my >= Math.max(y, y0) && my < Math.min(y + row - 1, y1) && mx >= 14 && mx < LIST - 3;
 				if (y > y0 - row && y < y1) {
 					k.button(g, 14, y, LIST - 17, row - 1, hot || i == isl);
 					g.text(font, i.name, 20, y + 4, i == isl ? k.accent : k.text, k.dark);
-					hits.add(new Hit(14, Math.max(y, y0), LIST - 17, Math.min(y + row - 1, y1) - Math.max(y, y0), () -> go(i)));
+					if (!i.npcs.isEmpty()) arrow(g, LIST - 13, y + 6, i == open, i == isl ? k.accent : k.soft);
+					hits.add(new Hit(14, Math.max(y, y0), LIST - 17, Math.min(y + row - 1, y1) - Math.max(y, y0), () -> area(i)));
 				}
 				y += row;
+				if (i == open) { people(g, k, who, y, tall, line, mx, my, y0, y1); y += tall; }
 			}
 			g.disableScissor();
 			return;
@@ -256,6 +280,48 @@ public final class MapScreen extends Screen {
 		}
 		if (found.isEmpty()) g.text(font, "Nobody found.", 18, y0 + 4, k.soft, k.dark);
 		g.disableScissor();
+	}
+
+	/** A small arrow: to the side when closed, down when open. */
+	private static void arrow(GuiGraphicsExtractor g, int x, int y, boolean down, int c) {
+		if (down) for (int i = 0; i < 3; i++) g.fill(x + i, y + 1 + i, x + 5 - i, y + 2 + i, c); else for (int i = 0; i < 3; i++) g.fill(x + 1 + i, y + i, x + 2 + i, y + 5 - i, c);
+	}
+
+	/** The small window under an area: everybody there from A to Z. A gold "!" is an open quest. A click shows the person on the map. */
+	private void people(GuiGraphicsExtractor g, Skin k, List<Pin> who, int y, int tall, int line, int mx, int my, int y0, int y1) {
+		int x = 17, w = LIST - 23, top = y, in = tall - 7;
+		peopleMax = Math.max(0, who.size() * line - in);
+		peopleScroll = Math.clamp(peopleScroll, 0, peopleMax);
+		peopleBox = new int[]{x, Math.max(top, y0), x + w, Math.min(top + tall - 3, y1)};
+		g.fill(x, top, x + w, top + tall - 3, 0xFF000000 | Skin.mix(k.soft & 0xFFFFFF, 0, .45f));
+		g.fill(x + 1, top, x + w - 1, top + tall - 4, 0xFF1C1622);
+		int a = Math.max(top + 1, y0), b = Math.min(top + 1 + in + 1, y1);
+		if (b <= a) return;
+		g.enableScissor(x + 1, a, x + w - 1, b);
+		char before = 0;
+		int yy = top + 2 - peopleScroll;
+		for (Pin p : who) {
+			char first = Character.toUpperCase(p.name().charAt(0));
+			if (yy > a - line && yy < b) {
+				boolean hot = mx >= x + 1 && mx < x + w - 1 && my >= Math.max(yy - 1, a) && my < Math.min(yy + line - 1, b), on = p.equals(picked);
+				if (hot) point = p;
+				if (hot || on) g.fill(x + 1, yy - 1, x + w - 1, yy + line - 1, on ? 0x40FFFFFF : 0x24FFFFFF);
+				int fit = w - (p.quest() ? 20 : 12);
+				boolean longName = font.width(p.name()) > fit;                           // a long name is written smaller, so that all of it can be read
+				String s = longName ? cut(p.name(), (int) (fit / Skin.fine())) : p.name();
+				int c = on ? k.dark ? k.accent : 0xFFFF9EC4 : hot ? 0xFFFFFFFF : 0xFFE9DDEA;
+				g.pose().pushMatrix(); g.pose().translate(x + 5, longName ? yy + 1.5f : yy); if (longName) g.pose().scale(Skin.fine(), Skin.fine());
+				g.text(font, s, 0, 0, c, false);
+				if (first != before && !on) g.text(font, s.substring(0, 1), 0, 0, k.dark ? k.accent : 0xFFFFC766, false);      // the first one of each letter
+				g.pose().popMatrix();
+				if (p.quest()) g.text(font, "!", x + w - 9, yy, 0xFFFFD33D, false);
+				hits.add(new Hit(x + 1, Math.max(yy - 1, a), w - 2, Math.min(yy + line - 1, b) - Math.max(yy - 1, a), () -> { picked = p; cx = isl.u(p.x()); cy = isl.v(p.z()); zoom = Math.max(zoom, 1.8); Sounds.page(); }));
+			}
+			before = first;
+			yy += line;
+		}
+		g.disableScissor();
+		if (peopleMax > 0) { int bar = Math.max(8, in * in / (who.size() * line)), at = top + 1 + (in - bar) * peopleScroll / peopleMax; g.enableScissor(x, a, x + w, b); g.fill(x + w - 3, at, x + w - 1, at + bar, 0xFF000000 | k.accent); g.disableScissor(); }
 	}
 
 	private String cut(String s, int w) { return font.width(s) <= w ? s : font.plainSubstrByWidth(s, w - font.width("...")) + "..."; }
@@ -293,6 +359,10 @@ public final class MapScreen extends Screen {
 		hits.add(new Hit(x + w - 22, y + 5, 16, 16, () -> picked = null));
 	}
 
+	/** For the tests: the middle of a button on the left, where people are listed, and what is open. */
+	public int[] testArea(String id) { int y = 47 - listScroll; for (Island i : all()) { if (i.id.equals(id)) return new int[]{60, y + 8}; y += 17; if (i == open && peopleBox != null) y += Math.min(Math.max(4, Math.min(10, (height - 17 - 47) * 3 / 5 / 11)), i.npcs.size()) * 11 + 7; } return new int[0]; }
+	public int[] testPeople() { return peopleBox; }
+	public String testOpen() { List<Pin> l = open == null ? List.of() : people(open); return (open == null ? "closed" : open.name + " " + l.size() + ": " + String.join(", ", l.stream().limit(3).map(Pin::name).toList())) + " | " + isl.name + " | scroll " + peopleScroll + "/" + peopleMax + " | " + (picked == null ? "nobody" : picked.name()); }
 	/** For the automatic screenshots. */
 	public void show(String npc, double z) { zoom = z; for (Pin p : pins(isl)) if (p.name().equals(npc)) { picked = p; cx = isl.u(p.x()); cy = isl.v(p.z()); } }
 
@@ -330,6 +400,7 @@ public final class MapScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		if (peopleBox != null && peopleMax > 0 && mx >= peopleBox[0] && mx < peopleBox[2] && my >= peopleBox[1] && my < peopleBox[3]) { peopleScroll = Math.clamp(peopleScroll - (int) (dy * 22), 0, peopleMax); return true; }
 		if (mx < mapX()) { listScroll = Math.clamp(listScroll - (int) (dy * 20), 0, listMax); return true; }
 		double u = cx + (mx - mapX() - mapW() / 2.0) / size(), v = cy + (my - 20 - (height - 26) / 2.0) / size();
 		zoom = Math.clamp(zoom * (dy > 0 ? 1.2 : 1 / 1.2), 1, 6);

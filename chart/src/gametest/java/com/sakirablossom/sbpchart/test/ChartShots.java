@@ -61,6 +61,17 @@ public final class ChartShots implements FabricClientGameTest {
 			context.takeScreenshot("7-trail");
 			context.runOnClient(mc -> { Skin.use(Skin.BLOSSOM); ChartMod.testMap("", null, 1); });
 			context.waitTicks(4); context.takeScreenshot("8-map-hub");
+			// a click on an area opens the list of its people, from A to Z; the wheel scrolls it; a click on a name shows the person; another click on the area closes it
+			String[] seen = new String[5];
+			int[] spot = context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.MapScreen) mc.gui.screen()).testArea("hub"));
+			click(context, spot); seen[0] = open(context); context.takeScreenshot("8-map-people");
+			int[] box = context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.MapScreen) mc.gui.screen()).testPeople());
+			context.runOnClient(mc -> mc.gui.screen().mouseScrolled(box[0] + 20, box[1] + 20, 0, -3)); context.waitTicks(2); seen[1] = open(context);
+			click(context, new int[]{box[0] + 30, box[1] + 18}); seen[2] = open(context); context.takeScreenshot("8-map-person");
+			click(context, context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.MapScreen) mc.gui.screen()).testArea("barn"))); seen[3] = open(context); context.takeScreenshot("8-map-people-barn");
+			click(context, context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.MapScreen) mc.gui.screen()).testArea("barn"))); seen[4] = open(context);
+			String all = String.join(" || ", seen); System.out.println("PEOPLE " + all);
+			if (!seen[0].startsWith("Hub 119: Agnes, Alchemist, Alcina | Hub | scroll 0/") || !seen[1].contains("| scroll 66/") || seen[2].endsWith("nobody") || !seen[3].startsWith("The Barn 3: ") || !seen[3].contains("| The Barn |") || !seen[4].startsWith("closed | The Barn")) throw new AssertionError("The list of people on the map: " + all);
 			context.runOnClient(mc -> ChartMod.testMap("hub", "Fisherwoman Enid", 2.6)); context.waitTicks(4); context.takeScreenshot("9-map-zoom");
 			context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeGui(); Skin.use(Skin.AMETHYST); ChartMod.testMap("rift", null, 1); }); context.waitTicks(4); context.takeScreenshot("9-map-rift-scale4");
 			context.runOnClient(mc -> { mc.options.guiScale().set(3); mc.resizeGui(); Skin.use(Skin.WOOD); ChartMod.open(); });
@@ -139,4 +150,11 @@ public final class ChartShots implements FabricClientGameTest {
 			com.sakirablossom.sbpgui.GuiMod.pretend = false;
 		}
 	}
+
+	private static void click(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext context, int[] at) {
+		double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(at[0] * scale, at[1] * scale); context.waitTicks(2);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(3);
+	}
+	private static String open(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext context) { return context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.MapScreen) mc.gui.screen()).testOpen()); }
 }
