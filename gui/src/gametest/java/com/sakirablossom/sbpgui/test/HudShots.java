@@ -704,6 +704,27 @@ public final class HudShots implements FabricClientGameTest {
 			gone = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testHidden()); context.runOnClient(mc -> GuiMod.config().hideDeadTags = true);
 			if (!gone.isEmpty()) throw new AssertionError("Switched off, every tag should be back: " + gone);
 			// in the boss room the crowd only watches: once the boss has spoken, no mob gets a marker
+			// the points on top: the mimic (told by a teammate's mod), a prince and a bat (Hypixel says so itself), Paul as mayor; and a death counts as soon as the chat tells of it
+			String[] sums = new String[6];
+			java.util.function.BiConsumer<Integer, String> f6 = (rooms, cleared) -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of("Secrets Found: 60.0%", "Crypts: 5", " Completed Rooms: " + rooms), java.util.List.of("The Catacombs (F6)", "Time Elapsed: 06m 00s", "Cleared: " + cleared), "Player0");
+			context.runOnClient(mc -> {
+				com.sakirablossom.sbpgui.Dungeon.testDoorsReset(); f6.accept(30, "94% (270)");
+				sums[0] = com.sakirablossom.sbpgui.Dungeon.testScore();
+				com.sakirablossom.sbpgui.Dungeon.chat("\u00A79Party \u00A78> \u00A7a[VIP] Alex\u00A7f: Mimic dead!"); sums[1] = com.sakirablossom.sbpgui.Dungeon.testScore();
+				com.sakirablossom.sbpgui.Dungeon.chat("A Prince falls. +1 Bonus Score"); com.sakirablossom.sbpgui.Dungeon.chat("A Bat has been slain. +1 Bonus Score"); sums[2] = com.sakirablossom.sbpgui.Dungeon.testScore();
+				com.sakirablossom.sbpgui.Mayor.testPaul(true); sums[3] = com.sakirablossom.sbpgui.Dungeon.testScore(); com.sakirablossom.sbpgui.Mayor.testPaul(false);
+				com.sakirablossom.sbpgui.Dungeon.chat(" \u2620 Alex was killed by Skeletor and became a ghost."); sums[4] = com.sakirablossom.sbpgui.Dungeon.testScore();
+				// the Watcher is done, but Hypixel counts his room a few seconds later: the score must not dip in between
+				com.sakirablossom.sbpgui.Dungeon.chat("[BOSS] The Watcher: You have proven yourself. You may pass."); sums[5] = com.sakirablossom.sbpgui.Dungeon.testScore(); f6.accept(31, "97% (280)"); sums[5] += " / " + com.sakirablossom.sbpgui.Dungeon.testScore();
+				com.sakirablossom.sbpgui.Dungeon.testDoorsReset();
+			});
+			String points = java.util.Arrays.stream(sums).map(t -> t.replaceAll("F6 \\d+ rooms -> (\\d+) S\\+? \\|[^/]*", "$1")).collect(java.util.stream.Collectors.joining(" "));
+			System.out.println("POINTS " + points + " || " + String.join(" ; ", sums));
+			if (!points.equals("293 295 297 307 295 295/ 295")) throw new AssertionError("The points of the run: " + points + " || " + String.join(" ; ", sums));
+			String paul = com.sakirablossom.sbpgui.Mayor.testPerk("{\"mayor\":{\"name\":\"Paul\",\"perks\":[{\"name\":\"Marauder\"},{\"name\":\"EZPZ\"}]}}") + " " + com.sakirablossom.sbpgui.Mayor.testPerk("{\"mayor\":{\"name\":\"Diana\",\"perks\":[{\"name\":\"Pet XP Buff\"}],\"minister\":{\"name\":\"Paul\",\"perk\":{\"name\":\"EZPZ\"}}}}")
+				+ " " + com.sakirablossom.sbpgui.Mayor.testPerk("{\"mayor\":{\"name\":\"Aatrox\",\"perks\":[{\"name\":\"SLASHED Pricing\"}],\"minister\":{\"name\":\"Finnegan\",\"perk\":{\"name\":\"Grand Feast\"}}}}");
+			if (!paul.equals("true true false")) throw new AssertionError("Paul's perk: " + paul);
+			context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testClear());
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.testFeed(java.util.List.of(), java.util.List.of(), "me"));
 			context.runOnClient(mc -> com.sakirablossom.sbpgui.Dungeon.chat("\u00A7c[BOSS] Bonzo\u00A7r\u00A7f: Gratz for making it this far, but I'm basically unbeatable.")); context.waitTicks(20);
 			found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());

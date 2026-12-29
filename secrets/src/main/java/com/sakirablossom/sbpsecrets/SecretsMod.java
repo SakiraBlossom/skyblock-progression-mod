@@ -102,6 +102,8 @@ public final class SecretsMod implements ClientModInitializer {
 	private static final Pattern FOUND = Pattern.compile("(\\d{1,2})/(\\d{1,2}) Secrets");
 	/** Colors of the squares on Hypixel's map: a normal room, a puzzle, a trap, a miniboss, and the green entrance. */
 	private static final int ROOM = 63, PUZZLE = 66, TRAP = 62, MINIBOSS = 74, ENTRANCE = 30;
+	/** The color of the check mark Hypixel draws on a room when every secret in it is found, no matter who found them. (A white one only says that its mobs are dead.) */
+	private static final int GREEN = 30;
 
 	record Secret(String name, String kind, int x, int y, int z) {}
 	record Plan(String id, String name, int[] blocks, List<Secret> secrets) {}
@@ -132,6 +134,8 @@ public final class SecretsMod implements ClientModInitializer {
 		/** Hypixel's count may include secrets this list can't name; and when it went up, the moment and place to look who it was. */
 		int unnamed; long dueAt; double dueX, dueY, dueZ;
 		int named() { int n = 0; for (Mark m : marks) if (m.done && m.counted()) n++; return n; }
+		/** All its secrets are found: Hypixel's map has the green check mark on it. And how many looks in a row it was seen there. */
+		boolean green; int greens;
 		int farTries;                                        // how often it was looked at from afar without an answer; after three times no more
 		Room(Set<Long> cells, String shape) {
 			this.cells = cells; this.shape = shape;
@@ -143,7 +147,7 @@ public final class SecretsMod implements ClientModInitializer {
 		/** How many secrets the room has: Hypixel's own number once it showed it, the list's until then. */
 		int all() { return total >= 0 ? total : counted(); }
 		/** How many of them are found: Hypixel's own number, or what the world shows when that is more (it only counts for the room you are in). */
-		int got() { return Math.min(all(), Math.max(found, named())); }
+		int got() { return green ? all() : Math.min(all(), Math.max(found, named())); }
 	}
 
 	private static long cell(int i, int j) { return (long) i << 32 | j & 0xFFFFFFFFL; }
@@ -290,9 +294,40 @@ public final class SecretsMod implements ClientModInitializer {
 		if (r != null && r.plan == null && !r.failed) scan(mc, r);
 		if (r != null && r.plan != null) { r.visited = true; reached(mc, r); }
 		if (anchored && ticks % 20 == 0) far(mc, map.colors, pitch);
+		if (anchored) checks(mc, map.colors, pitch);
 		hintsOut = r != null && r.plan != null ? Puzzles.hints(mc, r.plan.id(), turn(r.dir, r.cx, r.cz)) : Puzzles.hints(mc, null, null);
 		watch(mc);
 		publish(mc, true);
+	}
+
+	/**
+	 * The green check marks on the map: in such a room everything is found, by whoever it was, so nothing is left to show there. The mark is drawn in the
+	 * middle of one of the room's squares. It must be there for three looks in a row, in case the map was not lined up yet. When the player list says that all secrets of the run are found, every room is done.
+	 */
+	private static void checks(Minecraft mc, byte[] c, int pitch) {
+		boolean every = false;
+		if (ticks % 20 == 0 && mc.getConnection() != null) for (var p : mc.getConnection().getListedOnlinePlayers()) {
+			var name = p.getTabListDisplayName();
+			Matcher m = name == null ? null : PERCENT.matcher(name.getString().replaceAll("\u00A7.", ""));
+			if (m != null && m.find() && Double.parseDouble(m.group(1)) >= 100) every = true;
+		}
+		for (Room r : ROOMS.values()) {
+			if (r.green) continue;
+			boolean mark = every;
+			for (long k : r.cells) {
+				int px = originX + (int) (k >> 32) * pitch + size / 2, py = originY + (int) k * pitch + size / 2;
+				for (int o = 0; o < size / 2 && !mark; o++) if (px >= 0 && py >= 0 && px < 128 && py + o < 128 && c[px + (py + o) * 128] == GREEN) mark = true;
+			}
+			r.greens = mark ? r.greens + 1 : 0;
+			if (r.greens >= (every ? 1 : 3)) green(r);
+		}
+	}
+	private static final Pattern PERCENT = Pattern.compile("Secrets Found: (\\d+(?:\\.\\d+)?)%");
+	private static void green(Room r) {
+		r.green = true;
+		int open = 0;
+		for (Mark m : r.marks) if (!m.done) { m.done = true; if (m.counted()) open++; }
+		if (r.plan != null) LOG.info("{}: all secrets are found (green check mark on the map), {} of them were still marked", r.plan.name(), open);
 	}
 
 	/** The green entrance is always on the map: its top edge tells how big the squares are and where the grid starts. */
@@ -362,6 +397,7 @@ public final class SecretsMod implements ClientModInitializer {
 			m.leads = to;
 		}
 		r.marks = marks; r.cands = null; r.seen.clear();
+		if (r.green) for (Mark m : marks) m.done = true;
 	}
 
 	private static final Map<String, int[]> HEIGHTS = new ConcurrentHashMap<>();       // for each shape of room: the lowest and highest layer its plans know
@@ -484,9 +520,7 @@ public final class SecretsMod implements ClientModInitializer {
 
 	/** You clicked a chest or a wither essence, or pulled a lever. A chest stays until its lid goes up or Hypixel counts it: it can be locked. */
 	private static void used(BlockPos at) {
-		Room r = current;
-		if (r == null || r.plan == null) return;
-		for (Mark m : r.marks) {
+		for (Room r : ROOMS.values()) for (Mark m : r.marks) {
 			String k = m.secret.kind();
 			if (m.done || !(k.equals("chest") || k.equals("wither") || k.equals("lever")) || Math.abs(m.x - at.getX()) > 1 || Math.abs(m.y - at.getY()) > 1 || Math.abs(m.z - at.getZ()) > 1) continue;
 			if (k.equals("lever")) m.done = true; else m.triedAt = System.currentTimeMillis();
@@ -495,6 +529,12 @@ public final class SecretsMod implements ClientModInitializer {
 	/** "That chest is locked!": you still need it. And a fairy soul is done when the chat says that you have it. */
 	private static void said(String text) {
 		String t = text.replaceAll("\u00A7.", "").trim();
+		if (t.startsWith("This chest has already been searched")) {                      // the one you just clicked: someone else had it before you
+			Room of = null; Mark last = null;
+			for (Room o : ROOMS.values()) for (Mark m : o.marks) if (m.secret.kind().equals("chest") && System.currentTimeMillis() - m.triedAt < 5000 && (last == null || m.triedAt > last.triedAt)) { last = m; of = o; }
+			if (last != null && !last.done) { taken(of, last, "it was searched before"); of.unnamed = Math.max(0, of.found - of.named()); }
+			return;
+		}
 		Room r = current;
 		var me = Minecraft.getInstance().player;
 		if (r == null || r.plan == null || me == null) return;
@@ -566,6 +606,22 @@ public final class SecretsMod implements ClientModInitializer {
 	/** What was seen to be taken, and by what sign; the log says it too. */
 	private static void taken(Room r, Mark m, String how) { m.done = true; LOG.info("{}: {} is taken ({})", r.plan.name(), m.secret.name(), how); }
 
+	private static int pickups;
+	/** For the tests: how many pickups the server told of. */
+	public static int testPickups() { return pickups; }
+	/** Somebody picks something up near you: the server says so to everybody around. When it is one of the secret items, that secret is taken, also when it was not you. */
+	public static void picked(Entity e) {
+		if (level == null || !(e instanceof ItemEntity i)) return;
+		pickups++;
+		String n = i.getItem().getHoverName().getString();
+		boolean secret = false;
+		for (String k : ITEMS) if (n.contains(k)) secret = true;
+		if (!secret) return;
+		Room of = null; Mark near = null;
+		for (Room r : ROOMS.values()) for (Mark m : r.marks) if (!m.done && m.secret.kind().equals("item") && m.far(e.getX(), e.getY(), e.getZ()) < 8 && (near == null || m.far(e.getX(), e.getY(), e.getZ()) < near.far(e.getX(), e.getY(), e.getZ()))) { near = m; of = r; }
+		if (near != null) taken(of, near, "somebody picked it up");
+	}
+
 	/** The block of a secret: right at its place, or one block beside it when the list is a little off. Once it is known, only that spot is looked at. */
 	private static BlockPos find(Minecraft mc, Mark m, Predicate<BlockPos> is) {
 		if (m.at != null) return is.test(m.at) ? m.at : null;
@@ -576,8 +632,8 @@ public final class SecretsMod implements ClientModInitializer {
 	}
 
 	/**
-	 * Looks at the places of the secrets in the rooms you have been in, no matter who takes them: a chest with its lid up, an essence or an item
-	 * that is gone, a bat that died, a lever that moved, a wall that was blown up. Only these places are looked at, and only while you are near.
+	 * Looks at the places of the secrets in the rooms your team has opened, no matter who takes them: a chest with its lid up, an essence or an item
+	 * that is gone, a bat that died, a lever that moved, a wall that was blown up. Only these places are looked at. A block can be seen from as far as the world is loaded, a lid that goes up from 64 blocks, an item only from near.
 	 */
 	private static void watch(Minecraft mc) {
 		Vec3 me = mc.player.position();
@@ -595,11 +651,11 @@ public final class SecretsMod implements ClientModInitializer {
 		for (var b : BATS.entrySet()) if (!bats.containsKey(b.getKey()) && b.getValue().distanceToSqr(me) < 30 * 30) { Mark m = batMark(b.getValue()); if (m != null) { m.hintAt = now; m.seenAt = 0; } }
 		BATS.clear(); BATS.putAll(bats);
 		for (Room r : ROOMS.values()) {
-			if (r.plan == null || !r.visited) continue;
+			if (r.plan == null) continue;
 			for (Mark m : r.marks) {
 				double far = m.far(me.x, me.y + 1, me.z);
-				if (m.done || far > 40 || !mc.level.hasChunk(m.x >> 4, m.z >> 4)) continue;
 				String kind = m.secret.kind(), how = "";
+				if (m.done || far > 64 && kind.equals("chest") || !mc.level.hasChunk(m.x >> 4, m.z >> 4)) continue;
 				boolean here;
 				switch (kind) {
 					case "chest" -> {
@@ -641,7 +697,7 @@ public final class SecretsMod implements ClientModInitializer {
 	/** The open bat secret this bat belongs to. */
 	private static Mark batMark(Vec3 p) {
 		Mark near = null;
-		for (Room r : ROOMS.values()) if (r.plan != null && r.visited) for (Mark m : r.marks) if (!m.done && m.secret.kind().equals("bat") && m.far(p.x, p.y, p.z) < 16 && (near == null || m.far(p.x, p.y, p.z) < near.far(p.x, p.y, p.z))) near = m;
+		for (Room r : ROOMS.values()) if (r.plan != null) for (Mark m : r.marks) if (!m.done && m.secret.kind().equals("bat") && m.far(p.x, p.y, p.z) < 16 && (near == null || m.far(p.x, p.y, p.z) < near.far(p.x, p.y, p.z))) near = m;
 		return near;
 	}
 

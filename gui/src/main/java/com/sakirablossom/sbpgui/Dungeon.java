@@ -63,6 +63,7 @@ public final class Dungeon {
 	private static int roomsDone;
 	private static double secretsPart;
 	private static boolean watcherDone, mimicDead, bossBegun;
+	private static final Pattern TOLD = Pattern.compile("^(?:Party > )?(?:\\[[^\\]]+\\] )?\\w{2,16}: .*(Mimic|Prince|Bat) (?:[Kk]illed|[Dd]ead)!?$");
 	private static final Pattern LIVID_DEAD = Pattern.compile("^\\[BOSS\\] \\w+ Livid: Impossible!");
 	private static final Pattern BOSS_TALKS = Pattern.compile("^\\[BOSS\\] (?:Bonzo|Scarf|The Professor|Thorn|Livid|Sadan|Maxor): ");
 
@@ -79,6 +80,7 @@ public final class Dungeon {
 			if (bare) { mimicDead = true; return; }
 		}
 	}
+	private static final Pattern BRACKETS = Pattern.compile("\\((\\d{1,3})\\)");
 	private static final Pattern FLOOR = Pattern.compile("The Catacombs \\(([EFM]\\d?)\\)");
 
 	private static boolean reachedS, reachedSPlus;
@@ -156,10 +158,40 @@ public final class Dungeon {
 			int cr = crypts.isEmpty() ? 0 : Integer.parseInt(crypts.replaceAll("[^0-9]", "")), dd = deaths.isEmpty() ? 0 : Integer.parseInt(deaths.replaceAll("[^0-9]", ""));
 			int open = 0;
 			for (String[] p : puzzles) if (!p[1].equals("\u2714")) open++;
-			// the blood room and the boss are sure to come: two rooms until the Watcher is done, one after (the entrance floor has no boss room)
-			int toCome = !watcherDone ? (floor.equals("E") ? 1 : 2) : bossBegun || floor.equals("E") ? 0 : 1;
-			return Score.total(floor, Score.seconds(time), pct, roomsDone, toCome, secretsPart, cr, dd, open, mimicDead && floor.matches("[FM][67]"));
+			// the blood room and the boss are sure to come. Hypixel counts a room a few seconds after it is done: until its number went up, it is still to come
+			boolean blood = watcherDone && (roomsDone > bloodRooms || System.currentTimeMillis() - bloodAt > 5500), boss = floor.equals("E") || bossBegun && (roomsDone > bossRooms || System.currentTimeMillis() - bossAt > 5500);
+			return Score.total(floor, Score.seconds(time), pct, roomsDone, (blood ? 0 : 1) + (boss ? 0 : 1), secretsPart, cr, Math.max(dd, died), open, extra());
 		} catch (NumberFormatException e) { return -1; }
+	}
+	/** Points on top of the crypts. The mimic of Floor VI and VII: 2, and it must be dead when all secrets are found, because one is inside of it. A prince and a bat with their attributes: 1 each. Paul as mayor: 10. */
+	private static int extra() { return (floor.matches("[FM][67]") && (mimicDead || secretsPart >= 100) ? 2 : 0) + (princeDead ? 1 : 0) + (batDead ? 1 : 0) + (Mayor.ezpz() ? 10 : 0); }
+	private static boolean princeDead, batDead;
+	/** How many deaths the chat told of: the player list says it later. */
+	private static int died;
+	/** When the Watcher was done and when the boss began, and how many rooms Hypixel counted at that moment. */
+	private static long bloodAt, bossAt;
+	private static int bloodRooms, bossRooms;
+	/** Hypixel's own score so far: the number in brackets after "Cleared: 62%". It knows nothing of the rooms that are still sure to come. */
+	private static int official = -1;
+	/** A new run. */
+	private static void fresh() { bloodOpen = witherKey = bloodKey = watcherDone = mimicDead = princeDead = batDead = bossBegun = reachedS = reachedSPlus = false; died = bloodRooms = bossRooms = 0; bloodAt = bossAt = steady = 0; official = -1; scoreNoted = ""; }
+	private static long steady, scoreAt;
+	private static String scoreNoted = "";
+	/** 270 and 300 only count when they are still there a second later: the numbers of the player list and of the board do not change in the same moment. */
+	private static void reachSteady(int score) {
+		long now = System.currentTimeMillis();
+		if (score < (reachedS ? 300 : 270)) { steady = 0; return; }
+		if (steady == 0) steady = now;
+		if (now - steady > 1000 && !reach(score).isEmpty()) { steady = 0; noteScore("reached"); }
+	}
+	/** One line in the game's log with everything the score was made of, so a wrong one can be explained. */
+	private static void noteScore(String why) {
+		if (GuiMod.pretend || floor.isEmpty()) return;
+		String what = "score about " + score() + ", Hypixel so far " + official + ", floor " + floor + ", time " + time + ", cleared " + cleared + ", rooms " + roomsDone + ", secrets " + secrets + ", crypts " + crypts + ", deaths " + deaths + "/" + died + ", puzzles " + puzzles.stream().map(p -> p[1]).toList()
+			+ (mimicDead ? ", mimic" : "") + (princeDead ? ", prince" : "") + (batDead ? ", bat" : "") + (Mayor.ezpz() ? ", Paul" : "") + (watcherDone ? ", blood done" : "") + (bossBegun ? ", at the boss" : "");
+		if (what.equals(scoreNoted)) return;
+		scoreNoted = what;
+		GuiMod.LOG.info("[Skyblock Progression GUI] {}: {}", why, what);
 	}
 	private static final Map<String, Long> GHOSTS = new HashMap<>();
 	/** Set by the automatic tests, so the made-up run stays. */
@@ -215,23 +247,26 @@ public final class Dungeon {
 	/** The list beside the screen does not name the dungeon: Hypixel sometimes rebuilds it, so only five seconds without it, or another world, mean that you left. */
 	static void away(Minecraft mc) { if (!frozen && mc.level == run && ++gone < 10) return; leave(); }
 	private static int gone;
-	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false; GHOSTS.clear(); last = null; run = null; unanchor(); run = null; }
+	static void leave() { if (frozen) return; team = List.of(); puzzles = List.of(); time = cleared = secrets = crypts = deaths = floor = ""; roomsDone = 0; secretsPart = 0; fresh(); GHOSTS.clear(); last = null; run = null; unanchor(); run = null; }
 
 	/** Only read, never changed: someone died or is back. The player list says the same a few seconds later. */
 	public static void chat(String text) {
 		String s = clean(text);
 		Matcher m;
 		if (s.equals("The BLOOD DOOR has been opened!")) { bloodOpen = true; bloodKey = false; }
-		else if (s.startsWith("[BOSS] The Watcher: You have proven yourself")) watcherDone = true;      // the blood room is done
+		else if (s.startsWith("[BOSS] The Watcher: You have proven yourself")) { if (!watcherDone) { bloodAt = System.currentTimeMillis(); bloodRooms = roomsDone; } watcherDone = true; }      // the blood room is done
 		else if (LIVID_DEAD.matcher(s).find()) GuiMod.LOG.info("[Skyblock Progression GUI] Livid is dead: floor {}, boss {}, {}", floor, bossBegun, Livid.status());
-		else if (BOSS_TALKS.matcher(s).find()) bossBegun = true;                                         // the floor's boss speaks: the fight has begun
-		else if (s.matches("^(?:Party > )?(?:\\[[^\\]]+\\] )?\\w{2,16}: .*Mimic (?:[Kk]illed|[Dd]ead)!?$")) mimicDead = true;     // what teammates' mods say in party chat
+		else if (BOSS_TALKS.matcher(s).find()) { if (!bossBegun) { bossAt = System.currentTimeMillis(); bossRooms = roomsDone; } bossBegun = true; }      // the floor's boss speaks: the fight has begun
+		else if (s.equals("A Prince falls. +1 Bonus Score")) princeDead = true;
+		else if (s.equals("A Bat has been slain. +1 Bonus Score")) batDead = true;
+		else if ((m = TOLD.matcher(s)).find()) { switch (m.group(1)) { case "Mimic" -> mimicDead = true; case "Prince" -> princeDead = true; default -> batDead = true; } }     // what teammates' mods say in party chat
+		else if (s.startsWith("Team Score: ")) noteScore("the run is over, " + s);
 		else if (!s.contains(": ")) {                                   // not what a player wrote: a key was picked up, or used on a door
 			if (KEY_WITHER.matcher(s).find()) witherKey = true;
 			else if (KEY_BLOOD.matcher(s).find()) bloodKey = true;
 			else if (WITHER_OPENED.matcher(s).find()) witherKey = false;
 		}
-		if ((m = GHOST.matcher(s)).find()) GHOSTS.put(m.group(1).equals("You") ? me : m.group(1), System.currentTimeMillis());
+		if ((m = GHOST.matcher(s)).find()) { died++; GHOSTS.put(m.group(1).equals("You") ? me : m.group(1), System.currentTimeMillis()); }
 		else if ((m = REVIVED.matcher(s)).find()) GHOSTS.remove(m.group(1));
 	}
 
@@ -257,7 +292,7 @@ public final class Dungeon {
 			Matcher where = FLOOR.matcher(l);
 			if (where.find()) fl = where.group(1);
 			if (l.startsWith("Time Elapsed:")) t = after(l);
-			else if (l.startsWith("Cleared:")) c = after(l).split(" ")[0];
+			else if (l.startsWith("Cleared:")) { c = after(l).split(" ")[0]; Matcher b = BRACKETS.matcher(l); if (b.find()) official = Integer.parseInt(b.group(1)); }
 			else { Matcher m = SIDE.matcher(l); if (m.find()) { health.put(m.group(2), m.group(4) != null ? "DEAD" : m.group(3)); letters.put(m.group(2), m.group(1)); } }
 		}
 		if (kinds.isEmpty()) for (String n : health.keySet()) kinds.put(n, "");
@@ -276,7 +311,8 @@ public final class Dungeon {
 		floor = fl; roomsDone = rooms;
 		try { secretsPart = part.isEmpty() ? 0 : Double.parseDouble(part.replace("%", "").trim()); } catch (NumberFormatException e) { secretsPart = 0; }
 		secrets = count.isEmpty() ? part : part.isEmpty() ? count : count + " (" + part + ")";
-		if (GuiMod.config().scoreSign && score() >= 0) reach(score());              // also when the dungeon corner is not on the screen
+		if (GuiMod.config().scoreSign || GuiMod.config().dungeonScore) { Mayor.ask(); reachSteady(score()); }              // also when the dungeon corner is not on the screen
+		if (now - scoreAt > 30_000 && score() >= 0) { scoreAt = now; noteScore("so far"); }
 	}
 
 	// ---------- Hypixel's map ----------
@@ -350,7 +386,7 @@ public final class Dungeon {
 	static List<Door> shutDoors() { return shutDoors; }
 	static boolean keyFor(boolean blood) { return blood ? bloodKey : witherKey; }
 	/** For the tests: every door shut again and no key. */
-	public static void testDoorsReset() { OPEN_DOORS.clear(); bloodOpen = witherKey = bloodKey = watcherDone = bossBegun = false; shutDoors = List.of(); clearedCells = keyCells = java.util.Set.of(); doorsLooked = 0; stamp = 0; }
+	public static void testDoorsReset() { OPEN_DOORS.clear(); fresh(); shutDoors = List.of(); clearedCells = keyCells = java.util.Set.of(); doorsLooked = 0; stamp = 0; }
 
 	/**
 	 * Once a second: the doors Hypixel's map shows as locked (black for a wither door, red for the blood door). One whose doorway is loaded
@@ -567,7 +603,7 @@ public final class Dungeon {
 		Object here = Minecraft.getInstance().level;
 		if (here == run && here != null) return;
 		run = here;
-		bloodOpen = witherKey = bloodKey = watcherDone = mimicDead = bossBegun = reachedS = reachedSPlus = false;
+		fresh();
 	}
 
 	/** The green entrance is always on the map: its top edge tells how big the rooms are drawn and where their grid starts. */
@@ -1009,7 +1045,7 @@ public final class Dungeon {
 		y = small(g, f, join(time, cleared.isEmpty() ? "" : "Cleared " + cleared), right, y, 0xFFEDE4F4, low);
 		y = small(g, f, join(secrets.isEmpty() ? "" : "Secrets " + secrets, crypts.isEmpty() ? "" : "Crypts " + crypts, deaths.isEmpty() ? "" : "Deaths " + deaths), right, y, 0xFFCFC4DA, low);
 		int score = GuiMod.config().dungeonScore || GuiMod.config().scoreSign ? score() : -1;
-		if (score >= 0) reach(score);
+		if (frozen) reachSteady(score);                                      // a made-up run of the tests
 		if (score >= 0 && GuiMod.config().dungeonScore) {
 			long since = System.currentTimeMillis() - reachedAt;
 			boolean blink = since < 4000 && since / 250 % 2 == 0;      // just reached S or S+

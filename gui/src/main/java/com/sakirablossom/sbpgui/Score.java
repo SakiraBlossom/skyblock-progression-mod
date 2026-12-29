@@ -59,9 +59,10 @@ final class Score {
 	/**
 	 * The whole score, or -1 while it cannot be told yet (no floor, or no room done).
 	 * roomsDone and clearedPercent are what the player list and the board say; roomsToCome are the rooms that are sure to be done by
-	 * the end but are not counted yet (the blood room and the boss). openPuzzles are the puzzles not solved (failed or not done).
+	 * the end but are not counted yet (the blood room and the boss). openPuzzles are the puzzles not solved (failed or not done). extra are the
+	 * points on top of the crypts: 2 for the mimic, 1 for a prince, 1 for a bat, 10 while Paul is mayor.
 	 */
-	static int total(String floor, int seconds, int clearedPercent, int roomsDone, int roomsToCome, double secretsPercent, int crypts, int deaths, int openPuzzles, boolean mimic) {
+	static int total(String floor, int seconds, int clearedPercent, int roomsDone, int roomsToCome, double secretsPercent, int crypts, int deaths, int openPuzzles, int extra) {
 		int[] f = floor(floor);
 		if (f == null || roomsDone <= 0 || clearedPercent <= 0) return -1;
 		int rooms = (int) Math.round(roomsDone / (clearedPercent / 100.0));
@@ -69,7 +70,7 @@ final class Score {
 		double part = Math.min(1, (roomsDone + roomsToCome) / (double) rooms);
 		int skill = 20 + Math.clamp((int) (80 * part) - 10 * openPuzzles - 2 * deaths, 0, 80);
 		int explore = Math.clamp((int) (60 * part), 0, 60) + Math.clamp((int) (40 * Math.min(f[0], secretsPercent) / f[0]), 0, 40);
-		int bonus = Math.clamp(crypts, 0, 5) + (mimic || secretsPercent >= 100 && floor.matches("[FM][67]") ? 2 : 0);
+		int bonus = Math.clamp(crypts, 0, 5) + extra;
 		int speed = speed(seconds, f[1]);
 		if (floor.equals("E")) return Math.round(speed * .7f) + Math.round(explore * .7f) + Math.round(skill * .7f) + Math.round(bonus * .7f);
 		return speed + explore + skill + bonus;

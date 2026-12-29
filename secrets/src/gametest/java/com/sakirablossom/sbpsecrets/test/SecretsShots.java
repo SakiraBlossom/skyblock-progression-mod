@@ -47,6 +47,14 @@ public final class SecretsShots implements FabricClientGameTest {
 		if (!state.startsWith(ROOM)) throw new AssertionError("The room was not recognised again: " + state);
 	}
 
+	/** Draws a check mark in this color on the room's square of the map, as Hypixel does. */
+	private static void check(TestSingleplayerContext world, int color) {
+		world.getServer().runOnServer(sv -> {
+			var md = net.minecraft.world.item.MapItem.getSavedData(sv.getPlayerList().getPlayers().getFirst().getInventory().getItem(8), sv.overworld());
+			for (int[] p : new int[][]{{49, 34}, {50, 35}, {51, 36}, {52, 35}, {53, 34}, {54, 33}, {55, 32}}) md.setColor(p[0], p[1], (byte) color);
+		});
+	}
+
 	/** Someone else takes the secrets while you stand somewhere else in the room: what leads to them goes with them. */
 	private static void taken(ClientGameTestContext context, TestSingleplayerContext world, int[][] secrets, float x, float z) {
 		var server = world.getServer();
@@ -93,7 +101,30 @@ public final class SecretsShots implements FabricClientGameTest {
 		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat", "Three were taken before you came.");
 		bar(context, world, "4/4"); context.waitTicks(20);
 		must(context, "", "All are found.");
+		// a chest that a teammate opened while you were away looks shut again. You click it, and the chat says so
+		server.runCommand("/setblock " + spot[1] + " chest"); server.runCommand("/setblock " + spot[7] + " cracked_stone_bricks");
+		server.runCommand("/summon item " + mid[3] + " {NoGravity:1b,PickupDelay:32767,Item:{id:\"minecraft:ender_pearl\",components:{\"minecraft:custom_name\":\"Spirit Leap\"}}}");
+		again(context, world); context.waitTicks(20);
+		context.runOnClient(mc -> { SecretsMod.testClick(at[1][0], at[1][1], at[1][2]); SecretsMod.testSaid("\u00A7cThis chest has already been searched!"); }); context.waitTicks(10);
+		must(context, "2/3/4 - Entrance, 2 - Item, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat", "The chest was searched before: it goes.");
+		// the server says who picks something up. First any item, for real, at your feet; then the secret one goes in the same moment
+		int before = context.computeOnClient(mc -> SecretsMod.testPickups());
+		server.runCommand("/execute at @p run summon item ~ ~.5 ~ {PickupDelay:0,Item:{id:\"minecraft:dirt\"}}"); context.waitTicks(30);
+		int after = context.computeOnClient(mc -> SecretsMod.testPickups());
+		if (after <= before) throw new AssertionError("The server's word that somebody picked an item up was not heard");
+		context.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.item.ItemEntity i && i.getItem().getHoverName().getString().equals("Spirit Leap")) SecretsMod.picked(e); }); context.waitTicks(6);
+		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat", "Somebody picked the item up.");
+		// Hypixel's check mark on the map: a white one only says that the mobs are dead, a green one that all secrets are found, by whomever
+		check(world, 34); context.waitTicks(40);
+		must(context, "2/3/4 - Entrance, 3 - Entrance, 3 - Bat, 4 - Entrance, 4 - Superboom, 4 - Bat", "A white check mark says nothing about the secrets.");
+		check(world, 30); context.waitTicks(40);
+		must(context, "", "A green check mark: everything in the room is found.");
+		String shown = context.computeOnClient(mc -> SecretsMod.testShown());
+		if (!shown.equals("Trinity  \u00B7  4/4 secrets | \u2714")) throw new AssertionError("With the green check mark the room is done, but: " + shown);
+		context.takeScreenshot("t2-green-check");
+		check(world, 63); server.runCommand("/kill @e[type=item]");
 		server.runCommand("/kill @e[type=bat]"); context.waitTicks(10);
+		again(context, world);
 	}
 
 	@Override
