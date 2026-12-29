@@ -96,6 +96,12 @@ final class Guide {
 	static void again() { tick = 0; clear(); }
 	static void stop() { target = null; clear(); tick = 0; }
 	private static void clear() { cells = List.of(); line = List.of(); start = null; found = null; search = back = null; to = null; piece = 0; lost = whole = sees = tried = false; failed = 0; searched = tick - 100; paintings = List.of(); }
+	/** Is this place a part of that island ("The Barn" of the Farming Islands)? */
+	static boolean part(String area, String place) { String w = AREAS.get(area); return w != null && !area.equalsIgnoreCase(place) && Pattern.compile("(?i)\\b(?:" + w + ")\\b").matcher(place).find(); }
+	/** The goal itself, while the trail leads to a launch pad first; and the pads that are of no use for this goal: already flown with, or out of reach. */
+	private static BlockPos real;
+	private static Pads.Pad via;
+	private static final java.util.Set<String> used = new java.util.HashSet<>();
 	static boolean going(String name) { return target != null && target.name().equals(name); }
 
 	private static String areaNow = "";
@@ -146,7 +152,8 @@ final class Guide {
 	static void tick(Minecraft mc, Data.Step s) {
 		String id = s == null ? "" : s.id;
 		if (!id.equals(last)) { last = id; again(); Souls.forget(); }      // a new step: the old way ends right away
-		if (mc.level != world) { world = mc.level; clear(); }
+		if (mc.level != world) { world = mc.level; clear(); Pads.gone(); used.clear(); via = null; }
+		padded(mc);
 		if (mc.level == null || mc.player == null || s == null && target == null) { clear(); return; }
 		if (mc.isPaused()) { if (style() != PETALS) draw(mc); return; }
 		if (Souls.moved(mc)) tick = 0;                                       // through a portal: look at once where to go from here
@@ -163,6 +170,10 @@ final class Guide {
 			if (flat) g = new double[]{g[0], mc.player.getY(), g[2]};      // a part of the island: we only know where, not how high
 			if (mapped && mc.player.distanceToSqr(g[0], g[1], g[2]) < 16) { stop(); Sounds.done(); return; }
 			BlockPos goal = g == null ? null : BlockPos.containing(g[0], g[1], g[2]);
+			if (goal == null || real == null || goal.getX() != real.getX() || goal.getZ() != real.getZ()) { via = null; used.clear(); }
+			real = goal;
+			if (via != null && Math.hypot(mc.player.getX() - real.getX(), mc.player.getZ() - real.getZ()) < Math.hypot(via.x - real.getX(), via.z - real.getZ()) * .6) via = null;      // you got across in another way
+			if (via != null) { goal = via.spot(); flat = false; }
 			if (goal == null || to == null || goal.getX() != to.getX() || goal.getZ() != to.getZ() || !flat && goal.getY() != to.getY()) clear();
 			to = goal;
 		}
@@ -173,7 +184,24 @@ final class Guide {
 		if (style() != LINE) sparkle(mc);
 		painting(mc);
 		hard(mc);
+		pad(mc);
 		end(mc);
+	}
+	/** Launch pads: seen ones are remembered, and after a flight the way goes on to the goal itself. */
+	private static void padded(Minecraft mc) {
+		if (mc.level == null || mc.player == null) return;
+		String area = area(mc);
+		if (++seen % 20 == 0) Pads.look(mc, area);
+		Pads.Pad p = Pads.ride(mc, area);
+		if (p != null) { used.add(p.key()); if (via != null) { via = null; tick = 0; } }
+	}
+	private static int seen;
+	private static void pad(Minecraft mc) {
+		if (via == null || !via.spot().equals(to) || mc.player.distanceToSqr(to.getX() + .5, to.getY(), to.getZ() + .5) > 48 * 48) return;
+		Vec3 at = new Vec3(to.getX() + .5, to.getY() + 1.9, to.getZ() + .5);
+		said = "Launch pad to " + via.to;
+		word("Launch pad to " + via.to, at.add(0, .42, 0), 0xFFB6F59A, .5f);
+		word("Step onto the slime, it throws you across", at, 0xFFFFF6E6, .38f);
 	}
 
 	private static boolean teleport;
@@ -234,7 +262,8 @@ final class Guide {
 		double[] e = line.getLast();
 		if (mc.player.distanceToSqr(e[0], e[1], e[2]) > 40 * 40) return;
 		ended = true;
-		String more = easier(mc), what = teleport ? "No way on found: look around or use your teleport" : "No way on found: look around";
+		boolean across = real != null && Math.hypot(e[0] - real.getX(), e[2] - real.getZ()) > 40;       // another part of the island: mostly a launch pad leads there
+		String more = easier(mc), what = "No way on found: look " + (across ? "for a launch pad (green slime)" : "around") + (teleport ? " or use your teleport" : "");
 		said = what + " / " + more;
 		word("The trail ends here", new Vec3(e[0], e[1] + 1.75, e[2]), 0xFFFFE28A, .45f);
 		word(what, new Vec3(e[0], e[1] + 1.4, e[2]), 0xFFE8DCC8, .3f);
@@ -363,7 +392,16 @@ final class Guide {
 		if (done) failed = search.reached ? 0 : failed + 1;
 		boolean gone = done && whole && failed >= 2;                                      // the way you follow does not get there any more (a door shut, stairs are gone); seen twice, because once can be a jump in the middle of it
 		if (none || lost || !whole || gone || search.reached && better(mc, way)) { if (way.size() > 1 || none) { fill |= none || lost; set(search, way); lost = false; } }
+		if (done && !search.reached && !whole && real != null) pads(mc);
 		if (done) { tried = !search.reached; if (whole && failed == 1) searched = Math.min(searched, tick - 160); search = null; }
+	}
+	/** On foot there is no way: does a launch pad help? And when the pad cannot be reached either, the next one. */
+	private static void pads(Minecraft mc) {
+		if (via != null) { used.add(via.key()); via = null; tick = 0; return; }
+		if (line.isEmpty() && cells.isEmpty()) return;
+		double[] e = line.isEmpty() ? new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()} : line.getLast();
+		via = Pads.next(area(mc), mc.player.blockPosition(), e, real, used);
+		if (via != null) tick = 0;
 	}
 	/** Clearly shorter than what is left of the way you follow: only then it changes, so the line does not jump about. */
 	private static boolean better(Minecraft mc, List<Way.Cell> way) {
