@@ -110,6 +110,7 @@ public final class ChartMod implements ClientModInitializer {
 	public static String testWay(int x, int y, int z) { return Guide.test(Minecraft.getInstance(), new net.minecraft.core.BlockPos(x, y, z)); }
 	public static String testLine() { return Guide.testLine(Minecraft.getInstance()); }
 	public static void testGo(int x, int y, int z) { Guide.go("Test", Guide.pretend, x, y, z); }
+	public static int testPaintings() { return Guide.testPaintings(); }
 	public static void testStop() { Guide.stop(); }
 	public static void testArea(String area) { Guide.pretend = area; }
 	/** 0 = Novice ... 9 = Superior. */

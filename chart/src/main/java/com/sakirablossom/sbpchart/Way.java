@@ -99,7 +99,8 @@ final class Way {
 
 	// ---------- the blocks ----------
 
-	/** Kind, "small" (a lantern, a pot, a head: you could stand on it, but nobody walks there) and height of the top in hundredths, in one number. */
+	/** Kind, "small" (a lantern, a pot, a head: you could stand on it, but nobody walks there), the side with a thin wall (an open door or trapdoor stands
+	 *  upright on one side of its block: 1 north, 2 south, 3 west, 4 east) and height of the top in hundredths, in one number. */
 	private int block(int x, int y, int z) {
 		long key = BlockPos.asLong(x, y, z);
 		int b = BLOCKS.get(key);
@@ -107,12 +108,19 @@ final class Way {
 		pos.set(x, y, z);
 		if (!level.hasChunkAt(pos)) return AWAY;
 		var state = level.getBlockState(pos);
-		int kind, top = 0, small = 0;
+		int kind, top = 0, small = 0, side = 0;
 		boolean opens = state.hasProperty(BlockStateProperties.OPEN), isOpen = opens && state.getValue(BlockStateProperties.OPEN);
 		if (state.isAir()) kind = AIR;
 		else if (state.is(BlockTags.CLIMBABLE)) kind = CLIMB;
-		else if (isOpen && (state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCE_GATES))) kind = AIR;
-		else if (opens && (state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.FENCE_GATES))) kind = GATE;
+		else if (isOpen && (state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCE_GATES))) {
+			kind = AIR;
+			var shape = state.getCollisionShape(level, pos);
+			if (!shape.isEmpty()) {
+				double w = shape.min(Direction.Axis.X), e = shape.max(Direction.Axis.X), n = shape.min(Direction.Axis.Z), t = shape.max(Direction.Axis.Z);
+				if (e - w < .4 && t - n > .8) side = w < .3 ? 3 : 4; else if (t - n < .4 && e - w > .8) side = n < .3 ? 1 : 2;
+			}
+		}
+		else if (opens && state.is(BlockTags.WOODEN_DOORS)) kind = GATE;                // closed trapdoors and fence gates cannot be opened on Hypixel: those are walls
 		else {
 			var shape = state.getCollisionShape(level, pos);
 			if (shape.isEmpty()) kind = state.getFluidState().isEmpty() ? AIR : state.getFluidState().is(FluidTags.LAVA) ? AWAY : WATER;
@@ -123,9 +131,16 @@ final class Way {
 				small = shape.max(Direction.Axis.X) - shape.min(Direction.Axis.X) < .9 || shape.max(Direction.Axis.Z) - shape.min(Direction.Axis.Z) < .9 ? 1 : 0;
 			}
 		}
-		b = kind | small << 4 | top << 8;
+		b = kind | small << 4 | side << 5 | top << 8;
 		BLOCKS.put(key, b);
 		return b;
+	}
+	private int side(int x, int y, int z) { return block(x, y, z) >> 5 & 7; }
+	/** Is there a thin wall between this place and the next one, for your feet or your head? */
+	private boolean shut(int x, int y, int z, int dx, int dz) {
+		if (dx != 0 && dz != 0) return shut(x, y, z, dx, 0) || shut(x, y, z, 0, dz) || shut(x + dx, y, z, 0, dz) || shut(x, y, z + dz, dx, 0);
+		int here = dz < 0 ? 1 : dz > 0 ? 2 : dx < 0 ? 3 : 4, there = dz < 0 ? 2 : dz > 0 ? 1 : dx < 0 ? 4 : 3;
+		return side(x, y, z) == here || side(x, y + 1, z) == here || side(x + dx, y, z + dz) == there || side(x + dx, y + 1, z + dz) == there;
 	}
 	private int kind(int x, int y, int z) { return block(x, y, z) & 15; }
 	private boolean head(int x, int y, int z) { int k = kind(x, y, z); return k <= CLIMB || k == GATE || k == HIGH; }
@@ -195,12 +210,13 @@ final class Way {
 			boolean diagonal = dx != 0 && dz != 0;
 			if (diagonal && (!free(x, y, c.z) || !free(c.x, y, z))) continue;
 			double step = diagonal ? 1.41 : 1;
-			if (stand(x, y, z)) { if (cell(x, y, z).floor - c.floor <= 1.2) reach(c, x, y, z, step); continue; }
-			if (!diagonal && holds(x, y, z) && kind(x, y, z) != TALL && stand(x, y + 1, z) && head(c.x, y + 2, c.z)) {
+			boolean shut = shut(c.x, y, c.z, dx, dz);
+			if (stand(x, y, z)) { if (!shut && cell(x, y, z).floor - c.floor <= 1.2) reach(c, x, y, z, step); continue; }
+			if (!diagonal && holds(x, y, z) && kind(x, y, z) != TALL && stand(x, y + 1, z) && head(c.x, y + 2, c.z) && !shut(c.x, y + 1, c.z, dx, dz)) {
 				double up = cell(x, y + 1, z).floor - c.floor;
 				if (up <= 1.2 || c.floats()) { reach(c, x, y + 1, z, step + (up > .6 ? .4 : 0)); continue; }
 			}
-			if (!free(x, y, z)) continue;
+			if (shut || !free(x, y, z)) continue;
 			int drop = 0;
 			for (int d = 1; d <= (diagonal ? 3 : FALL); d++) {                       // over an edge: a long drop costs a lot, so stairs nearby are the better way
 				if (stand(x, y - d, z)) { drop = d; reach(c, x, y - d, z, step + d * .4 + (d > 3 && kind(x, y - d, z) != WATER ? (d - 3) * 2.5 : 0)); break; }
@@ -210,6 +226,7 @@ final class Way {
 			for (int far = 2; far <= 3; far++) {                                     // a jump over a gap of one or two blocks, only where there is no easier way
 				if (!head(x, y + 2, z) || !head(c.x + dx * (far - 1), y + 2, c.z + dz * (far - 1)) || !free(c.x + dx * (far - 1), y, c.z + dz * (far - 1))) break;
 				int tx = c.x + dx * far, tz = c.z + dz * far;
+				if (shut(tx - dx, y, tz - dz, dx, dz)) break;
 				if (stand(tx, y, tz) && kind(tx, y, tz) != WATER) { reach(c, tx, y, tz, far * 1.5 + 4); break; }
 				if (!free(tx, y, tz)) break;
 				if (stand(tx, y - 1, tz) && kind(tx, y - 1, tz) != WATER) { reach(c, tx, y - 1, tz, far * 1.5 + 4); break; }
@@ -248,7 +265,7 @@ final class Way {
 			double x = a.x + .5 + (b.x - a.x) * (double) i / n, z = a.z + .5 + (b.z - a.z) * (double) i / n;
 			for (int k = 0; k < 4; k++) {
 				int bx = (int) Math.floor(x + (k % 2 == 0 ? -.32 : .32)), bz = (int) Math.floor(z + (k < 2 ? -.32 : .32));
-				if (!stand(bx, a.y, bz) || Math.abs(cell(bx, a.y, bz).floor - a.floor) > .11 || cell(bx, a.y, bz).floats()) return false;
+				if (!stand(bx, a.y, bz) || Math.abs(cell(bx, a.y, bz).floor - a.floor) > .11 || cell(bx, a.y, bz).floats() || side(bx, a.y, bz) != 0 || side(bx, a.y + 1, bz) != 0) return false;
 			}
 		}
 		return true;

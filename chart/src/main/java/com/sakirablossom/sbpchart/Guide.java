@@ -95,7 +95,7 @@ final class Guide {
 	/** Look for the way again at the next tick: the goal has changed. */
 	static void again() { tick = 0; clear(); }
 	static void stop() { target = null; clear(); tick = 0; }
-	private static void clear() { cells = List.of(); line = List.of(); start = null; found = null; search = back = null; to = null; piece = 0; lost = whole = sees = false; searched = tick - 100; }
+	private static void clear() { cells = List.of(); line = List.of(); start = null; found = null; search = back = null; to = null; piece = 0; lost = whole = sees = false; searched = tick - 100; paintings = List.of(); }
 	static boolean going(String name) { return target != null && target.name().equals(name); }
 
 	private static String areaNow = "";
@@ -168,7 +168,35 @@ final class Guide {
 		look(mc);
 		if (style() != PETALS) draw(mc);
 		if (style() != LINE) sparkle(mc);
+		painting(mc);
 	}
+
+	private static List<net.minecraft.world.entity.Entity> paintings = List.of();
+	/** The way leads through a painting that hides a passage: nobody guesses that, so the painting gets a golden frame and a word. */
+	private static void painting(Minecraft mc) {
+		if (line.isEmpty() || start == null) { paintings = List.of(); return; }
+		if (tick % 10 == 0 || fill) {
+			List<net.minecraft.world.entity.Entity> out = new ArrayList<>();
+			for (var e : mc.level.entitiesForRendering()) {
+				if (e.distanceToSqr(mc.player) > 40 * 40 || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("painting")) continue;
+				AABB box = e.getBoundingBox().inflate(.12);
+				double gone = 0; double[] p = start;
+				for (int i = piece + 1; i < line.size() && gone < 60; i++) {
+					double[] q = line.get(i);
+					if (box.clip(new Vec3(p[0], p[1] + .5, p[2]), new Vec3(q[0], q[1] + .5, q[2])).isPresent() || box.clip(new Vec3(p[0], p[1] + 1.4, p[2]), new Vec3(q[0], q[1] + 1.4, q[2])).isPresent()) { out.add(e); break; }
+					gone += Way.dist(p, q); p = q;
+				}
+			}
+			paintings = out;
+		}
+		for (var e : paintings) {
+			AABB box = e.getBoundingBox();
+			Gizmos.cuboid(box.inflate(.05), GizmoStyle.stroke(0xFFFFD33D, 4f)).setAlwaysOnTop();
+			Gizmos.billboardText("Walk through this painting", new Vec3((box.minX + box.maxX) / 2, box.maxY + .35, (box.minZ + box.maxZ) / 2), net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(0xFFFFE28A).withScale(.45f)).setAlwaysOnTop();
+		}
+	}
+	/** For the tests. */
+	static int testPaintings() { return paintings.size(); }
 
 	/** How the way looks: the line on the ground, the trail of sparkles and petals, or both. */
 	static final int PETALS = 0, LINE = 1, BOTH = 2;

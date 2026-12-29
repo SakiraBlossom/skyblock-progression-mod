@@ -172,8 +172,7 @@ public final class HudShots implements FabricClientGameTest {
 				if (!s1.equals("Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1")) throw new AssertionError("Level up: only the last level, the others wait, but: " + s1);
 				for (float at : look == 1 ? new float[]{.18f, .45f, 1.25f, 2.0f} : new float[]{.4f, 1.3f}) { context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(at)); context.waitTicks(1); context.takeScreenshot("7l-level-up-" + look + "-" + Math.round(at * 100)); }
 				context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(9)); context.waitTicks(8); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.2f)); context.waitTicks(1); context.takeScreenshot("7l-level-up-" + look + "-second");
-				context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(9)); context.waitTicks(8); context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(1.2f)); context.waitTicks(1); context.takeScreenshot("7l-level-up-" + look + "-third");
-				String s3 = context.computeOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testState()); System.out.println("LEVELUP " + s3);
+				context.runOnClient(mc -> com.sakirablossom.sbpgui.LevelUp.testAt(9)); context.waitTicks(8); String s3 = context.computeOnClient(mc -> { com.sakirablossom.sbpgui.LevelUp.testAt(1.2f); return com.sakirablossom.sbpgui.LevelUp.testState(); }); System.out.println("LEVELUP " + s3); context.waitTicks(1); context.takeScreenshot("7l-level-up-" + look + "-third");
 				if (!s3.startsWith("Collection level up: Lapis Lazuli 7") || !s3.endsWith("# 3")) throw new AssertionError("Level up: three things, one after the other, but: " + s3);
 			}
 			// while a menu is open it waits

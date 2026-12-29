@@ -162,6 +162,25 @@ public final class ChartShots implements FabricClientGameTest {
 			if (!above.contains("not reached") || !above.endsWith(" 0 in blocks")) throw new AssertionError("Nothing leads above the ceiling, and nothing may be drawn through it: " + above);
 			if (!stairs.contains(", reached") || !stairs.endsWith(" 0 in blocks")) throw new AssertionError("Up the stairs, over their edges: " + stairs);
 			context.runOnClient(mc -> ChartMod.testGo(29, -60, -65)); context.waitTicks(6); context.takeScreenshot("c-way-house"); context.runOnClient(mc -> ChartMod.testTrail(2)); context.waitTicks(3); context.takeScreenshot("c-way-house-line");
+			// a vault behind upright iron trapdoors: no way through them, but there is one through a painting on the side
+			for (String c : new String[]{"fill 60 -61 -80 72 -56 -68 minecraft:stone_bricks hollow", "fill 66 -60 -80 67 -59 -80 minecraft:air", "tp @a 66.5 -60 -86 0 10"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(20); String openVault = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
+			for (String c : new String[]{"fill 66 -60 -80 67 -59 -80 minecraft:iron_trapdoor[facing=south,open=true]", "tp @a 66.5 -60 -86 0 10"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(20);
+			String vault = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
+			for (String c : new String[]{"fill 60 -60 -76 60 -59 -76 minecraft:air", "summon minecraft:painting 59 -59 -76 {facing:1b,variant:\"minecraft:graham\"}"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(6);
+			String hidden = context.computeOnClient(mc -> ChartMod.testWay(66, -60, -74));
+			context.runOnClient(mc -> ChartMod.testGo(66, -60, -74)); world.getServer().runCommand("/tp @a 54.5 -60 -79 -60 5"); context.waitTicks(30); context.takeScreenshot("c-way-painting");
+			int marked = context.computeOnClient(mc -> ChartMod.testPaintings());
+			System.out.println("WAY into the vault: " + vault); System.out.println("WAY through the painting (" + marked + " marked): " + hidden);
+			for (String c : new String[]{"fill 76 -61 -80 84 -57 -72 minecraft:stone_bricks hollow", "setblock 80 -60 -80 minecraft:oak_fence_gate[facing=south]", "setblock 80 -59 -80 minecraft:air", "tp @a 80.5 -60 -86 0 10"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(20); String gate = context.computeOnClient(mc -> ChartMod.testWay(80, -60, -76)); System.out.println("WAY through a closed fence gate: " + gate);
+			if (!gate.contains("not reached")) throw new AssertionError("A closed fence gate stays closed on Hypixel: " + gate);
+			if (!openVault.contains(", reached")) throw new AssertionError("An open hole is a way: " + openVault);
+			if (!vault.contains("not reached")) throw new AssertionError("Nobody walks through upright iron trapdoors: " + vault);
+			if (!hidden.contains(", reached") || !hidden.endsWith(" 0 in blocks")) throw new AssertionError("The hole behind a painting is a way: " + hidden);
+			context.runOnClient(mc -> ChartMod.testGo(29, -60, -65)); world.getServer().runCommand("/tp @a 24 -60 -78 0 10"); context.waitTicks(20);
 			// a wrong turn: the line is at your feet again in the same moment
 			String[] turn = new String[4]; turn[0] = context.computeOnClient(mc -> ChartMod.testLine());
 			world.getServer().runCommand("/tp @a 33.5 -60 -77.5 90 25"); context.waitTicks(4); turn[1] = context.computeOnClient(mc -> ChartMod.testLine()); context.takeScreenshot("c-way-turn");
