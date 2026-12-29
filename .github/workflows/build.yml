@@ -93,7 +93,7 @@ jobs:
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pictures for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens
 
-  # Publishing a release on GitHub adds every .jar to it (easy one-click download from the Releases page).
+  # Publishing a release on GitHub adds one zip per Minecraft version to it, each with the six mods.
   release:
     if: github.event_name == 'release'
     needs: build
@@ -105,12 +105,16 @@ jobs:
         with:
           path: jars
           merge-multiple: true
-      - name: attach the .jars to the release
+      - uses: actions/checkout@v6
+        with:
+          path: repo
+      - name: attach one zip per Minecraft version to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls jars
-          gh release upload "${{ github.event.release.tag_name }}" jars/*.jar --clobber --repo "${{ github.repository }}"
+          bash repo/tools/make-release.sh jars zips
+          gh release upload "${{ github.event.release.tag_name }}" zips/*.zip --clobber --repo "${{ github.repository }}"
 
   # Every push to main also stores the finished .jars in the "builds" branch (one folder, newest only),
   # so they can be fetched with plain git.

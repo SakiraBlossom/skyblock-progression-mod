@@ -22,7 +22,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 
 1. Make a **Fabric** instance for your Minecraft version (26.1 or newer).
 2. Add **Fabric API** from the Modrinth content browser.
-3. Add this mod's `.jar` (from the Releases/Actions page) with *Add content → From file*.
+3. Take the zip for your Minecraft version from the Releases page, unpack it, and add the `.jar` files with *Add content → From file*.
 4. Join Hypixel SkyBlock and play. That's all.
 5. Optional: if you also want the ticks on the website, type `/sbp login` and click **Allow** there.
 
