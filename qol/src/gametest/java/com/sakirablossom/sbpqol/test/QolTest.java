@@ -358,6 +358,9 @@ public final class QolTest implements FabricClientGameTest {
 			}
 			world.getServer().runCommand("/item replace entity @a inventory.5 with air"); world.getServer().runCommand("/item replace entity @a inventory.6 with air"); world.getServer().runCommand("/item replace entity @a inventory.7 with air"); world.getServer().runCommand("/item replace entity @a inventory.8 with air"); context.waitTicks(5);
 
+			// the names of our keys must fit beside the buttons on Minecraft's Controls page
+			String tooLong = context.computeOnClient(mc -> java.util.Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().startsWith("key.skyblock-progression")).map(k -> net.minecraft.client.resources.language.I18n.get(k.getName())).filter(n -> n.startsWith("key.") || mc.font.width(n) > 150).collect(java.util.stream.Collectors.joining(", ")));
+			if (!tooLong.isEmpty()) throw new AssertionError("Key names that are too long or missing: " + tooLong);
 			// item locks: the lock key puts a padlock on the item; a locked item cannot be dropped, thrown out or clicked into a menu that takes it
 			world.getServer().runCommand("/item replace entity @a hotbar.0 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"0b4e2f5a-1c7d-4e8a-9b3f-6d2a1c0e9f87\"}]");
 			world.getServer().runCommand("/item replace entity @a hotbar.1 with diamond_sword[custom_name=\"Aspect of the End\",custom_data={id:\"ASPECT_OF_THE_END\",uuid:\"7a1d9c3e-5b2f-4a6c-8e0d-3f9b1a2c4d5e\"}]");
@@ -408,7 +411,7 @@ public final class QolTest implements FabricClientGameTest {
 			context.takeScreenshot("q10c-drop-key-held-back");
 			String dropRun = context.computeOnClient(mc -> (mc.player.getInventory().getItem(0).isEmpty() ? "DROPPED" : "kept") + " / " + com.sakirablossom.sbpqol.Locks.testNote);
 			System.out.println("DROP KEY " + dropRun);
-			if (!dropRun.startsWith("kept / Aspect of the End is locked")) throw new AssertionError("The drop key with a locked item in the hand: " + dropRun);
+			if (!dropRun.equals("kept / Aspect of the End is locked. To unlock: press L on it in your inventory")) throw new AssertionError("The drop key with a locked item in the hand: " + dropRun);
 			context.runOnClient(mc -> { com.sakirablossom.sbpqol.Locks.testDungeon = null; });
 			// /sbpqol unlock takes every lock off (typed like any command of the mod: it never leaves your game)
 			int lockedBefore = context.computeOnClient(mc -> QolMod.config().locked.size());

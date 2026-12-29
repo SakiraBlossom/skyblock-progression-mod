@@ -115,6 +115,8 @@ public final class SecretsMod implements ClientModInitializer {
 		final Secret secret; final int x, y, z; boolean done;
 		/** What the world shows of it: where exactly it was seen, when last, for how many looks it has been missing, how a lever stood at first (0 not known, 1 off, 2 on), and when a bat near it was gone. */
 		BlockPos at; boolean there; long seenAt, hintAt; int missing, lever;
+		/** You clicked it at this time. That alone says nothing: a chest can be locked. */
+		long triedAt;
 		/** It was seen there a moment ago, so nobody has taken it. */
 		boolean surelyThere() { return !done && System.currentTimeMillis() - seenAt < 900; }
 		/** What a way in, a wall or a lever leads to: the secrets with the same number in front of their name. */
@@ -235,7 +237,7 @@ public final class SecretsMod implements ClientModInitializer {
 			if (++ticks % 5 != 0) return;
 			try { tick(mc); } catch (RuntimeException e) { LOG.warn("Couldn't look at the room", e); reset(); }
 		});
-		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (overlay) count(message.getString()); else if (level != null) Puzzles.chat(message.getString()); return true; });
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (overlay) count(message.getString()); else if (level != null) { said(message.getString()); Puzzles.chat(message.getString()); } return true; });
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> { if (world.isClientSide()) { used(hit.getBlockPos()); Puzzles.used(Minecraft.getInstance(), hit.getBlockPos()); } return InteractionResult.PASS; });
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(ClientCommands.literal("secrets").executes(c -> {
 			on = !on;
@@ -283,6 +285,8 @@ public final class SecretsMod implements ClientModInitializer {
 		}
 		current = anchored ? room(map.colors, i, j, pitch) : null;
 		Room r = current;
+		if (r != roomWas) { roomWas = r; roomAt = System.currentTimeMillis(); later = null; }
+		if (later != null && System.currentTimeMillis() - roomAt >= 1500) count(later);
 		if (r != null && r.plan == null && !r.failed) scan(mc, r);
 		if (r != null && r.plan != null) { r.visited = true; reached(mc, r); }
 		if (anchored && ticks % 20 == 0) far(mc, map.colors, pitch);
@@ -468,27 +472,46 @@ public final class SecretsMod implements ClientModInitializer {
 
 	// ---------- which secrets are done ----------
 
-	/** Things you pick up or walk to are done when you get there. */
+	/** Ways in are done when you are there. What you have to take, open, blow up or pull is not: that is done when the world or Hypixel shows it. */
 	private static void reached(Minecraft mc, Room r) {
 		double x = mc.player.getX(), y = mc.player.getY() + 1, z = mc.player.getZ();
 		for (Mark m : r.marks) {
 			String k = m.secret.kind();
-			if (!m.done && !k.equals("chest") && !k.equals("wither") && !k.equals("bat") && !k.equals("lever") && !m.surelyThere() && m.far(x, y, z) < 2.5) m.done = true;
+			if (m.done || m.counted() || k.equals("lever") || k.equals("fairysoul") || m.surelyThere()) continue;
+			if (k.equals("superboom") ? !m.there && m.missing >= 2 && m.far(x, y, z) < 2.5 : m.far(x, y, z) < 1.7) m.done = true;      // a wall that is open already is just a way in
 		}
 	}
 
-	/** You opened a chest, took a wither essence or pulled a lever. */
+	/** You clicked a chest or a wither essence, or pulled a lever. A chest stays until its lid goes up or Hypixel counts it: it can be locked. */
 	private static void used(BlockPos at) {
 		Room r = current;
 		if (r == null || r.plan == null) return;
 		for (Mark m : r.marks) {
 			String k = m.secret.kind();
-			if (!m.done && (k.equals("chest") || k.equals("wither") || k.equals("lever")) && Math.abs(m.x - at.getX()) <= 1 && Math.abs(m.y - at.getY()) <= 1 && Math.abs(m.z - at.getZ()) <= 1) m.done = true;
+			if (m.done || !(k.equals("chest") || k.equals("wither") || k.equals("lever")) || Math.abs(m.x - at.getX()) > 1 || Math.abs(m.y - at.getY()) > 1 || Math.abs(m.z - at.getZ()) > 1) continue;
+			if (k.equals("lever")) m.done = true; else m.triedAt = System.currentTimeMillis();
+		}
+	}
+	/** "That chest is locked!": you still need it. And a fairy soul is done when the chat says that you have it. */
+	private static void said(String text) {
+		String t = text.replaceAll("\u00A7.", "").trim();
+		Room r = current;
+		var me = Minecraft.getInstance().player;
+		if (r == null || r.plan == null || me == null) return;
+		if (t.startsWith("That chest is locked")) for (Mark m : r.marks) m.triedAt = 0;
+		if (t.startsWith("SOUL! You") || t.startsWith("You have already found that Fairy Soul")) {
+			Mark near = null;
+			for (Mark m : r.marks) if (!m.done && m.secret.kind().equals("fairysoul") && m.far(me.getX(), me.getY() + 1, me.getZ()) < 8 && (near == null || m.far(me.getX(), me.getY() + 1, me.getZ()) < near.far(me.getX(), me.getY() + 1, me.getZ()))) near = m;
+			if (near != null) taken(r, near, "the chat says so");
 		}
 	}
 
 	/** Hypixel's own count above the hotbar: "3/5 Secrets" for the room you are in. */
 	private static void count(String text) {
+		if (!text.contains("Secrets")) return;
+		// Right after a door Hypixel's number can still be about the room you came from: then it waits until it is surely about this one.
+		if (System.currentTimeMillis() - roomAt < 1500) { later = text; return; }
+		later = null;
 		Room r = current;
 		Matcher m = FOUND.matcher(text.replaceAll("\u00A7.", ""));
 		Minecraft mc = Minecraft.getInstance();
@@ -504,6 +527,9 @@ public final class SecretsMod implements ClientModInitializer {
 	 * One more was found, and a second later the world still hasn't shown which one it was. Then it was the one whose bat just died, or else the
 	 * open one right next to you. One that can still be seen in its place is never it.
 	 */
+	private static long roomAt;
+	private static Room roomWas;
+	private static String later;
 	private static void settleCount(Room r) {
 		long now = System.currentTimeMillis();
 		if (r.dueAt != 0 && now >= r.dueAt) {
@@ -512,21 +538,23 @@ public final class SecretsMod implements ClientModInitializer {
 				Mark near = null;
 				boolean bat = false;
 				for (Mark k : r.marks) {
-					if (k.done || !k.counted() || k.surelyThere()) continue;
-					boolean b = now - k.hintAt < 5000;
+					boolean tried = now - k.triedAt < 5000;                              // you clicked it just before: that is the one
+					if (k.done || !k.counted() || k.surelyThere() && !tried) continue;
+					boolean b = tried || now - k.hintAt < 5000;
 					double far = k.far(r.dueX, r.dueY, r.dueZ);
-					if ((b || far < 7) && (near == null || b && !bat || b == bat && far < near.far(r.dueX, r.dueY, r.dueZ))) { near = k; bat = b; }
+					if ((b || far < (k.missing >= 2 ? 7 : 4.5)) && (near == null || b && !bat || b == bat && far < near.far(r.dueX, r.dueY, r.dueZ))) { near = k; bat = b; }
 				}
 				if (near == null) break;
-				taken(r, near, bat ? "the bat is gone" : "it was next to you");
+				taken(r, near, now - near.triedAt < 5000 ? "you clicked it and the number went up" : bat ? "the bat is gone" : "it was next to you");
 			}
 			r.unnamed = Math.max(0, r.found - r.named());                     // none of them: someone else took one, and only the number is known
 		}
 		// When the ones that can't be seen are just as many as were found, they are the found ones. Only when the list knows all secrets of the room.
 		if (r == current && r.dueAt == 0 && r.found > r.named() && r.total == r.counted()) {
 			List<Mark> hidden = new ArrayList<>();
-			for (Mark k : r.marks) if (!k.done && k.counted() && !k.surelyThere()) hidden.add(k);
-			if (hidden.size() == r.found - r.named()) { for (Mark k : hidden) taken(r, k, "all others are still there"); r.unnamed = 0; }
+			boolean sure = true;                                              // each of them was really looked for: something far away can't be seen either
+			for (Mark k : r.marks) if (!k.done && k.counted() && !k.surelyThere()) { hidden.add(k); if (!k.secret.kind().equals("bat") && k.missing < 4) sure = false; }
+			if (sure && hidden.size() == r.found - r.named()) { for (Mark k : hidden) taken(r, k, "all others are still there"); r.unnamed = 0; }
 		}
 	}
 
@@ -735,6 +763,8 @@ public final class SecretsMod implements ClientModInitializer {
 	public static int[] testBlocks(String shape, String id) { return load(shape, id).blocks(); }
 	public static int[][] testSecrets(String shape, String id) { List<Secret> s = load(shape, id).secrets(); int[][] out = new int[s.size()][]; for (int i = 0; i < out.length; i++) out[i] = new int[]{s.get(i).x(), s.get(i).y(), s.get(i).z()}; return out; }
 	/** The open secrets of the room you are in: "1 Chest, 1 Entrance", with the place of each. */
+	public static void testClick(int x, int y, int z) { used(new BlockPos(x, y, z)); }
+	public static void testSaid(String text) { said(text); }
 	public static List<Object[]> testOpen() { List<Object[]> out = new ArrayList<>(); if (current != null) for (Mark m : current.marks) if (!m.done) out.add(new Object[]{m.secret.name(), m.secret.kind(), m.x, m.y, m.z}); return out; }
 	public static void testMarker(float x, float y) { testMarker = new float[]{x, y}; }
 	public static String testState() {

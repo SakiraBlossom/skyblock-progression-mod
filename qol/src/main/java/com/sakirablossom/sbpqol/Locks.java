@@ -71,11 +71,16 @@ public final class Locks {
 		boolean now = !c.locked.remove(k);
 		if (now) c.locked.add(k);
 		c.save();
-		say((now ? "Locked: " : "Unlocked: ") + plain(st.getHoverName().getString()), 1500);
+		say((now ? "Locked: " : "Unlocked: ") + plain(st.getHoverName().getString()) + (now ? "  (" + keyName() + " again unlocks it)" : ""), 1500);
 		Minecraft mc = Minecraft.getInstance();
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, now ? .8f : 1.3f));
 		return true;
 	}
+
+	/** The key you have set for the locks, by the name the game shows for it. */
+	private static String keyName() { return key.getTranslatedKeyMessage().getString(); }
+	/** How to take a lock off, with the real key: "press L on it in your inventory". */
+	private static String how(String where) { return key == null || key.isUnbound() ? "set the lock key in Options > Controls" : "press " + keyName() + " on it" + (where.isEmpty() ? "" : " " + where); }
 
 	static boolean inDungeon(Minecraft mc) {
 		if (testDungeon != null) return testDungeon;
@@ -116,16 +121,16 @@ public final class Locks {
 		title = plain(title);
 		ItemStack held = menu.getCarried();
 		// spreading a stack by dragging: every step of it is held back alike, and only in a menu that takes items
-		if (input == ContainerInput.QUICK_CRAFT) return locked(held) && takes(mc, menu, title) && refuse(held, "is locked");
+		if (input == ContainerInput.QUICK_CRAFT) return locked(held) && takes(mc, menu, title) && refuse(held, "is locked. To unlock: " + how(""));
 		if (slotId == AbstractContainerMenu.SLOT_CLICKED_OUTSIDE) return locked(held) && refuse(held, "would be thrown out");
 		if (slot == null) return false;
 		ItemStack st = slot.getItem();
-		if (input == ContainerInput.THROW) return locked(st) && refuse(st, "is locked");
+		if (input == ContainerInput.THROW) return locked(st) && refuse(st, "is locked. To unlock: " + how(""));
 		boolean mine = slot.container instanceof Inventory;
-		if (mine && locked(st) && takes(mc, menu, title)) return refuse(st, "is locked");
+		if (mine && locked(st) && takes(mc, menu, title)) return refuse(st, "is locked. To unlock: " + how(""));
 		if (!mine && takes(mc, menu, title)) {                             // putting it in from the mouse, or with a number key
-			if (locked(held)) return refuse(held, "is locked");
-			if (input == ContainerInput.SWAP && mc.player != null && button >= 0 && button < 9 && locked(mc.player.getInventory().getItem(button))) return refuse(mc.player.getInventory().getItem(button), "is locked");
+			if (locked(held)) return refuse(held, "is locked. To unlock: " + how(""));
+			if (input == ContainerInput.SWAP && mc.player != null && button >= 0 && button < 9 && locked(mc.player.getInventory().getItem(button))) return refuse(mc.player.getInventory().getItem(button), "is locked. To unlock: " + how(""));
 		}
 		return false;
 	}
@@ -134,7 +139,7 @@ public final class Locks {
 	public static boolean stopsDrop(ItemStack inHand) {
 		if (!locked(inHand)) return false;
 		if (inDungeon(Minecraft.getInstance())) return false;              // there the key is for class abilities
-		return refuse(inHand, "is locked (the lock key in a menu unlocks it)");
+		return refuse(inHand, "is locked. To unlock: " + how("in your inventory"));
 	}
 
 	private static boolean refuse(ItemStack st, String why) {

@@ -351,7 +351,7 @@ public final class MapScreen extends Screen {
 		boolean there = Guide.going(picked.name());
 		int by = y + h - 29;
 		k.button(g, x + 9, by, w - 18, 20, mx >= x + 9 && mx < x + w - 9 && my >= by && my < by + 20);
-		String t = there ? "Stop the petal trail" : "Show me the way";
+		String t = there ? "Stop the trail" : "Show me the way";
 		g.text(font, t, x + (w - font.width(t)) / 2, by + 6, k.text, k.dark);
 		hits.add(new Hit(x + 9, by, w - 18, 20, () -> { if (there) Guide.stop(); else { Guide.go(picked.name(), isl.area, picked.x(), picked.y(), picked.z()); Sounds.track(); } }));
 		boolean xh = mx >= x + w - 22 && mx < x + w - 6 && my >= y + 5 && my < y + 21;

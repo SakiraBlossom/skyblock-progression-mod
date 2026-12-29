@@ -66,6 +66,12 @@ public final class SecretsShots implements FabricClientGameTest {
 		bar(context, world, "0/4"); context.waitTicks(30);
 		must(context, all, "Nothing is taken yet.");
 		context.takeScreenshot("t0-all-there");
+		// you click the chest, but it is locked; and you stand right in front of the wall and beside the item: nothing of that is done
+		context.runOnClient(mc -> SecretsMod.testClick(at[1][0], at[1][1], at[1][2])); context.waitTicks(4); context.runOnClient(mc -> SecretsMod.testSaid("\u00A7cThat chest is locked!")); context.waitTicks(40);
+		must(context, all, "The chest is locked: its marker stays.");
+		context.runOnClient(mc -> SecretsMod.testClick(at[1][0], at[1][1], at[1][2])); context.waitTicks(130);
+		must(context, all, "A click alone doesn't open a chest.");
+		// here the click opened it, though the lid was not seen: Hypixel's number tells
 		// the chest: its lid goes up. The way to it is no use any more, the other ways stay
 		server.runOnServer(sv -> sv.overworld().blockEvent(new BlockPos(at[1][0], at[1][1], at[1][2]), net.minecraft.world.level.block.Blocks.CHEST, 1, 1));
 		context.waitTicks(20); bar(context, world, "1/4"); context.waitTicks(40);
@@ -180,7 +186,7 @@ public final class SecretsShots implements FabricClientGameTest {
 			context.runOnClient(mc -> SecretsMod.testMarker((float) (45 + (spot.x + 8) * 20 / 32), (float) (25 + (spot.z + 8) * 20 / 32)));
 			context.waitTicks(20);
 			world.getServer().runOnServer(sv -> sv.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7c2,000/2,000\u2764     \u00A774/4 Secrets"), true));
-			context.waitTicks(15);
+			context.waitTicks(45);                                      // a number right after you come in waits a moment, it could be about the last room
 			state = context.computeOnClient(mc -> SecretsMod.testState());
 			if (!state.endsWith("|4/4|0")) throw new AssertionError("With all secrets found nothing should be left: " + state);
 			context.takeScreenshot("2-all-found");

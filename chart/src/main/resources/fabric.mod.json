@@ -27,6 +27,9 @@
 		"skyblock-progression:way-marks": [
 			"com.sakirablossom.sbpchart.ChartMod::wayMarks"
 		],
+		"skyblock-progression:finder-cells": [
+			"com.sakirablossom.sbpchart.ChartMod::finderCells"
+		],
 		"skyblock-progression:lead": [
 			"com.sakirablossom.sbpchart.ChartMod::lead"
 		],

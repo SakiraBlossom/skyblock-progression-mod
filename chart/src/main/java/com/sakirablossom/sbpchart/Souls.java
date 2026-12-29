@@ -86,24 +86,41 @@ final class Souls {
 	/** Up and down costs more than walking on. */
 	private static double far(double[] a, double[] b) { double x = a[0] - b[0], y = (a[1] - b[1]) * 1.6, z = a[2] - b[2]; return Math.sqrt(x * x + y * y + z * z); }
 
+	/** Where you were a tick ago; and whether you were moved far in one moment since the last look: through a portal, with a warp or a launch pad. */
 	private static double[] was;
-	private static boolean picked;
+	private static boolean jumped;
+	/** Called in every tick. True when you were just moved far. Your own sword or pearl that teleports doesn't count, only when it goes very far. */
+	static boolean moved(Minecraft mc) {
+		double[] at = {mc.player.getX(), mc.player.getY(), mc.player.getZ()}, old = was;
+		was = at;
+		if (old == null) return false;
+		double far = Math.sqrt((at[0] - old[0]) * (at[0] - old[0]) + (at[1] - old[1]) * (at[1] - old[1]) + (at[2] - old[2]) * (at[2] - old[2]));
+		if (far < 16 || far < 64 && teleports(mc.player.getMainHandItem())) return false;
+		return jumped = true;
+	}
+	private static boolean teleports(net.minecraft.world.item.ItemStack st) {
+		if (st.isEmpty()) return false;
+		if (st.getHoverName().getString().contains("Pearl")) return true;
+		var lore = st.get(net.minecraft.core.component.DataComponents.LORE);
+		if (lore != null) for (var l : lore.lines()) { String t = l.getString().toLowerCase(java.util.Locale.ROOT); if (t.contains("teleport") || t.contains("transmission")) return true; }
+		return false;
+	}
 	/**
 	 * Where the way leads now. The next soul is the first one on a good round through all that are left, so that you don't run back and forth at the
 	 * end; but never one that is much further than the nearest (measured over the 81 souls of the Hub from three places: about a tenth shorter than always
-	 * going to the nearest). It stays the same until you have it, skip it, pick another one, warp somewhere else or come right past another one.
+	 * going to the nearest). Then it is locked on: it stays the same until you have it, skip it, pick another one, or go through a portal or a warp.
 	 */
 	static Soul next(Data.Step s, String area, double[] me) {
 		if (!is(s)) return null;
 		List<Soul> left = left(s, area, me);
 		if (left.isEmpty()) return target = null;
-		boolean warped = was != null && far(was, me) > 40;
-		was = me;
+		boolean warped = jumped;
+		jumped = false;
 		List<Soul> round = left.stream().filter(o -> !skipped.contains(o.key())).toList();
 		if (round.isEmpty()) { for (Soul o : left) skipped.remove(o.key()); round = left; }      // only skipped ones are left: then those
 		Soul near = round.stream().min(Comparator.comparingDouble(o -> far(o.at(), me))).orElseThrow();
 		double close = far(near.at(), me);
-		if (target != null && round.contains(target) && planned.equals(s.id + area) && (picked || !warped && (close > 14 || far(target.at(), me) < 14))) return target;
+		if (target != null && round.contains(target) && planned.equals(s.id + area) && (picked || !warped)) return target;
 		planned = s.id + area; picked = false;
 		if (close < 14) return target = near;
 		Soul first = round(round, me).getFirst();
@@ -135,7 +152,19 @@ final class Souls {
 	static Soul target() { return target; }
 	static void pick(Data.Step s, Soul o, String area) { skipped.remove(o.key()); target = o; planned = s.id + area; picked = true; }
 	static void skip() { if (target != null) skipped.add(target.key()); target = null; }
-	static void forget() { target = null; planned = ""; was = null; picked = false; }
+	static void forget() { target = null; planned = ""; jumped = false; picked = false; }
+
+	/** For the tests: walk from soul to soul past all others without taking one; then go through a portal right beside another one. */
+	static String testLock(Data.Step s, String area, double[] me) {
+		forget();
+		Soul first = next(s, area, me);
+		int same = 0, all = 0;
+		Soul other = null;
+		for (Isle i : of(s)) if (on(i, area)) for (Soul o : i.all) if (o.at() != null && o != first) { all++; if (next(s, area, o.at()) == first) same++; if (far(o.at(), first.at()) > 60) other = o; }
+		jumped = true;
+		Soul then = next(s, area, other.at());
+		return same + " of " + all + " kept, after a portal " + (then == other ? "the one beside you" : "another one");
+	}
 
 	/** The island to go to when none of this quest's souls are where you are. */
 	static String where(Data.Step s, String area) {

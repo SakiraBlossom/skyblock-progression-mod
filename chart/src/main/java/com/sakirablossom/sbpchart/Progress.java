@@ -19,7 +19,7 @@ import java.util.Set;
 /** What you have done: everything the tracker mod found on this PC, plus the steps you ticked in the quest book. */
 final class Progress {
 	/** Saved in config/skyblock-progression-chart.json. */
-	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); }
+	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); /** How the way looks: 0 petals, 1 a line, 2 both. */ int way = 0; }
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir(), FILE = DIR.resolve("skyblock-progression-chart.json"), TRACKER = DIR.resolve("skyblock-progression.json");
@@ -96,6 +96,8 @@ final class Progress {
 	Set<String> souls() { return saved.souls.computeIfAbsent(saved.profile, k -> new HashSet<>()); }
 	void toggleSoul(String key) { if (!souls().remove(key)) souls().add(key); save(); }
 
+	int way() { return Math.clamp(saved.way, 0, 2); }
+	void nextWay() { saved.way = (way() + 1) % 3; save(); }
 	String tracked() { return saved.tracked; }
 	void track(String id) { saved.tracked = saved.tracked.equals(id) ? "" : id; save(); }
 

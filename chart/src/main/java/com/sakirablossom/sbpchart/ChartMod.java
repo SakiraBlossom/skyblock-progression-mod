@@ -41,6 +41,7 @@ public final class ChartMod implements ClientModInitializer {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-chart", "main"));
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.open", InputConstants.KEY_J, keys));
 		KeyMapping map = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map", InputConstants.KEY_M, keys));
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("skyblock-progression-chart", "way"), (g, t) -> Guide.hud(g));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (map.consumeClick()) {
 				// In a dungeon the only map is the dungeon's own: the GUI mod shows it big in the middle of the screen, if it is installed.
@@ -107,6 +108,7 @@ public final class ChartMod implements ClientModInitializer {
 	public static String testPlaces() { int all = 0, have = 0; StringBuilder no = new StringBuilder(); for (Data.Step s : data().quests) { all++; if (!Guide.spots(s).isEmpty()) have++; else no.append(s.id).append(" | "); } int st = 0, sh = 0; for (Data.Step s : data().byId.values()) if (s.npc == null) { st++; if (!Guide.spots(s).isEmpty()) sh++; } return have + " of " + all + " quests, " + sh + " of " + st + " steps; without: " + no; }
 	/** For the tests: the way to a place, and leading there for the pictures. */
 	public static String testWay(int x, int y, int z) { return Guide.test(Minecraft.getInstance(), new net.minecraft.core.BlockPos(x, y, z)); }
+	public static String testLine() { return Guide.testLine(Minecraft.getInstance()); }
 	public static void testGo(int x, int y, int z) { Guide.go("Test", Guide.pretend, x, y, z); }
 	public static void testStop() { Guide.stop(); }
 	public static void testArea(String area) { Guide.pretend = area; }
@@ -120,6 +122,13 @@ public final class ChartMod implements ClientModInitializer {
 		if (t == null || !Souls.where(s, Guide.area(Minecraft.getInstance())).isEmpty()) return java.util.List.of();
 		return java.util.Collections.singletonList(new Object[]{t.at()[0] + .5, t.at()[1] + .5, t.at()[2] + .5, "fairysoul", ""});
 	}
+	/** For the settings of the GUI mod: how the trail looks. The text of the button, what a click does, the words when you hover it. */
+	public static java.util.List<Object[]> finderCells() {
+		java.util.function.Supplier<String> text = () -> "Trail: " + Guide.STYLES[progress().way()];
+		Runnable click = () -> progress().nextWay();
+		return java.util.List.of(new Object[][]{{text, click, "How the way to your tracked step, or to somebody from the map, is shown. Petals: a trail of sparkles and petals. Line: a pink line on the ground with a frame at the goal. Or both. It only goes where you can walk."}});
+	}
+	public static void testTrail(int way) { while (progress().way() != way) progress().nextWay(); }
 	/** For the tests. */
 	public static String testSouls(String step, String area, double x, double y, double z) {
 		Data.Step s = data().byId.get(step);
@@ -130,15 +139,16 @@ public final class ChartMod implements ClientModInitializer {
 		var way = Souls.round(left, me);
 		return Souls.count(s) + " | next " + (t == null ? "none" : t.key()) + " | " + way.size() + " in " + Math.round(Souls.length(way, me)) + " | go to " + Souls.where(s, area);
 	}
+	public static String testSoulLock(String step, String area, double x, double y, double z) { return Souls.testLock(data().byId.get(step), area, new double[]{x, y, z}); }
 	public static void testSoulChat(String text) { Souls.chat(text, Minecraft.getInstance()); }
 	public static void testSkip() { Souls.skip(); Guide.again(); }
-	/** Another of our mods asks for the way to somebody: name, island, x, y, z. The petals lead there; on another island they wait for you. */
+	/** Another of our mods asks for the way to somebody: name, island, x, y, z. The trail leads there; on another island it waits for you. */
 	public static void lead(Object[] to) {
 		Minecraft mc = Minecraft.getInstance();
 		String name = String.valueOf(to[0]), island = String.valueOf(to[1]);
 		Guide.go(name, island, ((Number) to[2]).doubleValue(), ((Number) to[3]).doubleValue(), ((Number) to[4]).doubleValue());
 		Sounds.track();
-		if (mc.player != null) mc.player.sendSystemMessage(Component.literal(island.equals(Guide.area(mc)) ? "Follow the petals to " + name + "." : "Go to " + (island.isEmpty() ? "the right island" : island) + ": there the petals lead you to " + name + ".").withStyle(ChatFormatting.LIGHT_PURPLE));
+		if (mc.player != null) mc.player.sendSystemMessage(Component.literal(island.equals(Guide.area(mc)) ? "Follow the trail to " + name + "." : "Go to " + (island.isEmpty() ? "the right island" : island) + ": there the trail leads you to " + name + ".").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 	/** Island of the tracked step when you are somewhere else, otherwise empty. */
 	public static Object where() {

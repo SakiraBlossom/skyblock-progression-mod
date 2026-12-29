@@ -229,13 +229,34 @@ public final class ChartScreen extends Screen {
 	private int color(Data.Step s) { return s.stage == null ? 0xFF6B74 : data.branch.get(s.stage.branch).rgb(); }
 	private String under(Data.Step s) { return s.stage != null ? data.branch.get(s.stage.branch).name + ": " + s.stage.title : s.npc + ", " + s.place; }
 
+	/** For the tests: search for something with one of the tabs open; the headings and how many steps follow each. */
+	public String testSearch(String text, boolean npc) {
+		quests = npc; search.setValue(text);
+		StringBuilder b = new StringBuilder();
+		int n = 0;
+		for (Object o : rows()) if (o instanceof String h) { if (!b.isEmpty()) b.append(' ').append(n).append(" | "); b.append(h); n = 0; } else n++;
+		return b.append(' ').append(n).toString();
+	}
 	/** Headings (text) and steps for the list on the left. */
 	private List<Object> rows() {
 		String q = query();
 		List<Object> out = new ArrayList<>();
 		if (!q.isEmpty()) {
-			for (Data.Step s : data.byId.values()) if ((quests == (s.npc != null)) && (s.title.toLowerCase(Locale.ROOT).contains(q) || under(s).toLowerCase(Locale.ROOT).contains(q))) out.add(s);
-			return out.size() > 80 ? out.subList(0, 80) : out;
+			// everything that fits, from both tabs: the open tab first. In each: names that fit, then place or person, then the words of the step itself; what is done comes last.
+			for (boolean npc : new boolean[]{quests, !quests}) {
+				List<Data.Step> hits = new ArrayList<>();
+				Map<Data.Step, Integer> rank = new java.util.HashMap<>();
+				for (Data.Step s : data.byId.values()) {
+					if (npc != (s.npc != null)) continue;
+					int r = s.title.toLowerCase(Locale.ROOT).contains(q) ? 0 : under(s).toLowerCase(Locale.ROOT).contains(q) ? 2 : q.length() > 2 && ((s.where == null ? "" : s.where + " ") + s.note).toLowerCase(Locale.ROOT).contains(q) ? 4 : -1;
+					if (r >= 0) { hits.add(s); rank.put(s, r + (pro.done.contains(s.id) ? 1 : 0)); }
+				}
+				if (hits.isEmpty()) continue;
+				hits.sort(java.util.Comparator.comparingInt(rank::get));
+				out.add((npc ? "NPC quests (" : "Next steps (") + hits.size() + ")");
+				out.addAll(hits.size() > 80 ? hits.subList(0, 80) : hits);
+			}
+			return out;
 		}
 		if (!quests) {
 			Data.Step t = data.byId.get(pro.tracked());
@@ -402,7 +423,7 @@ public final class ChartScreen extends Screen {
 		sideMax = Math.max(0, yy - begin - (end - start));
 		sideScroll = Math.clamp(sideScroll, 0, sideMax);
 		scrollbar(g, x + w + 5, start, end, sideScroll, sideMax);
-		if (!Guide.spots(step).isEmpty() && !ok) small(g, Souls.is(step) ? on(step) ? soulLine() : "Lead me: from soul to soul on a short way round." : !on(step) ? "Track this to see a petal trail to it." : Guide.here(step, Guide.area(minecraft)) != null ? "Follow the petals!" : "Go to: " + Guide.spots(step).getFirst().island() + ". The petals show you the way there.", x, buttons - 9, Skin.INK_SOFT);
+		if (!Guide.spots(step).isEmpty() && !ok) small(g, Souls.is(step) ? on(step) ? soulLine() : "Lead me: from soul to soul on a short way round." : !on(step) ? "Track this to see a trail to it." : Guide.here(step, Guide.area(minecraft)) != null ? "Follow the trail!" : "Go to: " + Guide.spots(step).getFirst().island() + ". The petals show you the way there.", x, buttons - 9, Skin.INK_SOFT);
 		int half = w / 2 - 2;
 		boolean on = step.id.equals(pro.tracked());
 		if (Souls.is(step) && !ok && !tracker) {                                  // a soul quest: led from one to the next, and one can be passed over
@@ -421,7 +442,7 @@ public final class ChartScreen extends Screen {
 
 	private String soulLine() {
 		String area = Guide.area(minecraft), to = Souls.where(step, area);
-		return !to.isEmpty() ? "Go to: " + to + ". There the petals lead you on." : Souls.target() == null ? "All souls with a place are found. Bring them to Tia!" : "Follow the petals! " + Souls.words(step, minecraft).replaceFirst("^Souls [^:]*: ", "Next: ") + ".";
+		return !to.isEmpty() ? "Go to: " + to + ". There the trail leads you on." : Souls.target() == null ? "All souls with a place are found. Bring them to Tia!" : "Follow the trail! " + Souls.words(step, minecraft).replaceFirst("^Souls [^:]*: ", "Next: ") + ".";
 	}
 
 	/** The checklist: every island of the quest, the souls you still need first and the nearest on top. A click on a row ticks it; the small arrow leads you there. */

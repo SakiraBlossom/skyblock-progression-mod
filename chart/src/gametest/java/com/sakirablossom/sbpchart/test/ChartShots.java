@@ -61,6 +61,9 @@ public final class ChartShots implements FabricClientGameTest {
 			context.takeScreenshot("7-trail");
 			context.runOnClient(mc -> { Skin.use(Skin.BLOSSOM); ChartMod.testMap("", null, 1); });
 			context.waitTicks(4); context.takeScreenshot("8-map-hub");
+			// the names of our keys must fit beside the buttons on Minecraft's Controls page
+			String tooLong = context.computeOnClient(mc -> java.util.Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().startsWith("key.skyblock-progression")).map(k -> net.minecraft.client.resources.language.I18n.get(k.getName())).filter(n -> n.startsWith("key.") || mc.font.width(n) > 150).collect(java.util.stream.Collectors.joining(", ")));
+			if (!tooLong.isEmpty()) throw new AssertionError("Key names that are too long or missing: " + tooLong);
 			// a click on an area opens the list of its people, from A to Z; the wheel scrolls it; a click on a name shows the person; another click on the area closes it
 			String[] seen = new String[5];
 			int[] spot = context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.MapScreen) mc.gui.screen()).testArea("hub"));
@@ -89,6 +92,13 @@ public final class ChartShots implements FabricClientGameTest {
 			context.getInput().setCursorPos(at[0] * 3, at[1] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(3); context.takeScreenshot("a-goal-tracked");
 			Object now = context.computeOnClient(mc -> ChartMod.next());
 			System.out.println("TRACKED " + now);
+			// a search finds steps and quests alike, whichever tab is open
+			context.setScreen(ChartScreen::new); context.waitTicks(3);
+			String one = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testSearch("fairy", true)); context.waitTicks(3); context.takeScreenshot("a-search-both");
+			String two = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testSearch("fairy", false)), none = context.computeOnClient(mc -> ((ChartScreen) mc.gui.screen()).testSearch("qqqq", false));
+			context.runOnClient(mc -> ((ChartScreen) mc.gui.screen()).testSearch("", false));
+			System.out.println("SEARCH " + one + " || " + two + " || " + none);
+			if (!one.matches("NPC quests \\((\\d+)\\) \\1 \\| Next steps \\((\\d+)\\) \\2") || !two.matches("Next steps \\((\\d+)\\) \\1 \\| NPC quests \\((\\d+)\\) \\2") || !none.equals(" 0")) throw new AssertionError("The search should show both: " + one + " || " + two + " || " + none);
 			context.setScreen(() -> null); context.waitTicks(10); context.takeScreenshot("a-goal-playing"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BAR); context.waitTicks(4); context.takeScreenshot("a-goal-bar"); context.runOnClient(mc -> com.sakirablossom.sbpgui.GuiMod.config().quest = com.sakirablossom.sbpgui.Config.Quest.BOX);
 			context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player)); context.waitTicks(10); context.takeScreenshot("a-goal-bag");
 			// a click on the box opens the quest book at the page of the step you follow
@@ -99,13 +109,13 @@ public final class ChartShots implements FabricClientGameTest {
 			context.setScreen(() -> null);
 			// a quest without coordinates in its text: the map knows where the person stands
 			context.runOnClient(mc -> ChartMod.testGuide("start:fishing-tutorial-fisherwoman-enid", "Hub")); world.getServer().runCommand("/tp @a 41 -60 -45 0 20"); context.waitTicks(60); context.takeScreenshot("a-goal-npc");
-			// the way up and down: a ladder, a drop, and a straight line where nothing leads up
+			// the way up and down: a ladder, a drop, and no line through the air where nothing leads up
 			for (String c : new String[]{"fill 30 -60 -80 40 -53 -80 minecraft:stone", "fill 41 -60 -80 41 -53 -80 minecraft:ladder[facing=east]", "tp @a 48 -60 -80 90 -20"}) world.getServer().runCommand("/" + c);
 			context.waitTicks(20);
 			String ladder = context.computeOnClient(mc -> ChartMod.testWay(32, -52, -80)), sky = context.computeOnClient(mc -> ChartMod.testWay(44, -46, -80));
 			System.out.println("WAY ladder: " + ladder); System.out.println("WAY into the sky: " + sky);
 			if (!ladder.contains(", reached")) throw new AssertionError("A ladder should be a way: " + ladder);
-			if (!sky.contains("not reached") || !sky.contains("end 0.0 from the goal")) throw new AssertionError("With no way up, a straight line should lead to the goal: " + sky);
+			if (!sky.contains("not reached")) throw new AssertionError("Nothing leads into the sky: " + sky);
 			context.runOnClient(mc -> { ChartMod.testArea("Hub"); ChartMod.testGo(32, -52, -80); }); context.waitTicks(70); context.takeScreenshot("c-way-ladder");
 			context.runOnClient(mc -> ChartMod.testGo(42, -48, -84)); context.waitTicks(70); context.takeScreenshot("c-way-line");
 			world.getServer().runCommand("/tp @a 34 -52 -80 180 30"); context.waitTicks(10);
@@ -113,6 +123,25 @@ public final class ChartShots implements FabricClientGameTest {
 			System.out.println("WAY down: " + drop); System.out.println("WAY to a place far away: " + distant);
 			if (!drop.contains(", reached")) throw new AssertionError("Down from a wall should be a way: " + drop);
 			context.runOnClient(mc -> ChartMod.testGo(34, -60, -90)); context.waitTicks(50); context.takeScreenshot("c-way-down");
+			// a house: an open door with a carpet in it, a closed one, stairs of slabs, a lantern in the way, and a room above that nothing leads to. The line never goes through a block.
+			for (String c : new String[]{"fill 20 -60 -72 32 -50 -62 minecraft:oak_planks hollow", "fill 21 -55 -71 31 -55 -63 minecraft:oak_planks", "fill 26 -60 -67 26 -56 -63 minecraft:oak_planks", "setblock 23 -60 -72 minecraft:oak_door[facing=south,half=lower,open=true]", "setblock 23 -59 -72 minecraft:oak_door[facing=south,half=upper,open=true]",
+				"setblock 23 -60 -71 minecraft:white_carpet", "setblock 26 -60 -65 minecraft:oak_door[facing=west,half=lower,open=false]", "setblock 26 -59 -65 minecraft:oak_door[facing=west,half=upper,open=false]", "fill 21 -60 -68 25 -60 -68 minecraft:oak_slab", "setblock 24 -60 -66 minecraft:lantern",
+				"fill 40 -60 -70 40 -60 -66 minecraft:oak_stairs[facing=east]", "fill 41 -60 -70 41 -60 -66 minecraft:oak_planks", "fill 41 -59 -70 41 -59 -66 minecraft:oak_stairs[facing=east]", "fill 42 -60 -70 46 -59 -66 minecraft:oak_planks", "tp @a 24 -60 -78 0 10"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(20);
+			String room = context.computeOnClient(mc -> ChartMod.testWay(29, -60, -65)), above = context.computeOnClient(mc -> ChartMod.testWay(29, -53, -65)), stairs = context.computeOnClient(mc -> ChartMod.testWay(45, -58, -68));
+			System.out.println("WAY into the house: " + room); System.out.println("WAY above the ceiling: " + above); System.out.println("WAY up the stairs: " + stairs);
+			if (!room.contains(", reached") || !room.endsWith(" 0 in blocks")) throw new AssertionError("Through both doors into the back room: " + room);
+			if (!above.contains("not reached") || !above.endsWith(" 0 in blocks")) throw new AssertionError("Nothing leads above the ceiling, and nothing may be drawn through it: " + above);
+			if (!stairs.contains(", reached") || !stairs.endsWith(" 0 in blocks")) throw new AssertionError("Up the stairs, over their edges: " + stairs);
+			context.runOnClient(mc -> ChartMod.testGo(29, -60, -65)); context.waitTicks(6); context.takeScreenshot("c-way-house"); context.runOnClient(mc -> ChartMod.testTrail(2)); context.waitTicks(3); context.takeScreenshot("c-way-house-line");
+			// a wrong turn: the line is at your feet again in the same moment
+			String[] turn = new String[4]; turn[0] = context.computeOnClient(mc -> ChartMod.testLine());
+			world.getServer().runCommand("/tp @a 33.5 -60 -77.5 90 25"); context.waitTicks(4); turn[1] = context.computeOnClient(mc -> ChartMod.testLine()); context.takeScreenshot("c-way-turn");
+			world.getServer().runCommand("/tp @a 23.5 -60 -70.5 -20 20"); context.waitTicks(4); context.runOnClient(mc -> ChartMod.testTrail(1)); context.waitTicks(3); turn[2] = context.computeOnClient(mc -> ChartMod.testLine()); context.takeScreenshot("c-way-inside");
+			context.runOnClient(mc -> ChartMod.testGo(45, -58, -68)); world.getServer().runCommand("/tp @a 34.5 -60 -74.5 -50 15"); context.waitTicks(14); turn[3] = context.computeOnClient(mc -> ChartMod.testLine()); context.takeScreenshot("c-way-stairs");
+			world.getServer().runCommand("/tp @a 34.5 -60 -74.5 100 10"); context.waitTicks(14); context.takeScreenshot("c-way-behind");
+			System.out.println("LINE " + String.join(" | ", turn)); context.runOnClient(mc -> ChartMod.testTrail(0));
+			for (String each : turn) if (each.equals("no line") || Double.parseDouble(each.split(" ")[0]) > 1.2 || !each.contains("whole, ") || each.contains("not whole") || !each.endsWith(" 0 in blocks")) throw new AssertionError("The line starts at your feet, reaches the goal and goes through nothing: " + String.join(" | ", turn));
 			// the recipe book asks for the way to a seller, the way another mod does
 			context.runOnClient(mc -> { ChartMod.testStop(); net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("skyblock-progression:lead", java.util.function.Consumer.class).forEach(c -> c.accept(new Object[]{"Weaponsmith", "Hub", 34.0, -60.0, -98.0})); }); context.waitTicks(60); context.takeScreenshot("c-way-seller");
 			context.runOnClient(mc -> ChartMod.testStop());
@@ -120,6 +149,9 @@ public final class ChartShots implements FabricClientGameTest {
 			String souls = "hub:fairy-souls-hub", at0 = context.computeOnClient(mc -> ChartMod.testSouls(souls, "Hub", -9, 74, -160));
 			System.out.println("SOULS " + at0);
 			if (!at0.startsWith("0/81 | next hub:-11,73,-164 | 81 in ") || !at0.endsWith(" | go to ")) throw new AssertionError("The first soul near the coal mine: " + at0);
+			String lock = context.computeOnClient(mc -> ChartMod.testSoulLock(souls, "Hub", -9, 74, -160));
+			System.out.println("SOULS lock " + lock);
+			if (!lock.equals("80 of 80 kept, after a portal the one beside you")) throw new AssertionError("The way stays on one soul until you have it: " + lock);
 			int length = Integer.parseInt(at0.replaceAll(".* in (\\d+) .*", "$1"));
 			if (length > 4500) throw new AssertionError("The round through all 81 souls is too long: " + length);
 			String away = context.computeOnClient(mc -> ChartMod.testSouls("hub:fairy-souls-combat", "Hub", 0, 70, 0));
