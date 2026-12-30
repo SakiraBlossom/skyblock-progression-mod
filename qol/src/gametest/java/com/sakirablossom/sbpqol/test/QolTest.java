@@ -479,6 +479,15 @@ public final class QolTest implements FabricClientGameTest {
 			context.takeScreenshot("q7c-chat-show-party");
 			context.setScreen(() -> null); context.waitTicks(10);
 			context.takeScreenshot("q7d-chat-show-party-tag");
+			// the tag goes away by itself after a few seconds, and is back when the chat box was open again
+			float tagThere = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.strength());
+			context.waitTicks(130);
+			float tagGone = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.strength());
+			context.takeScreenshot("q7d-chat-show-party-tag-gone");
+			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(5); context.setScreen(() -> null); context.waitTicks(5);
+			float tagBack = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.strength());
+			System.out.println("CHATTAG there " + tagThere + " gone " + tagGone + " back " + tagBack);
+			if (tagThere != 1 || tagGone != 0 || tagBack != 1) throw new AssertionError("The tag of the Show button: there " + tagThere + ", gone " + tagGone + ", back " + tagBack);
 			world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7bCo-op > \u00A7aAlex\u00A7f: hidden for now"), false));
 			context.waitTicks(10);
 			int stillParty = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
@@ -489,6 +498,24 @@ public final class QolTest implements FabricClientGameTest {
 			String viewNow = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.now().name());
 			context.setScreen(() -> null); context.waitTicks(5);
 			System.out.println("CHATVIEW all " + allLines + " party " + partyLines + " still " + stillParty + " back " + backLines + " " + viewNow);
+			// Hide chat: nothing of the chat over the game, lines still arrive, and the chat box shows them all
+			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(5);
+			int[] hide = context.computeOnClient(mc -> ChatSwitch.testHideSpot(mc.gui.screen().height));
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(hide[0], hide[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false)); context.waitTicks(5);
+			context.takeScreenshot("q7f-chat-hide-button");
+			world.getServer().runOnServer(server -> server.getPlayerList().broadcastSystemMessage(Component.literal("\u00A7eThis line came while the chat was hidden"), false));
+			context.setScreen(() -> null); context.waitTicks(10);
+			boolean hidden = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.hidden());
+			int hiddenLines = context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.chat.sbpqol$visible());
+			context.takeScreenshot("q7g-chat-hidden");
+			context.waitTicks(130); context.takeScreenshot("q7h-chat-hidden-later");
+			context.setScreen(() -> new ChatScreen("", false)); context.waitTicks(5); context.takeScreenshot("q7i-chat-hidden-box-open");
+			int[] hideOff = context.computeOnClient(mc -> ChatSwitch.testHideSpot(mc.gui.screen().height));
+			context.runOnClient(mc -> mc.gui.screen().mouseClicked(new MouseButtonEvent(hideOff[0], hideOff[1], new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false)); context.waitTicks(3);
+			context.setScreen(() -> null); context.waitTicks(5); context.takeScreenshot("q7j-chat-back");
+			boolean shown = !context.computeOnClient(mc -> com.sakirablossom.sbpqol.ChatView.hidden());
+			System.out.println("CHATHIDE hidden " + hidden + " lines " + hiddenLines + " of " + (backLines + 1) + " shown again " + shown);
+			if (!hidden || hiddenLines != backLines + 1 || !shown) throw new AssertionError("Hide chat: hidden " + hidden + ", lines " + hiddenLines + " of " + (backLines + 1) + ", shown again " + shown);
 			// in the party view: the two party lines and the mod's own lines; the co-op line that came meanwhile is back afterwards
 			if (partyLines < 2 || partyLines >= allLines || stillParty != partyLines || backLines != allLines + 1 || !viewNow.equals("ALL")) throw new AssertionError("Show button: all " + allLines + ", party " + partyLines + ", then " + stillParty + ", back " + backLines + " " + viewNow);
 

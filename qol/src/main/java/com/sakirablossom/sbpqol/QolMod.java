@@ -68,6 +68,7 @@ public final class QolMod implements ClientModInitializer {
 		for (int i = 0; i < Shortcuts.KEYS; i++) Shortcuts.keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.command" + (i + 1), InputConstants.UNKNOWN.getValue(), keys));
 		Zoom.lockKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.mouselock", InputConstants.UNKNOWN.getValue(), keys));
 		Spots.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.place", InputConstants.UNKNOWN.getValue(), keys));
+		KeyMapping hideChat = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.hidechat", InputConstants.UNKNOWN.getValue(), keys));
 		KeyMapping settings = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-qol.settings", InputConstants.UNKNOWN.getValue(), keys));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -79,6 +80,7 @@ public final class QolMod implements ClientModInitializer {
 			Loot.tick(mc);
 			Hints.tick(mc);
 			while (Zoom.lockKey.consumeClick()) Zoom.locked = !Zoom.locked && onSkyblock();
+			while (hideChat.consumeClick()) if (ChatView.on()) ChatView.hide(!ChatView.hidden());
 			while (settings.consumeClick()) settingsAsked = true;
 			if (settingsAsked && mc.player != null) { settingsAsked = false; mc.gui.setScreen(new QolScreen()); }
 		});
@@ -94,7 +96,7 @@ public final class QolMod implements ClientModInitializer {
 		Spots.register();
 		Loot.register();
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> { Tips.add(stack, lines); Loot.tip(stack, lines); });
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); Zoom.locked = false; });
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { onHypixel = onSkyblock = false; ChatSwitch.reset(); ChatView.hide(false); Zoom.locked = false; });
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> config.save());
 		ClientSendMessageEvents.ALLOW_CHAT.register(ChatSwitch::send);
 		ClientSendMessageEvents.MODIFY_COMMAND.register(Shortcuts::expand);

@@ -15,6 +15,7 @@ Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at you
 |---|---|---|
 | Zoom | Hold C, the mouse wheel zooms further | on |
 | Chat buttons | All, Party, Co-op over the chat box: pick where you talk | on |
+| Hide chat | A button beside it (and a key you can set): no chat lines over the game. Open the chat box and they are all there | on |
 | Show button | Read only one chat (Party, Co-op, Guild, Private); the other lines come back on All | on |
 | Chat tidy-up | Hides a few kinds of spam lines (ability cooldowns, healing, teleport pads, kill combo) | on |
 | Long chat | The chat keeps 1000 lines; a line that repeats is folded: `(x3)` | on |

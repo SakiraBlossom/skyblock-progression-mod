@@ -49,6 +49,13 @@ public final class ChatSwitch {
 		return new int[]{last[0] + last[2] + 8, last[1], mc.font.width(ChatView.label()) + PAD * 2};
 	}
 
+	/** The "Hide chat" button behind it: {x, y, width}. */
+	private static int[] hideBox(Minecraft mc, int screenHeight) {
+		int[] v = viewBox(mc, screenHeight);
+		return new int[]{v[0] + v[2] + GAP, v[1], mc.font.width(ChatView.hideLabel()) + PAD * 2};
+	}
+	private static boolean in(int[] b, double x, double y) { return x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + H; }
+
 	/** Where the buttons are: {x, y, width} each, in a row just over the chat box. */
 	private static int[][] boxes(Minecraft mc, int screenHeight) {
 		List<Channel> list = channels();
@@ -78,6 +85,13 @@ public final class ChatSwitch {
 			if (lit) g.fill(v[0], v[1] + H - 1, v[0] + v[2], v[1] + H, ChatView.now().color);
 			g.text(mc.font, ChatView.label(), v[0] + PAD, v[1] + 2, lit ? ChatView.now().color : over ? 0xFFFFFFFF : 0xFFA4A4B0, false);
 		}
+		if (ChatView.on()) {
+			int[] v = hideBox(mc, screenHeight);
+			boolean lit = ChatView.hidden(), over = in(v, mouseX, mouseY);
+			g.fill(v[0], v[1], v[0] + v[2], v[1] + H, lit ? 0xE0101016 : over ? 0xB0303038 : 0x90101016);
+			if (lit) g.fill(v[0], v[1] + H - 1, v[0] + v[2], v[1] + H, 0xFFFFC64A);
+			g.text(mc.font, ChatView.hideLabel(), v[0] + PAD, v[1] + 2, lit ? 0xFFFFC64A : over ? 0xFFFFFFFF : 0xFFA4A4B0, false);
+		}
 		// the chat box itself carries the color of the chat you talk in, so you see it while you type
 		if (now != Channel.ALL) g.fill(2, screenHeight - 14, 4, screenHeight - 2, now.color);
 	}
@@ -97,6 +111,11 @@ public final class ChatSwitch {
 			}
 		}
 		if (!leftClick) return false;
+		if (ChatView.on() && in(hideBox(mc, screenHeight), mouseX, mouseY)) {
+			ChatView.hide(!ChatView.hidden());
+			AbstractWidget.playButtonClickSound(mc.getSoundManager());
+			return true;
+		}
 		List<Channel> list = channels();
 		int[][] b = boxes(mc, screenHeight);
 		for (int i = 0; i < b.length; i++) {
@@ -124,6 +143,8 @@ public final class ChatSwitch {
 
 	/** For the tests: the middle of the Show button. */
 	public static int[] testViewSpot(int screenHeight) { int[] v = viewBox(Minecraft.getInstance(), screenHeight); return new int[]{v[0] + v[2] / 2, v[1] + H / 2}; }
+
+	public static int[] testHideSpot(int screenHeight) { int[] v = hideBox(Minecraft.getInstance(), screenHeight); return new int[]{v[0] + v[2] / 2, v[1] + H / 2}; }
 
 	/** For the tests: where the button of a chat is ({x, y} of its middle), or null. */
 	public static int[] testSpot(Channel c, int screenHeight) {
