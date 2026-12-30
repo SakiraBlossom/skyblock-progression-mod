@@ -41,7 +41,10 @@ public final class ChartMod implements ClientModInitializer {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("skyblock-progression-chart", "main"));
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.open", InputConstants.KEY_J, keys));
 		KeyMapping map = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map", InputConstants.KEY_M, keys));
-		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("skyblock-progression-chart", "way"), (g, t) -> Guide.hud(g));
+		Mapping.pause = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map-pause", InputConstants.KEY_N, keys));
+		Mapping.undo = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map-undo", InputConstants.KEY_U, keys));
+		Mapping.delete = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblock-progression-chart.map-delete", InputConstants.KEY_DELETE, keys));
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("skyblock-progression-chart", "way"), (g, t) -> { Guide.hud(g); Mapping.hud(g); });
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (map.consumeClick()) {
 				// In a dungeon the only map is the dungeon's own: the GUI mod shows it big in the middle of the screen, if it is installed.
@@ -52,12 +55,14 @@ public final class ChartMod implements ClientModInitializer {
 			if (openSoon) { openSoon = false; open(); }
 			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
 			if (mc.level != null) Guide.tick(mc, data().byId.get(progress().tracked()));
+			Mapping.tick(mc);
 			PathNote.tick(mc);
 		});
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (!overlay) { Souls.chat(message.getString(), Minecraft.getInstance()); } return true; });
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })
-				.then(ClientCommands.literal("path").executes(c -> { PathNote.start(Minecraft.getInstance()); return Command.SINGLE_SUCCESS; }))));
+				.then(ClientCommands.literal("path").executes(c -> { PathNote.start(Minecraft.getInstance()); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("map").executes(c -> { Mapping.toggle(Minecraft.getInstance()); return Command.SINGLE_SUCCESS; }))));
 	}
 
 	/** Are you in a dungeon run? Hypixel's sidebar says "The Catacombs" then. */
@@ -116,6 +121,11 @@ public final class ChartMod implements ClientModInitializer {
 	public static String testJump() { return Guide.testJump(); }
 	public static String testPads() { return Pads.testPads(); }
 	public static void testNoPads() { Pads.testForget(); }
+	public static java.util.List<String> testMapping() { return Mapping.test(); }
+	public static void testMappingShow(double x, double y, double z) { Mapping.testShow(x, y, z); }
+	public static void testMappingToggle() { Mapping.toggle(Minecraft.getInstance()); }
+	public static String testMappingSum() { return Mapping.sum(); }
+	public static void testMappingOff() { Mapping.testClose(); }
 	public static String testSaid() { return Guide.testSaid(); }
 	public static boolean testEnded() { return Guide.testEnded(); }
 	public static void testNote() { PathNote.start(Minecraft.getInstance()); }

@@ -1,5 +1,8 @@
 {
 	"key.category.skyblock-progression-chart.main": "Skyblock Progression Chart",
 	"key.skyblock-progression-chart.open": "Open quest book",
-	"key.skyblock-progression-chart.map": "Open the map"
+	"key.skyblock-progression-chart.map": "Open the map",
+	"key.skyblock-progression-chart.map-pause": "Mapping: pause",
+	"key.skyblock-progression-chart.map-undo": "Mapping: undo",
+	"key.skyblock-progression-chart.map-delete": "Mapping: delete road"
 }

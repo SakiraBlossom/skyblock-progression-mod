@@ -227,6 +227,31 @@ public final class ChartShots implements FabricClientGameTest {
 			System.out.println("PADS " + String.join(" | ", pad));
 			context.runOnClient(mc -> { ChartMod.testNoPads(); ChartMod.testArea("Hub"); }); world.getServer().runCommand("/kill @e[type=minecraft:armor_stand]");
 			if (!pad[0].contains("Desert Settlement 130, -50, -38") || !pad[1].equals("Launch pad to Desert Settlement") || !pad[2].contains("lands 202 -31") || !pad[3].contains("whole")) throw new AssertionError("Over the launch pad: " + String.join(" | ", pad));
+			// the recorder of the roads: a walk in a made-up world, then how it looks in this one
+			var walked = context.computeOnClient(mc -> ChartMod.testMapping());
+			for (String l : walked) System.out.println("MAPPING " + l);
+			context.runOnClient(mc -> { ChartMod.testStop(); ChartMod.testArea("The Farming Islands"); });
+			world.getServer().runCommand("/tp @a 131.5 -48 -36.5 -38 28"); context.waitTicks(20); context.runOnClient(mc -> ChartMod.testMappingShow(133, -50, -34)); context.waitTicks(10); context.takeScreenshot("d-mapping");
+			context.runOnClient(mc -> ChartMod.testMappingOff());
+			String sums = String.join(" / ", walked);
+			if (!walked.get(0).endsWith("10 points 9 roads 70 long 1 parts RECORDING") || !walked.get(1).contains("190 long 1 parts") || !walked.get(1).endsWith("crossings 2") || !walked.get(2).endsWith("drops 1") || !walked.get(3).endsWith("high ones 1") || !walked.get(4).endsWith("WAITING") || !walked.get(5).contains("2 parts")
+				|| !walked.get(6).startsWith("the file: same") || !walked.get(7).contains("222 long 1 parts") || !walked.get(8).contains("212 long") || !walked.get(9).contains("102 long")) throw new AssertionError("The recorder of the roads: " + sums);
+			// really walking: straight on with a sprint and jumps, around a corner, then back onto the first road; the keys; and the file is read again
+			for (String c : new String[]{"gamerule minecraft:fall_damage false", "fill 128 -51 -40 150 -51 -20 minecraft:stone_bricks", "effect clear @a", "tp @a 130.5 -50 -22.5 180 20"}) world.getServer().runCommand("/" + c);
+			context.waitTicks(20); context.runOnClient(mc -> ChartMod.testMappingToggle());
+			var hand = context.getInput();
+			hand.holdKeyFor(o -> o.keyUp, 50);
+			context.runOnClient(mc -> mc.player.setYRot(-90)); hand.holdKey(o -> o.keyUp); hand.holdKeyFor(o -> o.keyJump, 40); hand.releaseKey(o -> o.keyUp); context.waitTicks(20);
+			context.runOnClient(mc -> mc.player.setYRot(0)); hand.holdKeyFor(o -> o.keyUp, 40);
+			context.runOnClient(mc -> mc.player.setYRot(90)); hand.holdKeyFor(o -> o.keyUp, 44); context.waitTicks(10);
+			String real = context.computeOnClient(mc -> ChartMod.testMappingSum()); context.takeScreenshot("d-mapping-walk");
+			hand.pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_N); context.waitTicks(3); String paused = context.computeOnClient(mc -> ChartMod.testMappingSum());
+			hand.pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_U); context.waitTicks(3); String undone = context.computeOnClient(mc -> ChartMod.testMappingSum());
+			context.runOnClient(mc -> ChartMod.testMappingToggle()); context.waitTicks(3); context.runOnClient(mc -> ChartMod.testMappingToggle()); String again = context.computeOnClient(mc -> ChartMod.testMappingSum());
+			System.out.println("WALKED " + real + " | paused: " + paused + " | undone: " + undone + " | read again: " + again);
+			java.util.function.UnaryOperator<String> roadsOf = t -> t.substring(0, t.lastIndexOf(' '));
+			if (!real.contains(" 1 parts") || real.startsWith("0 ") || !paused.endsWith("PAUSED") || roadsOf.apply(undone).equals(roadsOf.apply(paused)) || undone.startsWith("0 ") || !roadsOf.apply(again).equals(roadsOf.apply(undone))) throw new AssertionError("Walking the roads: " + real + " | " + paused + " | " + undone + " | " + again);
+			context.runOnClient(mc -> { ChartMod.testMappingOff(); ChartMod.testArea("Hub"); });
 			System.out.println("WAY with a boost (" + boosted + "): " + boost); System.out.println("WAY onto the tower: " + tower + " || without the boost: " + plain + " || nowhere: " + nowhere);
 			if (!boost.contains(", reached") || !boost.endsWith(" 0 in blocks") || !boosted.startsWith("1 [jump]") || !tower.contains(", reached") || !tower.endsWith(" 0 in blocks") || !plain.contains("not reached")) throw new AssertionError("The way should fit how high you can jump: " + boost + " / " + boosted + " / " + tower + " / " + plain);
 			// a ladder that starts one block up, a walkway with a railing of open trapdoors, and a platform below it

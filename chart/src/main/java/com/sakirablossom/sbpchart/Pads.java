@@ -118,6 +118,8 @@ final class Pads {
 	// ---------- flying with one ----------
 	private static Pad on;
 	private static int left;
+	/** The pad you landed with a moment ago, for the recorder of the roads (it takes it away again). */
+	static Pad flown;
 	/** Called in every tick. The pad you have just flown with, in the moment you land; otherwise null. */
 	static Pad ride(Minecraft mc, String area) {
 		if (mc.player == null || pads == null || area.isEmpty()) return null;
@@ -130,6 +132,7 @@ final class Pads {
 		Pad p = on; on = null;
 		if (Math.hypot(p.x + .5 - x, p.z + .5 - z) < 20) return null;                        // only walked or jumped off
 		if (p.land == null || Math.hypot(p.land[0] - x, p.land[2] - z) > 6) { p.land = new double[]{Math.floor(x), Math.floor(y), Math.floor(z)}; ChartMod.LOG.info("The launch pad to {} lands at {} {} {}", p.to, (int) x, (int) y, (int) z); save(); }
+		flown = p;
 		return p;
 	}
 	/** You are in another world now: did a pad take you there? */

@@ -16,6 +16,14 @@ Fan-made. Not affiliated with Hypixel or Mojang. Mods are used on Hypixel at you
 
 Both keys can be changed in Options > Controls.
 
+## Mapping the roads
+
+`/sbpchart map` switches the mapping mode on. Walk the roads of an island like you always do, and the mod writes
+them down as a small street map: where roads meet it joins them, and roads it knows are not written twice.
+**N** pauses, **U** takes back the last bit, **Delete** takes away the red road you look at (with Shift up to the next
+crossings). The files are in `config/skyblock-progression-roads`, one for each island. They hold only where you
+walked, and they stay on your computer.
+
 ## What it never does
 
 - It only shows things. It never clicks, moves or sends chat or commands.
