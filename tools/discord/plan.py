@@ -2,6 +2,7 @@
 SITE='https://skyblockprogression.com'; MODS=SITE+'/mods'
 SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRkAkY3NB1yrhnp-xzoA4Wu1W6L0ruYWtpT7miohx8UXFZmCWfiHgPWXQPcVrgOYBVngck1cIX66Z8T/pubhtml'
 NAME='Skyblock Progression'
+ZIP='https://github.com/SakiraBlossom/skyblock-progression-mod/releases/download/beta-2/Skyblock-Progression-Mods-for-%s.zip'      # the newest beta
 ABOUT='The website and mods for Hypixel SkyBlock Ironman, and the people who give its characters a voice. Fan-made.'
 GOLD,MINT,GREEN,PINK,BLUE,VIOLET=0xffc64a,0x8fe0d0,0x7edb76,0xff6b80,0x7cc6ff,0xc3a2ff
 # name, color, shown apart in the member list, can be picked by everyone when they join
@@ -35,7 +36,7 @@ E=lambda title,text,color=GOLD,image=None,fields=(): dict({'title':title,'descri
 MESSAGES=[
  ('welcome',[dict(files=['welcome'],embeds=[E('Welcome!','This is the home of the Skyblock Progression website and mods, and of everyone who gives the SkyBlock characters a voice.',GOLD,'welcome',[
    ('Want to be a voice?','Go to {#how-to-join}. You need no experience.'),
-   ('Want the mods?','They are still being tested. {#news} tells you first, and {#downloads} is where they will be.'),
+   ('Want the mods?','The beta is out! Get it in {#downloads}. {#news} tells you when there is a new version.'),
    ('Found a bug or have an idea?','Make a post in {#bugs} or {#ideas}.'),
    ('Just here to talk?','Say hi in {#chat}, or look for people in {#find-a-party}.')])],buttons=row(link('Website',SITE),link('The mods',MODS),link('List of characters',SHEET)))]),
  ('rules',[dict(files=['rules'],embeds=[E('The rules','\n'.join('**%d.** %s'%(n,t) for n,t in enumerate([
@@ -48,7 +49,10 @@ MESSAGES=[
    'Only your own voice. No AI voices and no recordings of other people.',
    "Discord's own rules count here too, and so do Hypixel's when you play."],1))+'\n\nBreak a rule and your message goes, break it again and you go.',VIOLET,'rules')]),
    dict(embeds=[dict(description='This is a fan project. It is not made by Hypixel or Mojang, and nobody here works for them.',color=VIOLET)])]),
- ('downloads',[dict(files=['mods'],embeds=[E('The mods','**Coming soon.** They are still being tested. When everything works, you get them on Modrinth and the link is here.\n\nYou will need Minecraft 26.2 or 26.3 (Java Edition), Fabric Loader and Fabric API.',PINK,'mods')],buttons=row(link('See what all six mods do',MODS)))]),
+ ('downloads',[dict(files=['mods'],embeds=[E('The mods','**Beta 2 is out!** Take the button with your Minecraft version. The one for 26.4 also works for 26.4.1.',PINK,'mods',[
+   ('How to install','1. Make a Fabric profile for your version (Java Edition) and add Fabric API.\n2. Unpack the zip and put the mods into the "mods" folder of that profile. All six, or only the ones you like.\n3. Start the game and join Hypixel SkyBlock.'),
+   ('Good to know','It is a beta, so things can still be wrong. Tell us in {#bugs}. The mods are free and fan-made, and you use them at your own risk, like every mod on Hypixel.')])],
+   buttons=row(link('For 26.4',ZIP%'26.4'),link('For 26.3',ZIP%'26.3'),link('For 26.2',ZIP%'26.2'),link('What the mods do',MODS)))]),
  ('how-to-join',[dict(files=['voices'],embeds=[E('Voices wanted','We are making a free mod that gives the people of SkyBlock real voices. It is unpaid and just for fun.',MINT,'voices',[
    ('1. Pick somebody','Open the list. The tab "Characters" shows who is still free, and "Rows" says where their lines are. Or be a minion: they have their own tab.'),
    ('2. Record one line','A quiet room and a phone are enough. No music, no effects.'),

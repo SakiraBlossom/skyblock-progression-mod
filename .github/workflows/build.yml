@@ -3,7 +3,7 @@
 name: build
 on:
   push:
-    branches: ["**", "!peek", "!discord-setup", "!discord-icon", "!versions", "!packcheck"]
+    branches: ["**", "!peek", "!discord-setup", "!discord-icon", "!discord-texts", "!versions", "!packcheck"]
   pull_request:
   workflow_dispatch:
   release:
