@@ -1279,6 +1279,7 @@ public final class Finders {
 		if (c.markerBeams && !Side.dungeon) {                             // never in a dungeon: too much light in small rooms
 			java.util.Set<Vec3> stillThere = new java.util.HashSet<>();
 			for (Mark m : c.findEverywhere ? everything : out) {      // in sight only: just the markers that were checked for being in sight
+				if (m.kind() == MarkerArt.MUSHROOM) continue;       // a cave full of them would be a forest of light
 				int color = (m.color() & 0xFFFFFF) == 0 ? 0xFFE9A8 : m.color() & 0xFFFFFF;
 				stillThere.add(m.at()); REMEMBERED.remove(m.at());
 				if (m.kind() != MarkerArt.SECRET_FAIRY) STILL.computeIfAbsent(m.at(), k -> new int[]{0, color})[0]++;      // the next soul is no thing that was seen: its beam ends with it
