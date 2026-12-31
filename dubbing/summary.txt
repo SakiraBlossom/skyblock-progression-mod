@@ -1,0 +1,13 @@
+[21:43:16] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+[21:43:16] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+[21:43:16] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+[21:43:27] [Test thread/INFO] (Minecraft) [STDOUT]: LINES [Place	Character	Line	Status	Voice actor	File name, 	Test Farmer	Good morning, {player}! Lovely day.			test-farmer/good-morning-lovely-day_a4de.wav, 	Test Miner	Mind your head: low ceiling!			test-miner/mind-your-head-low-ceiling_0995.wav]
+[21:43:27] [Test thread/INFO] (Minecraft) [STDOUT]: RECORDING seconds 1.739455782312925
