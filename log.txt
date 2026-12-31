@@ -1,0 +1,167 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: build gametestClasses
+
+> Configure project :
+Fabric Loom: 1.20.2
+
+> Configure project :gui
+Fabric Loom: 1.20.2
+
+> Configure project :chart
+Fabric Loom: 1.20.2
+
+> Configure project :dubbing
+Fabric Loom: 1.20.2
+
+> Configure project :opt
+Fabric Loom: 1.20.2
+
+> Configure project :qol
+Fabric Loom: 1.20.2
+
+> Configure project :secrets
+Fabric Loom: 1.20.2
+
+> Task :processTestResources NO-SOURCE
+> Task :validateAccessWidener NO-SOURCE
+> Task :processIncludeJars
+> Task :chart:themeCode
+> Task :processResources
+> Task :chart:processIncludeJars
+> Task :chart:processTestResources NO-SOURCE
+> Task :chart:validateAccessWidener NO-SOURCE
+> Task :chart:portMainCode
+> Task :dubbing:portMainCode
+> Task :chart:processResources
+> Task :dubbing:processResources
+> Task :dubbing:processIncludeJars
+> Task :dubbing:processTestResources NO-SOURCE
+> Task :dubbing:validateAccessWidener NO-SOURCE
+> Task :gui:portMainCode
+> Task :compileJava
+> Task :classes
+> Task :dubbing:compileJava
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :dubbing:classes
+> Task :jar
+> Task :assemble
+> Task :dubbing:jar
+> Task :dubbing:assemble
+> Task :build
+> Task :dubbing:compileTestJava NO-SOURCE
+> Task :dubbing:testClasses UP-TO-DATE
+> Task :dubbing:test NO-SOURCE
+> Task :dubbing:check UP-TO-DATE
+> Task :dubbing:build
+> Task :gui:processIncludeJars
+> Task :gui:processTestResources NO-SOURCE
+> Task :gui:validateAccessWidener NO-SOURCE
+> Task :opt:themeCode
+> Task :opt:portMainCode
+> Task :gui:processResources
+> Task :opt:processResources
+> Task :opt:processIncludeJars
+> Task :opt:processTestResources NO-SOURCE
+> Task :opt:validateAccessWidener NO-SOURCE
+> Task :qol:themeCode
+
+> Task :chart:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :qol:portMainCode
+> Task :chart:classes
+
+> Task :opt:compileJava
+Note: /home/runner/work/skyblock-progression-mod/skyblock-progression-mod/opt/build/port/main/com/sakirablossom/sbpopt/Quiet.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :chart:compileTestJava NO-SOURCE
+> Task :chart:testClasses UP-TO-DATE
+> Task :chart:test NO-SOURCE
+> Task :chart:check UP-TO-DATE
+> Task :opt:classes
+> Task :chart:jar
+> Task :chart:assemble
+> Task :chart:build
+> Task :opt:compileTestJava NO-SOURCE
+> Task :opt:testClasses UP-TO-DATE
+> Task :opt:test NO-SOURCE
+> Task :opt:check UP-TO-DATE
+> Task :opt:jar
+> Task :opt:assemble
+> Task :opt:build
+> Task :qol:processIncludeJars
+> Task :qol:processTestResources NO-SOURCE
+> Task :qol:validateAccessWidener NO-SOURCE
+> Task :qol:processResources
+> Task :secrets:portMainCode
+> Task :qol:compileJava
+> Task :qol:classes
+> Task :gui:compileJava
+> Task :gui:classes
+> Task :secrets:processResources
+> Task :gui:compileTestJava NO-SOURCE
+> Task :gui:testClasses UP-TO-DATE
+> Task :gui:test NO-SOURCE
+> Task :gui:check UP-TO-DATE
+> Task :qol:compileTestJava NO-SOURCE
+> Task :qol:testClasses UP-TO-DATE
+> Task :qol:test NO-SOURCE
+> Task :qol:check UP-TO-DATE
+> Task :secrets:processIncludeJars
+> Task :secrets:processTestResources NO-SOURCE
+> Task :secrets:validateAccessWidener NO-SOURCE
+> Task :qol:jar
+> Task :qol:assemble
+> Task :qol:build
+> Task :chart:processGametestResources
+> Task :chart:portGametestCode
+> Task :dubbing:portGametestCode
+> Task :dubbing:processGametestResources
+> Task :gui:portGametestCode
+> Task :gui:jar
+> Task :gui:assemble
+> Task :gui:build
+> Task :secrets:compileJava
+> Task :secrets:classes
+> Task :dubbing:compileGametestJava
+> Task :secrets:compileTestJava NO-SOURCE
+> Task :secrets:testClasses UP-TO-DATE
+> Task :secrets:test NO-SOURCE
+> Task :secrets:check UP-TO-DATE
+> Task :dubbing:gametestClasses
+> Task :gui:processGametestResources
+> Task :opt:portGametestCode
+> Task :opt:compileGametestJava
+> Task :opt:processGametestResources
+> Task :opt:gametestClasses
+> Task :qol:portGametestCode
+
+> Task :chart:compileGametestJava
+Note: /home/runner/work/skyblock-progression-mod/skyblock-progression-mod/chart/build/port/gametest/com/sakirablossom/sbpchart/test/ChartShots.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :chart:gametestClasses
+> Task :qol:processGametestResources
+> Task :secrets:portGametestCode
+> Task :secrets:jar
+> Task :secrets:assemble
+> Task :secrets:build
+> Task :secrets:processGametestResources
+> Task :gui:compileGametestJava
+> Task :gui:gametestClasses
+> Task :secrets:compileGametestJava
+> Task :secrets:gametestClasses
+> Task :qol:compileGametestJava
+> Task :qol:gametestClasses
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798752910259.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/skyblock-progression-mod/skyblock-progression-mod/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 21s
+55 actionable tasks: 55 executed
+Configuration cache entry stored.
