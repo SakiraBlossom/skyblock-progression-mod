@@ -1,0 +1,106 @@
+[21:37:57] [main/INFO] (FabricLoader) Loading 71 mods:
+	- entityculling 1.12.3
+	- fabric-advancement-api-v1 1.0.11+766e951b72
+	- fabric-api 0.170.1+26.4.1
+	- fabric-api-base 2.1.2+59cb0b3b72
+	- fabric-api-lookup-api-v1 2.0.31+24b2efa972
+	- fabric-biome-api-v1 20.2.9+2519ef3672
+	- fabric-block-api-v1 3.2.0+766e951b72
+	- fabric-block-getter-api-v2 2.0.15+42ae23a172
+	- fabric-client-gametest-api-v1 6.0.26+fae1020b72
+	- fabric-command-api-v2 4.0.5+ba26b90c72
+	- fabric-content-registries-v0 16.0.2+54692e6972
+	- fabric-convention-tags-v2 4.12.5+ce9cbd3f72
+	- fabric-crash-report-info-v1 1.0.11+24b2efa972
+	- fabric-creative-tab-api-v1 5.0.32+766e951b72
+	- fabric-data-attachment-api-v1 2.2.53+69b0445972
+	- fabric-data-generation-api-v1 28.0.15+a287670172
+	- fabric-debug-api-v1 1.0.12+dc58e40672
+	- fabric-dimensions-v1 5.1.29+766e951b72
+	- fabric-entity-events-v1 6.0.11+766e951b72
+	- fabric-events-interaction-v0 5.3.23+766e951b72
+	- fabric-game-rule-api-v1 5.0.4+a287670172
+	- fabric-gametest-api-v1 4.0.54+24b2efa972
+	- fabric-item-api-v1 15.0.6+766e951b72
+	- fabric-key-mapping-api-v1 2.1.4+4382210272
+	- fabric-lifecycle-events-v1 4.1.15+766e951b72
+	- fabric-loot-api-v3 4.0.19+766e951b72
+	- fabric-menu-api-v1 2.0.48+a287670172
+	- fabric-message-api-v1 7.1.4+766e951b72
+	- fabric-mod-protocol-api-v1 1.0.6+7459749272
+	- fabric-model-loading-api-v1 8.1.4+676b821d72
+	- fabric-networking-api-v1 6.4.10+76502a6c72
+	- fabric-object-builder-api-v1 25.0.18+766e951b72
+	- fabric-particles-v1 5.0.42+766e951b72
+	- fabric-permission-api-v1 2.0.6+25a25de172
+	- fabric-recipe-api-v1 10.0.25+766e951b72
+	- fabric-registry-sync-v0 8.1.14+e21f894972
+	- fabric-renderer-api-v1 18.0.3+8eb8180072
+	- fabric-renderer-indigo 10.0.3+7677376772
+	- fabric-rendering-fluids-v1 7.0.2+9745379772
+	- fabric-rendering-v1 30.0.3+766e951b72
+	- fabric-resource-conditions-api-v1 7.0.3+a287670172
+	- fabric-resource-loader-v0 3.3.36+4fc5413f72
+	- fabric-resource-loader-v1 3.1.8+3a27814372
+	- fabric-screen-api-v1 6.0.8+766e951b72
+	- fabric-serialization-api-v1 2.0.13+c31dc04672
+	- fabric-sound-api-v1 2.0.11+24b2efa972
+	- fabric-tag-api-v1 2.1.20+24b2efa972
+	- fabric-transfer-api-v1 8.0.40+e9f5732772
+	- fabric-transitive-access-wideners-v1 9.0.8+fae1020b72
+	- fabricloader 0.20.1
+	- ferritecore 9.0.0
+	- immediatelyfast 1.18.1+26.4.1
+	- java 25
+	- lithium 0.27.1+mc26.4
+	- minecraft 26.4
+	- mixinextras 0.5.5
+	- modmenu 22.0.0
+	- placeholder-api 3.3.0+26.4
+	- reeses-sodium-options 2.3.0+mc26.4.1
+	- skyblock-progression 0.3.5
+	- skyblock-progression-chart 0.10.2
+	- skyblock-progression-gui 0.13.10
+	- skyblock-progression-optimizations 0.3.1
+	- skyblock-progression-qol 0.20.8
+	- skyblock-progression-qol-test 1.0.0
+	- skyblock-progression-secrets 0.1.14
+	- sodium 0.9.4+mc26.4
+	- sodium-extra 0.9.9+mc26.4
+[21:38:07] [Render thread/INFO] (Minecraft) [STDOUT]: [TRender] Initializing Client...
+[21:38:08] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/skyblock-progression-mod/skyblock-progression-mod/qol/build/classes/java/gametest:/home/runner/work/skyblock-progression-mod/skyblock-progression-mod/qol/build/resources/gametest:/home/runner/work/skyblock-progression-mod/skyblock-progression-mod/ours/skyblock-progression-0.3.5
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+java.lang.IllegalStateException: Failed to open OpenAL device
+[21:38:13] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[21:38:24] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR was 321,234 free 0, then kept 1
+[21:38:26] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR was 321,234 free 1, then kept 1
+[21:38:28] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR taken, then 427,240 | taken, then 427,240 | 
+[21:38:47] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR slow 1 0 , kept 3, put again 0
+[21:38:47] [Test thread/INFO] (Minecraft) [STDOUT]: PRICES [Lowest BIN: 1,000,000 (5 h old)][Lowest BIN: 2,000,000 (5 h old)][]
+[21:38:51] [Test thread/INFO] (Minecraft) [STDOUT]: ZOOM 70.0 -> 19.85826 -> 9.650858 | zoom 8.29 wanted 8.29
+[21:39:01] [Test thread/INFO] (Minecraft) [STDOUT]: ZOOM always the same: scrolled zoom 8.29 wanted 8.29, then zoom 4.00 wanted 4.00 set 4.0
+[21:39:03] [Test thread/INFO] (Minecraft) [STDOUT]: CHAT sent pc hello team
+[21:39:07] [Test thread/INFO] (Minecraft) [STDOUT]: WIKI https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wolf+Pet
+[21:39:11] [Test thread/INFO] (Minecraft) [STDOUT]: ACCESSORY 15: nothing | 17: sacks | 16: quiver | 14: accessories | 
+[21:39:15] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Wood +11k (11k/0/0) Wood +11k
+[21:39:15] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Emerald +7.36M (7.81M/450k/1) Wood +11k Emerald +7.36M
+[21:39:16] [Test thread/INFO] (Minecraft) [STDOUT]: STAFF Click the chest below to purchase | §7Lowest BIN: §61,250,000
+[21:39:17] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Obsidian -590k (10k/600k/0) Wood +11k Emerald +7.36M Obsidian -590k
+[21:39:19] [Test thread/INFO] (Minecraft) [STDOUT]: BAGS Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: BAIT | Raw Cod: INTO_SACKS | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_SACKS | Aspect of the End: null | Balloon Hat: ACCESSORIES | 
+[21:39:22] [Test thread/INFO] (Minecraft) [STDOUT]: LOCKS own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free outside-stopped drag-free salvage-drag-stopped
+[21:39:24] [Test thread/INFO] (Minecraft) [STDOUT]: DROP KEY kept / Aspect of the End is locked. To unlock: press L on it in your inventory
+[21:39:25] [Test thread/INFO] (Minecraft) [STDOUT]: SHORTCUTS typed /fg -> warp forge, key -> pets
+[21:39:37] [Test thread/INFO] (Minecraft) [STDOUT]: CHATTAG there 1.0 gone 0.0 back 1.0
+[21:39:39] [Test thread/INFO] (Minecraft) [STDOUT]: CHATVIEW all 29 party 6 still 6 back 30 ALL
+[21:39:47] [Test thread/INFO] (Minecraft) [STDOUT]: CHATHIDE hidden true lines 31 of 31 shown again true
+[21:39:54] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES Commissions | Mithril Miner  45.5% | Goblin Slayer  done | Titanium Miner  0% | Revenant Horror IV | (1,250/2,000) Combat XP | fishing
+[21:40:00] [Test thread/INFO] (Minecraft) [STDOUT]: EVENTS Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor now | Traveling Zoo in 1h 40m | Election opens in 1d 7h |
+[21:40:03] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch@0,-59,6 Alex@3,-58,9
+[21:40:04] [Test thread/INFO] (Minecraft) [STDOUT]: ICONS skyblock-progression skyblock-progression-optimizations skyblock-progression-chart skyblock-progression-qol skyblock-progression-secrets skyblock-progression-gui 
+BUILD SUCCESSFUL in 2m 35s

@@ -1,0 +1,200 @@
+[21:38:18] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[21:38:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:38:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:38:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:38:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[21:38:19] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Server thread/INFO] (Minecraft) Time elapsed: 1763 ms
+[21:38:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:19] [Server thread/INFO] (Minecraft) Player0[local:E:9b81b339] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[21:38:19] [Server thread/INFO] (Minecraft) System chat: Player0 joined the game
+[21:38:20] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[21:38:20] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[21:38:20] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:20] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[21:38:20] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[21:38:20] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:20] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[21:38:20] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[21:38:20] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[21:38:20] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[21:38:20] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:20] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[21:38:20] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:20] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[21:38:20] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:20] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@33eb5334
+[21:38:21] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[21:38:21] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[21:38:21] [Server thread/INFO] (Minecraft) System chat: Successfully filled 25 block(s)
+[21:38:21] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -58, 7
+[21:38:21] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[21:38:22] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fSkyblock Progression QOL is on. Its settings: /sbpqol
+[21:38:24] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR was 321,234 free 0, then kept 1
+[21:38:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2065ms or 41 ticks behind
+[21:38:26] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR was 321,234 free 1, then kept 1
+[21:38:28] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR taken, then 427,240 | taken, then 427,240 | 
+[21:38:47] [Test thread/INFO] (Minecraft) [STDOUT]: CURSOR slow 1 0 , kept 3, put again 0
+[21:38:47] [Test thread/INFO] (Minecraft) [STDOUT]: PRICES [Lowest BIN: 1,000,000 (5 h old)][Lowest BIN: 2,000,000 (5 h old)][]
+[21:38:51] [Test thread/INFO] (Minecraft) [STDOUT]: ZOOM 70.0 -> 19.85826 -> 9.650858 | zoom 8.29 wanted 8.29
+[21:39:01] [Test thread/INFO] (Minecraft) [STDOUT]: ZOOM always the same: scrolled zoom 8.29 wanted 8.29, then zoom 4.00 wanted 4.00 set 4.0
+[21:39:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:03] [Render thread/INFO] (Minecraft) [System] [CHAT] pc hello team<--[HERE]
+[21:39:03] [Test thread/INFO] (Minecraft) [STDOUT]: CHAT sent pc hello team
+[21:39:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:03] [Render thread/INFO] (Minecraft) [System] [CHAT] cc hello island<--[HERE]
+[21:39:04] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> hello everyone
+[21:39:04] [Render thread/INFO] (Minecraft) [CHAT] <Player0> hello everyone
+[21:39:04] [Server thread/INFO] (Minecraft) System chat: §cThis ability is on cooldown for 2s.
+[21:39:04] [Server thread/INFO] (Minecraft) System chat: §aA line that stays
+[21:39:04] [Render thread/INFO] (Minecraft) [System] [CHAT] §aA line that stays
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [[Lvl 87] Wolf]
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [[Lvl 100] Sheep]
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Stone Age]
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Cobblestone Minion XI]
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Farming XXV]
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Speed VIII Potion]
+[21:39:05] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[21:39:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Stone Age]
+[21:39:05] [Render thread/INFO] (Minecraft) Loaded 24 advancements
+[21:39:07] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fWiki: Wolf Pet (click to open)
+[21:39:07] [Test thread/INFO] (Minecraft) [STDOUT]: WIKI https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wolf+Pet
+[21:39:08] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Speed Talisman]
+[21:39:08] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Not One]
+[21:39:08] [Render thread/INFO] (Minecraft) Loaded 32 advancements
+[21:39:08] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Flint Arrow]
+[21:39:08] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Cobblestone]
+[21:39:09] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:09] [Render thread/INFO] (Minecraft) [System] [CHAT] sacks<--[HERE]
+[21:39:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:10] [Render thread/INFO] (Minecraft) [System] [CHAT] quiver<--[HERE]
+[21:39:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:11] [Render thread/INFO] (Minecraft) [System] [CHAT] accessories<--[HERE]
+[21:39:11] [Test thread/INFO] (Minecraft) [STDOUT]: ACCESSORY 15: nothing | 17: sacks | 16: quiver | 14: accessories | 
+[21:39:15] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Wood +11k (11k/0/0) Wood +11k
+[21:39:15] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Emerald +7.36M (7.81M/450k/1) Wood +11k Emerald +7.36M
+[21:39:15] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[21:39:16] [Test thread/INFO] (Minecraft) [STDOUT]: STAFF Click the chest below to purchase | §7Lowest BIN: §61,250,000
+[21:39:17] [Test thread/INFO] (Minecraft) [STDOUT]: LOOT open Obsidian -590k (10k/600k/0) Wood +11k Emerald +7.36M Obsidian -590k
+[21:39:18] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Flint Arrow]
+[21:39:18] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Toxic Arrow Poison]
+[21:39:18] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[21:39:18] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Speed VIII Potion]
+[21:39:18] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Water Bottle]
+[21:39:18] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [God Potion]
+[21:39:18] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Whale Bait]
+[21:39:18] [Render thread/INFO] (Minecraft) Loaded 36 advancements
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Raw Cod]
+[21:39:19] [Render thread/INFO] (Minecraft) Loaded 39 advancements
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Large Mining Sack]
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Cobblestone]
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Lapis Lazuli]
+[21:39:19] [Render thread/INFO] (Minecraft) Loaded 41 advancements
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Balloon Hat]
+[21:39:19] [Test thread/INFO] (Minecraft) [STDOUT]: BAGS Flint Arrow: QUIVER | Toxic Arrow Poison: INTO_SACKS | Speed VIII Potion: POTIONS | Water Bottle: null | God Potion: POTIONS | Whale Bait: BAIT | Raw Cod: INTO_SACKS | Large Mining Sack: SACK | Cobblestone: INTO_SACKS | Lapis Lazuli: INTO_SACKS | Aspect of the End: null | Balloon Hat: ACCESSORIES | 
+[21:39:19] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Whale Bait]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Aspect of the End]
+[21:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Enchanted Hay Bale]
+[21:39:21] [Render thread/INFO] (Minecraft) Loaded 43 advancements
+[21:39:22] [Test thread/INFO] (Minecraft) [STDOUT]: LOCKS own-id kind locked twin-free storage-free salvage-stopped twin-salvage-free trade-stopped throw-stopped chest-free dungeon-chest-stopped dungeon-drop-free outside-stopped drag-free salvage-drag-stopped
+[21:39:24] [Test thread/INFO] (Minecraft) [STDOUT]: DROP KEY kept / Aspect of the End is locked. To unlock: press L on it in your inventory
+[21:39:24] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fAll 3 locks are off.
+[21:39:24] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:24] [Render thread/INFO] (Minecraft) [System] [CHAT] warp forge<--[HERE]
+[21:39:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[21:39:25] [Render thread/INFO] (Minecraft) [System] [CHAT] pets<--[HERE]
+[21:39:25] [Test thread/INFO] (Minecraft) [STDOUT]: SHORTCUTS typed /fg -> warp forge, key -> pets
+[21:39:25] [Server thread/INFO] (Minecraft) System chat: The same line
+[21:39:25] [Server thread/INFO] (Minecraft) System chat: The same line
+[21:39:25] [Server thread/INFO] (Minecraft) System chat: The same line
+[21:39:25] [Server thread/INFO] (Minecraft) System chat: Another line
+[21:39:25] [Render thread/INFO] (Minecraft) [System] [CHAT] The same line
+[21:39:25] [Render thread/INFO] (Minecraft) [System] [CHAT] The same line (x2)
+[21:39:25] [Render thread/INFO] (Minecraft) [System] [CHAT] The same line (x3)
+[21:39:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Another line
+[21:39:26] [Server thread/INFO] (Minecraft) System chat: §e[NPC] Fetchur§f: theyre red and soft
+[21:39:26] [Render thread/INFO] (Minecraft) [System] [CHAT] §e[NPC] Fetchur§f: theyre red and soft
+[21:39:27] [Server thread/INFO] (Minecraft) System chat: §e[NPC] Fetchur§f: theyre red and soft
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §e[NPC] Fetchur§f: theyre red and soft (x2)
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §d[QOL] §fFetchur wants §eRed Wool§f. How many? (wiki)
+[21:39:27] [Server thread/INFO] (Minecraft) System chat: §9Party §8> §b[MVP§c+§b] Notch§f: at the blood room
+[21:39:27] [Server thread/INFO] (Minecraft) System chat: §bCo-op > §aAlex§f: minions are full
+[21:39:27] [Server thread/INFO] (Minecraft) System chat: §2Guild > §7Steve §e[Member]§f: anyone for F3?
+[21:39:27] [Server thread/INFO] (Minecraft) System chat: §dFrom §a[VIP] Bob§7: psst
+[21:39:27] [Server thread/INFO] (Minecraft) System chat: §9Party §8> §aAlex§f: key picked up
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §9Party §8> §b[MVP§c+§b] Notch§f: at the blood room
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §bCo-op > §aAlex§f: minions are full
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §2Guild > §7Steve §e[Member]§f: anyone for F3?
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §dFrom §a[VIP] Bob§7: psst
+[21:39:27] [Render thread/INFO] (Minecraft) [System] [CHAT] §9Party §8> §aAlex§f: key picked up
+[21:39:37] [Test thread/INFO] (Minecraft) [STDOUT]: CHATTAG there 1.0 gone 0.0 back 1.0
+[21:39:37] [Server thread/INFO] (Minecraft) System chat: §bCo-op > §aAlex§f: hidden for now
+[21:39:37] [Render thread/INFO] (Minecraft) [System] [CHAT] §bCo-op > §aAlex§f: hidden for now
+[21:39:39] [Test thread/INFO] (Minecraft) [STDOUT]: CHATVIEW all 29 party 6 still 6 back 30 ALL
+[21:39:39] [Server thread/INFO] (Minecraft) System chat: §eThis line came while the chat was hidden
+[21:39:39] [Render thread/INFO] (Minecraft) [System] [CHAT] §eThis line came while the chat was hidden
+[21:39:47] [Test thread/INFO] (Minecraft) [STDOUT]: CHATHIDE hidden true lines 31 of 31 shown again true
+[21:39:47] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:midnight
+[21:39:51] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[21:39:54] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES Commissions | Mithril Miner  45.5% | Goblin Slayer  done | Titanium Miner  0% | Revenant Horror IV | (1,250/2,000) Combat XP | fishing
+[21:39:56] [Server thread/INFO] (Minecraft) System chat: §c§lSLAYER MINI-BOSS §r§fPack Enforcer §chas spawned!
+[21:39:56] [Render thread/INFO] (Minecraft) [System] [CHAT] §c§lSLAYER MINI-BOSS §r§fPack Enforcer §chas spawned!
+[21:40:00] [Test thread/INFO] (Minecraft) [STDOUT]: EVENTS Coming up | Jacob's Contest now, 20m left | Dark Auction in 40m | New mayor now | Traveling Zoo in 1h 40m | Election opens in 1d 7h |
+[21:40:03] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch@0,-59,6 Alex@3,-58,9
+[21:40:03] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> x: 0, y: -60, z: 0
+[21:40:03] [Render thread/INFO] (Minecraft) [CHAT] <Player0> x: 0, y: -60, z: 0
+[21:40:04] [Test thread/INFO] (Minecraft) [STDOUT]: ICONS skyblock-progression skyblock-progression-optimizations skyblock-progression-chart skyblock-progression-qol skyblock-progression-secrets skyblock-progression-gui 
+[21:40:05] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[21:40:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:40:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:40:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:40:07] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[21:40:07] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:40:07] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:40:07] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:40:11] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:40:11] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[21:40:11] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:40:11] [Server thread/INFO] (Minecraft) Stopping server
+[21:40:11] [Server thread/INFO] (Minecraft) Saving players
+[21:40:11] [Server thread/INFO] (Minecraft) Saving worlds
+[21:40:11] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:40:11] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:40:11] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:40:11] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[21:40:11] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798753057480.json
+
+BUILD SUCCESSFUL in 2m 35s
+13 actionable tasks: 9 executed, 4 up-to-date
+Configuration cache entry stored.
