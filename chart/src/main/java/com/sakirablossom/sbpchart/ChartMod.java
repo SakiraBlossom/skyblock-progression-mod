@@ -25,12 +25,12 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Skyblock Progression Chart: the chart from the website as an in-game quest book. It only shows things and never sends anything. */
+/** Skyblock Progression Chart: the chart from the website as an in-game quest book. It only shows things. The one thing it can send are the roads you walk, and only after you said yes (see Walks). */
 public final class ChartMod implements ClientModInitializer {
 	static final Logger LOG = LoggerFactory.getLogger("skyblock-progression-chart");
 	private static Data data;
 	private static Progress progress;
-	private static boolean openSoon = false;
+	private static boolean openSoon = false, askSoon = false;
 	private static int tick = 0;
 
 	static Data data() { if (data == null) data = Data.load(); return data; }
@@ -55,13 +55,17 @@ public final class ChartMod implements ClientModInitializer {
 			if (openSoon) { openSoon = false; open(); }
 			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
 			if (mc.level != null) Guide.tick(mc, data().byId.get(progress().tracked()));
+			Walks.tick(mc, Pads.flown);
 			Mapping.tick(mc);
+			if (!Mapping.on()) Pads.flown = null;
+			if (askSoon) { askSoon = false; askRoads(); }
 			PathNote.tick(mc);
 		});
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> { if (!overlay) { Souls.chat(message.getString(), Minecraft.getInstance()); } return true; });
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
 			ClientCommands.literal("sbpchart").executes(c -> { openSoon = true; return Command.SINGLE_SUCCESS; })
 				.then(ClientCommands.literal("path").executes(c -> { PathNote.start(Minecraft.getInstance()); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("roads").executes(c -> { askSoon = true; return Command.SINGLE_SUCCESS; }))
 				.then(ClientCommands.literal("map").executes(c -> { Mapping.toggle(Minecraft.getInstance()); return Command.SINGLE_SUCCESS; }))));
 	}
 
@@ -102,6 +106,8 @@ public final class ChartMod implements ClientModInitializer {
 	// ---------- what other Skyblock Progression mods can ask for ----------
 
 	public static void open() { theme(); progress().refresh(); Minecraft.getInstance().gui.setScreen(new ChartScreen()); Sounds.open(); }
+	/** "Help us map the roads?" */
+	static void askRoads() { theme(); Minecraft.getInstance().gui.setScreen(new RoadsAsk()); Sounds.page(); }
 	/** The quest book, open at the step you track (or at your next one when you track none). */
 	public static void openTracked() {
 		open();
@@ -126,6 +132,13 @@ public final class ChartMod implements ClientModInitializer {
 	public static void testMappingToggle() { Mapping.toggle(Minecraft.getInstance()); }
 	public static String testMappingSum() { return Mapping.sum(); }
 	public static void testMappingOff() { Mapping.testClose(); }
+	public static java.util.List<String> testWalks() { return Walks.test(); }
+	public static String testWalksState() { return Walks.testState(); }
+	public static String testWalksSent() { Walks.testSendNow(); return Walks.testSent; }
+	public static void testAuto(boolean on, String to) { Walks.testAuto = on; Walks.testTo = to; }
+	public static void testRoads(Boolean yes) { progress().roads(yes); }
+	public static void testAsk() { askRoads(); }
+	public static String testRoadsState() { return progress().roads() + " " + Math.round(progress().roadsSent()); }
 	public static String testSaid() { return Guide.testSaid(); }
 	public static boolean testEnded() { return Guide.testEnded(); }
 	public static void testNote() { PathNote.start(Minecraft.getInstance()); }
@@ -145,7 +158,9 @@ public final class ChartMod implements ClientModInitializer {
 	public static java.util.List<Object[]> finderCells() {
 		java.util.function.Supplier<String> text = () -> "Trail: " + Guide.STYLES[progress().way()];
 		Runnable click = () -> progress().nextWay();
-		return java.util.List.of(new Object[][]{{text, click, "How the way to your tracked step, or to somebody from the map, is shown. Petals: a trail of sparkles and petals. Line: a pink line on the ground with a frame at the goal. Or both. It only goes where you can walk."}});
+		java.util.function.Supplier<String> help = () -> "Help map roads: " + (Boolean.TRUE.equals(progress().roads()) ? "On" : "Off");
+		Runnable ask = ChartMod::askRoads;
+		return java.util.List.of(new Object[]{help, ask, "Opens the question \"Help us map the roads?\". With On, the mod anonymously sends us where you walk on the public islands, so the trail can learn the roads."}, new Object[]{text, click, "How the way to your tracked step, or to somebody from the map, is shown. Petals: a trail of sparkles and petals. Line: a pink line on the ground with a frame at the goal. Or both. It only goes where you can walk."});
 	}
 	public static void testTrail(int way) { while (progress().way() != way) progress().nextWay(); }
 	/** For the tests. */

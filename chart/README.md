@@ -24,10 +24,17 @@ them down as a small street map: where roads meet it joins them, and roads it kn
 crossings). The files are in `config/skyblock-progression-roads`, one for each island. They hold only where you
 walked, and they stay on your computer.
 
+## Helping with the roads (only if you say yes)
+
+When you enter SkyBlock, the mod asks once: "Help us map the roads?" If you say yes, it notes where you walk on the
+public islands and sends it to skyblockprogression.com every few minutes, so the trail can learn the roads. It is
+anonymous: the name of the island and the points of your way, nothing else. No name, no ID, no account, no chat. Never
+your own island, your Garden or dungeons. `/sbpchart roads` opens the question again, to stop or to start.
+
 ## What it never does
 
 - It only shows things. It never clicks, moves or sends chat or commands.
-- It sends nothing to anyone. (Sending your ticks to the website is the tracker mod's job, and only
+- It sends nothing to anyone, except the roads you walk, and those only after you said yes (see above). (Sending your ticks to the website is the tracker mod's job, and only
   after you allowed it there.)
 - The map shows fixed places and yourself, never other players, mobs or anything read from the world.
 

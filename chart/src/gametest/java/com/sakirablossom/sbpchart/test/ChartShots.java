@@ -230,6 +230,20 @@ public final class ChartShots implements FabricClientGameTest {
 			// the recorder of the roads: a walk in a made-up world, then how it looks in this one
 			var walked = context.computeOnClient(mc -> ChartMod.testMapping());
 			for (String l : walked) System.out.println("MAPPING " + l);
+			// "Help us map the roads?": what the recorder makes of made-up walks, the question itself, and a real walk with the yes
+			java.util.List<String> noted = context.computeOnClient(mc -> ChartMod.testWalks());
+			for (String l : noted) System.out.println("WALKS " + l);
+			String unasked = context.computeOnClient(mc -> ChartMod.testRoadsState());
+			context.runOnClient(mc -> ChartMod.testAsk()); context.waitTicks(5); context.takeScreenshot("e-roads-ask");
+			int[] spots = context.computeOnClient(mc -> ((com.sakirablossom.sbpchart.RoadsAsk) mc.gui.screen()).testSpots());
+			context.getInput().setCursorPos(spots[4] * 3, spots[5] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4); context.takeScreenshot("e-roads-ask-what");
+			context.getInput().setCursorPos(spots[0] * 3, spots[1] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4);
+			String no = context.computeOnClient(mc -> ChartMod.testRoadsState() + " " + (mc.gui.screen() == null));
+			context.runOnClient(mc -> ChartMod.testAsk()); context.waitTicks(3); context.takeScreenshot("e-roads-ask-again");
+			context.getInput().setCursorPos(spots[2] * 3, spots[3] * 3); context.waitTicks(2); context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(4);
+			String yes = context.computeOnClient(mc -> ChartMod.testRoadsState() + " " + (mc.gui.screen() == null));
+			System.out.println("ROADS unasked: " + unasked + " | no: " + no + " | yes: " + yes);
+			if (!unasked.equals("null 0") || !no.equals("false 0 true") || !yes.equals("true 0 true")) throw new AssertionError("The question about the roads: " + unasked + " | " + no + " | " + yes);
 			context.runOnClient(mc -> { ChartMod.testStop(); ChartMod.testArea("The Farming Islands"); });
 			world.getServer().runCommand("/tp @a 131.5 -48 -36.5 -38 28"); context.waitTicks(20); context.runOnClient(mc -> ChartMod.testMappingShow(133, -50, -34)); context.waitTicks(10); context.takeScreenshot("d-mapping");
 			context.runOnClient(mc -> ChartMod.testMappingOff());
@@ -245,13 +259,39 @@ public final class ChartShots implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.player.setYRot(0)); hand.holdKeyFor(o -> o.keyUp, 40);
 			context.runOnClient(mc -> mc.player.setYRot(90)); hand.holdKeyFor(o -> o.keyUp, 44); context.waitTicks(10);
 			String real = context.computeOnClient(mc -> ChartMod.testMappingSum()); context.takeScreenshot("d-mapping-walk");
+			// the same walk, as it would be sent after a yes: only the island and points; and in the Garden nothing is noted at all
+			String sentWalk = context.computeOnClient(mc -> ChartMod.testWalksSent()), sentSum = context.computeOnClient(mc -> ChartMod.testRoadsState());
 			hand.pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_N); context.waitTicks(3); String paused = context.computeOnClient(mc -> ChartMod.testMappingSum());
 			hand.pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_U); context.waitTicks(3); String undone = context.computeOnClient(mc -> ChartMod.testMappingSum());
 			context.runOnClient(mc -> ChartMod.testMappingToggle()); context.waitTicks(3); context.runOnClient(mc -> ChartMod.testMappingToggle()); String again = context.computeOnClient(mc -> ChartMod.testMappingSum());
 			System.out.println("WALKED " + real + " | paused: " + paused + " | undone: " + undone + " | read again: " + again);
 			java.util.function.UnaryOperator<String> roadsOf = t -> t.substring(0, t.lastIndexOf(' '));
 			if (!real.contains(" 1 parts") || real.startsWith("0 ") || !paused.endsWith("PAUSED") || roadsOf.apply(undone).equals(roadsOf.apply(paused)) || undone.startsWith("0 ") || !roadsOf.apply(again).equals(roadsOf.apply(undone))) throw new AssertionError("Walking the roads: " + real + " | " + paused + " | " + undone + " | " + again);
-			context.runOnClient(mc -> { ChartMod.testMappingOff(); ChartMod.testArea("Hub"); });
+			context.runOnClient(mc -> { ChartMod.testMappingOff(); ChartMod.testArea("Garden"); }); context.waitTicks(5); hand.holdKeyFor(o -> o.keyUp, 10); String garden = context.computeOnClient(mc -> ChartMod.testWalksState());
+			context.runOnClient(mc -> { ChartMod.testRoads(false); ChartMod.testArea("The Farming Islands"); }); context.waitTicks(5); String off = context.computeOnClient(mc -> ChartMod.testWalksState());
+			System.out.println("SENT " + sentWalk); System.out.println("SENT sum " + sentSum + " | garden: " + garden + " | after a no: " + off);
+			String who = context.computeOnClient(mc -> mc.player.getScoreboardName() + "|" + mc.player.getStringUUID());
+			if (!sentWalk.matches("\\{\"v\":1,\"area\":\"The Farming Islands\",\"walks\":\\[[-0-9,\\[\\]]+\\]\\}") || sentWalk.contains(who.split("\\|")[0]) || !sentSum.startsWith("true ") || sentSum.endsWith(" 0") || !garden.equals("Garden false walk 0 ready 0/0") || !off.endsWith("walk 0 ready 0/0")) throw new AssertionError("What is sent of a walk: " + sentWalk + " | " + sentSum + " | " + garden + " | " + off);
+			// the question comes by itself on SkyBlock, once; Escape is no answer
+			world.getServer().runCommand("/tp @a 139.5 -50 -30.5 180 20"); context.waitTicks(20);
+			context.runOnClient(mc -> { ChartMod.testMappingOff(); ChartMod.testRoads(null); ChartMod.testArea("Private Island"); ChartMod.testAuto(true, ""); });
+			context.waitTicks(60); boolean early = context.computeOnClient(mc -> mc.gui.screen() != null); context.waitTicks(40);
+			boolean came = context.computeOnClient(mc -> mc.gui.screen() instanceof com.sakirablossom.sbpchart.RoadsAsk); hand.pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE); context.waitTicks(130);
+			boolean twice = context.computeOnClient(mc -> mc.gui.screen() != null); String open = context.computeOnClient(mc -> ChartMod.testRoadsState());
+			// and it is really sent: to a small server of the test, which first is busy and then takes it
+			java.util.List<String> got = java.util.Collections.synchronizedList(new java.util.ArrayList<>()); String kept, took;
+			try {
+				var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+				server.createContext("/api/mod/roads", x -> { got.add(x.getRequestMethod() + " " + x.getRequestHeaders().getFirst("Content-Type") + " " + new String(x.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8) + " " + x.getRequestHeaders().keySet()); x.sendResponseHeaders(got.size() == 1 ? 503 : 200, -1); x.close(); });
+				server.start();
+				context.runOnClient(mc -> { ChartMod.testAuto(false, "http://127.0.0.1:" + server.getAddress().getPort() + "/api/mod/roads"); ChartMod.testRoads(true); ChartMod.testArea("Hub"); }); world.getServer().runCommand("/tp @a 130.5 -50 -22.5 180 20"); context.waitTicks(20);
+				hand.holdKeyFor(o -> o.keyUp, 60); context.runOnClient(mc -> ChartMod.testWalksSent()); context.waitTicks(30); kept = context.computeOnClient(mc -> ChartMod.testWalksState() + " " + ChartMod.testRoadsState());
+				context.runOnClient(mc -> ChartMod.testWalksSent()); context.waitTicks(30); took = context.computeOnClient(mc -> ChartMod.testWalksState() + " " + ChartMod.testRoadsState());
+				server.stop(0);
+			} catch (java.io.IOException e) { throw new AssertionError(e); }
+			System.out.println("ASKED early " + early + " came " + came + " twice " + twice + " " + open + " | busy: " + kept + " | taken: " + took); for (String g : got) System.out.println("GOT " + g);
+			if (early || !came || twice || !open.startsWith("null") || got.size() != 2 || kept.contains("ready 0/0") || !took.contains("ready 0/0") || kept.endsWith(took.substring(took.lastIndexOf(' ')))) throw new AssertionError("Asking and sending: " + early + " " + came + " " + twice + " " + open + " | " + kept + " | " + took + " | " + got);
+			context.runOnClient(mc -> { ChartMod.testAuto(false, ""); ChartMod.testRoads(false); ChartMod.testArea("Hub"); });
 			System.out.println("WAY with a boost (" + boosted + "): " + boost); System.out.println("WAY onto the tower: " + tower + " || without the boost: " + plain + " || nowhere: " + nowhere);
 			if (!boost.contains(", reached") || !boost.endsWith(" 0 in blocks") || !boosted.startsWith("1 [jump]") || !tower.contains(", reached") || !tower.endsWith(" 0 in blocks") || !plain.contains("not reached")) throw new AssertionError("The way should fit how high you can jump: " + boost + " / " + boosted + " / " + tower + " / " + plain);
 			// a ladder that starts one block up, a walkway with a railing of open trapdoors, and a platform below it
