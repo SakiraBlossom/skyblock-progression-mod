@@ -1,0 +1,2 @@
+left out: ebe: no version for Minecraft 26.2 yet
+left out: modelfix: no version for Minecraft 26.2 yet

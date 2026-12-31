@@ -1,0 +1,200 @@
+[21:51:18] [Server thread/INFO] (Minecraft) Removed objective [SKYBLOCK]
+[21:51:19] [Server thread/INFO] (Minecraft) Custom bossbar [Something new                      ] has been renamed
+[21:51:19] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: Something new                      
+[21:51:21] [Server thread/INFO] (Minecraft) Removed custom bossbar [Something new                      ]
+[21:51:21] [Server thread/INFO] (Minecraft) Created custom bossbar [Barbarian Duke X]
+[21:51:21] [Server thread/INFO] (Minecraft) Custom bossbar [Barbarian Duke X] now has 1 player(s): Player0
+[21:51:21] [Server thread/INFO] (Minecraft) Custom bossbar [Barbarian Duke X] has changed value to 100
+[21:51:21] [Server thread/INFO] (Minecraft) Created custom bossbar [§c§lRevenant Horror]
+[21:51:21] [Server thread/INFO] (Minecraft) Custom bossbar [§c§lRevenant Horror] now has 1 player(s): Player0
+[21:51:21] [Server thread/INFO] (Minecraft) Custom bossbar [§c§lRevenant Horror] has changed value to 80
+[21:51:21] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: Barbarian Duke X
+[21:51:21] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: [00A7]c[00A7]lRevenant Horror
+[21:51:23] [Server thread/INFO] (Minecraft) Removed custom bossbar [Barbarian Duke X]
+[21:51:23] [Server thread/INFO] (Minecraft) Removed custom bossbar [§c§lRevenant Horror]
+[21:51:24] [Server thread/INFO] (Minecraft) Created custom bossbar [§c§lScarf]
+[21:51:24] [Server thread/INFO] (Minecraft) Custom bossbar [§c§lScarf] now has 1 player(s): Player0
+[21:51:24] [Server thread/INFO] (Minecraft) Custom bossbar [§c§lScarf] has changed value to 100
+[21:51:24] [Server thread/INFO] (Minecraft) Created custom bossbar [Necron]
+[21:51:24] [Server thread/INFO] (Minecraft) Custom bossbar [Necron] now has 1 player(s): Player0
+[21:51:24] [Server thread/INFO] (Minecraft) Custom bossbar [Necron] has changed value to 80
+[21:51:24] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: [00A7]c[00A7]lScarf
+[21:51:24] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: Necron
+[21:51:26] [Server thread/INFO] (Minecraft) Removed custom bossbar [§c§lScarf]
+[21:51:26] [Server thread/INFO] (Minecraft) Removed custom bossbar [Necron]
+[21:51:27] [Server thread/INFO] (Minecraft) Created custom bossbar [Superior Dragon]
+[21:51:27] [Server thread/INFO] (Minecraft) Custom bossbar [Superior Dragon] now has 1 player(s): Player0
+[21:51:27] [Server thread/INFO] (Minecraft) Custom bossbar [Superior Dragon] has changed value to 100
+[21:51:27] [Server thread/INFO] (Minecraft) Created custom bossbar [Tarantula Broodfather]
+[21:51:27] [Server thread/INFO] (Minecraft) Custom bossbar [Tarantula Broodfather] now has 1 player(s): Player0
+[21:51:27] [Server thread/INFO] (Minecraft) Custom bossbar [Tarantula Broodfather] has changed value to 80
+[21:51:27] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: Superior Dragon
+[21:51:27] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: Tarantula Broodfather
+[21:51:29] [Server thread/INFO] (Minecraft) Removed custom bossbar [Superior Dragon]
+[21:51:29] [Server thread/INFO] (Minecraft) Removed custom bossbar [Tarantula Broodfather]
+[21:51:30] [Server thread/INFO] (Minecraft) Created custom bossbar [The Watcher]
+[21:51:30] [Server thread/INFO] (Minecraft) Custom bossbar [The Watcher] now has 1 player(s): Player0
+[21:51:30] [Server thread/INFO] (Minecraft) Custom bossbar [The Watcher] has changed value to 100
+[21:51:30] [Server thread/INFO] (Minecraft) Created custom bossbar [Magma Boss]
+[21:51:30] [Server thread/INFO] (Minecraft) Custom bossbar [Magma Boss] now has 1 player(s): Player0
+[21:51:30] [Server thread/INFO] (Minecraft) Custom bossbar [Magma Boss] has changed value to 80
+[21:51:30] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: The Watcher
+[21:51:30] [Render thread/INFO] (skyblock-progression-gui) Bar at the top: Magma Boss
+[21:51:32] [Server thread/INFO] (Minecraft) Removed custom bossbar [The Watcher]
+[21:51:32] [Server thread/INFO] (Minecraft) Removed custom bossbar [Magma Boss]
+[21:51:33] [Server thread/INFO] (Minecraft) Set minecraft:overworld to time marker minecraft:noon
+[21:51:33] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:51:33] [Server thread/INFO] (Minecraft) Summoned new Blaze
+[21:51:33] [Server thread/INFO] (Minecraft) Summoned new [Lv15] Blaze 7,000/7,000❤
+[21:51:33] [Server thread/INFO] (Minecraft) Summoned new Blaze
+[21:51:33] [Server thread/INFO] (Minecraft) Summoned new [Lv15] Blaze 12,000/12,000❤
+[21:51:33] [Server thread/INFO] (Minecraft) Summoned new Blaze
+[21:51:33] [Server thread/INFO] (Minecraft) Summoned new [Lv15] Blaze 9,000/9,000❤
+[21:51:33] [Server thread/INFO] (Minecraft) Changed the block at -3, -61, 4
+[21:51:33] [Server thread/INFO] (Minecraft) Changed the block at -3, -60, 4
+[21:51:33] [Server thread/INFO] (Minecraft) Changed the block at 2, -60, 4
+[21:51:33] [Server thread/INFO] (Minecraft) Changed the block at 4, -60, 4
+[21:51:33] [Server thread/INFO] (Minecraft) Changed the block at 5, -60, 5
+[21:51:34] [Server thread/INFO] (Minecraft) Displaying particle minecraft:crit
+[21:51:35] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 | lilacs 1 | lumies 1 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:35] [Test thread/INFO] (Minecraft) [STDOUT]: FINDER STATUS [GUI] Finders on: Puzzles, Plants, Critters, Secrets. Off: Mining, Eggs, Mobs, Doors. Markers: Everywhere. You change them in the settings, tabs Dungeon and Finders. / [GUI] Area in the player list: not read. Markers on your screen: 6. / [GUI] Seen now: mushrooms 1, lushlilacs 1, sea lumies 1, veilshrooms 0, hives 0, invisibug spark
+[21:51:37] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 | lilacs 1 | lumies 1 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:39] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Lushlilac]
+[21:51:41] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:51:42] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:51:42] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Air]
+[21:51:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2083ms or 41 ticks behind
+[21:51:48] [Server thread/INFO] (Minecraft) Changed the block at -3, -60, 6
+[21:51:48] [Server thread/INFO] (Minecraft) Summoned new Baxter
+[21:51:48] [Server thread/INFO] (Minecraft) Changed the block at 0, -60, 6
+[21:51:48] [Server thread/INFO] (Minecraft) Summoned new Ardis
+[21:51:48] [Server thread/INFO] (Minecraft) Changed the block at 3, -60, 6
+[21:51:48] [Server thread/INFO] (Minecraft) Summoned new Hope
+[21:51:50] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest Hope found
+[21:51:51] [Server thread/INFO] (Minecraft) Summoned new Armor Stand
+[21:51:54] [Server thread/INFO] (Minecraft) Successfully filled 9 block(s)
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at -7, -59, 4
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at -7, -58, 4
+[21:51:54] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:51:54] [Server thread/INFO] (Minecraft) Summoned new Item Frame
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at -6, -59, 4
+[21:51:54] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:51:54] [Server thread/INFO] (Minecraft) Summoned new Item Frame
+[21:51:54] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:51:54] [Server thread/INFO] (Minecraft) Summoned new Item Frame
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at -5, -59, 4
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at -5, -58, 4
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at -5, -57, 4
+[21:51:54] [Server thread/INFO] (Minecraft) Summoned new Creeper
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at 2, -59, -8
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at 14, -59, -8
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at 8, -59, -14
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at 8, -59, -2
+[21:51:54] [Server thread/INFO] (Minecraft) Changed the block at 13, -56, -5
+[21:51:56] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt 3 move 0,2 | beams 2/2 | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:56] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:51:57] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:51:58] [Server thread/INFO] (Minecraft) Changed the block at 2, -59, -8
+[21:51:58] [Server thread/INFO] (Minecraft) Changed the block at 14, -59, -8
+[21:51:58] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:52:00] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:52:00] [Server thread/INFO] (Minecraft) Killed Creeper
+[21:52:00] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:52:00] [Server thread/INFO] (Minecraft) Changed the block at -10, -61, -12
+[21:52:00] [Server thread/INFO] (Minecraft) Changed the block at -4, -61, -12
+[21:52:00] [Server thread/INFO] (Minecraft) Changed the block at -10, -61, -18
+[21:52:00] [Server thread/INFO] (Minecraft) Changed the block at -4, -61, -18
+[21:52:00] [Server thread/INFO] (Minecraft) Changed the block at -10, -61, -24
+[21:52:00] [Server thread/INFO] (Minecraft) Changed the block at -4, -61, -24
+[21:52:00] [Server thread/INFO] (Minecraft) Teleported Player0 to -9.500000, -60.000000, -11.500000
+[21:52:01] [Server thread/INFO] (Minecraft) Teleported Player0 to -3.500000, -60.187500, -11.500000
+[21:52:01] [Server thread/INFO] (Minecraft) Teleported Player0 to -9.500000, -60.187500, -17.500000
+[21:52:02] [Server thread/INFO] (Minecraft) Teleported Player0 to -3.500000, -60.187500, -17.500000
+[21:52:02] [Server thread/INFO] (Minecraft) Teleported Player0 to -9.500000, -60.187500, -23.500000
+[21:52:02] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze 5 used, last one found | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:02] [Server thread/INFO] (Minecraft) Teleported Player0 to -9.500000, -60.187500, -23.500000
+[21:52:03] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -59.887500, 0.000000
+[21:52:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2006ms or 40 ticks behind
+[21:52:04] [Server thread/INFO] (Minecraft) Teleported Player0 to 60.000000, -60.000000, 60.000000
+[21:52:05] [Server thread/INFO] (Minecraft) Successfully filled 9 block(s)
+[21:52:05] [Server thread/INFO] (Minecraft) Changed the block at 64, -60, 59
+[21:52:05] [Server thread/INFO] (Minecraft) Changed the block at 62, -60, 61
+[21:52:05] [Server thread/INFO] (Minecraft) Successfully filled 25 block(s)
+[21:52:07] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice 2 of 2 floors, 30 steps | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:07] [Server thread/INFO] (Minecraft) Changed the block at 59, -58, 60
+[21:52:07] [Server thread/INFO] (Minecraft) Teleported Player0 to 59.000000, -57.000000, 60.000000
+[21:52:08] [Server thread/INFO] (Minecraft) Successfully filled 2 block(s)
+[21:52:10] [Server thread/INFO] (Minecraft) Teleported Player0 to 60.000000, -60.000000, 130.000000
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 60, -60, 105
+[21:52:11] [Server thread/INFO] (Minecraft) Successfully filled 189 block(s)
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 51, -60, 118
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 54, -60, 118
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 57, -60, 118
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 60, -60, 118
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 63, -60, 118
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 66, -60, 118
+[21:52:11] [Server thread/INFO] (Minecraft) Changed the block at 69, -60, 118
+[21:52:13] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 1 | ttt none | beams none | eggs 0 | maze none | ice none | boulder 2 pushes | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:13] [Server thread/INFO] (Minecraft) Changed the block at 55, -59, 126
+[21:52:13] [Server thread/INFO] (Minecraft) Teleported Player0 to 55.000000, -58.000000, 126.000000
+[21:52:15] [Server thread/INFO] (Minecraft) Teleported Player0 to 55.000000, -60.000000, 166.000000
+[21:52:16] [Server thread/INFO] (Minecraft) Summoned new Shulker
+[21:52:16] [Server thread/INFO] (Minecraft) Summoned new Turtle
+[21:52:16] [Server thread/INFO] (Minecraft) Summoned new Axolotl
+[21:52:16] [Server thread/INFO] (Minecraft) Summoned new Shulker
+[21:52:16] [Server thread/INFO] (Minecraft) Summoned new Parrot
+[21:52:16] [Server thread/INFO] (Minecraft) Summoned new Parrot
+[21:52:16] [Server thread/INFO] (Minecraft) Changed the block at 52, -60, 170
+[21:52:16] [Server thread/INFO] (Minecraft) Changed the block at 58, -60, 170
+[21:52:16] [Server thread/INFO] (Minecraft) Changed the block at 56, -60, 170
+[21:52:19] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 1 | hives 1 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:19] [Server thread/INFO] (Minecraft) Killed 6 entities
+[21:52:21] [Server thread/INFO] (Minecraft) Summoned new Shulker
+[21:52:21] [Server thread/INFO] (Minecraft) Summoned new SPARKLING Rockmite
+[21:52:21] [Server thread/INFO] (Minecraft) Changed the block at 55, -60, 171
+[21:52:21] [Server thread/INFO] (Minecraft) Summoned new Armor Stand
+[21:52:21] [Server thread/INFO] (Minecraft) Successfully filled 32 block(s)
+[21:52:21] [Server thread/INFO] (Minecraft) Summoned new Armor Stand
+[21:52:23] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 1 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:24] [Server thread/INFO] (Minecraft) Summoned new Bat
+[21:52:24] [Server thread/INFO] (Minecraft) Summoned new Item Display
+[21:52:24] [Server thread/INFO] (Minecraft) Summoned new Item Display
+[21:52:24] [Server thread/INFO] (Minecraft) Summoned new Item Display
+[21:52:26] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS haunted  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:26] [Server thread/INFO] (Minecraft) Killed Bat
+[21:52:26] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:52:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2036ms or 40 ticks behind
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new ✯ Zombie Soldier 187.5k❤
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new CLICK HERE
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new Husk
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new ✯ Dead Soldier 240k❤
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new ✯ Dead Soldier 240k❤
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new Bat
+[21:52:27] [Server thread/INFO] (Minecraft) Summoned new Bat
+[21:52:28] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 2 | doors 0 | chest none
+[21:52:30] [Server thread/INFO] (Minecraft) Killed Husk
+[21:52:33] [Test thread/INFO] (Minecraft) [STDOUT]: POINTS 293 295 297 307 295 295/ 295 || F6 30 rooms -> 293 S | secrets 60 of 85% ; F6 30 rooms -> 295 S | secrets 60 of 85% ; F6 30 rooms -> 297 S | secrets 60 of 85% ; F6 30 rooms -> 307 S+ | secrets 60 of 85% ; F6 30 rooms -> 295 S | secrets 60 of 85% ; F6 30 rooms -> 295 S | secrets 60 of 85% / F6 31 rooms -> 295 S | secrets 60 of 85%
+[21:52:35] [Server thread/INFO] (Minecraft) Killed 15 entities
+[21:52:36] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.000000, -60.000000, 0.000000
+[21:52:37] [Server thread/INFO] (Minecraft) Killed 3 entities
+[21:52:37] [Server thread/INFO] (Minecraft) Killed 7 entities
+[21:52:37] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:52:37] [Server thread/INFO] (Minecraft) Player0 left the game
+[21:52:37] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:52:37] [Server thread/INFO] (Minecraft) Stopping server
+[21:52:37] [Server thread/INFO] (Minecraft) Saving players
+[21:52:37] [Server thread/INFO] (Minecraft) Saving worlds
+[21:52:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:52:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:52:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:52:37] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:52:37] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:52:37] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:52:37] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:52:38] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[21:52:38] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798753053282.json
+
+BUILD SUCCESSFUL in 15m 6s
+10 actionable tasks: 7 executed, 3 up-to-date
+Configuration cache entry stored.

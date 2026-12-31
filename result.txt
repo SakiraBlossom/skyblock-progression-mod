@@ -1,0 +1,5 @@
+chart on 26.2 with the pack: fine
+gui on 26.2 with the pack: fine
+opt on 26.2 with the pack: fine
+qol on 26.2 with the pack: fine
+secrets on 26.2 with the pack: fine
