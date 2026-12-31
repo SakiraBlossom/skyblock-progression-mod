@@ -1,0 +1,25 @@
+Skyblock Progression pack for Minecraft 26.3
+
+Our own mods (inside the pack file):
+  skyblock-progression-0.3.5+mc26.3.jar
+  skyblock-progression-chart-0.10.2+mc26.3.jar
+  skyblock-progression-gui-0.13.10+mc26.3.jar
+  skyblock-progression-optimizations-0.3.1+mc26.3.jar
+  skyblock-progression-qol-0.20.8+mc26.3.jar
+  skyblock-progression-secrets-0.1.14+mc26.3.jar
+
+From Modrinth (the app downloads them when you import the pack):
+  1.12.3-26.3 - Fabric  (entityculling-fabric-1.12.3-mc26.3.jar)
+  3.2.0+26.3  (placeholder-api-3.2.0+26.3.jar)
+  ImmediatelyFast 1.17.2  (ImmediatelyFast-Fabric-1.17.2+26.3.jar)
+  Lithium 0.26.6 for Fabric  (lithium-fabric-0.26.6+mc26.3.jar)
+  Sodium 0.9.4 for Fabric 26.3  (sodium-fabric-0.9.4+mc26.3.jar)
+  [26.3] Fabric API 0.170.0+26.3  (fabric-api-0.170.0+26.3.jar)
+  [Fabric] mc26.3-0.9.7  (sodium-extra-fabric-0.9.7+mc26.3.jar)
+  [Fabric] mc26.3-2.2.9  (reeses-sodium-options-fabric-2.2.9+mc26.3.jar)
+  ferritecore-9.0.0-fabric  (ferritecore-9.0.0-fabric.jar)
+  v21.0.3 for 26.3  (modmenu-21.0.3.jar)
+
+Left out this time:
+  ebe: no version for Minecraft 26.3 yet
+  modelfix: no version for Minecraft 26.3 yet
