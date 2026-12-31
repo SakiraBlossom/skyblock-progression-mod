@@ -558,6 +558,11 @@ public final class HudShots implements FabricClientGameTest {
 			boolean egg = found.contains("| eggs 1 |");
 			context.takeScreenshot(egg ? "f9-egg-found" : "f9-egg-not-summoned");
 			if (egg) {
+				// on another island nothing of the last one may stay: no egg, and no beam of light over its old place
+				context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testNewWorld()); context.waitTicks(2);
+				found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());
+				if (!found.contains("| eggs 0 |") || context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.farBeams) != 0) throw new AssertionError("After a change of islands the old egg must be forgotten, but: " + found);
+				context.waitTicks(12);
 				context.runOnClient(mc -> com.sakirablossom.sbpgui.Finders.testChat("\u00A7d\u00A7lHOPPITY'S HUNT \u00A77You found a \u00A79Chocolate Lunch Egg \u00A77in the bushes!"));
 				context.waitTicks(15);
 				found = context.computeOnClient(mc -> com.sakirablossom.sbpgui.Finders.testState());

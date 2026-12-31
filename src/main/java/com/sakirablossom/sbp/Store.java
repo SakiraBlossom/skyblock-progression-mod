@@ -72,6 +72,8 @@ public final class Store {
 	public boolean debug = false;
 	/** The one hello in the chat, with the way to the website for whoever wants it, was shown. */
 	public boolean greeted = false;
+	/** The name of the profile you are playing on right now (or played on last). The quest book shows this one. */
+	public String playing = "";
 	public Map<String, Profile> profiles = new HashMap<>();
 	/** "<minecraft uuid>|<profile name lowercase>" -> profile ID, so a known profile is recognized from the tab list alone. */
 	public Map<String, String> cuteToId = new HashMap<>();
@@ -99,6 +101,7 @@ public final class Store {
 		if (signedInAs == null) signedInAs = "";
 		if (profiles == null) profiles = new HashMap<>();
 		if (cuteToId == null) cuteToId = new HashMap<>();
+		if (playing == null) playing = "";
 		for (Profile p : profiles.values()) p.fix();
 	}
 

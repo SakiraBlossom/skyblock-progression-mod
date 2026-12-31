@@ -1198,10 +1198,24 @@ public final class Finders {
 		hintLines = texts;
 	}
 
+	/** Another island is another world: nothing that was found on the last one counts here, and the numbers of its creatures belong to others now. */
+	private static void newWorld(Minecraft mc) {
+		beamWorld = mc.level;
+		STILL.clear(); REMEMBERED.clear();
+		MUSHROOMS.clear(); BUGS.clear(); PLANTS.clear(); NODES.clear(); NODE_SPARKS.clear();
+		CORPSES.clear(); CORPSE_OF.clear(); CORPSE_KINDS.clear(); CORPSES_SEEN.clear(); CORPSES_DONE.clear();
+		EGGS.clear(); EGG_OF.clear(); EGG_KINDS.clear(); EGGS_DONE.clear();
+		WORDS.clear();
+		island = ""; tick = 0; marks = List.of();
+	}
+	/** For the tests: as if you had just changed to another island. */
+	public static void testNewWorld() { beamWorld = null; }
+
 	/** Once per game tick: works out where the markers are. They are drawn with every picture of the game, so they stay steady while you move. */
 	static void tick(Minecraft mc) {
 		Config c = GuiMod.config();
 		if (mc.level == null || mc.player == null || !GuiMod.active()) { MUSHROOMS.clear(); BUGS.clear(); PLANTS.clear(); puzzle = ""; shown = 0; marks = List.of(); blazeLine = null; return; }
+		if (mc.level != beamWorld) newWorld(mc);
 		if (tick++ % 40 == 0) island = island(mc);
 		if (tick % 20 == 1 && (c.findMushrooms || c.findPlants)) learn(mc);
 		long now = System.currentTimeMillis();
@@ -1275,7 +1289,6 @@ public final class Finders {
 		// away (the server stops sending far things) keeps its beam, until you come back near it. Our own look: a wide soft beam with a thin bright
 		// line in its middle. Like the light of a real beacon it is hidden by the blocks in front of it. Only things you are allowed to see get one. (The mod cannot know of a thing before the server has sent it once.)
 		farBeams = 0;
-		if (mc.level != beamWorld) { beamWorld = mc.level; STILL.clear(); REMEMBERED.clear(); }
 		if (c.markerBeams && !Side.dungeon) {                             // never in a dungeon: too much light in small rooms
 			java.util.Set<Vec3> stillThere = new java.util.HashSet<>();
 			for (Mark m : c.findEverywhere ? everything : out) {      // in sight only: just the markers that were checked for being in sight

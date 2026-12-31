@@ -61,6 +61,19 @@ public final class TrackerTest implements FabricClientGameTest {
 			System.out.println("RESET book " + book + " || zero " + zero + " || back " + again + " || twice " + nothing);
 			if (!zero.contains("skills {} collections {}") || !zero.endsWith("steps 0 souls 0")) throw new AssertionError("Start over should leave nothing: " + zero);
 			if (!again.endsWith(book) || !again.contains("wheat=10") || !again.contains("farming=25") || !nothing.equals(again)) throw new AssertionError("Undo should bring everything back: " + book + " || " + again + " || " + nothing);
+			// two profiles: the book turns to the one you play on, each keeps its goal, and a minion in the inventory reaches the goal
+			context.runOnClient(mc -> { SbpMod.testChat("You are playing on profile: Pear"); SbpMod.testChat("Profile ID: 11111111-2222-3333-4444-555555555555"); }); context.waitTicks(90);
+			String pear = context.computeOnClient(mc -> ChartMod.testGoal("start:potato-minion"));
+			context.runOnClient(mc -> { SbpMod.testChat("You are playing on profile: Lemon"); SbpMod.testChat("Profile ID: 99999999-2222-3333-4444-555555555555"); }); context.waitTicks(130);
+			String lemon = context.computeOnClient(mc -> ChartMod.testGoal(""));
+			world.getServer().runOnServer(server -> { ItemStack st = new ItemStack(Items.PLAYER_HEAD); st.set(DataComponents.CUSTOM_NAME, Component.literal("\u00A79Potato Minion IV")); server.getPlayerList().getPlayers().getFirst().getInventory().setItem(2, st); });
+			context.waitTicks(150);
+			String had = context.computeOnClient(mc -> ChartMod.testGoal("") + " " + SbpMod.testKnown());
+			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
+			context.runOnClient(mc -> { SbpMod.testChat("You are playing on profile: Pear"); SbpMod.testChat("Profile ID: 11111111-2222-3333-4444-555555555555"); }); context.waitTicks(130);
+			String back = context.computeOnClient(mc -> ChartMod.testGoal(""));
+			System.out.println("PROFILES " + pear + " | " + lemon + " | " + had + " | " + back);
+			if (!pear.equals("Pear goal start:potato-minion") || !lemon.equals("Lemon goal start:potato-minion") || !had.startsWith("Lemon goal  ") || !had.contains("min.potato=4") || !back.equals("Pear goal start:potato-minion")) throw new AssertionError("The book should follow the profile: " + pear + " | " + lemon + " | " + had + " | " + back);
 			context.runOnClient(mc -> SbpMod.testOn(false));
 			for (String s : new String[]{none, first, skills, all, chat}) System.out.println("TRACKER " + s);
 			if (!none.startsWith("ironman skills {} collections {}") || !first.contains("collections {}") || !skills.contains("skills {farming=25, mining=17}") || !all.contains("collections {carrot=7, coal=4, cobble=5, wheat=9}") || !chat.contains("combat=12") || !chat.contains("wheat=10"))

@@ -53,7 +53,7 @@ public final class ChartMod implements ClientModInitializer {
 			}
 			while (key.consumeClick()) openSoon = true;
 			if (openSoon) { openSoon = false; open(); }
-			if (++tick % 100 == 0 && mc.level != null) lookForNews(mc);
+			if (++tick % 40 == 0 && mc.level != null) lookForNews(mc);
 			if (mc.level != null) Guide.tick(mc, data().byId.get(progress().tracked()));
 			Walks.tick(mc, Pads.flown);
 			Mapping.tick(mc);
@@ -173,6 +173,8 @@ public final class ChartMod implements ClientModInitializer {
 		if (!soul.isEmpty()) p.toggleSoul(soul);
 		return p.profile() + " steps " + p.count() + " souls " + p.souls().size();
 	}
+	/** For the tests: follows this step ("" only asks), and says which profile the book shows and what it leads to. */
+	public static String testGoal(String id) { if (!id.isEmpty()) progress().track(id); return progress().profile() + " goal " + progress().tracked(); }
 	public static void testTrail(int way) { while (progress().way() != way) progress().nextWay(); }
 	/** For the tests. */
 	public static String testSouls(String step, String area, double x, double y, double z) {

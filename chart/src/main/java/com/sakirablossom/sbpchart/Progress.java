@@ -19,7 +19,7 @@ import java.util.Set;
 /** What you have done: everything the tracker mod found on this PC, plus the steps you ticked in the quest book. */
 final class Progress {
 	/** Saved in config/skyblock-progression-chart.json. */
-	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); /** How the way looks: 0 petals, 1 a line, 2 both. */ int way = 0; /** Help to map the roads: yes, no, or not answered yet; how often it was asked; how many blocks were sent. */ Boolean roads; int roadsAsked; double roadsSent; /** Profile name -> the last start over of the tracker (/sbp reset) that is done here too, and the ticks and souls from before it. */ Map<String, Long> resets = new HashMap<>(); Map<String, Set<String>> ticksBefore = new HashMap<>(), soulsBefore = new HashMap<>(); }
+	static final class Saved { String profile = ""; String tracked = ""; /** Profile name -> its goal, while you are on another profile. */ Map<String, String> goals = new HashMap<>(); Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); /** How the way looks: 0 petals, 1 a line, 2 both. */ int way = 0; /** Help to map the roads: yes, no, or not answered yet; how often it was asked; how many blocks were sent. */ Boolean roads; int roadsAsked; double roadsSent; /** Profile name -> the last start over of the tracker (/sbp reset) that is done here too, and the ticks and souls from before it. */ Map<String, Long> resets = new HashMap<>(); Map<String, Set<String>> ticksBefore = new HashMap<>(), soulsBefore = new HashMap<>(); }
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir(), FILE = DIR.resolve("skyblock-progression-chart.json"), TRACKER = DIR.resolve("skyblock-progression.json");
@@ -30,6 +30,8 @@ final class Progress {
 	/** Profile name -> steps the tracker found. */
 	private final Map<String, Set<String>> found = new HashMap<>();
 	private long readAt = -1;
+	/** The profile the tracker saw you playing on last. The book turns to it once; after that you can still look at another one. */
+	private String playing = "";
 	Set<String> done = new HashSet<>();
 	private List<Data.Step> next = List.of();
 
@@ -39,6 +41,7 @@ final class Progress {
 		if (saved.ticks == null) saved.ticks = new HashMap<>();
 		if (saved.souls == null) saved.souls = new HashMap<>();
 		if (saved.resets == null) saved.resets = new HashMap<>();
+		if (saved.goals == null) saved.goals = new HashMap<>();
 		if (saved.ticksBefore == null) saved.ticksBefore = new HashMap<>();
 		if (saved.soulsBefore == null) saved.soulsBefore = new HashMap<>();
 		if (saved.profile == null) saved.profile = "";
@@ -55,7 +58,8 @@ final class Progress {
 			if (t != readAt) {
 				readAt = t;
 				found.clear();
-				if (t > 0 && JsonParser.parseString(Files.readString(TRACKER)).getAsJsonObject().get("profiles") instanceof JsonObject all) for (var e : all.entrySet()) {
+				JsonObject file = t > 0 ? JsonParser.parseString(Files.readString(TRACKER)).getAsJsonObject() : new JsonObject();
+				if (file.get("profiles") instanceof JsonObject all) for (var e : all.entrySet()) {
 					JsonObject p = e.getValue().getAsJsonObject();
 					Set<String> ids = new HashSet<>();
 					for (String k : new String[]{"sent", "queue"}) if (p.has(k)) for (JsonElement id : p.getAsJsonArray(k)) ids.add(id.getAsString());
@@ -63,6 +67,8 @@ final class Progress {
 					found.merge(name, ids, (a, b) -> a.size() >= b.size() ? a : b);
 					if (p.has("reset")) startOver(name, p.get("reset").getAsLong());
 				}
+				String now = file.has("playing") ? file.get("playing").getAsString() : "";
+				if (!now.isEmpty() && !now.equals(playing) && found.containsKey(now)) { playing = now; if (!now.equals(saved.profile)) { show(now); save(); } }
 			}
 		} catch (Exception e) { ChartMod.LOG.warn("Couldn't read the tracker's steps", e); }
 		if (!found.containsKey(saved.profile)) saved.profile = found.entrySet().stream().max(java.util.Comparator.comparingInt(e -> e.getValue().size())).map(Map.Entry::getKey).orElse(saved.profile);
@@ -103,11 +109,17 @@ final class Progress {
 	}
 
 	String profile() { return saved.profile.isEmpty() ? "My profile" : saved.profile; }
+	/** Turns the book to this profile. Every profile keeps its own goal; one without a goal of its own takes over the one you follow now. */
+	private void show(String name) {
+		saved.goals.put(saved.profile, saved.tracked);
+		saved.profile = name;
+		saved.tracked = saved.goals.getOrDefault(name, saved.tracked);
+	}
 	boolean severalProfiles() { return found.size() > 1; }
 	void nextProfile() {
 		List<String> names = new ArrayList<>(found.keySet());
 		java.util.Collections.sort(names);
-		if (!names.isEmpty()) saved.profile = names.get((names.indexOf(saved.profile) + 1) % names.size());
+		if (!names.isEmpty()) show(names.get((names.indexOf(saved.profile) + 1) % names.size()));
 		update();
 		save();
 	}

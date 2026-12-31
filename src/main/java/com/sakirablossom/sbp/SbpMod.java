@@ -134,8 +134,9 @@ public final class SbpMod implements ClientModInitializer {
 
 		if (tick % 10 == 5) readMenu(mc);                        // menus you have open
 		if (tick % 40 == 15) readTab(mc);                        // the player list: your dungeon class, your minions, where you are
-		if (tick % 100 == 50) readItems(Game.inventoryNames(mc), "inventory");
-		if (tick % 100 == 0) { store.saveIfDirty(); maybeSend(); }
+		if (tick % 60 == 50) readItems(Game.inventoryNames(mc), "inventory");
+		if (tick % 40 == 0) store.saveIfDirty();
+		if (tick % 100 == 0) maybeSend();
 	}
 
 	private static void onChat(String raw) {
@@ -178,6 +179,8 @@ public final class SbpMod implements ClientModInitializer {
 		boolean change = false;
 		if (!cute.isEmpty() && !cute.equals(p.cute)) { p.cute = cute; change = true; }
 		if (!who[0].equals(p.mcUuid) || !who[1].equals(p.mcName)) { p.mcUuid = who[0]; p.mcName = who[1]; change = true; }
+		String now = p.cute.isEmpty() ? "Profile" : p.cute;                       // the same name the quest book uses
+		if (!now.equals(store.playing)) { store.playing = now; change = true; }
 		if (ironmanSeen && !p.ironman) { p.ironman = true; change = true; recheck(p, "ironman"); }
 		if (!cute.isEmpty()) {
 			String key = who[0] + "|" + cute.toLowerCase(Locale.ROOT);
