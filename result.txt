@@ -1,0 +1,6 @@
+chart on 26.2: fine
+dubbing on 26.2: fine
+gui on 26.2: fine
+opt on 26.2: fine
+qol on 26.2: fine
+secrets on 26.2: fine

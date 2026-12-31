@@ -1,0 +1,148 @@
+[21:43:21] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.1-snapshot
+[21:43:21] [Render thread/INFO] (Minecraft) Using graphics backend OpenGL, using drivers: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+[21:43:34] [Test thread/INFO] (Minecraft) [STDOUT]: CROWD left out 3, nearest hidden false, farthest hidden true
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: PARTICLES with the limit 150 (left out 2850), without 3000
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 0.0 s, your connection 0.0 s, your PC 0.0 s | 100%
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 2.0 s (stood still once, longest 2.0 s), your connection 0.0 s, your PC 0.0 s | 100%
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 0.0 s, your connection 1.0 s (once), your PC 0.0 s | 100%
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 0.0 s, your connection 0.0 s, your PC 0.5 s (once) | 100%
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 18.0 s (ran slowly), your connection 0.0 s, your PC 0.0 s | 70%
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: RUN 2>0 | 2>2 over
+[21:43:41] [Test thread/INFO] (Minecraft) [STDOUT]: RHYTHM 1+0-0-
+[21:43:45] [Test thread/INFO] (Minecraft) [STDOUT]: BOOST off:  | normal: arrow | heavy: armor_stand ✧1,234✧, arrow, falling_block, husk
+[21:43:48] [Test thread/INFO] (Minecraft) [STDOUT]: BEATS heard 16
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  55.75%  drawing the world
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  20.91%  the rest
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  17.42%  the screen (HUD, menus)
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.48%  waiting (screen, graphics card, frame limit)
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  drawing mobs, players, name tags
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  heads, chests, signs (block entities)
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  69.34%  GL32C.nglDrawElementsInstancedBaseVertex
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GL45C.glBlitNamedFramebuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.48%  JNI.invokePV
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  GL31C.glDrawArraysInstanced
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  ClientLevel.doAnimateTick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  GL11C.glClear
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  LevelRenderer.prepareChunkRenders
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  Unsafe.allocateInstance
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  AbstractCollection.addAll
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  BiomeManager.getNoiseBiomeAtQuart
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  CommandEncoder.createRenderPass
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  CommandEncoder.writeToBuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Direction.getApproximateNearest
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Entity.isOnFire
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  FrustumIntersection.set
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  GL11C.glClearDepth
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  GL20C.glUniform1i
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  GL30C.glBindFramebuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  GuiRenderState.traverse
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  HashMap.put
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Hud.extractAirBubbles
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Hud.mixinextras$bridge$extractSelectedItemName$148
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Hud.updateVignetteBrightness
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  JNI.invokeD
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  LevelExtractor.extractBlockDestroyAnimation
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  LivingEntity.getItemBySlot
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Math.ceil
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Matrix4f.<init>
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Matrix4f.mulTranslationAffine
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Matrix4f.rotate
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Model.resetPose
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  ModelPart.render
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  RegularImmutableMap.get
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  RenderPass.setPipeline
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  RenderSetup.prepareTextures
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Style.withHoverEvent
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  ThreadLocal.get
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  TypedInstance.is
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Unsafe.park
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Unsafe.unpark
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Knot.launch
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  KnotClient.main
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Main.main
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.mixinextras$bridge$run$mixinextras$wrapped$270$271
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.run
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.run$mixinextras$wrapped$270
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.wrapMethod$zda000$fabric-client-gametest-api-v1$onRun
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  MinecraftGameProvider.launch
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  99.65%  Minecraft.runTick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  95.12%  Minecraft.renderFrame
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  76.66%  GameRenderer.render
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  71.08%  GlCommandEncoder.drawFromBuffers
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  69.34%  GL32C.glDrawElementsInstancedBaseVertex
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  60.28%  GameRenderer.renderLevel
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  57.14%  LevelRenderer.render
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  55.05%  FrameGraphBuilder.execute
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  53.66%  LevelRenderer.lambda$addMainPass$0
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  43.90%  GlCommandEncoder.executeDraw
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  41.81%  GlRenderPass.drawIndexed
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  41.81%  RenderPass.drawIndexed
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  27.87%  ChunkSectionsToRender.renderGroup
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  27.53%  GlCommandEncoder.executeDrawMultiple
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  27.53%  GlRenderPass.drawMultipleIndexed
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  27.53%  LevelRenderer.mixinextras$bridge$renderGroup$76
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  27.53%  LevelRenderer.wrapOperation$zfl000$fabric-rendering-v1$wrapRenderOpaqueTerrain
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  27.53%  RenderPass.drawMultipleIndexed
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  26.13%  FeatureRenderDispatcher$PreparedFrame.executePhase
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  26.13%  FeatureRenderDispatcher$PreparedGroup.execute
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  26.13%  PreparedRenderType.drawFromBuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  26.13%  RenderTypeFeatureRenderer.executeGroup
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  23.34%  FeatureRenderDispatcher$PreparedFrame.executeSolid
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  15.68%  GuiRenderer.render
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  15.33%  GuiRenderer.draw
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  15.33%  GuiRenderer.executeDraw
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  15.33%  GuiRenderer.executeDrawRange
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  ARBDirectStateAccess.glBlitNamedFramebuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  DirectStateAccess$Core.blitFrameBuffers
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GlCommandEncoder.mixinextras$bridge$blitFrameBuffers$35
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GlCommandEncoder.presentTexture
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GlCommandEncoder.wrapOperation$zch000$fabric-client-gametest-api-v1$blitFrameBuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GlCommandEncoder.wrapOperation$zch000$fabric-client-gametest-api-v1$blitFrameBuffer$mixinextras$bridge$34
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GlSurface.blitFromTexture
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  11.15%  GpuSurface.blitFromTexture
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.48%  GLFW.glfwSwapBuffers
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.48%  GlSurface.present
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.48%  GpuSurface.present
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.79%  FeatureRenderDispatcher$PreparedFrame.executeTranslucent
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.79%  GameRenderer.extract
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  FeatureRenderDispatcher.renderAllFeatures
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  GameRenderer.renderItemInHand
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  GlRenderPass.draw
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  RenderPass.draw
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  SpriteContents$AnimationState.drawToAtlas
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  TextureAtlas.cycleAnimationFrames
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  TextureAtlas.tick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  TextureAtlas.uploadAnimationFrames
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.09%  TextureManager.tick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  FeatureRenderDispatcher.prepareFrame
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  FeatureRenderDispatcher.prepareFrameWithContext
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  Minecraft.tick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  ClientLevel.animateTick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  FeatureRenderDispatcher$PreparedGroup.prepare
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  Gui.extractRenderState
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  ModelFeatureRenderer.buildGroup
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  ModelFeatureRenderer.prepareModel
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  RenderTypeFeatureRenderer.prepareGroup
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.05%  ClientLevel.doAnimateTick
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.05%  Hud.extractRenderState
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.05%  HudElementRegistryImpl$RootLayer.extractRenderState
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.05%  LevelExtractor.extract
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.05%  LevelRenderer.lambda$addSkyPass$0
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  CommandEncoder.clearColorAndDepthTextures
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  CommandEncoder.clearDepthTexture
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  DirectMethodHandle.allocateInstance
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  GlCommandEncoder.clearColorAndDepthTextures
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  GlCommandEncoder.clearDepthTexture
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  GlStateManager._clear
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  Hud.extractHotbarAndDecorations
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  LevelExtractor.extractVisibleEntities
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  LevelRenderer.submitFeatures
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  Minecraft.handler$zda000$fabric-client-gametest-api-v1$postRunTasksHook
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  Minecraft.postRunTasks
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  Model.renderToBuffer
+[21:43:51] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.70%  ModelPart.render
