@@ -81,10 +81,7 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Experiments: " + (c.experiments ? "Notes" : "Off"), () -> c.experiments = !c.experiments,
 				"Notes for the three experiments of the Experimentation Table: the order of the notes, where the numbers were and the cards you already turned. It only shows them again; it never clicks. Hypixel's rules don't say whether helpers like this are OK, so it stays off until you choose it. Use at your own risk.");
 				// helpers of the other Skyblock Progression mods that are installed (Fetchur's riddle of the QOL mod, for one): each hands over its own switch
-				try {
-					for (var other : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("skyblock-progression:finder-cells", Supplier.class))
-						for (Object o : (java.util.List<?>) other.getEntrypoint().get()) { Object[] one = (Object[]) o; @SuppressWarnings("unchecked") Supplier<String> text = (Supplier<String>) one[0]; cell(text, (Runnable) one[1], (String) one[2]); }
-				} catch (RuntimeException | LinkageError e) { GuiMod.LOG.warn("[Skyblock Progression GUI] a helper of another mod could not be listed", e); }
+				others("finder-cells");
 				cell(() -> "Look: " + MarkerArt.LOOK_NAMES[Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1)], () -> c.findLook = (Math.clamp(c.findLook, 0, MarkerArt.LOOKS - 1) + 1) % MarkerArt.LOOKS, "How a marker looks. Pin: the picture on a dark plate with an arrow under it. Picture: the picture alone with a small arrow.");
 				cell(() -> "Markers: " + (c.findEverywhere ? "Everywhere" : "In sight"), () -> c.findEverywhere = !c.findEverywhere, "Everywhere: you see the markers from anywhere, also through walls, and a thing that is not in view gets a marker at the edge of your screen that points the way. In sight: only things with nothing solid between you and them get a marker. Seeing through walls is closer to what Hypixel forbids, so this one is your call too.");
 				cell(() -> "Beams: " + (c.markerBeams ? "On" : "Off"), () -> c.markerBeams = !c.markerBeams, "Every thing the finders know of gets a beam of light up into the sky, so you see its place from far away. Blocks in front of it hide it, like the light of a real beacon. Never in a dungeon. The beam goes out when you are within 10 blocks. A thing you walked away from keeps its beam. The mod only knows of a thing once Hypixel has sent it to you.");
@@ -99,6 +96,7 @@ public final class SettingsScreen extends Screen {
 						cell(() -> name + " settings", () -> { onClose(); openOther(other); }, "Opens the settings page of the " + other.getProvider().getMetadata().getName() + " mod.");
 					}
 				} catch (RuntimeException e) { /* a mod that offers no page after all: no button */ }
+				others("extra-cells");   // and their single switches (the quest book's "Help map roads")
 			}
 		}
 		// The page never grows: a section with more buttons than fit gets a second page, and a button next to Done turns the pages.
@@ -127,6 +125,14 @@ public final class SettingsScreen extends Screen {
 			x += w + 4;
 		}
 		return out;
+	}
+
+	/** Buttons that the other Skyblock Progression mods hand over: {text, what a click does, help}. */
+	private void others(String which) {
+		try {
+			for (var other : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("skyblock-progression:" + which, Supplier.class))
+				for (Object o : (java.util.List<?>) other.getEntrypoint().get()) { Object[] one = (Object[]) o; @SuppressWarnings("unchecked") Supplier<String> text = (Supplier<String>) one[0]; cell(text, (Runnable) one[1], (String) one[2]); }
+		} catch (RuntimeException | LinkageError e) { GuiMod.LOG.warn("[Skyblock Progression GUI] a helper of another mod could not be listed", e); }
 	}
 
 	private void cell(Supplier<String> label, Runnable click, String help) {

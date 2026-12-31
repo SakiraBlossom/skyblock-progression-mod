@@ -158,9 +158,13 @@ public final class ChartMod implements ClientModInitializer {
 	public static java.util.List<Object[]> finderCells() {
 		java.util.function.Supplier<String> text = () -> "Trail: " + Guide.STYLES[progress().way()];
 		Runnable click = () -> progress().nextWay();
+		return java.util.List.<Object[]>of(new Object[]{text, click, "How the way to your tracked step, or to somebody from the map, is shown. Petals: a trail of sparkles and petals. Line: a pink line on the ground with a frame at the goal. Or both. It only goes where you can walk."});
+	}
+	/** And one for its Extras: whether you help to map the roads (a click opens the question again). */
+	public static java.util.List<Object[]> extraCells() {
 		java.util.function.Supplier<String> help = () -> "Help map roads: " + (Boolean.TRUE.equals(progress().roads()) ? "On" : "Off");
 		Runnable ask = ChartMod::askRoads;
-		return java.util.List.of(new Object[]{help, ask, "Opens the question \"Help us map the roads?\". With On, the mod anonymously sends us where you walk on the public islands, so the trail can learn the roads."}, new Object[]{text, click, "How the way to your tracked step, or to somebody from the map, is shown. Petals: a trail of sparkles and petals. Line: a pink line on the ground with a frame at the goal. Or both. It only goes where you can walk."});
+		return java.util.List.<Object[]>of(new Object[]{help, ask, "Opens the question \"Help us map the roads?\". With On, the mod anonymously sends us where you walk on the public islands, so the trail can learn the roads."});
 	}
 	public static void testTrail(int way) { while (progress().way() != way) progress().nextWay(); }
 	/** For the tests. */

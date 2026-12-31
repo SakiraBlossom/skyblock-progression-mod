@@ -6,6 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
+			"com.sakirablossom.sbpchart.test.TrackerTest",
 			"com.sakirablossom.sbpchart.test.ChartShots"
 		]
 	}

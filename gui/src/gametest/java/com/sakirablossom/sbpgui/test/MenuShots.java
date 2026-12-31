@@ -549,6 +549,18 @@ public final class MenuShots implements FabricClientGameTest {
 			} else System.out.println("FINDERS FETCHUR no switch (the QOL mod is not installed here)");
 			context.setScreen(() -> null);
 			context.runOnClient(mc -> SettingsScreen.testTab("FINDERS"));
+			// The quest book's one switch in Extras: it opens the question about the roads.
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyblock-progression-chart")) {
+				context.runOnClient(mc -> SettingsScreen.testTab("EXTRAS"));
+				context.setScreen(SettingsScreen::new); context.waitTicks(4);
+				String extras = context.computeOnClient(mc -> SettingsScreen.testButtons(mc.gui.screen())); context.takeScreenshot("b9-settings-extras");
+				if (!press(context, "Help map roads: Off")) throw new AssertionError("Extras should have the switch for the roads: " + extras);
+				context.waitTicks(4);
+				String asks = context.computeOnClient(mc -> mc.gui.screen() == null ? "no page" : mc.gui.screen().getClass().getSimpleName()); context.takeScreenshot("b9-settings-roads");
+				System.out.println("EXTRAS " + extras + " roads button opens " + asks);
+				if (!asks.contains("Roads")) throw new AssertionError("A click on Help map roads should open the question, but: " + asks);
+				context.setScreen(() -> null);
+			}
 			// With the other Skyblock Progression mods installed (the pack check), their buttons in Extras must really open their pages.
 			for (String other : new String[]{"QOL", "Optimizations"}) {
 				context.runOnClient(mc -> SettingsScreen.testTab("EXTRAS"));

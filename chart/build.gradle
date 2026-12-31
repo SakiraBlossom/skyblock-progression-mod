@@ -68,7 +68,10 @@ jar {
 }
 
 def guiJar = rootProject.project(":gui").tasks.named("jar")
+// The tracker has no pictures of its own; what it reads from the menus is tested here too (TrackerTest).
+def trackerJar = rootProject.tasks.named("jar")
 dependencies {
+	gametestImplementation files(trackerJar.flatMap { it.archiveFile })
 	gametestImplementation files(guiJar.flatMap { it.archiveFile })
 }
 

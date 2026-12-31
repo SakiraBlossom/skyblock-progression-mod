@@ -30,6 +30,9 @@
 		"skyblock-progression:finder-cells": [
 			"com.sakirablossom.sbpchart.ChartMod::finderCells"
 		],
+		"skyblock-progression:extra-cells": [
+			"com.sakirablossom.sbpchart.ChartMod::extraCells"
+		],
 		"skyblock-progression:lead": [
 			"com.sakirablossom.sbpchart.ChartMod::lead"
 		],

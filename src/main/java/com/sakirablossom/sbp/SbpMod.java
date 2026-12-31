@@ -449,7 +449,9 @@ public final class SbpMod implements ClientModInitializer {
 		say(text(" Profile: " + (p.cute.isEmpty() ? "?" : p.cute) + (p.ironman ? " (Ironman)" : " (not Ironman: nothing is sent to the website)"), p.ironman ? ChatFormatting.WHITE : ChatFormatting.YELLOW));
 		say(text((store.token.isEmpty() ? " Steps found: " + (p.queue.size() + p.sent.size()) : " Waiting to send: " + p.queue.size() + " · Sent: " + p.sent.size()) + " · Skills known: " + p.skills.size() + " · Collections known: " + p.colls.size(), ChatFormatting.GRAY));
 		say(text(" Slayers, dungeons, minions and places known: " + p.facts.size(), ChatFormatting.GRAY));
-		say(text(" Tip: open your Skills menu, your Collections menus and your Accessory Bag once, so the mod can read them.", ChatFormatting.GRAY));
+		if (!p.ironman) say(text(" Only Ironman profiles get ticks for now.", ChatFormatting.YELLOW));
+		say(text(p.colls.isEmpty() ? " Tip: in Collections, open every page once (Farming, Mining, Combat and so on). Your tiers are only shown there. Do the same with Skills and your Accessory Bag."
+			: " Tip: open your Skills menu, every page in Collections and your Accessory Bag once, so the mod can read them.", ChatFormatting.GRAY));
 	}
 
 	// ---------------------------------------------------------------- helpers
@@ -464,6 +466,12 @@ public final class SbpMod implements ClientModInitializer {
 	private static final Set<String> told = new HashSet<>();
 	/** Logs a problem once per part, so a game update that breaks one part doesn't spam the log. */
 	public static void once(String part, Throwable t) { if (told.add(part)) LOG.warn("[Skyblock Progression] '{}' doesn't work on this game version", part, t); }
+
+	// ---------- for the tests ----------
+	public static void testOn(boolean on) { Game.pretend = on ? List.of("SKYBLOCK", "\u2672 Ironman") : null; }
+	public static void testChat(String line) { onChat(line); }
+	public static String testKnown() { Store.Profile p = current(); return p == null ? "no profile" : (p.ironman ? "ironman" : "normal") + " skills " + new java.util.TreeMap<>(p.skills) + " collections " + new java.util.TreeMap<>(p.colls) + " facts " + new java.util.TreeMap<>(p.facts); }
+	public static void testStatus() { status(); }
 
 	private static MutableComponent text(String s, ChatFormatting color) { return Component.literal(s).withStyle(color); }
 	private static MutableComponent button(String label, String command, String hover) {

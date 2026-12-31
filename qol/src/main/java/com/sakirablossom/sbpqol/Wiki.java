@@ -30,10 +30,10 @@ public final class Wiki {
 	/** What to look up for an item's name: without its stars and signs, a pet as "... Pet", a minion without its tier. */
 	public static String term(String name, String firstLine, boolean book) {
 		String s = name.replaceAll("\u00A7.", "").trim();
-		if (book && s.equals("Enchanted Book") && !firstLine.isBlank()) s = firstLine.replaceAll(" [IVXLCDM]+$", "");
+		if (book && s.equals("Enchanted Book") && !firstLine.isBlank()) s = firstLine.replaceAll(" (?:[IVXLCDM]+|\\d{1,2})$", "");
 		boolean pet = s.matches("^\\[Lvl \\d+] .*");
 		s = s.replaceAll("^\\[Lvl \\d+] ", "").replaceAll("[^\\p{L}\\p{N} '.\\-]", " ").replaceAll("\\s+", " ").trim();
-		if (s.contains("Minion")) s = s.replaceAll(" [IVXLCDM]+$", "");
+		if (s.contains("Minion")) s = s.replaceAll(" (?:[IVXLCDM]+|\\d{1,2})$", "");
 		return pet && !s.endsWith(" Pet") ? s + " Pet" : s;
 	}
 

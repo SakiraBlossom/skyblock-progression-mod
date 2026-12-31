@@ -28,7 +28,10 @@ public final class Game {
 	public static final String IRONMAN = "\u2672"; // ♲
 
 	// ---------- where are we ----------
+	/** For the tests: the sidebar as if we were on SkyBlock. */
+	static List<String> pretend = null;
 	public static boolean onHypixel(Minecraft mc) {
+		if (pretend != null) return true;
 		try {
 			var server = mc.getCurrentServer();
 			String ip = server == null ? "" : server.ip.toLowerCase(Locale.ROOT);
@@ -38,6 +41,7 @@ public final class Game {
 
 	/** Sidebar title first, then its lines (formatting removed). Empty when there is no sidebar. */
 	public static List<String> sidebar(Minecraft mc) {
+		if (pretend != null) return pretend;
 		List<String> lines = new ArrayList<>();
 		try {
 			if (mc.level == null) return lines;

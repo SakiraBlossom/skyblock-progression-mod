@@ -62,7 +62,7 @@ public final class Parse {
 	}
 
 	// ---------- slayers ----------
-	private static final Pattern SLAYER_SIDE = Pattern.compile("^(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend) (V|IV|III|II|I)$");
+	private static final Pattern SLAYER_SIDE = Pattern.compile("^(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend) (V|IV|III|II|I|[1-5])$");
 	private static final Pattern SLAYER_LVL = Pattern.compile("^(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in [\\d,]+ XP!|LVL MAXED OUT!)$");
 	private static final Pattern SLAYER_UP = Pattern.compile("^LVL UP! \\S+ (Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d)!?$");
 
@@ -133,7 +133,7 @@ public final class Parse {
 
 	// ---------- SkyBlock level, minions, places ----------
 	private static final Pattern SB_LEVEL = Pattern.compile("^Level \\d+ \\S+ \\[(\\d+)]$");
-	private static final Pattern MINION_TAB = Pattern.compile("^\\d+x (.+) ([XVI]+) \\[.*]$"), MINION_ITEM = Pattern.compile("^(.+) Minion ([IVXLCDM]+)$");
+	private static final Pattern MINION_TAB = Pattern.compile("^\\d+x (.+) ([XVI]+|\\d{1,2}) \\[.*]$"), MINION_ITEM = Pattern.compile("^(.+) Minion ([IVXLCDM]+|\\d{1,2})$");
 	private static final Pattern AREA = Pattern.compile("^Area: (.+)$");
 
 	/** The line after "SKYBLOCK LEVEL UP": "Level 26 ➡ [27]" -> 27; 0 for other lines. */
@@ -181,9 +181,9 @@ public final class Parse {
 		return m.matches() ? m.group(1).trim() : "";
 	}
 
-	/** "Wheat IX" in a "... Collections" menu -> ["Wheat", 9]. */
+	/** "Wheat IX" in a "... Collections" menu -> ["Wheat", 9]. With Hypixel's setting "Roman Numerals" off it says "Wheat 9". */
 	public static Object[] collectionItem(String name) {
-		Matcher m = Pattern.compile("^(.+?) ([IVXLCDM]+)$").matcher(name);
+		Matcher m = Pattern.compile("^(.+?) ([IVXLCDM]+|\\d{1,3})$").matcher(name);
 		if (!m.matches()) return null;
 		int lvl = level(m.group(2));
 		return lvl > 0 ? new Object[]{m.group(1), lvl} : null;
