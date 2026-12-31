@@ -11,9 +11,10 @@ permissions:
 jobs:
   setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ github.ref_name == 'discord-post' && 180 || 10 }}
     steps:
       - uses: actions/checkout@v6
       - run: python3 -B tools/discord/${{ github.ref_name == 'discord-icon' && 'icon' || github.ref_name == 'discord-texts' && 'texts' || github.ref_name == 'discord-post' && 'post' || 'setup' }}.py
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
