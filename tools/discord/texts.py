@@ -2,7 +2,7 @@
 import os,sys,re,urllib.request
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from setup import call,TOKEN,NAME,MESSAGES
-ONLY=['welcome','downloads']
+ONLY=['downloads']
 if not TOKEN: sys.exit('There is no DISCORD_BOT_TOKEN.')
 me=call('GET','/users/@me'); gs=call('GET','/users/@me/guilds'); g=[x for x in gs if x['name'].lower()==NAME.lower()] or (gs if len(gs)==1 else [])
 if not g: sys.exit('The bot is not in a server called "%s".'%NAME)
