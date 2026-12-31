@@ -1,6 +1,7 @@
 package com.sakirablossom.sbpchart.test;
 
 import com.sakirablossom.sbp.SbpMod;
+import com.sakirablossom.sbpchart.ChartMod;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -37,6 +38,29 @@ public final class TrackerTest implements FabricClientGameTest {
 			String all = context.computeOnClient(mc -> SbpMod.testKnown());
 			context.runOnClient(mc -> SbpMod.testStatus()); context.waitTicks(5); context.takeScreenshot("t-status");
 			context.runOnClient(mc -> { SbpMod.testChat("SKILL LEVEL UP Combat 11\u279C12"); SbpMod.testChat("COLLECTION LEVEL UP Wheat 9\u279C10"); }); String chat = context.computeOnClient(mc -> SbpMod.testKnown());
+			// the SkyBlock Level: from your own line in the player list, and from the SkyBlock Menu
+			context.runOnClient(mc -> SbpMod.testTab("[300] SomebodyElse", "Players (12)", "[6] %s")); context.waitTicks(45); String six = context.computeOnClient(mc -> SbpMod.testKnown() + " | " + ChartMod.testBook("", ""));
+			context.runOnClient(mc -> SbpMod.testTab("[300] SomebodyElse", "[25] \u2665 [MVP+] %s \u2672")); context.waitTicks(45); String more = context.computeOnClient(mc -> SbpMod.testKnown() + " | " + ChartMod.testBook("", ""));
+			world.getServer().runOnServer(server -> {
+				SimpleContainer c = new SimpleContainer(54);
+				ItemStack st = new ItemStack(Items.WHEAT); st.set(DataComponents.CUSTOM_NAME, Component.literal("\u00A7aSkyBlock Leveling"));
+				st.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(Component.literal("\u00A77Your SkyBlock Level: \u00A78[\u00A7f101\u00A78]")))); c.setItem(22, st);
+				server.getPlayerList().getPlayers().getFirst().openMenu(new SimpleMenuProvider((id, inv, p) -> ChestMenu.sixRows(id, inv, c), Component.literal("SkyBlock Menu")));
+			});
+			context.waitTicks(25); context.setScreen(() -> null); context.waitTicks(3);
+			String hundred = context.computeOnClient(mc -> SbpMod.testKnown() + " | " + ChartMod.testBook("", ""));
+			System.out.println("SBLEVEL " + six + " || " + more + " || " + hundred);
+			if (!six.contains("sblevel=6}") || !more.contains("sblevel=25}") || !hundred.contains("sblevel=101}")) throw new AssertionError("The SkyBlock Level: " + six + " || " + more + " || " + hundred);
+			// start over and back again, in the tracker and in the quest book
+			String book = context.computeOnClient(mc -> { SbpMod.testReset("yes"); SbpMod.testReset("undo"); return ChartMod.testBook("m1:first-titanium-found", "here"); });
+			context.runOnClient(mc -> SbpMod.testReset("")); context.waitTicks(5); context.takeScreenshot("t-reset-ask");
+			String zero = context.computeOnClient(mc -> { SbpMod.testReset("yes"); return SbpMod.testKnown() + " | " + ChartMod.testBook("", ""); });
+			context.waitTicks(5); context.takeScreenshot("t-reset-done");
+			String again = context.computeOnClient(mc -> { SbpMod.testChat("SKILL LEVEL UP Combat 12\u279C13"); SbpMod.testReset("yes"); SbpMod.testReset("undo"); return SbpMod.testKnown() + " | " + ChartMod.testBook("", ""); });
+			String nothing = context.computeOnClient(mc -> { SbpMod.testReset("undo"); return SbpMod.testKnown() + " | " + ChartMod.testBook("", ""); });
+			System.out.println("RESET book " + book + " || zero " + zero + " || back " + again + " || twice " + nothing);
+			if (!zero.contains("skills {} collections {}") || !zero.endsWith("steps 0 souls 0")) throw new AssertionError("Start over should leave nothing: " + zero);
+			if (!again.endsWith(book) || !again.contains("wheat=10") || !again.contains("farming=25") || !nothing.equals(again)) throw new AssertionError("Undo should bring everything back: " + book + " || " + again + " || " + nothing);
 			context.runOnClient(mc -> SbpMod.testOn(false));
 			for (String s : new String[]{none, first, skills, all, chat}) System.out.println("TRACKER " + s);
 			if (!none.startsWith("ironman skills {} collections {}") || !first.contains("collections {}") || !skills.contains("skills {farming=25, mining=17}") || !all.contains("collections {carrot=7, coal=4, cobble=5, wheat=9}") || !chat.contains("combat=12") || !chat.contains("wheat=10"))

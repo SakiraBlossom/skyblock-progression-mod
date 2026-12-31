@@ -35,6 +35,7 @@ Fan-made. Not affiliated with Hypixel or Mojang.
 | `/sbp logout` | Sign out on this PC |
 | `/sbp debug` | Tell me everything you recognize |
 | `/sbp resend` | Send all known steps again |
+| `/sbp reset` | Start this profile over: the steps, skills and collections the mod knows, and your ticks in the quest book. It asks first; `/sbp reset undo` brings everything back. The website stays as it is |
 
 ## Building
 

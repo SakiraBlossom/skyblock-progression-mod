@@ -65,7 +65,8 @@ for (let f = 1; f <= 7; f++) F("dungeon.master", f, f === 7 ? ["d4:m7-cleared", 
 const CLASSES = ["healer", "mage", "berserk", "archer", "tank"];
 for (const cl of CLASSES) F("class." + cl, 50, ["d5:" + cl + "-50"]);
 const factsAll = [{ keys: CLASSES.map(cl => "class." + cl), min: 50, ids: need(["z2:all-dungeon-classes-50"]) }];
-for (const l of [100, 200, 300]) F("sblevel", l, ["p3:skyblock-level-" + l]);
+for (const l of [3, 5, 6, 7, 10, 12, 25]) F("sblevel", l, ["hub:skyblock-level-" + l]);
+for (const l of [40, 100, 200, 300, 400, 500]) F("sblevel", l, ["p3:skyblock-level-" + l]);
 // Places, as the player list names them ("Area: Dwarven Mines").
 for (const [area, id] of [["dwarven mines", "m1:reach-the-dwarven-mines-from-the-deep-caverns"], ["crystal hollows", "m3:enter-the-crystal-hollows"], ["garden", "f1:unlock-the-garden-and-visit-it-with-garden"],
   ["crimson isle", "s5:unlock-the-crimson-isle"], ["the rift", "r1:enter-the-rift"], ["galatea", "w2:reach-galatea-from-the-park-foraging-xii"]]) F("area." + area, 1, [id]);

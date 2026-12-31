@@ -19,7 +19,7 @@ import java.util.Set;
 /** What you have done: everything the tracker mod found on this PC, plus the steps you ticked in the quest book. */
 final class Progress {
 	/** Saved in config/skyblock-progression-chart.json. */
-	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); /** How the way looks: 0 petals, 1 a line, 2 both. */ int way = 0; /** Help to map the roads: yes, no, or not answered yet; how often it was asked; how many blocks were sent. */ Boolean roads; int roadsAsked; double roadsSent; }
+	static final class Saved { String profile = ""; String tracked = ""; Map<String, Set<String>> ticks = new HashMap<>(); /** Profile name -> fairy souls you have. */ Map<String, Set<String>> souls = new HashMap<>(); /** How the way looks: 0 petals, 1 a line, 2 both. */ int way = 0; /** Help to map the roads: yes, no, or not answered yet; how often it was asked; how many blocks were sent. */ Boolean roads; int roadsAsked; double roadsSent; /** Profile name -> the last start over of the tracker (/sbp reset) that is done here too, and the ticks and souls from before it. */ Map<String, Long> resets = new HashMap<>(); Map<String, Set<String>> ticksBefore = new HashMap<>(), soulsBefore = new HashMap<>(); }
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir(), FILE = DIR.resolve("skyblock-progression-chart.json"), TRACKER = DIR.resolve("skyblock-progression.json");
@@ -38,6 +38,9 @@ final class Progress {
 		try { if (Files.exists(FILE)) { Saved s = GSON.fromJson(Files.readString(FILE), Saved.class); if (s != null) saved = s; } } catch (Exception e) { ChartMod.LOG.warn("Couldn't read the chart settings", e); }
 		if (saved.ticks == null) saved.ticks = new HashMap<>();
 		if (saved.souls == null) saved.souls = new HashMap<>();
+		if (saved.resets == null) saved.resets = new HashMap<>();
+		if (saved.ticksBefore == null) saved.ticksBefore = new HashMap<>();
+		if (saved.soulsBefore == null) saved.soulsBefore = new HashMap<>();
 		if (saved.profile == null) saved.profile = "";
 		if (saved.tracked == null) saved.tracked = "";
 		refresh();
@@ -58,11 +61,28 @@ final class Progress {
 					for (String k : new String[]{"sent", "queue"}) if (p.has(k)) for (JsonElement id : p.getAsJsonArray(k)) ids.add(id.getAsString());
 					String name = p.has("cute") && !p.get("cute").getAsString().isEmpty() ? p.get("cute").getAsString() : "Profile";
 					found.merge(name, ids, (a, b) -> a.size() >= b.size() ? a : b);
+					if (p.has("reset")) startOver(name, p.get("reset").getAsLong());
 				}
 			}
 		} catch (Exception e) { ChartMod.LOG.warn("Couldn't read the tracker's steps", e); }
 		if (!found.containsKey(saved.profile)) saved.profile = found.entrySet().stream().max(java.util.Comparator.comparingInt(e -> e.getValue().size())).map(Map.Entry::getKey).orElse(saved.profile);
 		update();
+	}
+
+	/** The tracker started this profile over (a time), or brought it back (the same with a minus): your own ticks and fairy souls go the same way. */
+	private void startOver(String name, long when) {
+		if (when == 0 || Math.abs(when) <= Math.abs(saved.resets.getOrDefault(name, 0L))) return;
+		saved.resets.put(name, when);
+		swap(saved.ticks, saved.ticksBefore, name, when > 0);
+		swap(saved.souls, saved.soulsBefore, name, when > 0);
+		if (when > 0 && name.equals(saved.profile)) saved.tracked = "";
+		save();
+	}
+	private static void swap(Map<String, Set<String>> now, Map<String, Set<String>> before, String name, boolean away) {
+		Set<String> had = now.computeIfAbsent(name, k -> new HashSet<>());
+		if (!away) { Set<String> old = before.remove(name); if (old != null) had.addAll(old); return; }
+		if (had.size() >= before.getOrDefault(name, Set.of()).size()) before.put(name, new HashSet<>(had));
+		had.clear();
 	}
 
 	private Set<String> mine() { return saved.ticks.computeIfAbsent(saved.profile, k -> new HashSet<>()); }

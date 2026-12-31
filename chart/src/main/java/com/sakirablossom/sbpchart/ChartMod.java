@@ -166,6 +166,13 @@ public final class ChartMod implements ClientModInitializer {
 		Runnable ask = ChartMod::askRoads;
 		return java.util.List.<Object[]>of(new Object[]{help, ask, "Opens the question \"Help us map the roads?\". With On, the mod anonymously sends us where you walk on the public islands, so the trail can learn the roads."});
 	}
+	/** For the tests: ticks a step or a soul yourself (or not), reads the tracker's file again and says what is known. */
+	public static String testBook(String tick, String soul) {
+		Progress p = progress(); p.refresh();
+		if (!tick.isEmpty()) p.toggle(tick);
+		if (!soul.isEmpty()) p.toggleSoul(soul);
+		return p.profile() + " steps " + p.count() + " souls " + p.souls().size();
+	}
 	public static void testTrail(int way) { while (progress().way() != way) progress().nextWay(); }
 	/** For the tests. */
 	public static String testSouls(String step, String area, double x, double y, double z) {

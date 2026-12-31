@@ -89,6 +89,9 @@ public final class SbpMod implements ClientModInitializer {
 					return Command.SINGLE_SUCCESS;
 				}))
 				.then(ClientCommands.literal("resend").executes(c -> { resend(); return Command.SINGLE_SUCCESS; }))
+				.then(ClientCommands.literal("reset").executes(c -> { askReset(); return Command.SINGLE_SUCCESS; })
+					.then(ClientCommands.literal("yes").executes(c -> { reset(); return Command.SINGLE_SUCCESS; }))
+					.then(ClientCommands.literal("undo").executes(c -> { undoReset(); return Command.SINGLE_SUCCESS; })))
 				.then(ClientCommands.literal("sidebar").executes(c -> { showSidebar(); return Command.SINGLE_SUCCESS; }))
 		));
 		LOG.info("[Skyblock Progression] mod {} ready", VERSION);
@@ -219,6 +222,7 @@ public final class SbpMod implements ClientModInitializer {
 		String t = menu.title();
 		if (t.contains("Skill")) for (String n : menu.names()) { Object[] s = Parse.skillItem(n); if (s != null) setSkill((String) s[0], (Integer) s[1], "Skills menu"); }
 		if (t.endsWith("Collections")) for (String n : menu.names()) { Object[] c = Parse.collectionItem(n); if (c != null) setColl((String) c[0], (Integer) c[1], "Collections menu"); }
+		if (t.startsWith("SkyBlock Menu")) for (Game.Item it : Game.openItems(mc)) for (String l : it.lore()) { int sb = Parse.menuLevel(l); if (sb > 0) setFact("sblevel", sb, "SkyBlock Menu"); }
 		if (Game.isStorage(t)) readItems(menu.names(), t);
 		// the Pets menu: every pet you own, its level, and whether it is a mythic one
 		if (t.equals("Pets") || t.endsWith(") Pets")) for (Game.Item it : Game.openItems(mc)) {
@@ -249,6 +253,8 @@ public final class SbpMod implements ClientModInitializer {
 	private static void readTab(Minecraft mc) {
 		String name = me(mc)[1];
 		for (String line : Game.tabLines(mc)) {
+			int sb = Parse.tabLevel(line, name);
+			if (sb > 0) setFact("sblevel", sb, "player list");
 			Object[] cl = Parse.classLine(line, name);
 			if (cl != null) { setFact("class." + cl[0], (Integer) cl[1], "player list"); setFact("dungeon.class", 1, "player list"); continue; }
 			Object[] mi = Parse.minionTab(line);
@@ -454,6 +460,38 @@ public final class SbpMod implements ClientModInitializer {
 			: " Tip: open your Skills menu, every page in Collections and your Accessory Bag once, so the mod can read them.", ChatFormatting.GRAY));
 	}
 
+	// ---------------------------------------------------------------- start over
+	private static boolean noProfile() {
+		if (current() != null) return false;
+		say(text("Join SkyBlock first, so the mod knows your profile. If you are on it already, type /profileid once.", ChatFormatting.YELLOW));
+		return true;
+	}
+	private static String book() { return FabricLoader.getInstance().isModLoaded("skyblock-progression-chart") ? " and your ticks in the quest book" : ""; }
+
+	/** /sbp reset: asks first. */
+	private static void askReset() {
+		if (noProfile()) return;
+		Store.Profile p = current();
+		say(text("Start " + (p.cute.isEmpty() ? "this profile" : p.cute) + " over? Everything the mod found (" + (p.queue.size() + p.sent.size()) + " steps)" + book() + " go back to zero. ", ChatFormatting.WHITE)
+			.append(button("[Yes, start over]", "/sbp reset yes", "You can undo it with /sbp reset undo")));
+		say(text(" You can undo it. Nothing changes in SkyBlock itself, and your chart on the website stays as it is. The mod ticks what it sees again while you play.", ChatFormatting.GRAY));
+		if (p.before != null) say(text(" You started over before. ", ChatFormatting.GRAY).append(button("[Bring my old progress back]", "/sbp reset undo", "Adds back what you had before you started over")));
+	}
+	private static void reset() {
+		if (noProfile()) return;
+		current().startOver();
+		nextSendAt = 0;
+		store.markDirty(); store.saveIfDirty();
+		say(text("Your chart starts from zero. ", ChatFormatting.GREEN).append(button("[Undo]", "/sbp reset undo", "Brings your old progress back")));
+	}
+	private static void undoReset() {
+		if (noProfile()) return;
+		if (!current().undo()) { say(text("There is nothing to bring back: you did not start this profile over.", ChatFormatting.YELLOW)); return; }
+		if (!current().queue.isEmpty()) nextSendAt = System.currentTimeMillis() + 3000;
+		store.markDirty(); store.saveIfDirty();
+		say(text("Your old progress is back, with everything you found since then.", ChatFormatting.GREEN));
+	}
+
 	// ---------------------------------------------------------------- helpers
 	/** Your Minecraft name and ID, read from your player in the world (never from the login session). */
 	private static String[] me(Minecraft mc) {
@@ -470,8 +508,11 @@ public final class SbpMod implements ClientModInitializer {
 	// ---------- for the tests ----------
 	public static void testOn(boolean on) { Game.pretend = on ? List.of("SKYBLOCK", "\u2672 Ironman") : null; }
 	public static void testChat(String line) { onChat(line); }
+	/** Your own line in the player list; %s is your name. */
+	public static void testTab(String... lines) { String me = me(Minecraft.getInstance())[1]; Game.pretendTab = java.util.Arrays.stream(lines).map(l -> l.replace("%s", me)).toList(); }
 	public static String testKnown() { Store.Profile p = current(); return p == null ? "no profile" : (p.ironman ? "ironman" : "normal") + " skills " + new java.util.TreeMap<>(p.skills) + " collections " + new java.util.TreeMap<>(p.colls) + " facts " + new java.util.TreeMap<>(p.facts); }
 	public static void testStatus() { status(); }
+	public static void testReset(String what) { switch (what) { case "yes" -> reset(); case "undo" -> undoReset(); default -> askReset(); } }
 
 	private static MutableComponent text(String s, ChatFormatting color) { return Component.literal(s).withStyle(color); }
 	private static MutableComponent button(String label, String command, String hover) {

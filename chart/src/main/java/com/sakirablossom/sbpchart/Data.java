@@ -39,6 +39,8 @@ final class Data {
 	List<String> count;
 	List<List<String>> aliases;
 	Map<String, List<String>> legacy;
+	/** A done step that proves another one: [done, so this is done too]. */
+	List<List<String>> proves;
 	transient final Map<String, Step> byId = new LinkedHashMap<>();
 	transient final Map<String, Branch> branch = new HashMap<>();
 	/** Rows of the tree, each a list of stages from left to right. */
@@ -68,6 +70,7 @@ final class Data {
 		Set<String> s = new HashSet<>(ticks);
 		legacy.forEach((old, kids) -> { if (s.contains(old) && kids.stream().noneMatch(s::contains)) s.addAll(kids); });
 		for (List<String> p : aliases) { if (s.contains(p.get(0))) s.add(p.get(1)); else if (s.contains(p.get(1))) s.add(p.get(0)); }
+		if (proves != null) for (List<String> p : proves) if (s.contains(p.get(0))) s.add(p.get(1));
 		return s;
 	}
 }

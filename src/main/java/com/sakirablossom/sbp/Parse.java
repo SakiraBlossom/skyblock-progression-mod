@@ -133,6 +133,18 @@ public final class Parse {
 
 	// ---------- SkyBlock level, minions, places ----------
 	private static final Pattern SB_LEVEL = Pattern.compile("^Level \\d+ \\S+ \\[(\\d+)]$");
+	/** Your own line in the player list, "[212] \u2665 [MVP+] You" (emblem and rank only if you have them) -> 212; 0 for other lines and other players. */
+	private static final Pattern TAB_LEVEL = Pattern.compile("^\\[(\\d{1,3})] (?:[^\\sA-Za-z0-9_\\[]{1,3} )?(?:\\[[A-Z+]+] )?([A-Za-z0-9_]{1,16})(?: .*)?$");
+	public static int tabLevel(String tabLine, String myName) {
+		Matcher m = TAB_LEVEL.matcher(tabLine.trim());
+		return !myName.isEmpty() && m.matches() && m.group(2).equals(myName) ? Integer.parseInt(m.group(1)) : 0;
+	}
+	/** In the SkyBlock Menu: "Your SkyBlock Level: [85]" -> 85; 0 for other lines. */
+	private static final Pattern MENU_LEVEL = Pattern.compile("^(?:Your )?SkyBlock Level: ?\\[?(\\d{1,3})]?$");
+	public static int menuLevel(String loreLine) {
+		Matcher m = MENU_LEVEL.matcher(loreLine.trim());
+		return m.matches() ? Integer.parseInt(m.group(1)) : 0;
+	}
 	private static final Pattern MINION_TAB = Pattern.compile("^\\d+x (.+) ([XVI]+|\\d{1,2}) \\[.*]$"), MINION_ITEM = Pattern.compile("^(.+) Minion ([IVXLCDM]+|\\d{1,2})$");
 	private static final Pattern AREA = Pattern.compile("^Area: (.+)$");
 

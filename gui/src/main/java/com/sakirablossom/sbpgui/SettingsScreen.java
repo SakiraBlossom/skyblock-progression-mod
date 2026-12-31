@@ -52,7 +52,7 @@ public final class SettingsScreen extends Screen {
 				cell(() -> "Numbers: " + (c.numbers ? "Shown" : "Hover"), () -> c.numbers = !c.numbers, "Shown: the numbers are always on the bars. Hover: only when you point at them.");
 				cell(() -> "Cracks from: " + c.fadeStart + "%", () -> c.fadeStart = c.fadeStart >= 90 ? 10 : c.fadeStart + 5, "Below this much health, your heart and its bar start to crack. Every click adds 5%; after 90% it starts again at 10%.");
 				cell(() -> "Designs: " + (c.keepBestLook ? "Best" : "Current"), () -> { c.keepBestLook = !c.keepBestLook; shown = GuiMod.look(); },
-					"More max health and mana give you new designs for the hearts and the water. Best: you keep the best one you ever unlocked. Current: it changes back when you wear weaker gear.");
+					"More max health and mana give you new designs for the hearts and the water. Best: you keep the best one you ever unlocked, on all your profiles. Current: it follows the gear and the profile you are playing with.");
 				cell(() -> "Preview: " + shown.label, () -> shown = Bars.Look.values()[(shown.ordinal() + 1) % Bars.Look.values().length], "Shows the next design at the top of this page. It changes nothing in the game.");
 			}
 			case DUNGEONS -> {

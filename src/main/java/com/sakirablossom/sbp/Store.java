@@ -30,6 +30,40 @@ public final class Store {
 		/** Step IDs the website already confirmed, and step IDs still waiting to be sent. */
 		public Set<String> sent = new LinkedHashSet<>();
 		public Set<String> queue = new LinkedHashSet<>();
+		/** When this profile was started over (/sbp reset), as a time; the same with a minus when that was undone. The quest book reads it too. */
+		public long reset = 0;
+		/** What was known before the last start over, for the undo. */
+		public Profile before = null;
+
+		int known() { return skills.size() + colls.size() + facts.size() + sent.size() + queue.size(); }
+		private void take(Profile from) { skills = from.skills; colls = from.colls; facts = from.facts; sent = from.sent; queue = from.queue; }
+		/** From zero again. What was known is kept once, so a second start over by accident does not lose the real progress. */
+		void startOver() {
+			if (before == null || before.known() <= known()) { before = new Profile(); before.take(this); }
+			take(new Profile());
+			reset = Math.max(System.currentTimeMillis(), Math.abs(reset) + 1);
+		}
+		boolean undo() {
+			if (before == null) return false;
+			Profile now = new Profile(); now.take(this);
+			take(before); before = null;
+			// what was found since then counts as well
+			now.skills.forEach((k, v) -> skills.merge(k, v, Math::max)); now.colls.forEach((k, v) -> colls.merge(k, v, Math::max)); now.facts.forEach((k, v) -> facts.merge(k, v, Math::max));
+			sent.addAll(now.sent); for (String id : now.queue) if (!sent.contains(id)) queue.add(id);
+			reset = -Math.max(System.currentTimeMillis(), Math.abs(reset) + 1);
+			return true;
+		}
+		private void fix() {
+			if (skills == null) skills = new HashMap<>();
+			if (colls == null) colls = new HashMap<>();
+			if (facts == null) facts = new HashMap<>();
+			if (sent == null) sent = new LinkedHashSet<>();
+			if (queue == null) queue = new LinkedHashSet<>();
+			if (cute == null) cute = "";
+			if (mcUuid == null) mcUuid = "";
+			if (mcName == null) mcName = "";
+			if (before != null) { before.before = null; before.fix(); }
+		}
 	}
 
 	/** The mod's private key for the website (set after "Sign in with browser"). Empty when signed out. */
@@ -65,16 +99,7 @@ public final class Store {
 		if (signedInAs == null) signedInAs = "";
 		if (profiles == null) profiles = new HashMap<>();
 		if (cuteToId == null) cuteToId = new HashMap<>();
-		for (Profile p : profiles.values()) {
-			if (p.skills == null) p.skills = new HashMap<>();
-			if (p.colls == null) p.colls = new HashMap<>();
-			if (p.facts == null) p.facts = new HashMap<>();
-			if (p.sent == null) p.sent = new LinkedHashSet<>();
-			if (p.queue == null) p.queue = new LinkedHashSet<>();
-			if (p.cute == null) p.cute = "";
-			if (p.mcUuid == null) p.mcUuid = "";
-			if (p.mcName == null) p.mcName = "";
-		}
+		for (Profile p : profiles.values()) p.fix();
 	}
 
 	private boolean dirty = false;

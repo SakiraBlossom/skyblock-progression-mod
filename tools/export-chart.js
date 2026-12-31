@@ -2,8 +2,8 @@
 const fs=require("fs");const site=process.argv[2],out=process.argv[3];
 const html=fs.readFileSync(site+"/index.html","utf8").split("\n"),line=p=>html.find(l=>l.startsWith(p));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
-eval(fs.readFileSync(site+"/tree-data.js","utf8")+";globalThis.D={BR,NODES,QUEST_LIST,ISLANDS,RADIAL,REQUIREMENTS,AREA_ENTRY,LEGACY_SPLITS,SYNC_ALIASES}");
-const {BR,NODES,QUEST_LIST,ISLANDS,RADIAL,REQUIREMENTS,AREA_ENTRY,LEGACY_SPLITS,SYNC_ALIASES}=D;
+eval(fs.readFileSync(site+"/tree-data.js","utf8")+";globalThis.D={BR,NODES,QUEST_LIST,ISLANDS,RADIAL,REQUIREMENTS,AREA_ENTRY,LEGACY_SPLITS,SYNC_ALIASES,PROVES}");
+const {BR,NODES,QUEST_LIST,ISLANDS,RADIAL,REQUIREMENTS,AREA_ENTRY,LEGACY_SPLITS,SYNC_ALIASES,PROVES}=D;
 eval(line("const RANKS=").replace("const RANKS","globalThis.RANKS"));eval(line("const COL=").replace("const COL","globalThis.COL"));
 for(const n of NODES){n.items=[];let g="";for(const s of n.it){if(s[0]==="#"){g=s.slice(1);continue}const [t,note,keep]=s.split("|");n.items.push({id:n.id+":"+(keep||slug(t)),t,note:note||"",g})}}
 eval(line("SYNC_ALIASES.push("));
@@ -19,7 +19,7 @@ console.log("places",ISLANDS.map(i=>i.place+(names[i.place]?"":"?")).join(" "));
 const J={ranks:RANKS.map(r=>[r[0],r[1],r[2]]),branches:Object.entries(BR).map(([id,b])=>({id,name:b.n,color:COL[id]})),
  stages:NODES.map(n=>({id:n.id,b:n.b,name:n.n,title:RADIAL[n.id]?.title||n.n,d:n.d||"",tier:RADIAL[n.id]?.tier??1,angle:RADIAL[n.id]?.angle??0,steps:n.items.map(step)})),
  quests:QUEST_LIST.map(i=>({...step(i),p:names[place[i.id]?.[0]]||({desert:"Mushroom Desert"})[place[i.id]?.[0]]||place[i.id]?.[0]||"Other",npc:place[i.id]?.[1]||i.g||"",w:where(i,place[i.id]?.[2]||"")})),
- count:[...new Map(NODES.flatMap(n=>n.items).filter(i=>!i.optional&&!dup.has(i.id)).map(i=>[i.id,1])).keys()],aliases:SYNC_ALIASES,legacy:LEGACY_SPLITS};
+ count:[...new Map(NODES.flatMap(n=>n.items).filter(i=>!i.optional&&!dup.has(i.id)).map(i=>[i.id,1])).keys()],aliases:SYNC_ALIASES,legacy:LEGACY_SPLITS,proves:PROVES};
 const known=new Set([...J.stages.flatMap(s=>s.steps),...J.quests].map(s=>s.id));
 const miss=new Set([...J.stages.flatMap(s=>s.steps),...J.quests].flatMap(s=>s.r).filter(r=>!known.has(r)));
 fs.writeFileSync(out,JSON.stringify(J));console.log(J.stages.length,"stages",known.size,"steps",J.count.length,"count for the rank; unknown requirements:",[...miss]);

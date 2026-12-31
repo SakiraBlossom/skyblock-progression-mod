@@ -29,7 +29,7 @@ public final class Game {
 
 	// ---------- where are we ----------
 	/** For the tests: the sidebar as if we were on SkyBlock. */
-	static List<String> pretend = null;
+	static List<String> pretend = null, pretendTab = List.of();
 	public static boolean onHypixel(Minecraft mc) {
 		if (pretend != null) return true;
 		try {
@@ -75,6 +75,7 @@ public final class Game {
 
 	/** Every line of the player list, formatting removed. */
 	public static List<String> tabLines(Minecraft mc) {
+		if (pretend != null) return pretendTab;
 		List<String> out = new ArrayList<>();
 		try {
 			if (mc.getConnection() == null) return out;
