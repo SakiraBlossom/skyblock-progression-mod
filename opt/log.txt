@@ -1,0 +1,200 @@
+[21:38:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@275afff9
+[21:38:43] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[21:38:43] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[21:38:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@275afff9
+[21:38:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@275afff9
+[21:38:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@275afff9
+[21:38:43] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[21:38:43] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[21:38:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: The difficulty has been set to Peaceful
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: No entity was found
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[21:38:43] [Server thread/INFO] (Minecraft) System chat: Summoned new Armor Stand
+[21:38:44] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[21:38:44] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[21:38:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[21:38:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[21:38:46] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[21:38:46] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[21:38:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2308ms or 46 ticks behind
+[21:38:46] [Render thread/INFO] (Minecraft) [System] [CHAT] §b[Optimizations] §fSkyblock Progression Optimizations is on. Its settings: /sbpopt
+[21:38:47] [Test thread/INFO] (Minecraft) [STDOUT]: CROWD left out 3, nearest hidden false, farthest hidden true
+[21:38:48] [Server thread/INFO] (Minecraft) System chat: Killed 6 entities
+[21:38:48] [Server thread/INFO] (Minecraft) System chat: Displaying particle minecraft:end_rod
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: Displaying particle minecraft:end_rod
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: PARTICLES with the limit 150 (left out 2850), without 3000
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 0.0 s, your connection 0.0 s, your PC 0.0 s | 100%
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 2.0 s (stood still once, longest 2.0 s), your connection 0.0 s, your PC 0.0 s | 100%
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 0.0 s, your connection 1.0 s (once), your PC 0.0 s | 100%
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 0.0 s, your connection 0.0 s, your PC 0.5 s (once) | 100%
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: LAG Hypixel 18.0 s (ran slowly), your connection 0.0 s, your PC 0.0 s | 70%
+[21:38:54] [Render thread/INFO] (skyblock-progression-optimizations) lag before the start: Hypixel 0.0 s, your connection 0.0 s, your PC 0.0 s
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: RUN 2>0 | 2>2 over
+[21:38:54] [Test thread/INFO] (Minecraft) [STDOUT]: RHYTHM 1+0-0-
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: The difficulty has been set to Normal
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: Summoned new Husk
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: Summoned new Arrow
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: Summoned new ✧1,234✧
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: Summoned new Superboom TNT
+[21:38:54] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -59, 40
+[21:38:57] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[21:38:58] [Server thread/INFO] (Minecraft) System chat: Killed Husk
+[21:38:58] [Server thread/WARN] (Minecraft) [net.minecraft.world.entity.EntityType] Serialization errors:
+: [Warning] Failed to decode value '{Name:"minecraft:stone"}' from field 'BlockState': Failed to parse either. First: Not a string; Second: No key id in MapLike[{Name:"minecraft:stone"}]
+[21:38:58] [Server thread/INFO] (Minecraft) System chat: Summoned new Falling Sand
+[21:38:58] [Test thread/INFO] (Minecraft) [STDOUT]: BOOST off:  | normal: arrow | heavy: armor_stand ✧1,234✧, arrow, falling_block, husk
+[21:39:01] [Test thread/INFO] (Minecraft) [STDOUT]: BEATS heard 16
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  94.10%  the rest
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.43%  drawing the world
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  heads, chests, signs (block entities)
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  the screen (HUD, menus)
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  drawing mobs, players, name tags
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  our mod sbpopt
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Lag.tick
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  78.13%  JNI.callPJPV
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.56%  JNI.callPPPI
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.47%  JNI.callPJI
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  JNI.callPPI
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  JNI.invokePZ
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Camera.getNearPlane
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Camera.getViewRotationMatrix
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  ClientLevel.handler$zmf000$skyblock-progression-optimizations$sbpopt$rest
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  DynamicGpuDataStorageMapped.writeDataBatchedMultiple
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  EntityRenderer.extractRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  EnvironmentAttributeSystem$BiomeLayer.biomeAt
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  EnvironmentAttributeSystem$ValueSampler.computeValuePositional
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  FeatureRenderDispatcher$PhaseSubmitGrouper.accept
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  FeatureRenderDispatcher$PhaseSubmitGrouper.acceptFeatureGroup
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  FirstPersonHandsAndItemsRenderer.positionArmPreSwing
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  GuiRenderer.addElementToMesh
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Lag.tick
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  LevelExtractor.extractVisibleBlockEntities
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  LightCoordsUtil$BrightnessGetter.lambda$static$0
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Map.computeIfAbsent
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Math.floor
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Mth.rotLerp
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Object2IntOpenHashMap$MapIterator.<init>
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  RenderPipelines$TerrainParameters.hashCode
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  SectionUpdateTracker.getDirtyState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  SkullBlockRenderer.extractRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  StringDecomposer.feedChar
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  Unsafe.unpark
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  VulkanRenderPass.pushDescriptors
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Knot.launch
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  KnotClient.main
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Main.main
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.mixinextras$bridge$run$mixinextras$wrapped$275$276
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.run
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.run$mixinextras$wrapped$275
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  Minecraft.wrapMethod$zkh000$fabric-client-gametest-api-v1$onRun
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK 100.00%  MinecraftGameProvider.launch
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  98.61%  Minecraft.runTick
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  93.40%  Minecraft.renderFrame
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  81.60%  FrontendCommandEncoder.submit
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  81.60%  VulkanCommandEncoder.submit
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  81.25%  DestructionQueue.rotate
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  81.25%  ReferenceArrayList.forEach
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  78.13%  JNI.callPJPV
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  78.13%  VK10.nvkDestroyBufferView
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  78.13%  VK10.vkDestroyBufferView
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK  78.13%  VulkanRenderPass.lambda$pushDescriptors$0
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.90%  VulkanRenderPass.pushDescriptors
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.56%  DescriptorPool.allocateSet
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.56%  JNI.callPPPI
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.56%  VK10.nvkAllocateDescriptorSets
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.56%  VK10.vkAllocateDescriptorSets
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   5.56%  VulkanCommandEncoder.allocateDescriptorSet
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   4.86%  GameRenderer.render
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   4.17%  GameRenderer.renderLevel
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.82%  AtlasManager.tick
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.82%  FrontendRenderPass.draw
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.82%  SpriteContents$AnimationState.drawToAtlas
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.82%  TextureAtlas.cycleAnimationFrames
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.82%  TextureAtlas.uploadAnimationFrames
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.82%  VulkanRenderPass.draw
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.47%  JNI.callPJI
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  DescriptorPool.reset
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  FrontendGpuSurface.present
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  JNI.callPPI
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  KHRSwapchain.nvkQueuePresentKHR
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  KHRSwapchain.vkQueuePresentKHR
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  VK10.vkResetDescriptorPool
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  VulkanCommandEncoder.lambda$submit$0
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   3.13%  VulkanGpuSurface.present
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.78%  GameRenderer.extract
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.78%  LevelRenderer.render
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.43%  LevelExtractor.extract
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.08%  FrontendRenderPass.drawIndexed
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   2.08%  VulkanRenderPass.drawIndexed
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  FeatureRenderDispatcher$PreparedFrame.executePhase
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  FeatureRenderDispatcher$PreparedGroup.execute
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  PreparedRenderType.draw
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  PreparedRenderType.drawFromBuffer
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.74%  RenderTypeFeatureRenderer.executeGroup
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  FeatureRenderDispatcher.prepareFrame
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  FeatureRenderDispatcher.prepareFrameWithContext
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  GameRenderer.render3dHud
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  GameRenderer.renderItemInHand
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  JNI.invokePZ
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  RenderSystem.pollEvents
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  SDLEventHandler.pollEvents
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  SDLEvents.SDL_PollEvent
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.39%  SDLEvents.nSDL_PollEvent
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  Camera.update
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  FeatureRenderDispatcher$PreparedFrame.executeTranslucent
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  FeatureRenderDispatcher.lambda$prepareFrameWithContext$0
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  FeatureRenderDispatcher.renderAllFeatures
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  FrameGraphBuilder.execute
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  GameRenderer.update
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  LevelExtractor.extractVisibleBlockEntities
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  LevelRenderer.lambda$addMainPass$0
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  Minecraft.tick
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   1.04%  SubmitNodeStorage.drainPhases
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  BlockEntityRenderDispatcher.tryExtractRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  Collection.removeIf
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  EntityRenderDispatcher.extractEntity
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  EntityRenderer.createRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  EnvironmentAttributeSystem$ValueSampler.computeValuePositional
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  EnvironmentAttributeSystem$ValueSampler.getValue
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  EnvironmentAttributeSystem.getValue
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  FeatureRenderDispatcher$PhaseSubmitGrouper.acceptFeatureGroup
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  GuiRenderer.render
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  LevelExtractor.extractEntity
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  LevelExtractor.extractPlayerState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  LevelRenderer.executeSolid
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  SimpleFeatureRenderPhase.sortFeatureInto
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  SimpleFeatureRenderPhase.sortInto
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  SkullBlockRenderer.extractRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.69%  SubmitNodeStorage.lambda$drainPhases$0
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  ArrowRenderer.extractRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  AtmosphericFogEnvironment.getBaseColor
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  AvatarRenderer.extractRenderState
+[21:39:05] [Test thread/INFO] (Minecraft) [STDOUT]: CHECK   0.35%  BlockEntityRenderState.extractBase
+[21:39:05] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[21:39:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:39:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:39:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:39:06] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:39:06] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[21:39:06] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:39:06] [Server thread/INFO] (Minecraft) Stopping server
+[21:39:06] [Server thread/INFO] (Minecraft) Saving players
+[21:39:06] [Server thread/INFO] (Minecraft) Saving worlds
+[21:39:06] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:39:07] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:39:07] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:39:07] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798753072210.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/skyblock-progression-mod/skyblock-progression-mod/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 19s
+13 actionable tasks: 12 executed, 1 up-to-date
+Configuration cache entry stored.

@@ -1,0 +1,200 @@
+[21:47:28] [Server thread/INFO] (Minecraft) System chat: Successfully filled 8 block(s)
+[21:47:28] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 48.500000, -60.000000, -79.500000
+[21:47:29] [Test thread/INFO] (Minecraft) [STDOUT]: WAY ladder: looked 225, at once 6.2 ms, in 1 ticks of at most 1.0 ms, line 0.1 ms, reached, end 1.0 from the goal, 23 places, 13 points, 0 in blocks
+[21:47:29] [Test thread/INFO] (Minecraft) [STDOUT]: WAY into the sky: looked 40171, at once 152.8 ms, in 25 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 7.2 from the goal, 16 places, 12 points, 0 in blocks
+[21:47:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7026ms or 140 ticks behind
+[21:47:37] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 34.500000, -52.000000, -79.500000
+[21:47:38] [Test thread/INFO] (Minecraft) [STDOUT]: WAY down: looked 26, at once 0.8 ms, in 1 ticks of at most 0.1 ms, line 0.1 ms, reached, end 1.0 from the goal, 21 places, 11 points, 0 in blocks
+[21:47:38] [Test thread/INFO] (Minecraft) [STDOUT]: WAY to a place far away: looked 40251, at once 129.2 ms, in 25 ticks of at most 5.1 ms, line 0.9 ms, not reached, end 382.3 from the goal, 123 places, 16 points, 0 in blocks
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 682 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 99 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 20 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 23, -60, -72
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 23, -59, -72
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 23, -60, -71
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 26, -60, -65
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 26, -59, -65
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 5 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 24, -60, -66
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 5 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 5 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 5 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Successfully filled 50 block(s)
+[21:47:41] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 24.500000, -60.000000, -77.500000
+[21:47:42] [Test thread/INFO] (Minecraft) [STDOUT]: WAY into the house: looked 57, at once 0.3 ms, in 1 ticks of at most 0.1 ms, line 0.5 ms, reached, end 1.4 from the goal, 14 places, 11 points, 0 in blocks
+[21:47:42] [Test thread/INFO] (Minecraft) [STDOUT]: WAY above the ceiling: looked 40123, at once 126.8 ms, in 24 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 6.0 from the goal, 15 places, 14 points, 0 in blocks
+[21:47:42] [Test thread/INFO] (Minecraft) [STDOUT]: WAY up the stairs: looked 43, at once 0.1 ms, in 1 ticks of at most 0.1 ms, line 0.1 ms, reached, end 1.0 from the goal, 21 places, 9 points, 0 in blocks
+[21:47:43] [Server thread/INFO] (Minecraft) System chat: Successfully filled 530 block(s)
+[21:47:43] [Server thread/INFO] (Minecraft) System chat: Successfully filled 4 block(s)
+[21:47:43] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 66.500000, -60.000000, -85.500000
+[21:47:44] [Server thread/INFO] (Minecraft) System chat: Successfully filled 4 block(s)
+[21:47:44] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 66.500000, -60.000000, -85.500000
+[21:47:45] [Server thread/INFO] (Minecraft) System chat: Successfully filled 2 block(s)
+[21:47:45] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -60, -76
+[21:47:45] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -59, -76
+[21:47:45] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:47:45] [Server thread/INFO] (Minecraft) System chat: Summoned new Painting
+[21:47:46] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -59, -76
+[21:47:46] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -59, -76
+[21:47:47] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -59, -76
+[21:47:47] [Test thread/INFO] (Minecraft) [STDOUT]: WAY too narrow: looked 39958, at once 129.6 ms, in 24 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 7.0 from the goal, 6 places, 2 points, 0 in blocks || across: looked 39959, at once 130.4 ms, in 25 ticks of at most 5.1 ms, line 0.1 ms, not reached, end 6.3 from the goal, 14 places, 8 points, 0 in blocks
+[21:47:47] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 54.500000, -60.000000, -78.500000
+[21:47:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2515ms or 50 ticks behind
+[21:47:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Recording your way for 40 seconds. Walk to the goal now. Type /sbpchart path again when you are there.
+[21:47:49] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 57.500000, -60.000000, -75.500000
+[21:47:49] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 58.500000, -60.000000, -75.500000
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 59.500000, -60.000000, -75.500000
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 60.500000, -60.000000, -75.500000
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 61.500000, -60.000000, -75.500000
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 62.500000, -60.000000, -75.500000
+[21:47:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Done: 7 steps written to logs/skyblock-progression-path.txt.
+[21:47:50] [Test thread/INFO] (Minecraft) [STDOUT]: NOTE Skyblock Progression path note # area Hub # goal 66, -60, -74 #  # you jump 1.25 blocks high # search from the start: looked 13, at once 0.1 ms, in 1 ticks of at most 0.0 ms, line 0.1 ms, reached, end 1.0 from the goal, 12 places, 9 points, 0 in blocks # 54.50 -60.00 -78.50  height 1.80 ground  stands [under 6 feet 0 head 0 above 0] #       
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 2145 block(s)
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 180 block(s)
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 8 block(s)
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 4 block(s)
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 2 block(s)
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Changed the block at 94, -58, -75
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 6 block(s)
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 10 block(s)
+[21:47:50] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Summoned new Painting
+[21:47:50] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Summoned new Painting
+[21:47:50] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 94.500000, -60.000000, -85.500000
+[21:47:54] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 95.300000, -59.000000, -76.800000
+[21:47:56] [Server thread/INFO] (Minecraft) System chat: Successfully filled 2 block(s)
+[21:47:59] [Test thread/INFO] (Minecraft) [STDOUT]: WAY up into the painting (1 [jump]): looked 254, at once 0.6 ms, in 1 ticks of at most 0.4 ms, line 0.1 ms, reached, end 1.0 from the goal, 17 places, 13 points, 0 in blocks
+[21:47:59] [Test thread/INFO] (Minecraft) [STDOUT]: WAY without the stairs (0 []): looked 39903, at once 131.0 ms, in 25 ticks of at most 5.1 ms, line 0.0 ms, not reached, end 4.1 from the goal, 4 places, 2 points, 0 in blocks
+[21:48:04] [Server thread/INFO] (Minecraft) System chat: No entity was found
+[21:48:04] [Server thread/INFO] (Minecraft) System chat: No entity was found
+[21:48:04] [Server thread/ERROR] (Minecraft) Block-attached entity at invalid position: null
+[21:48:04] [Server thread/INFO] (Minecraft) System chat: Summoned new Painting
+[21:48:04] [Server thread/INFO] (Minecraft) System chat: Applied 1 effect(s) to Player0
+[21:48:07] [Server thread/INFO] (Minecraft) System chat: Successfully filled 96 block(s)
+[21:48:07] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 105.500000, -60.000000, -77.500000
+[21:48:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2281ms or 45 ticks behind
+[21:48:11] [Server thread/INFO] (Minecraft) System chat: Removed every effect from Player0
+[21:48:18] [Server thread/INFO] (Minecraft) System chat: Gave 1 [Aspect of the End] to Player0
+[21:48:20] [Server thread/INFO] (Minecraft) System chat: Removed 1 item(s) from player Player0
+[21:48:20] [Server thread/INFO] (Minecraft) System chat: Successfully filled 12 block(s)
+[21:48:20] [Server thread/INFO] (Minecraft) System chat: Successfully filled 12 block(s)
+[21:48:20] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 128.500000, -50.000000, -70.500000
+[21:48:25] [Server thread/INFO] (Minecraft) System chat: Successfully filled 252 block(s)
+[21:48:36] [Server thread/INFO] (Minecraft) System chat: Successfully filled 10 block(s)
+[21:48:36] [Server thread/INFO] (Minecraft) System chat: Successfully filled 10 block(s)
+[21:48:36] [Server thread/INFO] (Minecraft) System chat: Successfully filled 3 block(s)
+[21:48:47] [Test thread/INFO] (Minecraft) [STDOUT]: VOID VOID Long jump: sprint first / Easier with a God Potion or an Aspect of the End | with a bridge: 
+[21:48:47] [Test thread/INFO] (Minecraft) [STDOUT]: TIPS High jump: your jump boost makes it / Or teleport up with an Aspect of the End | No way on found: look around / Easier with a God Potion or an Aspect of the End | No way on found: look around or use your teleport / A God Potion lets you jump higher | Long jump: sprint first / Easier with a God Potion or an Aspect of the End
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Successfully filled 19980 block(s)
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Successfully filled 483 block(s)
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Successfully filled 9 block(s)
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Successfully filled 9 block(s)
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Successfully filled 336 block(s)
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Summoned new Travel to:
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Summoned new Desert Settlement
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Summoned new Travel to:
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Summoned new Hub
+[21:48:48] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 146.500000, -50.000000, -26.500000
+[21:48:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2011ms or 40 ticks behind
+[21:48:48] [Render thread/INFO] (skyblock-progression-chart) Launch pad on The Farming Islands: to Desert Settlement at 130, -50, -38
+[21:48:48] [Render thread/INFO] (skyblock-progression-chart) Launch pad on The Farming Islands: to Hub at 130, -50, -22
+[21:49:03] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[21:49:03] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[21:49:04] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 130.500000, -50.000000, -37.500000
+[21:49:04] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 165.500000, -30.000000, -32.500000
+[21:49:04] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 202.500000, -39.000000, -30.500000
+[21:49:04] [Render thread/INFO] (skyblock-progression-chart) The launch pad to Desert Settlement lands at 202 -40 -30
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: PADS [Desert Settlement 130, -50, -38, Hub 130, -50, -22] | Launch pad to Desert Settlement | [Desert Settlement 130, -50, -38 lands 202 -31, Hub 130, -50, -22] | 0.0 away, 7 left, whole, seen, 0 in blocks
+[21:49:09] [Server thread/INFO] (Minecraft) System chat: Killed 4 entities
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING there and back: 10 points 9 roads 70 long 1 parts RECORDING
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING around the block: 25 points 25 roads 190 long 1 parts RECORDING, crossings 2
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING down a cliff: 27 points 27 roads 207 long 1 parts RECORDING, drops 1
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING up with a boost: 30 points 30 roads 222 long 1 parts RECORDING, high ones 1
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING teleported: 30 points 30 roads 222 long 1 parts WAITING
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING a new one there: 32 points 31 roads 231 long 2 parts RECORDING
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING the file: same 947
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING undone: 30 points 30 roads 222 long 1 parts WAITING
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING one away: 30 points 29 roads 212 long 1 parts WAITING
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAPPING up to the crossings: 15 points 14 roads 102 long 1 parts WAITING
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS round a corner: 0,64,0 9,64,0 19,64,0 29,64,0 30,64,9 30,64,19
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS jumping along: 0,64,0 9,64,0 19,64,0 24,64,0
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS over a gap: 0,64,0 9,64,0 15,64,0!1 24,64,0
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS down and up: 0,64,0 9,64,0 12,58,0!2 21,58,0 24,58,0 25,61,0!1 34,61,0
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS teleported: 0,64,0 9,64,0 12,64,0 / 24,64,0 24,64,9 24,64,14
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS a fight: nothing
+[21:49:09] [Test thread/INFO] (Minecraft) [STDOUT]: WALKS farming: short 7
+[21:49:11] [Render thread/INFO] (Minecraft) [System] [CHAT] All right, nothing is noted or sent.
+[21:49:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Thank you! Just play like always, the mod does the rest. To stop: /sbpchart roads
+[21:49:12] [Test thread/INFO] (Minecraft) [STDOUT]: ROADS unasked: null 0 | no: false 0 true | yes: true 0 true
+[21:49:12] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 131.500000, -48.000000, -36.500000
+[21:49:13] [Server thread/INFO] (Minecraft) System chat: Game rule fall_damage is now set to false
+[21:49:13] [Server thread/INFO] (Minecraft) System chat: Successfully filled 483 block(s)
+[21:49:13] [Server thread/INFO] (Minecraft) System chat: Target has no effects to remove
+[21:49:13] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 130.500000, -50.000000, -22.500000
+[21:49:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Mapping mode is on. Walk the roads of this island like you normally would. N: pause, U: undo, Delete: delete the red road (with Shift up to the next crossings). Type /sbpchart map again when you are done.
+[21:49:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Mapping mode is off. The Farming Islands: 18 blocks of road saved.
+[21:49:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Mapping mode is on. Walk the roads of this island like you normally would. N: pause, U: undo, Delete: delete the red road (with Shift up to the next crossings). Type /sbpchart map again when you are done.
+[21:49:26] [Test thread/INFO] (Minecraft) [STDOUT]: WALKED 7 points 7 roads 34 long 1 parts RECORDING | paused: 7 points 7 roads 34 long 1 parts PAUSED | undone: 4 points 3 roads 18 long 1 parts RECORDING | read again: 4 points 3 roads 18 long 1 parts WAITING
+[21:49:27] [Test thread/INFO] (Minecraft) [STDOUT]: SENT {"v":1,"area":"The Farming Islands","walks":[[[1305,-500,-225,0],[1305,-500,-324,0],[1320,-500,-336,0],[1384,-500,-333,0],[1380,-500,-252,0],[1289,-500,-251,0]]]}
+[21:49:27] [Test thread/INFO] (Minecraft) [STDOUT]: SENT sum true 35 | garden: Garden false walk 0 ready 0/0 | after a no: Garden false walk 0 ready 0/0
+[21:49:27] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 139.500000, -50.000000, -30.500000
+[21:49:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2000ms or 40 ticks behind
+[21:49:40] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 130.500000, -50.000000, -22.500000
+[21:49:47] [Test thread/INFO] (Minecraft) [STDOUT]: ASKED early false came true twice false null 35 | busy: Hub true walk 1 ready 1/3 true 35 | taken: Hub true walk 1 ready 0/0 true 48
+[21:49:47] [Test thread/INFO] (Minecraft) [STDOUT]: GOT POST application/json {"v":1,"area":"Hub","walks":[[[1305,-500,-225,0],[1305,-500,-324,0],[1305,-500,-352,0]]]} [Connection, Http2-settings, Host, Upgrade, User-agent, Content-type, Content-length]
+[21:49:47] [Test thread/INFO] (Minecraft) [STDOUT]: GOT POST application/json {"v":1,"area":"Hub","walks":[[[1305,-500,-225,0],[1305,-500,-324,0],[1305,-500,-352,0]]]} [Connection, Http2-settings, Host, Upgrade, User-agent, Content-type, Content-length]
+[21:49:47] [Test thread/INFO] (Minecraft) [STDOUT]: WAY with a boost (1 [jump] 0.4 away, 8 left, whole, seen, 0 in blocks): looked 26, at once 1.0 ms, in 1 ticks of at most 1.0 ms, line 0.0 ms, reached, end 1.0 from the goal, 6 places, 6 points, 0 in blocks
+[21:49:47] [Test thread/INFO] (Minecraft) [STDOUT]: WAY onto the tower: looked 97, at once 0.9 ms, in 1 ticks of at most 0.7 ms, line 0.0 ms, reached, end 0.0 from the goal, 7 places, 5 points, 0 in blocks || without the boost: looked 39887, at once 118.6 ms, in 24 ticks of at most 5.1 ms, line 0.0 ms, not reached, end 6.3 from the goal, 9 places, 5 points, 0 in blocks true || nowhere: looked 3000
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Successfully filled 7 block(s)
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Successfully filled 6 block(s)
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Successfully filled 27 block(s)
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Could not set the block
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: No blocks were filled
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Successfully filled 8 block(s)
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Successfully filled 12 block(s)
+[21:49:47] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 108.500000, -60.000000, -83.500000
+[21:49:50] [Test thread/INFO] (Minecraft) [STDOUT]: WAY over the railing: looked 585, at once 1.3 ms, in 1 ticks of at most 0.9 ms, line 0.1 ms, reached, end 1.4 from the goal, 17 places, 25 points, 0 in blocks
+[21:49:50] [Test thread/INFO] (Minecraft) [STDOUT]: WAY into the vault: looked 39958, at once 132.0 ms, in 24 ticks of at most 5.2 ms, line 0.1 ms, not reached, end 7.0 from the goal, 6 places, 2 points, 0 in blocks
+[21:49:50] [Test thread/INFO] (Minecraft) [STDOUT]: WAY through the painting (1 marked): looked 142, at once 1.2 ms, in 1 ticks of at most 3.0 ms, line 0.1 ms, reached, end 1.0 from the goal, 19 places, 12 points, 0 in blocks
+[21:49:50] [Server thread/INFO] (Minecraft) System chat: Successfully filled 258 block(s)
+[21:49:50] [Server thread/INFO] (Minecraft) System chat: Changed the block at 80, -60, -80
+[21:49:50] [Server thread/INFO] (Minecraft) System chat: Changed the block at 80, -59, -80
+[21:49:50] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 80.500000, -60.000000, -85.500000
+[21:49:52] [Test thread/INFO] (Minecraft) [STDOUT]: WAY through a closed fence gate: looked 36771, at once 127.2 ms, in 23 ticks of at most 5.1 ms, line 0.0 ms, not reached, end 5.0 from the goal, 6 places, 2 points, 0 in blocks
+[21:49:52] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 24.500000, -60.000000, -77.500000
+[21:49:53] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 33.500000, -60.000000, -77.500000
+[21:49:53] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 23.500000, -60.000000, -70.500000
+[21:49:54] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 34.500000, -60.000000, -74.500000
+[21:49:55] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 34.500000, -60.000000, -74.500000
+[21:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: LINE 0.0 away, 16 left, whole, seen, 0 in blocks | 0.0 away, 23 left, whole, seen, 0 in blocks | 0.0 away, 8 left, whole, seen, 0 in blocks | 0.0 away, 14 left, whole, seen, 0 in blocks
+[21:49:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Follow the trail to Weaponsmith.
+[21:49:59] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS 0/81 | next hub:-11,73,-164 | 81 in 3736 | go to 
+[21:49:59] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS lock 80 of 80 kept, after a portal the one beside you
+[21:49:59] [Server thread/INFO] (Minecraft) System chat: Marked 25 chunks in minecraft:overworld from [-3, -13] to [1, -9] to be force loaded
+[21:49:59] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2020ms or 40 ticks behind
+[21:50:00] [Server thread/INFO] (Minecraft) System chat: Successfully filled 1530 block(s)
+[21:50:00] [Server thread/INFO] (Minecraft) System chat: Successfully filled 1581 block(s)
+[21:50:00] [Server thread/INFO] (Minecraft) System chat: Changed the block at -11, 74, -164
+[21:50:00] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -9.500000, 74.000000, -158.500000
+[21:50:04] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS beside Souls 0/81: 5 blocks
+[21:50:06] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS then Souls 1/81: 15 blocks, up
+[21:50:10] [Test thread/INFO] (Minecraft) [STDOUT]: SOULS skipped Souls 1/81: 30 blocks, down, near Blacksmith
+[21:50:11] [Test thread/INFO] (Minecraft) [STDOUT]: PLACES 187 of 188 quests, 88 of 858 steps; without: start:hub-explorer | 
+[21:50:11] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:50:11] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[21:50:11] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:50:11] [Server thread/INFO] (Minecraft) Stopping server
+[21:50:11] [Server thread/INFO] (Minecraft) Saving players
+[21:50:11] [Server thread/INFO] (Minecraft) Saving worlds
+[21:50:11] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:50:11] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:50:11] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:50:12] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798753515677.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/skyblock-progression-mod/skyblock-progression-mod/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 5m
+22 actionable tasks: 21 executed, 1 up-to-date
+Configuration cache entry stored.

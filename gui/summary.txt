@@ -1,0 +1,93 @@
+[21:40:30] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+[21:40:33] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+[21:40:49] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_0", screen null
+[21:40:50] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_1", screen null
+[21:40:52] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_1", screen null
+[21:40:53] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave /selectnpcoption bruuh r_1_2, screen null
+[21:40:54] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave , screen null
+[21:40:58] [Test thread/INFO] (Minecraft) [STDOUT]: TALK gave hypixel:dialogue "option_0", screen null
+[21:41:11] [Test thread/INFO] (Minecraft) [STDOUT]: LIVID 0 -8
+[21:41:25] [Test thread/INFO] (Minecraft) [STDOUT]: LIVID [GUI] Finders on: Secrets, Mobs. Off: Puzzles, Plants, Critters, Mining, Eggs, Doors. Markers: Everywhere. You change them in the settings, tabs Dungeon and Finders. / [GUI] Area in the player list: not read (a dungeon). Markers on your screen: 1. / [GUI] Seen now: mushrooms 0, lushlilacs 0, sea lumies 0, veilshrooms 0, hives 0, invisibug s
+[21:41:38] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES 8365 items, 5732 with a way, 0 can't be shown, 0 unknown parts, unknown pictures []
+[21:41:38] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES find 27: [Aspect of the Dragons, Aspect of the End, Aspect of the Jerry, Aspect of the Jerry, Signature Edition, Aspect of the Leech] / 12: [Cobblestone Minion I, Cobblestone Minion II, Cobblestone Minion III, Cobblestone Minion IV, Cobblestone Minion V] / 5: [Cobblestone Minion I, Cobblestone Slab, Cobblestone Stairs, Cobblestone Wall, F
+[21:41:46] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES window 12 x 7, 8365 items, chosen none
+[21:42:09] [Test thread/INFO] (Minecraft) [STDOUT]: RECIPES lead Weaponsmith, Hub, -51.0 69.0 -86.0
+[21:44:55] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES off
+[21:45:04] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|WATCH|red,blue,red,red,lime|0|sure
+[21:45:04] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime|0|sure
+[21:45:06] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime|2|sure
+[21:45:16] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue,red,red,lime,orange|0|sure
+[21:45:20] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES CHRONOMATRON|PLAY|red,blue|0|unsure
+[21:45:22] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|WATCH|12,30,19,25,14|1
+[21:45:24] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|PLAY|12,30,19,25,14|1
+[21:45:25] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES ULTRASEQUENCER|PLAY|12,30,19,25,14|3
+[21:45:27] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY||0|0
+[21:45:29] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:KNOWN 20:KNOWN |2|0
+[21:45:29] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:NOW 20:KNOWN |2|0
+[21:45:30] [Test thread/INFO] (Minecraft) [STDOUT]: NOTES SUPERPAIRS|PLAY|10:PAIR1 11:PAIR1 20:KNOWN |3|1
+[21:46:15] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS PAGE 1 |Look|Bars|Dungeon|Finders|Extras|Secrets: Markers|Mobs: Off|Doors: Off|Puzzles: Off|Plants: Off|Critters: Off|Mining: Off|Eggs: Off|Done|Page 1/2|
+[21:46:16] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS PAGE 2 |Look|Bars|Dungeon|Finders|Extras|Experiments: Off|Look: Pin|Markers: Everywhere|Beams: On|Mythological: Off|Beach ball: Off|Done|Page 2/2|
+[21:46:16] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS FETCHUR no switch (the QOL mod is not installed here)
+[21:46:17] [Test thread/INFO] (Minecraft) [STDOUT]: OTHER SETTINGS QOL: no button (that mod is not installed here)
+[21:46:18] [Test thread/INFO] (Minecraft) [STDOUT]: OTHER SETTINGS Optimizations: no button (that mod is not installed here)
+[21:46:40] [Test thread/INFO] (Minecraft) [STDOUT]: CARDS Farming Collections -> Farming Collections | Mining Collections -> Mining Collections | Combat Collections -> Combat Collections | Foraging Collections -> Foraging Collections | Fishing Collections -> Fishing Collections | Boss Collections -> Boss Collections | 
+[21:46:42] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | Ender Chest 1 unseen | Ender Chest 2 unseen | Ender Chest 3 unseen | Ender Chest 4 unseen | Ender Chest 5 unseen | Backpack 1 unseen | Backpack 2 unseen | Backpack 3 unseen | Backpack 4 unseen | Room for more backpacks 14 slots | tools 2
+[21:46:56] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | [Ender Chest 1] 45 slots | Ender Chest 2 24 items | Ender Chest 3 7 items | Ender Chest 4 0 items | Ender Chest 5 45 items | Backpack 1 41 items | Backpack 2 12 items | Backpack 3 unseen | Backpack 4 unseen | tools 2
+[21:47:03] [Test thread/INFO] (Minecraft) [STDOUT]: STORE E1 38/45 | E2 24/45 | E3 7/45 | E4 0/45 | E5 45/45 | B1 41/45 | B2 12/45 | B3 ? | B4 ?
+[21:47:12] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 2 columns | Put your sacks here 29 slots | tools 3
+[21:47:14] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | Large Combat Sack unseen | Large Mining Sack unseen | Large Agronomy Sack unseen | Large Gemstone Sack unseen | Room for more sacks 24 slots | tools 3
+[21:47:20] [Test thread/INFO] (Minecraft) [STDOUT]: STORE 3 columns | [Large Combat Sack] 6 slots | Large Mining Sack 5 items | Large Agronomy Sack unseen | Large Gemstone Sack 1 items | tools 2
+[21:47:21] [Test thread/INFO] (Minecraft) [STDOUT]: STORE combat 2121741 | mining 35033 | agronomy ? | gemstone 1512
+[21:47:51] [Test thread/INFO] (Minecraft) [STDOUT]: ALL KEYS key.attack=key.mouse.left key.use=key.mouse.right key.forward=key.keyboard.w key.left=key.keyboard.a key.back=key.keyboard.s key.right=key.keyboard.d key.jump=key.keyboard.space key.sneak=key.keyboard.left.shift key.sprint=key.keyboard.left.control key.drop=key.keyboard.q key.inventory=key.keyboard.e key.chat=key.keyboard.t key.playerlis
+[21:47:57] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1
+[21:47:59] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Collection level up: Lapis Lazuli 7 # 3
+[21:48:00] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1
+[21:48:02] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Collection level up: Lapis Lazuli 7 # 3
+[21:48:03] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Skill level up: Fishing 27 (fishing_rod) | SkyBlock Level 96 | Lapis Lazuli 7 # 1
+[21:48:05] [Test thread/INFO] (Minecraft) [STDOUT]: LEVELUP Collection level up: Lapis Lazuli 7 # 3
+[21:48:09] [Test thread/INFO] (Minecraft) [STDOUT]: SPLUS S+ reached: Score 300 # 1
+[21:48:10] [Test thread/INFO] (Minecraft) [STDOUT]: SPLUS S+ reached: Score 300 | Taming 1 # 1
+[21:48:11] [Test thread/INFO] (Minecraft) [STDOUT]: SPLUS S+ reached: Score 300 | Taming 1 # 1
+[21:48:12] [Test thread/INFO] (Minecraft) [STDOUT]: SPLUS S+ reached: Score 300 | Taming 1 # 1
+[21:48:38] [Test thread/INFO] (Minecraft) [STDOUT]: WIND at 6.7 s: -1.6666666
+[21:48:40] [Test thread/INFO] (Minecraft) [STDOUT]: WIND at 8.5 s: 2.0
+[21:49:01] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 0/300 -> 0 rows of water
+[21:49:04] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 100/300 -> 8 rows of water
+[21:49:07] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 190/300 -> 16 rows of water
+[21:49:10] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 300/300 -> 25 rows of water
+[21:49:14] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 450/600 -> 19 rows of water
+[21:49:17] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 700/1,200 -> 15 rows of water
+[21:49:20] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 2,400/3,000 -> 20 rows of water
+[21:49:24] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 1,500/6,000 -> 6 rows of water
+[21:49:27] [Test thread/INFO] (Minecraft) [STDOUT]: VAT 11,000/12,000 -> 23 rows of water
+[21:49:49] [Test thread/INFO] (Minecraft) [STDOUT]: HEAD by name: true
+[21:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: SCORE F3 9 rooms -> 194 B | secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts
+[21:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: TIPS Next: find the key for the next door | Next: open a wither door | Next: find the key for the next door | Next: open the blood door | Next: clear the blood room | Next: secrets and puzzles, then the boss | 
+[21:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: STATUS [GUI] Floor F3, time 05m 12s, cleared 45%, rooms done 9, secrets 7 (23.5%), crypts 3, deaths 2, puzzles 3 (1 solved), team 3. / [GUI] Score about 194 (B). For more points: secrets 23 of 50%, 2 open puzzles, 3 of 5 crypts. Next: find the key for the next door. / [GUI] Shut doors seen: 0 wither, 0 blood. Wither key: no, blood key: no, blood 
+[21:49:58] [Test thread/INFO] (Minecraft) [STDOUT]: SPOTS Notch:78,39 Steve_VeryLong16:39,78 Player0:55,55 exact
+[21:50:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAP numbers 125???GGLLX
+[21:50:09] [Test thread/INFO] (Minecraft) [STDOUT]: MAP pictures b,e,f,m,p,t
+[21:50:12] [Test thread/INFO] (Minecraft) [STDOUT]: BIG MAP middle 0 0 size 234
+[21:50:22] [Test thread/INFO] (Minecraft) [STDOUT]: DOOR MARKERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 3 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 3 | chest none
+[21:50:31] [Test thread/INFO] (Minecraft) [STDOUT]: CLEARED nyyynyn
+[21:50:31] [Test thread/INFO] (Minecraft) [STDOUT]: KEY ROOM nynnn / 0,1 0,2 / 0,1 0,2 / none / none / 0,2 / none / 2,1
+[21:50:34] [Test thread/INFO] (Minecraft) [STDOUT]: DOORS ???BGLLWWX -> ???GWWX
+[21:50:34] [Test thread/INFO] (Minecraft) [STDOUT]: DOOR MARKERS after  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:09] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 | lilacs 1 | lumies 1 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:10] [Test thread/INFO] (Minecraft) [STDOUT]: FINDER STATUS [GUI] Finders on: Puzzles, Plants, Critters, Secrets. Off: Mining, Eggs, Mobs, Doors. Markers: Everywhere. You change them in the settings, tabs Dungeon and Finders. / [GUI] Area in the player list: not read. Markers on your screen: 6. / [GUI] Seen now: mushrooms 1, lushlilacs 1, sea lumies 1, veilshrooms 0, hives 0, invisibug spark
+[21:51:12] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 1 | bugs 1 | lilacs 1 | lumies 1 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:25] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest Hope found
+[21:51:31] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt 3 move 0,2 | beams 2/2 | eggs 0 | maze none | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:37] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS blaze 3: 12000 then 9000 | mushrooms 0 | bugs 0 | lilacs 1 | lumies 1 | markers 5 | ttt none | beams none | eggs 0 | maze 5 used, last one found | ice none | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:42] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 0 | ttt none | beams none | eggs 0 | maze none | ice 2 of 2 floors, 30 steps | boulder none | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:48] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 1 | ttt none | beams none | eggs 0 | maze none | ice none | boulder 2 pushes | critters 0 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:53] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 7 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 1 | hives 1 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:51:57] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 1 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:00] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS haunted  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 6 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 5 | veilshrooms 0 | hives 0 | hints 0 | nodes 1 | corpses 0 | secrets 0 | mobs 0 | doors 0 | chest none
+[21:52:02] [Test thread/INFO] (Minecraft) [STDOUT]: FINDERS  | mushrooms 0 | bugs 0 | lilacs 0 | lumies 0 | markers 4 | ttt none | beams none | eggs 0 | maze none | ice none | boulder none | critters 2 | veilshrooms 0 | hives 0 | hints 0 | nodes 0 | corpses 0 | secrets 0 | mobs 2 | doors 0 | chest none
+[21:52:07] [Test thread/INFO] (Minecraft) [STDOUT]: POINTS 293 295 297 307 295 295/ 295 || F6 30 rooms -> 293 S | secrets 60 of 85% ; F6 30 rooms -> 295 S | secrets 60 of 85% ; F6 30 rooms -> 297 S | secrets 60 of 85% ; F6 30 rooms -> 307 S+ | secrets 60 of 85% ; F6 30 rooms -> 295 S | secrets 60 of 85% ; F6 30 rooms -> 295 S | secrets 60 of 85% / F6 31 rooms -> 295 S | secrets 60 of 85%
