@@ -265,7 +265,12 @@ public final class MenuScreen extends SbScreen<ChestMenu> {
 	/** For the tests: the recipe window. */
 	public String testRecipes() { return recipes == null ? "no window" : recipes.state(); }
 	public int[] testRecipe(String id) { return recipes == null ? null : id.isEmpty() ? recipes.cross() : recipes.center(id); }
-	public int[] testCard(String card) { return store == null ? null : store.center(card); }
+	/** The middle of a page of the storage, or a place on the text of a card (never on its picture). */
+	public int[] testCard(String card) {
+		if (store != null) return store.center(card);
+		for (Card c : cards) if (Items.name(c.slot().getItem()).equals(card)) return new int[]{c.box().x() + c.box().w() - 14, c.box().y() + c.box().h() - 4};
+		return null;
+	}
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {

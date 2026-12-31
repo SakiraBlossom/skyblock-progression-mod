@@ -196,6 +196,22 @@ public final class MenuShots implements FabricClientGameTest {
 		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); context.waitTicks(6);
 	}
 
+	/** The buttons of the card menus: a click anywhere on them, also on the text, must arrive at Hypixel's button. */
+	private static void cards(ClientGameTestContext context, TestSingleplayerContext world) {
+		String[][] all = {{"20", "golden_hoe", "Farming Collections"}, {"21", "stone_pickaxe", "Mining Collections"}, {"22", "stone_sword", "Combat Collections"}, {"23", "jungle_sapling", "Foraging Collections"}, {"24", "fishing_rod", "Fishing Collections"}, {"31", "wither_skeleton_skull", "Boss Collections"}};
+		StringBuilder got = new StringBuilder();
+		for (String[] one : all) {
+			menu(context, world, "Collections", c -> { buttons(c, false); for (String[] a : all) c.setItem(Integer.parseInt(a[0]), item(a[1], "\u00A7a" + a[2], "\u00A77Click to view!")); }); context.waitTicks(3);
+			clickCard(context, one[2]);
+			if (one == all[1]) context.takeScreenshot("s0-cards-clicked");
+			String hand = context.computeOnClient(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().replaceAll("\u00A7.", ""));
+			got.append(one[2]).append(" -> ").append(hand).append(" | ");
+			context.getInput().setCursorPos(20, 1000); close(context);
+		}
+		System.out.println("CARDS " + got);
+		for (String[] one : all) if (!got.toString().contains(one[2] + " -> " + one[2] + " |")) throw new AssertionError("A click on the text of a button should arrive there: " + got);
+	}
+
 	private static void storage(ClientGameTestContext context, TestSingleplayerContext world) {
 		context.getInput().setCursorPos(20, 1000);
 		menu(context, world, "Storage", MenuShots::overview); context.waitTicks(3);
@@ -587,7 +603,7 @@ public final class MenuShots implements FabricClientGameTest {
 			context.takeScreenshot("b9-turned-off");
 			context.setScreen(() -> null);
 			context.runOnClient(mc -> { GuiMod.config().enabled = true; mc.options.guiScale().set(3); mc.resizeGui(); GuiMod.config().storeWindow = true; Skin.use(Skin.BLOSSOM); });
-			storage(context, world);
+			cards(context, world); storage(context, world);
 			sacks(context, world);
 			GuiMod.pretend = false;
 		}

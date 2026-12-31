@@ -37,6 +37,8 @@ abstract class OldMenu<T extends AbstractContainerMenu> extends AbstractContaine
 		Place(Slot slot) { super(slot, OldMenu.this.minecraft, OldMenu.this.imageWidth, OldMenu.this.leftPos, OldMenu.this.topPos, SlotWidget.defaultTooltip(OldMenu.this.minecraft)); }
 		@Override public int getX() { return slot().x + leftPos - 1; }
 		@Override public int getY() { return slot().y + topPos - 1; }
+		/** The menu says what counts as "over the slot", like before 26.4: a whole card for its slot, and nothing that is scrolled out of sight. */
+		@Override protected boolean areCoordinatesInRectangle(double x, double y) { return isHovering(slot().x, slot().y, 16, 16, x, y); }
 		/** Slots we put far away are not there for the keyboard either. */
 		@Override public boolean isActive() { return super.isActive() && slot().x > -1000; }
 		@Override protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor g) {}
